@@ -26,8 +26,8 @@ share_of(uint64_t key)
     return key + 1u < (uint64_t)1 << 56 ? key + 1u : 0u;
 }
 
-static int
-Task_StoreRead_Run(
+static enum ToriRS_TaskStep
+Task_StoreRead_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -51,7 +51,7 @@ Task_StoreRead_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_StoreRead_VTable = {
-    .run = Task_StoreRead_Run,
+    .step = Task_StoreRead_Step,
     .free = Task_StoreRead_Free,
 };
 

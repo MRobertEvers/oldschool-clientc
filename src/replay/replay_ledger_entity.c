@@ -77,7 +77,7 @@
  *
  * NPC_INFO addresses the client's list by position, so the order is state
  * (rs_entity_sync.h, the INVARIANT note). The rebuild here follows
- * Task_ExecNpcInfo_Run (:1851-:2003) and npc_target_op (:1285): COUNT_RESET
+ * Task_ExecNpcInfo_Step (:1851-:2003) and npc_target_op (:1285): COUNT_RESET
  * empties the list (entries past the count are gone), ADD_OLD appends the old
  * entry at that position, CLEAR_OLD parks it (dropped at the packet's end
  * unless an ADD_NEW of the same slot revives it, :1354), ADD_NEW appends a new

@@ -240,8 +240,8 @@ load_all(struct CacheLibraryTask* self)
 
 /* ---- the task ------------------------------------------------------------- */
 
-static int
-client_run(
+static enum ToriRS_TaskStep
+client_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
@@ -290,7 +290,7 @@ client_free(struct ToriRS_Task* task)
     CacheLibraryTask_End(self, self->library->provider->assets);
 }
 
-static struct ToriRS_TaskVTable k_client_vtable = { .run = client_run, .free = client_free };
+static struct ToriRS_TaskVTable k_client_vtable = { .step = client_step, .free = client_free };
 
 static void
 client_meet(

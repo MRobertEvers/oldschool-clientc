@@ -288,8 +288,8 @@ struct Driver
     int join;
 };
 
-static int
-driver_run(
+static enum ToriRS_TaskStep
+driver_step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -311,7 +311,7 @@ driver_free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable k_driver_vtable = {
-    .run = driver_run,
+    .step = driver_step,
     .free = driver_free,
 };
 

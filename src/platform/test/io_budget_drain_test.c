@@ -75,8 +75,8 @@ struct Load
     int* ended;
 };
 
-static int
-Load_Run(
+static enum ToriRS_TaskStep
+Load_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -84,7 +84,7 @@ Load_Run(
 
     PT_BEGIN(&self->pt);
     ToriRS_IO_QueueCache(io, 0, 0, RSCACHE_DAT1_DISK_TABLE_MODELS, self->model, TORIRS_IO_CACHE_DAT1);
-    PT_YIELD(&self->pt);
+    PT_TASK_AWAIT_READ();
     if( self->task.io.data )
         RSCache_Dat1DiskArchiveFree(self->task.io.data);
     memset(&self->task.io, 0, sizeof(self->task.io));
@@ -93,7 +93,7 @@ Load_Run(
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_load_vtable = { .run = Load_Run, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_load_vtable = { .step = Load_Step, .free = test_task_free_libc };
 
 static struct Load*
 new_load(
@@ -123,8 +123,8 @@ struct Gather
 /* Set as the gather ends: the task itself is freed with its end. */
 static int g_gather_ended;
 
-static int
-Gather_Run(
+static enum ToriRS_TaskStep
+Gather_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -142,7 +142,7 @@ Gather_Run(
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_gather_vtable = { .run = Gather_Run, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_gather_vtable = { .step = Gather_Step, .free = test_task_free_libc };
 
 /* A main-queue task: waits for the end of `shared` (a load the gather
  * started), or starts a load of its own and joins it. */
@@ -157,8 +157,8 @@ struct Waiter
     int* done;
 };
 
-static int
-Waiter_Run(
+static enum ToriRS_TaskStep
+Waiter_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -177,7 +177,7 @@ Waiter_Run(
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable k_waiter_vtable = { .run = Waiter_Run, .free = test_task_free_libc };
+static struct ToriRS_TaskVTable k_waiter_vtable = { .step = Waiter_Step, .free = test_task_free_libc };
 
 static struct Waiter*
 new_waiter(

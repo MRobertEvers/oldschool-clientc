@@ -326,8 +326,8 @@ apply_zones_and_table(struct Task_ReplayWorldApply* self)
         RS_NpcUpdateOrigin_Forget(&app->npc_update_origin);
 }
 
-static int
-Task_ReplayWorldApply_Run(
+static enum ToriRS_TaskStep
+Task_ReplayWorldApply_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -399,7 +399,7 @@ Task_ReplayWorldApply_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_ReplayWorldApply_VTable = {
-    .run = Task_ReplayWorldApply_Run,
+    .step = Task_ReplayWorldApply_Step,
     .free = Task_ReplayWorldApply_Free,
 };
 

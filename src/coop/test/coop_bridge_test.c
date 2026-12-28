@@ -146,8 +146,8 @@ struct Awaiter
     int* steps;
 };
 
-static int
-awaiter_run(
+static enum ToriRS_TaskStep
+awaiter_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
@@ -178,7 +178,7 @@ awaiter_free(struct ToriRS_Task* task)
     ToriMem_Free(ToriMem_Assets(), task);
 }
 
-static struct ToriRS_TaskVTable k_awaiter = { .run = awaiter_run, .free = awaiter_free };
+static struct ToriRS_TaskVTable k_awaiter = { .step = awaiter_step, .free = awaiter_free };
 
 static void
 add_awaiter(
@@ -312,8 +312,8 @@ struct Reader
     int* parts;
 };
 
-static int
-reader_run(
+static enum ToriRS_TaskStep
+reader_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
@@ -351,7 +351,7 @@ reader_free(struct ToriRS_Task* task)
     ToriMem_Free(ToriMem_Assets(), task);
 }
 
-static struct ToriRS_TaskVTable k_reader = { .run = reader_run, .free = reader_free };
+static struct ToriRS_TaskVTable k_reader = { .step = reader_step, .free = reader_free };
 
 static struct ToriRS_Task*
 add_reader(

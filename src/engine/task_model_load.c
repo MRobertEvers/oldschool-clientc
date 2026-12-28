@@ -41,8 +41,8 @@ model_add(
     CacheProvider_ModelAdd(task->provider, task->model_id, model);
 }
 
-static int
-Task_ModelLoad_Run(
+static enum ToriRS_TaskStep
+Task_ModelLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -74,7 +74,7 @@ Task_ModelLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_ModelLoad_VTable = {
-    .run = Task_ModelLoad_Run,
+    .step = Task_ModelLoad_Step,
     .free = Task_ModelLoad_Free,
 };
 

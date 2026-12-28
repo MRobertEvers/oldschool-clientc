@@ -492,8 +492,8 @@ answer(struct CacheLibraryTask const* self)
 
 /* ---- the task ------------------------------------------------------------- */
 
-static int
-worker_run(
+static enum ToriRS_TaskStep
+worker_step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
@@ -545,7 +545,7 @@ worker_free(struct ToriRS_Task* task)
     CacheLibraryTask_End(self, self->records->assets);
 }
 
-static struct ToriRS_TaskVTable k_worker_vtable = { .run = worker_run, .free = worker_free };
+static struct ToriRS_TaskVTable k_worker_vtable = { .step = worker_step, .free = worker_free };
 
 void
 CacheLibraryWorker_Meet(

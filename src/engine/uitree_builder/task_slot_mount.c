@@ -32,8 +32,8 @@ struct Task_SlotMount
     int join;
 };
 
-static int
-Task_SlotMount_Run(
+static enum ToriRS_TaskStep
+Task_SlotMount_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -106,7 +106,7 @@ Task_SlotMount_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_SlotMount_VTable = {
-    .run = Task_SlotMount_Run,
+    .step = Task_SlotMount_Step,
     .free = Task_SlotMount_Free,
 };
 

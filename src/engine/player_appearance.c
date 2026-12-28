@@ -105,8 +105,8 @@ player_kit_model_id(struct CacheProvider* provider, int kit_id, int i)
     return idk->model_ids[i];
 }
 
-static int
-Task_PlayerAppearanceLoad_Run(
+static enum ToriRS_TaskStep
+Task_PlayerAppearanceLoad_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -182,7 +182,7 @@ Task_PlayerAppearanceLoad_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_PlayerAppearanceLoad_VTable = {
-    .run = Task_PlayerAppearanceLoad_Run,
+    .step = Task_PlayerAppearanceLoad_Step,
     .free = Task_PlayerAppearanceLoad_Free,
 };
 

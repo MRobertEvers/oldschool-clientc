@@ -262,8 +262,8 @@ GroupMount_Inline(
     return true;
 }
 
-static int
-Task_GroupMount_Run(
+static enum ToriRS_TaskStep
+Task_GroupMount_Step(
     struct ToriRS_Task* task,
     struct ToriRS_IOBatch* io)
 {
@@ -306,7 +306,7 @@ Task_GroupMount_Free(struct ToriRS_Task* task)
 }
 
 static struct ToriRS_TaskVTable Task_GroupMount_VTable = {
-    .run = Task_GroupMount_Run,
+    .step = Task_GroupMount_Step,
     .free = Task_GroupMount_Free,
 };
 

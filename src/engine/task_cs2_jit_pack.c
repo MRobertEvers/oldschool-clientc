@@ -23,8 +23,8 @@ struct Task_CS2JitPackLoad
     struct CS2JitCache* cache;
 };
 
-static int
-Task_CS2JitPackLoad_Run(
+static enum ToriRS_TaskStep
+Task_CS2JitPackLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -35,7 +35,7 @@ Task_CS2JitPackLoad_Run(
 
     CS2JitCache_ReadIssued(self->cache);
     ToriRS_IO_QueueDerivedRead(io, CS2JIT_PACK_IO_SLOT, CS2JitCache_PackName(self->cache));
-    PT_YIELD(&self->pt);
+    PT_TASK_AWAIT_READ();
 
     /* Answered (the runner resumes a task only once its item is). Absent is
      * the first run; a read error was logged once by the executor. Either
@@ -57,7 +57,7 @@ Task_CS2JitPackLoad_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_CS2JitPackLoad_VTable = {
-    .run = Task_CS2JitPackLoad_Run,
+    .step = Task_CS2JitPackLoad_Step,
     .free = Task_CS2JitPackLoad_Free,
 };
 
@@ -91,8 +91,8 @@ struct Task_CS2JitPackStore
     int size;
 };
 
-static int
-Task_CS2JitPackStore_Run(
+static enum ToriRS_TaskStep
+Task_CS2JitPackStore_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_IOBatch* io)
 {
@@ -123,7 +123,7 @@ Task_CS2JitPackStore_Run(
     self->bytes = CS2JitCache_StoreBytes(self->cache, &self->size);
     ToriRS_IO_QueueDerivedWrite(
         io, CS2JIT_PACK_IO_SLOT, CS2JitCache_PackName(self->cache), self->bytes, self->size);
-    PT_YIELD(&self->pt);
+    PT_TASK_AWAIT_READ();
 
     item = ToriRS_IO_TaskSlot(io, CS2JIT_PACK_IO_SLOT);
     ok = IOITEM_ERROR_CODE(item) == 0;
@@ -143,7 +143,7 @@ Task_CS2JitPackStore_Free(struct ToriRS_Task* task_base)
 }
 
 static struct ToriRS_TaskVTable Task_CS2JitPackStore_VTable = {
-    .run = Task_CS2JitPackStore_Run,
+    .step = Task_CS2JitPackStore_Step,
     .free = Task_CS2JitPackStore_Free,
 };
 

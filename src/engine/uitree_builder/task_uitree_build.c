@@ -114,8 +114,8 @@ bind_seed_obj_icons(struct Task_UITreeBuild* self)
     }
 }
 
-static int
-Task_UITreeBuild_Run(
+static enum ToriRS_TaskStep
+Task_UITreeBuild_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -239,7 +239,7 @@ Task_UITreeBuild_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_UITreeBuild_VTable = {
-    .run = Task_UITreeBuild_Run,
+    .step = Task_UITreeBuild_Step,
     .free = Task_UITreeBuild_Free,
 };
 

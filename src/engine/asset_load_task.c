@@ -14,8 +14,8 @@ asset_load_take_child(struct AssetLoadTask* self)
     return child;
 }
 
-static int
-Task_AssetLoad_Run(
+static enum ToriRS_TaskStep
+Task_AssetLoad_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -55,7 +55,7 @@ Task_AssetLoad_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_AssetLoad_VTable = {
-    .run = Task_AssetLoad_Run,
+    .step = Task_AssetLoad_Step,
     .free = Task_AssetLoad_Free,
 };
 

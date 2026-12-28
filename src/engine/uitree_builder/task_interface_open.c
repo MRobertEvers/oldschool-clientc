@@ -644,8 +644,8 @@ mount_pack_under_target(struct Task_InterfaceOpen* self)
     InterfaceOpen_MountGroupUnder(self->tree, self->target_uid, self->interface_id, self->mount_type);
 }
 
-static int
-Task_InterfaceOpen_Run(
+static enum ToriRS_TaskStep
+Task_InterfaceOpen_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -869,7 +869,7 @@ Task_InterfaceOpen_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_InterfaceOpen_VTable = {
-    .run = Task_InterfaceOpen_Run,
+    .step = Task_InterfaceOpen_Step,
     .free = Task_InterfaceOpen_Free,
 };
 

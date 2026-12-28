@@ -22,8 +22,8 @@ struct Task_StaticSpritesLoad
     int slot;
 };
 
-static int
-Task_StaticSpritesLoad_Run(
+static enum ToriRS_TaskStep
+Task_StaticSpritesLoad_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -89,7 +89,7 @@ Task_StaticSpritesLoad_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_StaticSpritesLoad_VTable = {
-    .run = Task_StaticSpritesLoad_Run,
+    .step = Task_StaticSpritesLoad_Step,
     .free = Task_StaticSpritesLoad_Free,
 };
 

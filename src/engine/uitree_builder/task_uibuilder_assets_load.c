@@ -77,8 +77,8 @@ collect_unique_objs(struct Task_UIBuilderAssetsLoad* self)
     }
 }
 
-static int
-Task_UIBuilderAssetsLoad_Run(
+static enum ToriRS_TaskStep
+Task_UIBuilderAssetsLoad_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -295,7 +295,7 @@ Task_UIBuilderAssetsLoad_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_UIBuilderAssetsLoad_VTable = {
-    .run = Task_UIBuilderAssetsLoad_Run,
+    .step = Task_UIBuilderAssetsLoad_Step,
     .free = Task_UIBuilderAssetsLoad_Free,
 };
 

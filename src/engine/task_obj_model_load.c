@@ -423,8 +423,8 @@ obj_model_batch_needs_work(
     return 0;
 }
 
-static int
-Task_ObjModelLoad_Run(
+static enum ToriRS_TaskStep
+Task_ObjModelLoad_Step(
     struct ToriRS_Task* base,
     struct ToriRS_IOBatch* io)
 {
@@ -546,7 +546,7 @@ Task_ObjModelLoad_Free(struct ToriRS_Task* base)
 }
 
 static struct ToriRS_TaskVTable Task_ObjModelLoad_VTable = {
-    .run = Task_ObjModelLoad_Run,
+    .step = Task_ObjModelLoad_Step,
     .free = Task_ObjModelLoad_Free,
 };
 
