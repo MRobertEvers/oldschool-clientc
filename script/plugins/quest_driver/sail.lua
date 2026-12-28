@@ -1757,17 +1757,26 @@ end
 --   t.sail.cargo_deliver(ledger)      -> ok once that crate is delivered
 --   t.sail.tasks()                    -> ("ok", {slots}) the five slots
 
+-- One of a slot's three varbits. A name the server has not is an error: read as
+-- 0 it is an empty slot, and every row that waits for a task waits it out.
+local function task_slot_var(slot, field)
+    local name = "varbit_port_task_slot_" .. slot .. "_" .. field
+    local result, value = QD.var.server(name)
+    if result ~= "ok" then
+        error("sail.tasks: " .. name .. " -> " .. tostring(result) .. " " .. tostring(value))
+    end
+    return value
+end
+
 -- The five task slots as the server records them: {id, taken, delivered}.
 function QD.sail.tasks()
     local out = {}
     local parts = {}
     for slot = 0, 4 do
-        -- varb19574.. : three contiguous varbits per slot (docs/VAR_NAMES.md)
-        local base = 19574 + slot * 3
-        local _, id = QD.var.server("varb" .. base .. "_port_task_slot_" .. slot .. "_id")
-        local _, taken = QD.var.server("varb" .. (base + 1) .. "_port_task_slot_" .. slot .. "_cargo_taken")
-        local _, delivered = QD.var.server("varb" .. (base + 2) .. "_port_task_slot_" .. slot .. "_cargo_delivered")
-        out[slot + 1] = { id = id or 0, taken = taken or 0, delivered = delivered or 0 }
+        local id = task_slot_var(slot, "id")
+        local taken = task_slot_var(slot, "cargo_taken")
+        local delivered = task_slot_var(slot, "cargo_delivered")
+        out[slot + 1] = { id = id, taken = taken, delivered = delivered }
         parts[#parts + 1] = string.format("%d:%s/%s/%s", slot, tostring(id), tostring(taken),
             tostring(delivered))
     end
