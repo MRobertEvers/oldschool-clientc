@@ -6,6 +6,7 @@
 #include "ledger/ledger.h"
 #include "ledger/ledger_kinds.h"
 #include "mem/torirs_mem.h"
+#include "task/task_ready.h"
 #include "task/task_step.h"
 #include <3rd/minipt.h>
 
@@ -109,8 +110,10 @@ struct ToriRS_Task
      * (ToriRS_TaskQueue_RunTask -> ToriRS_TaskPark). */
     struct ToriRS_ParkRequest park_req;
     /* Parked: on `park`, linked through park_prev / park_next into the list
-     * of what it waits on. The runner passes over a parked task. */
+     * of what it waits on. The runner never comes to a parked task: a queued
+     * one is in its queue's list of the ready exactly while it is not parked. */
     int parked;
+    struct TaskReady ready;
     struct ToriRS_ParkRequest park;
     struct ToriRS_Task* park_prev;
     struct ToriRS_Task* park_next;
@@ -350,6 +353,11 @@ struct ToriRS_TaskQueue
 {
     struct ToriRS_Task* head;
     struct ToriRS_Task* tail;
+    int count;
+    /* Those of them that are not parked, and how many were ever given to it: the age
+     * of the last. Tasks are only ever added at the tail, so by age is in order. */
+    struct TaskReadyList ready;
+    uint64_t given;
     /*
      * Where the children a task on this queue AWAITS go (Task_Spawn): set
      * once by the queue's owner (ToriRS_TaskQueue_SetChildren), NULL for "on
@@ -378,6 +386,19 @@ struct ToriRS_TaskQueue
     struct ToriRS_TriggerState* triggers;
     struct ToriRS_TriggerState own_triggers;
 };
+
+/* The oldest ready task younger than `age` (0: of all), or NULL. */
+static inline struct ToriRS_Task*
+ToriRS_TaskQueue_ReadyAfter(
+    struct ToriRS_TaskQueue const* queue,
+    uint64_t age)
+{
+    struct TaskReady* place;
+
+    assert(queue);
+    place = TaskReadyList_After(&queue->ready, age);
+    return place ? TASK_READY_OF(place, struct ToriRS_Task, ready) : NULL;
+}
 
 static inline void
 task_free(struct ToriRS_Task* task)
@@ -810,6 +831,10 @@ ToriRS_TaskQueue_Add(
         task->prev = queue->tail;
         queue->tail = task;
     }
+    queue->count++;
+    assert(!task->parked);
+    task->ready.age = ++queue->given;
+    TaskReadyList_Put(&queue->ready, &task->ready);
 
     return 0;
 }
@@ -1029,6 +1054,9 @@ ToriRS_TaskQueue_Remove(
         queue->head = task->next;
     if( queue->tail == task )
         queue->tail = task->prev;
+    queue->count--;
+    if( task->ready.listed )
+        TaskReadyList_Take(&queue->ready, &task->ready);
 
     /* One fewer sibling outstanding, whichever way this one ended -- a load
      * that exited early on a bad record counts exactly like one that landed,
@@ -1164,6 +1192,8 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
     {
         struct ToriRS_Task* task = queue->head;
         queue->head = task->next;
+        if( task->ready.listed )
+            TaskReadyList_Take(&queue->ready, &task->ready);
         /* Freed without decrementing any join: the parent that counted it is
          * in this same queue, ahead of or behind it, and is going the same
          * way. The frame queues legitimately leave tasks behind at

@@ -878,6 +878,9 @@ ToriRS_TaskPark(
         park_link_clock(task->park.clock, task);
     }
     task->parked = 1;
+    /* On no queue: a task run by hand. */
+    if( task->queue )
+        TaskReadyList_Take(&task->queue->ready, &task->ready);
 }
 
 void
@@ -895,6 +898,8 @@ ToriRS_TaskWake(
     park_unlink(task);
     task->woke = why;
     state->wakes++;
+    if( task->queue )
+        TaskReadyList_Put(&task->queue->ready, &task->ready);
 }
 
 void

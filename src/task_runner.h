@@ -417,20 +417,37 @@ TaskRunner_HadWork(struct TaskRunner const* runner)
     return runner->had_work;
 }
 
-/** Is a task on this queue ready -- neither waiting on its read nor parked?
- *  Walks the queue: asked only when something was woken since the owner's
- *  last pump (App_AsyncRunnable), never per pass. */
+/** Is a task on this queue ready, that is, not parked? */
 static inline int
 TaskRunner_HasReady(struct TaskRunner const* runner)
 {
-    struct ToriRS_Task const* task;
-
     assert(runner);
     assert(runner->queue);
-    for( task = runner->queue->head; task; task = task->next )
-        if( !task->parked )
-            return 1;
-    return 0;
+    return runner->queue->ready.count > 0;
+}
+
+/* The first ready task a walk comes to, or NULL. In turn, the head alone; else every
+ * one, oldest first. */
+static inline struct ToriRS_Task*
+task_runner_first(struct TaskRunner const* runner)
+{
+    if( runner->parallel )
+        return ToriRS_TaskQueue_ReadyAfter(runner->queue, 0u);
+    return runner->queue->head && !runner->queue->head->parked ? runner->queue->head : NULL;
+}
+
+/* The one after `task`, whose age is `age`; `task` is NULL when it has ended. */
+static inline struct ToriRS_Task*
+task_runner_next(
+    struct TaskRunner const* runner,
+    struct ToriRS_Task const* task,
+    uint64_t age)
+{
+    if( !runner->parallel )
+        return NULL;
+    if( !task || !task->ready.listed )
+        return ToriRS_TaskQueue_ReadyAfter(runner->queue, age);
+    return task->ready.next ? TASK_READY_OF(task->ready.next, struct ToriRS_Task, ready) : NULL;
 }
 
 /*
@@ -459,9 +476,9 @@ TaskRunner_CheckPublishedAtStandstill(
     assert(parallel_queue);
     assert(parallel_queue->queue);
     assert(site);
-    for( task = parallel_queue->queue->head; task; task = task->next )
-        if( !task->parked && task->turn != 0 )
-            break;
+    task = task_runner_first(parallel_queue);
+    while( task && task->turn == 0 )
+        task = task_runner_next(parallel_queue, task, task->ready.age);
     if( task )
     {
         char line[192];
@@ -488,8 +505,8 @@ TaskRunner_HasReadyWithoutTurn(struct TaskRunner const* runner)
 
     assert(runner);
     assert(runner->queue);
-    for( task = runner->queue->head; task; task = task->next )
-        if( !task->parked && task->turn != runner->pump )
+    for( task = task_runner_first(runner); task; task = task_runner_next(runner, task, task->ready.age) )
+        if( task->turn != runner->pump )
             return 1;
     return 0;
 }
@@ -630,14 +647,12 @@ task_runner_refused(
  * One pass: land what has arrived, run every task that can run, send what
  * they asked for.
  *
- * The walk is head-first and a task is only ever passed over while it is parked
- * -- on something this pass cannot deliver -- or, in a pass given a
- * deadline, once it has had its turn this pump and the slice is up. A task
- * that awaits another (PT_TASK_AWAITSELF) runs its child inline, in its own
- * item, so a chain stays a chain. A task that fans loads out appends them
- * behind itself (Task_Spawn, from a task on this queue), and they belong
- * to THIS pass: their reads are the ones meant to go out together, so the
- * successor is re-read after the run.
+ * The walk is over the ready ones, the oldest first, and one is passed over only
+ * in a pass given a deadline, once it has had its turn this pump and the slice is
+ * up. A task that awaits another (PT_TASK_AWAITSELF) runs its child inline, in its
+ * own turn, so a chain stays a chain. What a turn gives the queue (Task_Spawn) or
+ * wakes behind it belongs to THIS pass: a fan-out's reads are meant to go out
+ * together.
  *
  * A task that waits for a frame ends the walk: the point of the request is that
  * this frame reaches the screen, and stepping other tasks past it would
@@ -661,7 +676,8 @@ static inline enum TaskRunnerStat
 TaskRunner_Step(struct TaskRunner* runner)
 {
     struct ToriRS_Task* task;
-    struct ToriRS_Task* next;
+    /* Of the task the walk is at, which its turn may free. */
+    uint64_t age;
     int ran = 0;
     int waiting = 0;
     int render = 0;
@@ -685,14 +701,14 @@ TaskRunner_Step(struct TaskRunner* runner)
     ToriRS_IO_Settle(runner->pass->door);
 
     runner->stepping++;
-    for( task = runner->queue->head; task && !render; task = next )
+    for( task = task_runner_first(runner); task && !render; task = task_runner_next(runner, task, age) )
     {
         struct TaskRunnerTaskTelemetry* row;
         int had_turn;
         int owed;
         enum ToriRS_TaskStep step;
 
-        next = task->next;
+        age = task->ready.age;
         /* A pass for one tree of work (TaskRunner_RunTree): the rest of
          * the queue is left alone. */
         if( runner->only && !runner->only(runner->only_ud, task) )
@@ -706,17 +722,6 @@ TaskRunner_Step(struct TaskRunner* runner)
         {
             passed_refused = 1;
             continue;
-        }
-        /* Waiting on its read, or parked on a trigger, a count or a
-         * cycle: passed over, and never run until that moves it. */
-        if( task->parked )
-        {
-            waiting = 1;
-            if( runner->parallel )
-                continue;
-            /* Ordered: the head waits, and nothing behind it may
-             * overtake it. */
-            break;
         }
         had_turn = task->turn == runner->pump;
         if( timed && had_turn )
@@ -758,19 +763,16 @@ TaskRunner_Step(struct TaskRunner* runner)
             Ledger_Done(runner->pass->slice.ledger);
         if( step == TORIRS_STEP_DONE )
         {
-            /* Freed; the successor taken before it ran stands. */
+            /* Freed. In turn a pass is one task: what it raised behind itself -- the
+             * main queue's client scripts (RS_CS2_RunNextRaised) -- runs before the
+             * task that was posted after it. */
             ran = 1;
-            /* Strict FIFO: one task a pass. What it raised behind itself -- the
-             * main queue's client scripts (RS_CS2_RunNextRaised) -- runs before
-             * the task that was posted after it. */
-            if( !runner->parallel )
-                break;
+            task = NULL;
             continue;
         }
 
         TaskRunnerTelemetry_Yielded(row, task);
         task_runner_check_park(runner, task);
-        next = task->next;
         if( step == TORIRS_STEP_WAIT && task->parked && task->park.kind == TORIRS_TASK_WAIT_FRAME )
             render = 1;
         else
@@ -783,12 +785,9 @@ TaskRunner_Step(struct TaskRunner* runner)
             if( runner->pass->slice.spent )
                 spent = 1;
         }
-
-        /* Strict FIFO: the head has not ended, so nothing behind it may run. */
-        if( !runner->parallel )
-            break;
     }
     runner->stepping--;
+    waiting |= runner->queue->ready.count < runner->queue->count;
     LongFrame_TaskChainBreak();
     TaskProf_PassEnd(runner);
 
@@ -816,8 +815,8 @@ TaskRunner_Step(struct TaskRunner* runner)
         assert(runner->role != TASK_RUNNER_ROLE_PARALLEL);
         return TASK_RUNNER_SPENT;
     }
-    /* A non-empty queue in which nothing ran: every task the walk visited
-     * was parked (the walk visits at least the head). */
+    /* A queue that is not empty and in which nothing ran: what the walk did not come
+     * to is parked, and what it did is not for this pass. */
     assert(waiting);
     (void)waiting;
     return TASK_RUNNER_WAITING;
@@ -1036,15 +1035,20 @@ TaskRunner_PumpEnd(
      * guarantee is not checked while it is on. */
     if( !runner->parallel )
         return 0;
+#ifndef NDEBUG
     for( task = runner->queue->head; task; task = task->next )
-    {
-        if( task->parked && task->park.kind == TORIRS_TASK_WAIT_READ )
+        assert(task->ready.listed == !task->parked);
+#endif
+    if( TaskRunner_ContractStrict() || TaskRunner_ContractTrace() >= 1 )
+        for( task = runner->queue->head; task; task = task->next )
         {
-            pending++;
-            continue;
-        }
-        if( task->parked )
-        {
+            if( !task->parked )
+                continue;
+            if( task->park.kind == TORIRS_TASK_WAIT_READ )
+            {
+                pending++;
+                continue;
+            }
             if( TaskRunner_ContractStrict() )
             {
                 char chain[512];
@@ -1064,8 +1068,9 @@ TaskRunner_PumpEnd(
                     " %s[%s]",
                     task->name[0] ? task->name : "(unnamed)",
                     ToriRS_TaskWaitName(task->park.kind));
-            continue;
         }
+    for( task = task_runner_first(runner); task; task = task_runner_next(runner, task, task->ready.age) )
+    {
         if( task->turn != runner->pump )
         {
             char line[160];
@@ -1287,7 +1292,8 @@ TaskRunner_HasLanded(struct TaskRunner const* runner)
 {
     assert(runner);
     assert(runner->queue);
-    for( struct ToriRS_Task const* task = runner->queue->head; task; task = task->next )
+    for( struct ToriRS_Task const* task = task_runner_first(runner); task;
+         task = task_runner_next(runner, task, task->ready.age) )
         if( task_runner_read_landed(NULL, task) )
             return 1;
     return 0;

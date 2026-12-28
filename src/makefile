@@ -7181,6 +7181,11 @@ test-coop-world-san: $(OBJS_NO_MAIN) $(WORKER_IO_EXEC_TSAN_SHIM) | $(OBJ_DIR)
 	$(SAN_ENV) ./$(OBJ_DIR)/coop_world_test_san$(PLATFORM_EXE_SUFFIX) $(WRW_ROOT) threads
 	$(SAN_ENV) ./$(OBJ_DIR)/coop_world_test_san$(PLATFORM_EXE_SUFFIX) $(WRW_ROOT) events
 
+# The tasks that can go on, by age (task/task_ready.h).
+test-task-ready: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/task_ready_test task/test/task_ready_test.c
+	./$(OBJ_DIR)/task_ready_test
+
 # What a parked task waits on (task_trigger.h): prime, await, fire, the
 # owner's end, a second prime, cancel, loops, turns, counts, cycles, the
 # rebuild's trigger, a child's park. Asserts live (the death
