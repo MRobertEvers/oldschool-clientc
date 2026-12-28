@@ -2,8 +2,8 @@
 #define SRC_RENDER_RENDER_SKIP_H
 
 /*
- * Render skip: which committed frames are drawn, and whether a skipped one
- * can still be drawn late.
+ * Render skip: which committed frames are drawn, and whether what a skipped
+ * one's draw would have left behind can still be worked out late.
  *
  * With skip on, a frame the host would draw is drawn only when something
  * needs the picture: the host forces it, a capture is waiting, or a draw is
@@ -13,18 +13,19 @@
  *
  * The render-time state (the pickset, the posed bounds) is fresh when the
  * most recent committed frame was drawn. A committed frame that was skipped
- * leaves it stale, and its emit list -- the current one until the next commit
- * -- can be drawn late to catch the state up. A frame that was not committed
- * after it means it cannot: the tree may have moved under that emit list.
+ * leaves it stale, and from its emit list -- the current one until the next
+ * commit -- the state can be caught up without a picture (the pick pass,
+ * render/torirs_pick_pass.h). A frame that was not committed after it means it
+ * cannot: the tree may have moved under that emit list.
  *
- * Owed draws are counted in frames drawn, not frames passed. A hold (a replay
- * seek) draws nothing but forced frames and captures whatever `enabled` says;
- * releasing it owes one drawn frame.
+ * A frame is owed a draw when somebody will look at it, and a pick when only
+ * its pickset will be read. Both are counted in committed frames, not frames
+ * passed. A hold (a replay seek) draws nothing but forced frames and captures
+ * whatever `enabled` says; releasing it owes one drawn frame.
  *
- * Nothing here draws, reads the renderer, the world or the captures, or
- * prints. The caller says whether a capture is waiting, draws the frames it is
- * told to and the late frame into `scratch`, which it allocates and frees, and
- * reports the counts.
+ * Nothing here draws or picks, reads the renderer, the world or the captures,
+ * or prints. The caller says whether a capture is waiting, draws and catches up
+ * the frames it is told to, and reports the counts.
  */
 
 #include <stdint.h>
@@ -36,39 +37,39 @@ struct RenderSkip
     /** Frames still owed a draw, the current one first, counted in frames
      *  DRAWN. */
     int draw_frames;
+    /** Committed frames still owed a pick, the current one first. A drawn
+     *  frame picks as it draws, and pays one. */
+    int pick_frames;
     /** The render-time state is the most recent committed frame's. */
     int fresh;
     /** The most recent frame was committed and skipped, so its emit list is
-     *  the current one and may still be drawn late. */
+     *  the current one and it may still be caught up. */
     int catch_up_ok;
-    /** The caller's layout-sized buffer a late draw rasterises into; NULL
-     *  until the first one. Never allocated or freed here. */
-    int* scratch;
     /** Loop iterations drawn and not drawn, skip on or off, and skipped
-     *  frames drawn late. */
+     *  frames caught up. */
     uint64_t frames_drawn;
     uint64_t frames_skipped;
     uint64_t frames_caught_up;
     /** A replay seek holds the screen. Independent of `enabled`. */
     int hold;
     /** The caller's stamp of the tree the latest committed emit list was
-     *  built from (RenderSkip_NoteEmit): a late draw needs the same tree. */
+     *  built from (RenderSkip_NoteEmit): a catch-up needs the same tree. */
     uint32_t emit_tree;
 };
 
-/** What a late draw would do now (RenderSkip_CatchUp). */
+/** What a catch-up would do now (RenderSkip_CatchUp). */
 enum RenderSkipCatchUp
 {
     /** Skip is off or the most recent committed frame was drawn: nothing to
-     *  draw, the state is current. */
+     *  do, the state is current. */
     RENDER_SKIP_CATCH_UP_FRESH = 0,
     /** Stale, and an uncommitted frame since means it cannot be caught up. */
     RENDER_SKIP_CATCH_UP_LOST = 1,
-    /** Stale, and the skipped frame's emit list is current: draw it. */
-    RENDER_SKIP_CATCH_UP_DRAW = 2,
+    /** Stale, and the skipped frame's emit list is current: pick from it. */
+    RENDER_SKIP_CATCH_UP_PICK = 2,
 };
 
-/** Off, not held, nothing owed or counted, no scratch. */
+/** Off, not held, nothing owed or counted. */
 void
 RenderSkip_Reset(struct RenderSkip* skip);
 
@@ -99,6 +100,11 @@ RenderSkip_RequestDraw(
     struct RenderSkip* skip,
     int frames);
 
+/** Owe the current frame a pick: its pickset will be read, its picture will
+ *  not be looked at. Paid by the next committed frame. */
+void
+RenderSkip_RequestPick(struct RenderSkip* skip);
+
 /** A frame is being committed, its emit list built from the tree whose
  *  mutation stamp is `tree` (the App's UITree dirty_gen). */
 void
@@ -106,8 +112,8 @@ RenderSkip_NoteEmit(
     struct RenderSkip* skip,
     uint32_t tree);
 
-/** Before a late draw: the tree's stamp now. A tree that moved since the
- *  skipped frame's list was built cannot be drawn under it -- the list
+/** Before a catch-up: the tree's stamp now. A tree that moved since the
+ *  skipped frame's list was built cannot be walked under it -- the list
  *  borrows the tree (a text command points at the node's own string) -- so
  *  the catch-up is lost, as after an uncommitted frame. */
 void
@@ -115,11 +121,11 @@ RenderSkip_NoteTree(
     struct RenderSkip* skip,
     uint32_t tree);
 
-/** Is a late draw needed, possible, or neither? */
+/** Is a catch-up needed, possible, or neither? */
 enum RenderSkipCatchUp
 RenderSkip_CatchUp(struct RenderSkip const* skip);
 
-/** The skipped frame was drawn late: the state is fresh. */
+/** The skipped frame was caught up: the state is fresh. */
 void
 RenderSkip_NoteCaughtUp(struct RenderSkip* skip);
 
@@ -131,14 +137,16 @@ RenderSkip_NoteStateLost(struct RenderSkip* skip);
 /**
  * The frame's last word on drawing. `redraw` is the host's answer, `forced`
  * its own must-draw and `capture_pending` whether a capture is waiting.
- * Returns whether the frame is drawn, and counts it.
+ * Returns whether the frame is drawn, and counts it. `out_pick` says whether
+ * it is owed a pick it will not get by being drawn: the caller catches it up.
  */
 int
 RenderSkip_Frame(
     struct RenderSkip* skip,
     int redraw,
     int forced,
-    int capture_pending);
+    int capture_pending,
+    int* out_pick);
 
 uint64_t
 RenderSkip_FramesDrawn(struct RenderSkip const* skip);

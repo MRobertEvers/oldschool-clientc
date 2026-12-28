@@ -278,10 +278,8 @@ struct App_ViewSplit
     /** THE OFFSCREEN RUNNER FRAME (app_render.c). */
     int runner_fresh;
     int runner_catch_up_ok;
-    int runner_draw_owed;
-    int offscreen; /* an offscreen frame is being drawn */
-    int* runner_pixels;
-    int runner_pixels_count;
+    int runner_pick_owed;
+    int offscreen; /* an offscreen frame is being drawn or picked */
     struct PaintersBuffer* runner_painter_buffer;
 
     /** Watcher actions while Interact is on (ring; the driver reads them). */

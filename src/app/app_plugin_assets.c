@@ -333,9 +333,9 @@ app_plugin_screenshot(
     PluginScreenshots_Wait(shot);
     snprintf(out_path, (size_t)out_path_size, "%s", shot->path);
     /* Render skip (app_render.c, item 3): the frame this captures lays out its
-     * overlays and mouseover text from what the PREVIOUS frame's draw left
-     * behind (posed heights, the pickset). If that frame was skipped, draw it
-     * now, late -- not a frame later, which would move the run's timeline. A
+     * outlines and mouseover text from what the PREVIOUS frame's draw left
+     * behind (posed bounds, the pickset). If that frame was skipped, catch it
+     * up now -- not a frame later, which would move the run's timeline. A
      * request made outside the plugin pump finds nothing to catch up, or a
      * stale state it cannot (the picture is then a frame's overlays behind,
      * never a crash). */
@@ -549,7 +549,7 @@ app_capture_runner_render(
     assert(app->world_views.split.attached);
     if( !app->tree )
     {
-        App_ViewSplitDrawRunner(app, pixels, 0);
+        App_ViewSplitDrawRunner(app, pixels);
         app->world_views.split.offscreen_frames_for_shots++;
         return;
     }
@@ -559,7 +559,7 @@ app_capture_runner_render(
     UITree_EmitWalk(app->tree, &app->ui_host, &runner_emit, app->interact.published_hover_com_id);
     presented_emit = app->emit;
     app->emit = runner_emit;
-    App_ViewSplitDrawRunner(app, pixels, 0);
+    App_ViewSplitDrawRunner(app, pixels);
     runner_emit = app->emit;
     app->emit = presented_emit;
     UITree_EmitBufferFree(&runner_emit);

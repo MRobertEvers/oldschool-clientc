@@ -210,23 +210,30 @@ unless something must see the frame. `--render-every-frame` turns it off (the A/
 the old run). Nothing in a quest file changes.
 
 The run is the SAME run as with skip off, frame for frame: render-time state (the world
-pickset, posed model heights) is drawn late, at the moment something reads it, never waited for.
+pickset, posed models) is worked out late, at the moment something reads it, never waited for --
+and without a picture: the frame's world is walked and the pointer tested against it
+(src/render/torirs_pick_pass.h).
 A first version cost a frame per screenshot and per pick read; five quests (hazeelcult,
 idesofmilk, ikov, junglepotion, rovingelves) went red on the shifted timeline -- a death, a
 missed item race -- and green again once nothing moved a frame. What draws (src/app/app_render.c's
 render-skip banner is the source):
 
 - a screenshot (`t.shot`, every `t.exec`/`t.check` shot): its own frame, and a skipped frame
-  before it is drawn late first (the overlays and the mouseover text in the picture are laid out
+  before it is picked late first (the outlines and the mouseover text in the picture are laid out
   from the frame before, as with skip off);
+- `t.render.frame()`: the current frame.
+
+What is picked and not drawn:
+
 - a pushed click or move (`api_drive.mouse_move`/`mouse_button`): the current frame, the pickset
   the click is resolved against next frame;
 - a pickset read (`api_drive.pick_holds`/`pick_point`) or a camera move (`api_drive.camera`): a
-  skipped previous frame is drawn late, with the camera it had, before the read or the move;
-- a GPU renderer: every frame (only the software lane can skip; quest runs are `--soft3d`).
+  skipped previous frame, late, with the camera it had, before the read or the move.
+
+Every renderer can skip.
 
 Skip only ever takes a draw away: a frame the client would not have drawn anyway (an async
-settle, a world load -- `App_RunOnce` withheld the commit) is not drawn, or drawn late, for any
+settle, a world load -- `App_RunOnce` withheld the commit) is not drawn, or picked late, for any
 of these. (Forcing one crashed conformance: its emit list still pointed at a widget model's
 freed render cache.) A pick read that finds the skipped frame behind such a stretch answers
 "nothing stamped" (`held=false`, `valid=false`) rather than an older frame's set.
@@ -236,10 +243,10 @@ Under skip a quest-script run also drops the content-test mailbox's 1 ms idle na
 
 Render-time state NOT covered, all pictures-only on the 87-quest suite (ledgers identical, 63%
 of shots byte-identical): the cursor tooltip box (the cache's `~mouseover_tooltip` reads mouseover
-entries built from the last DRAWN frame's pickset, so it can name what the pointer hovered
+entries built from the last pickset stamped, so it can name what the pointer hovered
 earlier -- 96% of the differing shots differ only there), and at sea the heading arrow under
 the pointer, which the same entries show; a model whose bind pose was never
-captured accumulates its animation once per draw, so its pose depends on the draw count
+captured accumulates its animation once per frame walked, so its pose depends on their count
 (druid's suits of armour). The
 top-left mouseover text, overlays and everything else in a picture match skip off.
 
@@ -248,7 +255,7 @@ The verbs, for the rare test that reads render-time state no verb knows about:
 `t.render.frame()` -> `ok timeout`, forces one drawn frame and waits for it. Live clients: type
 `::renderskip` (toggle) or `::renderskip on|off` in the chatbox; the screen stops updating while it
 is on, and the chatbox still takes the line that turns it off. `client.log` ends with
-`render-skip: N frame(s) drawn, M not drawn, K of those drawn late for a read` whenever the knob
+`render-skip: N frame(s) drawn, M not drawn, K of those picked for a read` whenever the knob
 was set.
 
 Speed, measured when it landed (2026-10-01, one binary, `run.py <quest> --no-build --no-publish`

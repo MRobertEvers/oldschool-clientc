@@ -68,6 +68,14 @@ RenderSkip_RequestDraw(
 }
 
 void
+RenderSkip_RequestPick(struct RenderSkip* skip)
+{
+    assert(skip);
+    if( skip->pick_frames < 1 )
+        skip->pick_frames = 1;
+}
+
+void
 RenderSkip_NoteEmit(
     struct RenderSkip* skip,
     uint32_t tree)
@@ -94,7 +102,7 @@ RenderSkip_CatchUp(struct RenderSkip const* skip)
         return RENDER_SKIP_CATCH_UP_FRESH;
     if( !skip->catch_up_ok )
         return RENDER_SKIP_CATCH_UP_LOST;
-    return RENDER_SKIP_CATCH_UP_DRAW;
+    return RENDER_SKIP_CATCH_UP_PICK;
 }
 
 void
@@ -119,11 +127,14 @@ RenderSkip_Frame(
     struct RenderSkip* skip,
     int redraw,
     int forced,
-    int capture_pending)
+    int capture_pending,
+    int* out_pick)
 {
     int draw = redraw;
 
     assert(skip);
+    assert(out_pick);
+    *out_pick = 0;
     if( skip->hold && !forced )
     {
         /* The last drawn frame stays up. A capture still draws -- it was
@@ -152,9 +163,10 @@ RenderSkip_Frame(
         {
             /* Committed and skipped: the state goes stale, and this frame's
              * emit list -- the current one until the next commit -- can
-             * still be drawn late. */
+             * still be caught up. */
             skip->fresh = 0;
             skip->catch_up_ok = 1;
+            *out_pick = skip->pick_frames > 0;
         }
         else
         {
@@ -172,6 +184,8 @@ RenderSkip_Frame(
      * uncommitted stretch is still owed when the stretch ends. */
     if( draw && skip->draw_frames > 0 )
         skip->draw_frames--;
+    if( redraw && skip->pick_frames > 0 )
+        skip->pick_frames--;
     return draw;
 }
 

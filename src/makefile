@@ -1168,7 +1168,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	plugin/plugin_screenshots.c \
 	plugin/plugin_boot_config.c \
 	features/feature_facts.c \
-	render/torirs_frame.c render/torirs_pick.c \
+	render/torirs_frame.c render/torirs_pick.c render/torirs_pick_pass.c \
 	render/torirs_damage_region.c \
 	render/torirs_wedge_camera_path.c \
 	render/torirs_viewport_projection.c \
@@ -6735,6 +6735,19 @@ test-frame-tile-mark: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		render/torirs_frame.c render/torirs_arc.c \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	$(FRAME_ENTITY_OVERLAY_TEST_ENV) ./$(OBJ_DIR)/frame_tile_mark_test
+
+# A frame picked without a picture (render/torirs_pick_pass.h) hits what the
+# software renderer hits as it draws it, over a grid of points.
+.PHONY: test-pick-pass
+test-pick-pass: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
+		$(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/pick_pass_test $(TORIMEM_SRCS) \
+		render/test/pick_pass_test.c render/torirs_pick_pass.c \
+		platform/platform_renderer_soft3d.c \
+		render/torirs_frame.c render/torirs_pick.c \
+		render/torirs_polygon.c render/torirs_arc.c \
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
+	$(FRAME_ENTITY_OVERLAY_TEST_ENV) ./$(OBJ_DIR)/pick_pass_test
 
 # Soft3D's Linear/Bicubic interface filter: coverage is what a 2D segment drew
 # (not what differs from the world under it), and its per-segment cache.

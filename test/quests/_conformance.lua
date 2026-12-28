@@ -10621,7 +10621,7 @@ return {
         -- A pick read after skipped frames must answer what it would with
         -- skip off -- the previous frame's stamp -- WITHOUT waiting a frame
         -- (a frame waited for shifts the whole run: five quests went red on
-        -- that).  So the read draws the skipped frame late, then answers.
+        -- that).  So the read picks the skipped frame late, then answers.
         seam("seam.render_skip_pick_read_catches_up", function()
             local skip = verb("render", "skip")
             if not skip then return missing("render", "skip") end
@@ -10640,9 +10640,9 @@ return {
         end)
 
         -- A screenshot under render skip draws its own frame, and the
-        -- skipped frame before it is drawn late first (the overlays and
-        -- mouseover text the capture shows were laid out from that frame).
-        -- Graded on the file and on two frames drawn across the capture.
+        -- skipped frame before it is picked late first (the mouseover text
+        -- the capture shows was laid out from that frame).  Graded on the
+        -- file, on a frame drawn across the capture and on a frame caught up.
         seam("seam.render_skip_shot_draws_its_frame", function()
             local shot = verb("shot")
             local skip = verb("render", "skip")
@@ -10655,10 +10655,12 @@ return {
             local result, detail = shot("render-skip-probe", true)
             local _, after = t.render._state()
             skip(before.skip)
-            local reading = string.format("t.shot after 2 idle ticks -> %s %s; frames drawn across it %d",
-                describe(result), describe(detail), after.rendered - idle.rendered)
+            local reading = string.format(
+                "t.shot after 2 idle ticks -> %s %s; frames drawn across it %d, caught up %d",
+                describe(result), describe(detail), after.rendered - idle.rendered,
+                after.caught_up - idle.caught_up)
             if result ~= "ok" or not string.find(tostring(detail), "render-skip-probe.png", 1, true)
-                or after.rendered - idle.rendered < 2 then
+                or after.rendered - idle.rendered < 1 or after.caught_up - idle.caught_up < 1 then
                 return "refused", reading
             end
             return "ok", reading

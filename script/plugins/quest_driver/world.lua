@@ -2007,14 +2007,15 @@ end
 -- see it.  run.py starts every client with TORIRS_RENDER_SKIP=1
 -- (--render-every-frame turns it off), so a test rarely calls either verb.
 -- The run is the SAME run as with skip off, frame for frame -- render-time
--- state is drawn late, at the moment it is read, never waited for:
---   - a screenshot draws its frame, and a skipped frame before it is drawn
---     late first (the mouseover text and the overlay heights in the picture
---     are laid out from the frame before, as with skip off);
---   - api_drive.mouse_move / mouse_button owe the current frame a draw (the
+-- state is worked out late, at the moment it is read, never waited for:
+--   - a screenshot draws its frame, and a skipped frame before it is picked
+--     late first (the mouseover text in the picture is laid out from the
+--     frame before, as with skip off);
+--   - api_drive.mouse_move / mouse_button owe the current frame a pick (the
 --     pickset the click is resolved against next frame); pick_holds /
---     pick_point and api_drive.camera draw a skipped previous frame late
+--     pick_point and api_drive.camera pick a skipped previous frame late
 --     before they read or move anything -- the pointer verbs need nothing new.
+--     A pick draws no picture (src/render/torirs_pick_pass.h).
 -- What is NOT covered is named in src/app/app_render.c's render-skip banner.
 --
 -- t.render.skip(true|false): switch it; `ok` detail names the old state and
@@ -2100,7 +2101,7 @@ function QD.render._pick_catch_up_probe()
     facts.valid = point.valid == true and point.x == pos.x and point.y == pos.y
     facts.same_tick = api_drive.tick() == tick_before
     return "ok", string.format("player at %d,%d: stamped=%s; idle 3 ticks drew %d, skipped %d; "
-        .. "then the read drew %d frame(s) late and answered valid=%s at the same pixel, same tick=%s",
+        .. "then the read picked %d frame(s) late and answered valid=%s at the same pixel, same tick=%s",
         pos.x, pos.y, tostring(facts.stamped), facts.drawn_idle, facts.skipped_idle,
         facts.caught_up, tostring(facts.valid), tostring(facts.same_tick)), facts
 end

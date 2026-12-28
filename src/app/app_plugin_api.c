@@ -462,7 +462,7 @@ App_SetCameraPose(struct App* app, int yaw, int pitch, int zoom)
     assert(app);
     if( pitch < 128 || pitch > 383 || zoom < -1000 || zoom > 10000 )
         return false;
-    /* Render skip: a skipped frame is drawn late with the camera it had,
+    /* Render skip: a skipped frame is picked late with the camera it had,
      * before this write moves world_camera (App_RenderSkipCatchUp). */
     (void)App_RenderSkipCatchUp(app);
     app->world_views.frame->orbit.yaw = app->world_views.frame->world_camera.yaw = yaw & 2047;

@@ -664,7 +664,7 @@ DrivePointer_PickHolds(struct App* app, int element_id, int* out_held)
     assert(out_held);
     *out_held = 0;
     /* Render skip (app_render.c, item 1): the set must be the previous
-     * frame's, as it always is with skip off -- a skipped frame is drawn now,
+     * frame's, as it always is with skip off -- a skipped frame is picked now,
      * late. One that cannot be (an uncommitted frame came after it) is an
      * older frame's answer and is not given: "not held" sends a level await
      * round once more. */
@@ -1045,8 +1045,8 @@ DrivePointer_MouseMove(struct App* app, int x, int y)
         return DRIVE_REFUSED;
     /* Render skip (app_render.c, item 1): the push drains NEXT frame and is
      * resolved there against the pickset THIS frame stamps (menu build,
-     * default action, hover), so this frame is owed its draw. */
-    App_RenderSkipRequestDraw(app, 1);
+     * default action, hover), so this frame is owed its pick. */
+    App_RenderSkipRequestPick(app);
     return DRIVE_OK;
 }
 
@@ -1063,7 +1063,7 @@ DrivePointer_MouseButton(struct App* app, int button, int down, int x, int y)
     if( !CmdBus_PushMouseButton(bus, type, (uint8_t)button, (int16_t)x, (int16_t)y) )
         return DRIVE_REFUSED;
     /* Render skip: as DrivePointer_MouseMove above. */
-    App_RenderSkipRequestDraw(app, 1);
+    App_RenderSkipRequestPick(app);
     return DRIVE_OK;
 }
 
@@ -1082,7 +1082,7 @@ drive_pointer_mouse_wheel(struct App* app, int notch)
         return DRIVE_UNSUPPORTED;
     if( !CmdBus_PushMouseWheel(bus, (int16_t)notch) )
         return DRIVE_REFUSED;
-    App_RenderSkipRequestDraw(app, 1);
+    App_RenderSkipRequestPick(app);
     return DRIVE_OK;
 }
 
@@ -2368,10 +2368,10 @@ DrivePointer_Camera(struct App* app, int yaw, int pitch, int zoom)
     if( pitch < 128 || pitch > 383 || zoom < -1000 || zoom > 10000 )
         return DRIVE_REFUSED;
     /* Render skip (app_render.c): the write below lands on world_camera at
-     * once, so a skipped frame still waiting to be drawn late must be drawn
-     * now, with the camera it had -- a catch-up after this would picture (and
-     * pick) the previous frame through the NEW camera, which no frame with
-     * skip off ever does. */
+     * once, so a skipped frame that may still be picked late must be picked
+     * now, with the camera it had -- a catch-up after this would pick the
+     * previous frame through the NEW camera, which no frame with skip off ever
+     * does. */
     (void)App_RenderSkipCatchUp(app);
     app->world_views.frame->orbit.yaw = app->world_views.frame->world_camera.yaw = yaw & 2047;
     app->world_views.frame->orbit.pitch = app->world_views.frame->world_camera.pitch = pitch;

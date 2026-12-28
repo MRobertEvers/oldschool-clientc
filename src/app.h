@@ -2479,23 +2479,21 @@ App_ViewSplitDrainRunner(
     struct LibToriRS_Input* game_input);
 
 /** The host, once per loop iteration while attached, before the presented
- *  draw: `committed` is App_RunOnce's answer. Draws the owed offscreen
+ *  draw: `committed` is App_RunOnce's answer. Picks the owed offscreen
  *  runner frame (BEFORE the presented one) and ages the runner's pickset. */
 void
 App_ViewSplitBeforePresent(
     struct App* app,
     int committed);
 
-/** Draw the offscreen runner frame now into the runner's buffer (or
- *  `pixels` when non-NULL), pick armed at the runner's pointer unless
- *  `pick` is 0. The CONTRACT: no frame end, no load-event drain, no
+/** Draw the offscreen runner frame now into `pixels` (layout sized), without
+ *  a pick. The CONTRACT: no frame end, no load-event drain, no
  *  animation accumulation beyond the pose cache, its own painter buffer, no
  *  rand(), not counted as a drawn frame. */
 void
 App_ViewSplitDrawRunner(
     struct App* app,
-    int* pixels,
-    int pick);
+    int* pixels);
 
 /** Tear down in strict reverse of App_Init. */
 void
@@ -4226,11 +4224,10 @@ App_RenderSkipHold(
     int hold);
 
 /**
- * Owe `frames` drawn frames, starting with the current one -- asked by input
- * that the NEXT frame resolves against this frame's pickset (a pushed click or
- * move). Counted in frames DRAWN: a frame the host does not commit
- * (App_RenderSkipFrame) leaves the debt in place. A no-op in effect while
- * skip is off: every committed frame draws then.
+ * Owe `frames` drawn frames, starting with the current one. Counted in frames
+ * DRAWN: a frame the host does not commit (App_RenderSkipFrame) leaves the
+ * debt in place. A no-op in effect while skip is off: every committed frame
+ * draws then.
  */
 void
 App_RenderSkipRequestDraw(
@@ -4238,11 +4235,19 @@ App_RenderSkipRequestDraw(
     int frames);
 
 /**
+ * Owe the current frame a pick -- asked by input that the NEXT frame resolves
+ * against this frame's pickset (a pushed click or move). No picture is drawn
+ * for it. A no-op in effect while skip is off, as above.
+ */
+void
+App_RenderSkipRequestPick(struct App* app);
+
+/**
  * Make the render-time state (app->world_views.frame->world_pickset and the hover tile, the
  * posed model bounds) what it would be with skip off, before something reads
- * it: when the most recent frame was committed but skipped, draw it NOW, late,
- * into a scratch buffer -- same emit list, scene, camera and pointer, so the
- * same pick and the same poses. Call it before a read, from the plugin pump
+ * it: when the most recent frame was committed but skipped, walk its world and
+ * pick NOW, late -- same emit list, scene, camera and pointer, so the same pick
+ * and the same poses, and no picture. Call it before a read, from the plugin pump
  * (the top of App_RunOnce, where the app still holds that frame's state).
  * Returns 1 when the state is fresh (skip off, the frame was drawn, or it was
  * just caught up), 0 when it cannot be: an uncommitted frame came after the

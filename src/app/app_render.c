@@ -11,6 +11,7 @@
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
 #include "app/app_internal.h"
+#include "render/torirs_pick_pass.h"
 #include "perf/frame_stats.h"
 
 /* Private to this unit, declared up front so definition order is free. */
@@ -229,34 +230,36 @@ App_PickFinish(
  *      the rasteriser runs at the pointer as each model projects. Read by the
  *      right-click menu build, the left-click default action, the mouseover
  *      text, and api.drive.pick_holds / pick_point.
+ *      None of these wants a picture, so none is drawn: the pick pass walks
+ *      the frame's world and tests the pointer (app_pick_frame,
+ *      render/torirs_pick_pass.h).
  *      - A driver READ catches up first (App_RenderSkipCatchUp): the skipped
- *        frame is drawn then, from the plugin pump, when the app still holds
+ *        frame is picked then, from the plugin pump, when the app still holds
  *        exactly that frame's emit list, scene, camera and pointer.
- *      - A pushed click or move owes the CURRENT frame a draw
- *        (App_RenderSkipRequestDraw): the push drains next frame and is
+ *      - A pushed click or move owes the CURRENT frame a pick
+ *        (App_RenderSkipRequestPick): the push drains next frame and is
  *        resolved there against the set this frame stamps.
  *      - A camera write that lands at once (DrivePointer_Camera,
- *        App_SetCameraPose) catches up FIRST, so the late draw sees the
+ *        App_SetCameraPose) catches up FIRST, so the late pick sees the
  *        camera that frame had.
  *   2. The mouseover text the next frame builds from (1), and the bounds
  *      cylinder of a model a plugin outlines (app_overlay_outline_element_
- *      model_trans), which is the pose of the last draw. Only a picture shows
+ *      model_trans), which is the pose of the last walk. Only a picture shows
  *      either: a screenshot request catches up (app_plugin_screenshot), so the
- *      captured frame is laid out from a drawn one. The heights the overheads
+ *      captured frame is laid out from the frame before it. The heights the overheads
  *      hang from are not on this list: app_entity_model_height poses the
  *      model for its own frame, drawn or not.
  *   3. The mouseover entries app_hover_text_update publishes every frame are
- *      built from the last DRAWN frame's pickset, and the cache's cursor
- *      tooltip script (~mouseover_tooltip) reads them a frame later. Not
- *      covered (catching up every frame the pointer rests on the world would
- *      be drawing every frame): a picture can carry a tooltip naming what the
- *      pointer hovered at the last drawn frame. Measured over the 87-quest
+ *      built from the last pickset stamped, and the cache's cursor tooltip
+ *      script (~mouseover_tooltip) reads them a frame later. Not covered: a
+ *      picture can carry a tooltip naming what the pointer hovered at the
+ *      last frame that was drawn or picked. Measured over the 87-quest
  *      suite: the ledgers are identical, 63% of shots byte-identical, and
  *      96% of the rest differ only in that tooltip box.
  *   4. A model whose bind pose was never captured accumulates its animation
- *      once per draw (toridraw_scene.c's own comment: "the model does not
- *      animate, it accumulates"), so its picture depends on how many frames
- *      were drawn. Pre-existing; skipping draws only makes it show
+ *      once per frame walked (toridraw_scene.c's own comment: "the model does
+ *      not animate, it accumulates"), so its picture depends on how many
+ *      frames were. Pre-existing; skipping draws only makes it show
  *      (druid's suits of armour).
  *
  * Which sailing hulls are drawn in full is not on this list: the world's own
@@ -313,33 +316,63 @@ App_RenderSkipRequestDraw(
 {
     assert(app);
     assert(frames > 0);
-    /* Split (App_ViewSplit): every caller is a driver push -- the frame it
-     * owes is the RUNNER's, drawn offscreen before the presented one. */
+    /* Split (App_ViewSplit): the caller is the driver, and what it reads is
+     * the RUNNER's frame, which is picked, never presented. */
     if( app->world_views.split.attached )
     {
-        if( app->world_views.split.runner_draw_owed < frames )
-            app->world_views.split.runner_draw_owed = frames;
+        if( app->world_views.split.runner_pick_owed < frames )
+            app->world_views.split.runner_pick_owed = frames;
         return;
     }
     RenderSkip_RequestDraw(&app->render_skip, frames);
 }
 
+void
+App_RenderSkipRequestPick(struct App* app)
+{
+    assert(app);
+    if( app->world_views.split.attached )
+    {
+        if( app->world_views.split.runner_pick_owed < 1 )
+            app->world_views.split.runner_pick_owed = 1;
+        return;
+    }
+    RenderSkip_RequestPick(&app->render_skip);
+}
+
+/* What App_Render leaves behind, without the picture: the frame's view is
+ * picked at its pointer and the world's models stand in the frame's pose. The
+ * frame is the one App_Render would have drawn (App_BuildFrame). */
+static void
+app_pick_frame(struct App* app)
+{
+    struct ToriRS_Frame frame;
+    struct ToriRS_PickHits hits;
+    struct App_WorldView const* const view = app->world_views.frame;
+    int const point[2] = { view->world_mouse_x, view->world_mouse_y };
+    int const picked = app_world_drawable(app) && view->world_mouse_in_viewport;
+
+    if( !App_BuildFrame(app, &frame, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H) )
+        return;
+    ToriRS_PickPass(&frame, picked ? point : NULL, &hits);
+    if( picked )
+        App_PickFinish(app, &hits);
+}
+
 int
 App_RenderSkipCatchUp(struct App* app)
 {
-    int const width = UITREE_LAYOUT_ROOT_W;
-    int const height = UITREE_LAYOUT_ROOT_H;
     enum RenderSkipCatchUp catch_up;
 
     assert(app);
     /* Split: a driver read wants the RUNNER's pickset, which the presented
-     * frame never fills; draw the runner's view late, exactly as a skipped
-     * frame is drawn late below. */
+     * frame never fills; pick the runner's view late, exactly as a skipped
+     * frame is below. */
     if( app->world_views.split.attached )
         return app_view_split_catch_up(app);
     /* The skipped frame's emit list borrows the tree it was built from; one
      * that moved since (a driver verb's settle, a task landing between
-     * frames) is not drawn under it. */
+     * frames) is not walked under it. */
     if( app->tree )
         RenderSkip_NoteTree(&app->render_skip, app->tree->dirty_gen);
     catch_up = RenderSkip_CatchUp(&app->render_skip);
@@ -347,15 +380,10 @@ App_RenderSkipCatchUp(struct App* app)
         return 1;
     if( catch_up == RENDER_SKIP_CATCH_UP_LOST )
         return 0;
-    if( !app->render_skip.scratch )
-    {
-        app->render_skip.scratch = ToriMem_Alloc(ToriMem_Process(), (size_t)width * (size_t)height * sizeof(int));
-        assert(app->render_skip.scratch);
-    }
-    /* The skipped frame, drawn now: the pick arms from the pointer it had
-     * (world_mouse_* are rewritten later in this App_RunOnce, not before the
-     * pump), exactly as the on-time draw would have armed it. */
-    App_Render(app, app->render_skip.scratch, width, height);
+    /* The skipped frame, picked now, at the pointer it had (world_mouse_* are
+     * rewritten later in this App_RunOnce, not before the pump), exactly as
+     * the on-time draw would have picked it. */
+    app_pick_frame(app);
     RenderSkip_NoteCaughtUp(&app->render_skip);
     return 1;
 }
@@ -376,21 +404,19 @@ app_render_skip_init(struct App* app)
 /* What render skip saved, for a run that wants to know: client.log's last
  * word on a quest run, and the speed table's frame count. A REPORT, not
  * narration: it prints only when someone asked -- the knob is set (run.py
- * sets it either way) or skip was switched on. Then the scratch buffer goes. */
+ * sets it either way) or skip was switched on. */
 void
 app_render_skip_shutdown(struct App* app)
 {
     assert(app);
     if( getenv("TORIRS_RENDER_SKIP") || RenderSkip_Enabled(&app->render_skip) )
         TORIRS_REPORT(
-            "render-skip: %llu frame(s) drawn, %llu not drawn, %llu of those drawn late "
+            "render-skip: %llu frame(s) drawn, %llu not drawn, %llu of those picked "
             "for a read (skip %s at exit)\n",
             (unsigned long long)RenderSkip_FramesDrawn(&app->render_skip),
             (unsigned long long)RenderSkip_FramesSkipped(&app->render_skip),
             (unsigned long long)RenderSkip_FramesCaughtUp(&app->render_skip),
             RenderSkip_Enabled(&app->render_skip) ? "on" : "off");
-    ToriMem_Free(ToriMem_Process(), app->render_skip.scratch);
-    app->render_skip.scratch = NULL;
 }
 
 int
@@ -399,9 +425,15 @@ App_RenderSkipFrame(
     int redraw,
     int forced)
 {
+    int pick;
+    int draw;
+
     assert(app);
-    return RenderSkip_Frame(
-        &app->render_skip, redraw, forced, PluginScreenshots_Waiting(&app->plugin_screenshots) != 0);
+    draw = RenderSkip_Frame(
+        &app->render_skip, redraw, forced, PluginScreenshots_Waiting(&app->plugin_screenshots) != 0, &pick);
+    if( pick )
+        (void)App_RenderSkipCatchUp(app);
+    return draw;
 }
 
 /* Damage drawing is off unless asked for, so the A/B is a process restart and
@@ -842,12 +874,12 @@ App_SetPluginChromeExec(
  * While a script runs in a client that presents, views[0] is the
  * AutomationRunner's and views[1] the PlayerClient's. The presented frame is
  * drawn through views[1] on whatever renderer is active and picks at the
- * physical pointer. The runner's pickset and photographs come from an
- * OFFSCREEN frame drawn through views[0] on the software lane into a buffer
- * nobody presents -- the render-skip catch-up below with the view as the
- * parameter -- either before the presented frame (a driver push owed it, the
- * way a skipped frame is owed a draw) or late, from the plugin pump, when a
- * driver read finds the runner's set a frame old.
+ * physical pointer. The runner's pickset comes from an OFFSCREEN frame, walked
+ * through views[0] and not drawn -- the render-skip catch-up below with the
+ * view as the parameter -- either before the presented frame (a driver push
+ * owed it, the way a skipped frame is owed a pick) or late, from the plugin
+ * pump, when a driver read finds the runner's set a frame old. Its photographs
+ * are the same frame drawn on the software lane into the shot's buffer.
  *
  * THE OFFSCREEN FRAME'S CONTRACT, hazard by hazard (what was already safe in
  * App_RenderSkipCatchUp / app_capture_fallback_render, what this adds):
@@ -934,8 +966,6 @@ App_ViewAttachPlayerClient(
     CmdBus_Init(split->runner_bus);
     split->runner_painter_buffer = painter_buffer_new();
     assert(split->runner_painter_buffer);
-    split->runner_pixels = NULL;
-    split->runner_pixels_count = 0;
 
     LibToriRS_Input_Init(&split->physical_input, 0);
     split->physical_x = app->world_views.views[APP_VIEW_RUNNER].world_mouse_x;
@@ -955,7 +985,7 @@ App_ViewAttachPlayerClient(
     split->interact = 0;
     split->runner_fresh = 0;
     split->runner_catch_up_ok = 0;
-    split->runner_draw_owed = 0;
+    split->runner_pick_owed = 0;
     split->offscreen = 0;
     split->attached = 1;
     split->attaches++;
@@ -995,13 +1025,10 @@ App_ViewDetachPlayerClient(struct App* app)
     split->runner_bus = NULL;
     painter_buffer_free(split->runner_painter_buffer);
     split->runner_painter_buffer = NULL;
-    ToriMem_Free(ToriMem_Process(), split->runner_pixels);
-    split->runner_pixels = NULL;
-    split->runner_pixels_count = 0;
     split->held_count = 0;
     split->interact = 0;
     split->physical_frame = 0;
-    split->runner_draw_owed = 0;
+    split->runner_pick_owed = 0;
     split->attached = 0;
     TORIRS_REPORT(
         "view-split: detached after %llu offscreen frame(s) (%llu for reads, %llu for shots), "
@@ -1296,37 +1323,24 @@ app_view_split_drain_end(struct App* app)
     LibToriRS_Input_End(&app->world_views.split.physical_input);
 }
 
-void
-App_ViewSplitDrawRunner(
+/* One offscreen frame through the runner's view: picked at its pointer when
+ * `pixels` is NULL, drawn into them with the pick disarmed otherwise. */
+static void
+app_view_split_offscreen(
     struct App* app,
-    int* pixels,
-    int pick)
+    int* pixels)
 {
     struct App_ViewSplit* split;
     struct App_WorldView* runner;
     struct App_WorldView* saved_view;
     struct PaintersBuffer* saved_buffer;
     int saved_in_viewport;
-    int const width = UITREE_LAYOUT_ROOT_W;
-    int const height = UITREE_LAYOUT_ROOT_H;
-    int* target = pixels;
 
     assert(app);
     split = &app->world_views.split;
     assert(split->attached);
     assert(!split->offscreen);
     assert(app->scene);
-    if( !target )
-    {
-        if( split->runner_pixels_count < width * height )
-        {
-            ToriMem_Free(ToriMem_Process(), split->runner_pixels);
-            split->runner_pixels = ToriMem_Alloc(ToriMem_Process(), (size_t)width * (size_t)height * sizeof(int));
-            assert(split->runner_pixels);
-            split->runner_pixels_count = width * height;
-        }
-        target = split->runner_pixels;
-    }
     runner = App_RunnerView(app);
 
     saved_view = app->world_views.frame;
@@ -1334,17 +1348,30 @@ App_ViewSplitDrawRunner(
     saved_in_viewport = runner->world_mouse_in_viewport;
 
     app->world_views.frame = runner;
-    if( !pick )
-        runner->world_mouse_in_viewport = 0;
     app->painter_buffer = split->runner_painter_buffer;
     split->offscreen = 1;
-    App_Render(app, target, width, height);
+    if( pixels )
+    {
+        runner->world_mouse_in_viewport = 0;
+        App_Render(app, pixels, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+    }
+    else
+        app_pick_frame(app);
     split->offscreen = 0;
 
     app->painter_buffer = saved_buffer;
     runner->world_mouse_in_viewport = saved_in_viewport;
     app->world_views.frame = saved_view;
     split->offscreen_frames++;
+}
+
+void
+App_ViewSplitDrawRunner(
+    struct App* app,
+    int* pixels)
+{
+    assert(pixels);
+    app_view_split_offscreen(app, pixels);
 }
 
 static int
@@ -1356,7 +1383,7 @@ app_view_split_catch_up(struct App* app)
         return 1;
     if( !split->runner_catch_up_ok )
         return 0;
-    App_ViewSplitDrawRunner(app, NULL, 1);
+    app_view_split_offscreen(app, NULL);
     split->runner_fresh = 1;
     split->runner_catch_up_ok = 0;
     split->offscreen_frames_for_reads++;
@@ -1380,12 +1407,12 @@ App_ViewSplitBeforePresent(
         split->runner_catch_up_ok = 0;
         return;
     }
-    if( split->runner_draw_owed > 0 )
+    if( split->runner_pick_owed > 0 )
     {
         /* BEFORE the presented frame, so every piece of shared painter state
          * is left as the presented frame writes it. */
-        App_ViewSplitDrawRunner(app, NULL, 1);
-        split->runner_draw_owed--;
+        app_view_split_offscreen(app, NULL);
+        split->runner_pick_owed--;
         split->runner_fresh = 1;
         split->runner_catch_up_ok = 0;
         return;
