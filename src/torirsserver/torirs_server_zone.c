@@ -806,22 +806,47 @@ ToriRSServer_ZoneLocAnim(
 }
 
 /*
- * A coordinate zone event authored on a vessel DECK cannot be delivered where
- * it was authored. Deck tiles live in the staging reservation, hundreds of
- * squares off every client's scene, and a zone header is a scene-local byte —
- * emitted raw, the event wraps into garbage or lands in a zone no client
- * holds, which is an INVISIBLE projectile or splash with nothing in a log.
+ * WHERE A DECK'S SHOTS, GRAPHICS AND SOUNDS ARE SENT.
  *
- * The deob's contract is that a projectile or graphic lives in exactly ONE
- * world (each World owns its own `projectiles`/`graphicsObjects` deques, and
- * updateGraphicsObjects draws them in that world's scene only). Until deck
- * zones are wire-addressable (zone events inside a SET_ACTIVE_WORLD sandwich,
- * like the deck rebuild), the world every zone event lives in is the ROOT —
- * so a deck point is pushed through the hull transform on the way in, exactly
- * as riders themselves are projected for observers. A shot fired on a moving
- * hull draws at the position the deck tile had when it fired, which is the
- * same approximation the multi-observer rider projection already makes.
+ * A shot or a graphic goes out as it was authored: filed in its own tile's zone,
+ * a deck's in the staging square, which the flush sends inside a SET_ACTIVE_WORLD
+ * naming the deck's view (deck_zone_flush_one); and each end of a shot is its own
+ * absolute tile on its own plane, whichever side of the gunwale it is on. The
+ * recordings have no other form: RSProx index 3443, 3449, 3774, 4128 and 4263,
+ * 38,063 graphics on decks all in a deck's view on its plane 1, a cannonball from
+ * (3858,6452,1) at (2722,3236,0), a crate from the sea at (15300,4933,1). The
+ * client places a deck's tile where the hull has carried it, every cycle.
+ *
+ * A sound still goes through zone_root_point.
  */
+
+/** Is this absolute tile one of a live vessel's deck? */
+static bool
+zone_tile_on_deck(
+    struct ToriRSServer* srv,
+    int x,
+    int z)
+{
+    return ToriRSServer_VesselAtTile(srv, x, z) != NULL;
+}
+
+/* The plane a shot's destination is stated on. With an end on a deck, its own.
+ * Ashore, the source's: `projanim_map` ignores its target's plane, as the
+ * reference does. */
+static int
+zone_shot_dst_level(
+    struct ToriRSServer* srv,
+    int x,
+    int z,
+    int level,
+    int dst_x,
+    int dst_z,
+    int dst_level)
+{
+    return zone_tile_on_deck(srv, x, z) || zone_tile_on_deck(srv, dst_x, dst_z) ? dst_level : level;
+}
+
+/* A sound's tile on a deck, as the root tile the hull has it over. */
 static void
 zone_root_point(
     struct ToriRSServer* srv,
@@ -840,6 +865,7 @@ zone_projanim(
     int level,
     int dst_x,
     int dst_z,
+    int dst_level,
     int target,
     int source,
     int spotanim,
@@ -853,22 +879,9 @@ zone_projanim(
 {
     struct ToriRSServerZone* zone;
     struct ToriRSServerZoneEvent event;
-    int dst_level;
 
     assert(srv);
-    /* Deck endpoints project to the root frame — see zone_root_point. The two
-     * ends project independently: a rider shooting the shore has a deck
-     * source and a root destination. Project the SOURCE first and seed the
-     * destination's level from the result: the caller only ever states the
-     * caster's level, and a rider's is the DECK plane — seeding the shore
-     * destination with plane 1 made the client sample the landing off the
-     * level-1 heightmap, and every arrow fired from a deck climbed to the
-     * wall-tops. After the source projection `level` is a ROOT plane
-     * whichever side of the gunwale the caster stood on, and a deck
-     * destination still overrides it with its own hull's level. */
-    zone_root_point(srv, &x, &z, &level);
-    dst_level = level;
-    zone_root_point(srv, &dst_x, &dst_z, &dst_level);
+    dst_level = zone_shot_dst_level(srv, x, z, level, dst_x, dst_z, dst_level);
     zone = zone_at(srv, x, z, level);
     if( !zone )
         return;
@@ -898,9 +911,10 @@ zone_projanim(
     event.id = spotanim;
     /*
      * The destination travels as an offset from the source because that is what
-     * the wire carries — one signed byte each. A shot from further than 127
-     * tiles away cannot be described, and nothing can produce one: the source is
-     * the caster and the target is something it can see.
+     * the classic wire carries — one signed byte each. A shot from further than
+     * 127 tiles away cannot be described, and nothing can produce one: the source
+     * is the caster and the target is something it can see. Between a deck and
+     * the sea it is far more, on revisions that state the tile instead.
      */
     event.dx_offset = dst_x - x;
     event.dz_offset = dst_z - z;
@@ -930,6 +944,7 @@ ToriRSServer_ZoneProjanim(
     int level,
     int dst_x,
     int dst_z,
+    int dst_level,
     int target,
     int source,
     int spotanim,
@@ -940,7 +955,7 @@ ToriRSServer_ZoneProjanim(
     int peak,
     int arc)
 {
-    zone_projanim(srv, x, z, level, dst_x, dst_z, target, source, spotanim, src_height, dst_height,
+    zone_projanim(srv, x, z, level, dst_x, dst_z, dst_level, target, source, spotanim, src_height, dst_height,
                   start_delay, end_delay, peak, arc, 0);
 }
 
@@ -952,6 +967,7 @@ ToriRSServer_ZoneProjanimRaw(
     int level,
     int dst_x,
     int dst_z,
+    int dst_level,
     int target,
     int source,
     int spotanim,
@@ -962,7 +978,7 @@ ToriRSServer_ZoneProjanimRaw(
     int peak,
     int arc)
 {
-    zone_projanim(srv, x, z, level, dst_x, dst_z, target, source, spotanim, src_height, dst_height,
+    zone_projanim(srv, x, z, level, dst_x, dst_z, dst_level, target, source, spotanim, src_height, dst_height,
                   start_delay, end_delay, peak, arc, 1);
 }
 
@@ -974,6 +990,7 @@ ToriRSServer_ZoneScriptedProj(
     int level,
     int dst_x,
     int dst_z,
+    int dst_level,
     int target,
     int source,
     int spotanim,
@@ -987,13 +1004,9 @@ ToriRSServer_ZoneScriptedProj(
 {
     struct ToriRSServerZone* zone;
     struct ToriRSServerZoneEvent event;
-    int dst_level;
 
     assert(srv);
-    /* The ends project to the root frame as ToriRSServer_ZoneProjanim's do. */
-    zone_root_point(srv, &x, &z, &level);
-    dst_level = level;
-    zone_root_point(srv, &dst_x, &dst_z, &dst_level);
+    dst_level = zone_shot_dst_level(srv, x, z, level, dst_x, dst_z, dst_level);
     zone = zone_at(srv, x, z, level);
     if( !zone )
         return;
@@ -1073,8 +1086,6 @@ zone_mapanim(
     struct ToriRSServerZoneEvent event;
 
     assert(srv);
-    /* Deck points project to the root frame — see zone_root_point. */
-    zone_root_point(srv, &x, &z, &level);
     zone = zone_at(srv, x, z, level);
     if( !zone )
         return;
@@ -2019,6 +2030,51 @@ build_shared(
     }
 }
 
+/* One event of a deck's zone, for this player alone, inside the deck's sandwich. */
+static void
+deck_zone_send_event(
+    struct ToriRSServerPlayer* player,
+    int zone_x,
+    int zone_z,
+    int level,
+    int base_x,
+    int base_z,
+    const struct ToriRSServerZoneEvent* event)
+{
+    struct ToriRSServer* srv = player->world;
+    struct ToriRSServerZoneEvent local;
+    uint8_t one[256];
+    int written;
+
+    if( zone_event_names_npc(event) )
+    {
+        local = *event;
+        local.target = projanim_target_for_client(player, event->target);
+        local.source = projanim_target_for_client(player, event->source);
+        event = &local;
+    }
+    if( ToriRSServer_ZoneSubStandalone(srv->wire, event->kind) )
+    {
+        ToriRSServer_SendZoneHeaderAt(player, zone_x, zone_z, level, 0, base_x, base_z);
+        ToriRSServer_SendZoneSub(player, event);
+        return;
+    }
+    written = ToriRSServer_EncodeZoneSub(srv->wire, one, (int)sizeof(one), event);
+    if( written > 0 )
+        ToriRSServer_SendZoneEnclosedAt(player, zone_x, zone_z, level, one, written, base_x, base_z);
+}
+
+/* What a deck's zone does this tick that its state does not hold: the shots and
+ * graphics, for a client that sees the deck for the first time (the root's
+ * zone_send_transients). */
+static bool
+zone_event_is_transient(const struct ToriRSServerZoneEvent* event)
+{
+    return event->kind == TORIRSSERVER_ZONE_EV_PROJANIM || event->kind == TORIRSSERVER_ZONE_EV_MAPANIM ||
+           event->kind == TORIRSSERVER_ZONE_EV_SOUNDAREA ||
+           event->kind == TORIRSSERVER_ZONE_EV_SCRIPTEDPROJ;
+}
+
 /* Every published vessel view owns a zone subscription, independently of the
  * observer's feet. A shore player must receive its facilities and later loc,
  * loot, animation and projectile changes just as a passenger does. */
@@ -2090,7 +2146,15 @@ deck_zone_flush_one(struct ToriRSServerPlayer* player, struct ToriRSServerVessel
                     ToriRSServer_SendZoneHeaderAt(player, zone_x, zone_z, level, 1, base_x,
                                                 base_z);
                     if( zone )
+                    {
                         write_state(player, zone, base_x, base_z);
+                        for( int e = 0; e < zone->event_count; e++ )
+                            if( zone_event_is_transient(&zone->events[e]) &&
+                                (zone->events[e].receiver_pid < 0 ||
+                                    zone->events[e].receiver_pid == player->pid) )
+                                deck_zone_send_event(
+                                    player, zone_x, zone_z, level, base_x, base_z, &zone->events[e]);
+                    }
                     continue;
                 }
 
@@ -2113,40 +2177,20 @@ deck_zone_flush_one(struct ToriRSServerPlayer* player, struct ToriRSServerVessel
                 for( int e = 0; e < zone->event_count; e++ )
                 {
                     const struct ToriRSServerZoneEvent* event = &zone->events[e];
-                    struct ToriRSServerZoneEvent local;
+
                     if( event->receiver_pid >= 0 )
                     {
-                        if( event->receiver_pid != player->pid ) continue;
+                        if( event->receiver_pid != player->pid )
+                            continue;
                     }
-                    else if( zone_event_names_npc(event) )
-                    {
-                        local = *event;
-                        local.target = projanim_target_for_client(player, event->target);
-                        local.source = projanim_target_for_client(player, event->source);
-                        event = &local;
-                    }
-                    else continue; /* Already in the shared blob. */
+                    else if( !zone_event_names_npc(event) )
+                        continue; /* Already in the shared blob. */
                     if( !sandwich_open )
                     {
                         ToriRSServer_SendSetActiveWorldId(player, deck->view_id, ToriRSServer_VesselDeckPlane(deck));
                         sandwich_open = 1;
                     }
-                    if( ToriRSServer_ZoneSubStandalone(srv->wire, event->kind) )
-                    {
-                        ToriRSServer_SendZoneHeaderAt(player, zone_x, zone_z, level, 0,
-                                                    base_x, base_z);
-                        ToriRSServer_SendZoneSub(player, event);
-                        continue;
-                    }
-                    {
-                        uint8_t one[256];
-                        int written = ToriRSServer_EncodeZoneSub(
-                            srv->wire, one, (int)sizeof(one), event);
-
-                        if( written > 0 )
-                            ToriRSServer_SendZoneEnclosedAt(player, zone_x, zone_z, level,
-                                                          one, written, base_x, base_z);
-                    }
+                    deck_zone_send_event(player, zone_x, zone_z, level, base_x, base_z, event);
                 }
             }
 
@@ -2306,9 +2350,7 @@ zone_send_transients(
         const struct ToriRSServerZoneEvent* event = &zone->events[e];
         struct ToriRSServerZoneEvent local;
 
-        if( event->kind != TORIRSSERVER_ZONE_EV_PROJANIM && event->kind != TORIRSSERVER_ZONE_EV_MAPANIM &&
-            event->kind != TORIRSSERVER_ZONE_EV_SOUNDAREA &&
-            event->kind != TORIRSSERVER_ZONE_EV_SCRIPTEDPROJ )
+        if( !zone_event_is_transient(event) )
             continue;
         if( event->receiver_pid >= 0 && event->receiver_pid != player->pid )
             continue;

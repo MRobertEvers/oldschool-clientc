@@ -14009,6 +14009,7 @@ script_command(
     case SS_OP_PROJANIM_NPC_RAW:
     {
         int32_t values[9];
+        int dst_level;
         int dst_x;
         int dst_z;
         int target;
@@ -14048,9 +14049,11 @@ script_command(
         {
             /* A coordinate target does not home on an entity. As in the
              * reference, the destination level is ignored: the projectile is
-             * filed and rendered on the source coordinate's plane. */
+             * filed and rendered on the source coordinate's plane. (It is used
+             * when an end is on a deck: ToriRSServer_ZoneProjanim.) */
             dst_x = ToriRSServer_CoordX(values[1]);
             dst_z = ToriRSServer_CoordZ(values[1]);
+            dst_level = ToriRSServer_CoordLevel(values[1]);
             target = 0;
         }
         else if( opcode == SS_OP_PROJANIM_NPC )
@@ -14067,6 +14070,7 @@ script_command(
             }
             dst_x = srv->npcs[slot].x;
             dst_z = srv->npcs[slot].z;
+            dst_level = srv->npcs[slot].level;
             target = slot + 1;
             /* For `npc_defend`, later this tick: the defend is delayed to
              * this landing. */
@@ -14085,6 +14089,7 @@ script_command(
             }
             dst_x = target_player->x;
             dst_z = target_player->z;
+            dst_level = target_player->level;
             target = -target_player->pid - 1;
         }
 
@@ -14102,7 +14107,7 @@ script_command(
                     (int)values[3], (int)values[4], (int)values[7], (int)values[8]);
         (heights_raw ? ToriRSServer_ZoneProjanimRaw : ToriRSServer_ZoneProjanim)(
             srv, ToriRSServer_CoordX(values[0]), ToriRSServer_CoordZ(values[0]),
-            ToriRSServer_CoordLevel(values[0]), dst_x, dst_z, target, source, (int)values[2],
+            ToriRSServer_CoordLevel(values[0]), dst_x, dst_z, dst_level, target, source, (int)values[2],
             (int)values[3], (int)values[4], (int)values[5], (int)values[6], (int)values[7],
             (int)values[8]);
         /* For the queue this attack arms next: its splat waits for this shot
@@ -14160,13 +14165,15 @@ script_command(
         if( ToriRSServer_ZoneSubSupported(srv->wire, TORIRSSERVER_ZONE_EV_SCRIPTEDPROJ) )
             ToriRSServer_ZoneScriptedProj(
                 srv, ToriRSServer_CoordX(values[0]), ToriRSServer_CoordZ(values[0]),
-                ToriRSServer_CoordLevel(values[0]), target_player->x, target_player->z, target,
+                ToriRSServer_CoordLevel(values[0]), target_player->x, target_player->z,
+                target_player->level, target,
                 source, (int)values[2], (int)values[3], (int)values[4], (int)values[5],
                 (int)values[6], (int)values[7], (int)values[8], (int)values[9]);
         else
             ToriRSServer_ZoneProjanim(
                 srv, ToriRSServer_CoordX(values[0]), ToriRSServer_CoordZ(values[0]),
-                ToriRSServer_CoordLevel(values[0]), target_player->x, target_player->z, target,
+                ToriRSServer_CoordLevel(values[0]), target_player->x, target_player->z,
+                target_player->level, target,
                 source, (int)values[2], (int)values[3] / 4, (int)values[4] / 4, (int)values[5],
                 (int)values[6], 0, 0);
         srv->projectile_tick = srv->tick;

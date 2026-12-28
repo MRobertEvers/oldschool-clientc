@@ -4785,6 +4785,126 @@ selftest_sailing_deck_drop(struct ToriRSServer* srv, struct ToriRSServerPlayer* 
     selftest_tick(srv);
 }
 
+/* The capture's packets sent inside view `view`'s SET_ACTIVE_WORLD, on their own. */
+static void
+selftest_capture_of_view(
+    const struct ToriRSServerCapture* capture,
+    int pid,
+    int view,
+    struct ToriRSServerCapture* out)
+{
+    int active = 0;
+
+    out->count = 0;
+    out->overflow = capture->overflow;
+    for( int i = 0; i < capture->count; ++i )
+    {
+        const struct ToriRSServerCapturedPacket* packet = &capture->packets[i];
+
+        if( packet->recipient_pid != pid )
+            continue;
+        if( packet->name == PKT_NAME_SET_ACTIVE_WORLD && packet->len == 3 )
+            active = (packet->data[0] << 8) | packet->data[1];
+        else if( active == view )
+            out->packets[out->count++] = *packet;
+    }
+}
+
+/* MAP_ANIMs of `id`: in an enclosed zone packet, or alone behind a zone header (a
+ * zone's first send). */
+static int
+selftest_map_anims(const struct ToriRSServerCapture* capture, int id)
+{
+    int count = selftest_rev239_zone_count(capture, PKT_NAME_MAP_ANIM, id);
+
+    for( int i = 0; i < capture->count; ++i )
+    {
+        const struct ToriRSServerCapturedPacket* packet = &capture->packets[i];
+
+        /* p1 height, p2Alt1 id. */
+        if( packet->name == PKT_NAME_MAP_ANIM && packet->len == 6 &&
+            (packet->data[1] | (packet->data[2] << 8)) == id )
+            count++;
+    }
+    return count;
+}
+
+/* A shot and a map graphic of a deck go out as Jagex sends them (RSProx index
+ * 3443 [6501]: a cannonball from (3858,6452,1) at (2722,3236,0), its blast at
+ * (3859,6452,1)): in the deck's view, each end its own tile and plane. */
+static void
+selftest_sailing_deck_shots(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
+{
+    static struct ToriRSServerCapture capture;
+    static struct ToriRSServerCapture of_view;
+    enum { BALL = 3487, BLAST = 3534, CRATE = 3497 };
+    int saved_x = player->x, saved_z = player->z, saved_level = player->level;
+    struct ToriRSServerZoneEvent event;
+    struct ToriRSServerVessel* boat;
+    int handle;
+    int fresh;
+
+    if( srv->wire->revision < 239 )
+        return;
+    fprintf(stderr, "ToriRSServer selftest: a deck's shots and graphics go to the deck's view\n");
+    ToriRSServer_WorldSetActive(srv, player);
+    ToriRSServer_WorldTeleport(srv, 0, 3080, 3160);
+    handle = ToriRSServer_VesselSpawn(srv, 9, 6, 12, 0, 3072, 3160, 0);
+    boat = ToriRSServer_VesselGet(srv, handle);
+    SELFTEST_CHECK(boat != NULL, "deck shots: an actual ocean hull");
+    if( !boat )
+        return;
+    for( int zz = 0; zz < 2; ++zz )
+        ToriRSServer_MapInstanceSetchunk(boat->instance, 0, 0, zz, 3216, 3216, 0, 0);
+    ToriRSServer_MapInstanceBuild(srv->cache, boat->instance);
+    ToriRSServer_WorldMapInstanceBuilt(srv, boat->instance);
+    SELFTEST_CHECK(ToriRSServer_VesselBoardPlayer(srv, player, boat), "deck shots: the rider boards");
+    /* First with the deck new to the client, then with its zones known. */
+    for( fresh = 1; fresh >= 0; fresh-- )
+    {
+        if( !fresh )
+        {
+            selftest_tick(srv);
+            selftest_tick(srv);
+        }
+        ToriRSServer_ZoneProjanimRaw(srv, player->x, player->z, player->level, 3078, 3162, 0, 0, 0,
+            BALL, 120, 20, 0, 66, 15, 0);
+        SELFTEST_CHECK(ToriRSServer_ZoneEventLast(srv, TORIRSSERVER_ZONE_EV_PROJANIM, BALL, &event) &&
+                           event.dst_x == 3078 && event.dst_z == 3162 && event.dst_level == 0,
+                       "deck shots: a shot at the sea lands on the sea's plane");
+        ToriRSServer_ZoneMapanim(srv, player->x, player->z, player->level, BLAST, 0, 0);
+        ToriRSServer_ZoneProjanimRaw(srv, 3078, 3162, 0, player->x, player->z, player->level,
+            -player->pid - 1, 0, CRATE, 20, 128, 0, 60, 30, 10);
+        SELFTEST_CHECK(ToriRSServer_ZoneEventLast(srv, TORIRSSERVER_ZONE_EV_PROJANIM, CRATE, &event) &&
+                           event.dst_x == player->x && event.dst_z == player->z &&
+                           event.dst_level == player->level,
+                       "deck shots: a shot from the sea is aimed at the rider's own deck tile and plane");
+        ToriRSServer_CaptureBegin(srv, &capture);
+        selftest_tick(srv);
+        ToriRSServer_CaptureEnd(srv);
+        SELFTEST_CHECK(!capture.overflow, "deck shots: the whole tick is recorded");
+        selftest_capture_of_view(&capture, player->pid, boat->view_id, &of_view);
+        SELFTEST_CHECK(selftest_rev239_zone_count(&of_view, PKT_NAME_MAP_PROJANIM, BALL) == 1,
+                       "deck shots: one MAP_PROJANIM from the deck in its view (deck %s)",
+                       fresh ? "just seen" : "known");
+        SELFTEST_CHECK(selftest_map_anims(&of_view, BLAST) == 1,
+                       "deck shots: one MAP_ANIM of the deck in its view (deck %s)",
+                       fresh ? "just seen" : "known");
+        SELFTEST_CHECK(selftest_rev239_zone_count(&of_view, PKT_NAME_MAP_PROJANIM, CRATE) == 0,
+                       "deck shots: the shot from the sea is not the deck's");
+        selftest_capture_of_view(&capture, player->pid, 0, &of_view);
+        SELFTEST_CHECK(selftest_rev239_zone_count(&of_view, PKT_NAME_MAP_PROJANIM, CRATE) == 1,
+                       "deck shots: it is the root's");
+        SELFTEST_CHECK(selftest_rev239_zone_count(&of_view, PKT_NAME_MAP_PROJANIM, BALL) == 0 &&
+                           selftest_map_anims(&of_view, BLAST) == 0,
+                       "deck shots: and the root hears of neither of the deck's");
+    }
+    ToriRSServer_WorldSetActive(srv, player);
+    ToriRSServer_VesselFree(srv, handle);
+    ToriRSServer_WorldTeleport(srv, saved_level, saved_x, saved_z);
+    selftest_tick(srv);
+}
+
 #include "test/sailing_lifecycle_selftest.u.h"
 #include "test/tutorial_island_selftest.u.h"
 /*
@@ -7076,6 +7196,7 @@ ToriRSServer_WorldSelftest(void)
         selftest_sailing_capacity(srv, player);
         selftest_sailing_lifecycle(srv, player);
         selftest_sailing_deck_drop(srv, player);
+        selftest_sailing_deck_shots(srv, player);
         fprintf(stderr, "ToriRSServer sailing selftest: %lu checks, %d failures\n",
                 g_selftest_checks, g_selftest_failures);
         selftest_evidence_end("sailing");
@@ -17759,7 +17880,7 @@ ToriRSServer_WorldSelftest(void)
                      */
                     ToriRSServer_ZoneProjanim(srv, player->x, player->z, player->level,
                                           srv->npcs[target_slot].x, srv->npcs[target_slot].z,
-                                          target_slot + 1, 0, spotanim, 40, 0, 1, 5, 16, 64);
+                                          player->level, target_slot + 1, 0, spotanim, 40, 0, 1, 5, 16, 64);
                     selftest_tick(srv);
                     ToriRSServer_CaptureEnd(srv);
                     srv->wire = saved_wire;
@@ -17795,7 +17916,8 @@ ToriRSServer_WorldSelftest(void)
                         ToriRSServer_CaptureBegin(srv, &npc_proj_capture);
                         ToriRSServer_ZoneProjanim(srv, srv->npcs[target_slot].x,
                                                   srv->npcs[target_slot].z, player->level,
-                                                  player->x, player->z, -player->pid - 1,
+                                                  player->x, player->z, player->level,
+                                                  -player->pid - 1,
                                                   target_slot + 1, spotanim, 40, 0, 1, 5, 16, 64);
                         selftest_tick(srv);
                         ToriRSServer_CaptureEnd(srv);
@@ -47048,6 +47170,7 @@ ToriRSServer_WorldSelftest(void)
     selftest_sailing_capacity(srv, player);
     selftest_sailing_lifecycle(srv, player);
     selftest_sailing_deck_drop(srv, player);
+    selftest_sailing_deck_shots(srv, player);
 
     fprintf(stderr, "ToriRSServer selftest: NPC_INFO measures view range to the footprint\n");
     {

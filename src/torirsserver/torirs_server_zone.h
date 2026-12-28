@@ -507,6 +507,10 @@ ToriRSServer_ZoneLocMerge(
  * `target` is the wire encoding — `slot + 1` for an npc, `-slot - 1` for a
  * player, 0 for a shot at nothing — and it is what the client re-aims the arc at
  * every cycle, so a moving target is followed rather than led.
+ *
+ * Either end may be a vessel's deck tile, and stays one. `dst_level` is the
+ * destination's own plane, stated when an end is on a deck; ashore the shot
+ * lands on the source's.
  */
 void
 ToriRSServer_ZoneProjanim(
@@ -516,6 +520,7 @@ ToriRSServer_ZoneProjanim(
     int level,
     int dst_x,
     int dst_z,
+    int dst_level,
     int target,
     int source,
     int spotanim,
@@ -535,6 +540,7 @@ ToriRSServer_ZoneProjanimRaw(
     int level,
     int dst_x,
     int dst_z,
+    int dst_level,
     int target,
     int source,
     int spotanim,
@@ -558,6 +564,7 @@ ToriRSServer_ZoneScriptedProj(
     int level,
     int dst_x,
     int dst_z,
+    int dst_level,
     int target,
     int source,
     int spotanim,
