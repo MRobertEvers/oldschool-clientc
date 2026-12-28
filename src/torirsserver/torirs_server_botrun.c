@@ -206,6 +206,8 @@ botrun_spawn(
         dup2(up[1], 1);
         close(down[1]);
         close(up[0]);
+        /* The client ignores it (main.c), and exec keeps an ignored signal. */
+        signal(SIGPIPE, SIG_DFL);
         execl("/bin/sh", "sh", "-c", command, (char*)NULL);
         _exit(127);
     }

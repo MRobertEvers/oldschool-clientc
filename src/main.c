@@ -144,6 +144,14 @@ main_run(
     UITree_LayoutSetSafeBottomInset(0);
     UITree_LayoutSetPanY(0);
 
+#ifdef SIGPIPE
+    /* A peer that is gone fails the write (EPIPE), which every writer reads:
+     * the game socket (sockstream.c), an agent's pipe (torirs_server_botrun.c).
+     * By default the signal ends the client instead. Children start with the
+     * default again (launch_sessions.c, botrun_spawn). */
+    signal(SIGPIPE, SIG_IGN);
+#endif
+
     /*
      * Buffer the diagnostic stream, and flush it once per frame (see
      * MainFrame_Step).
