@@ -111,7 +111,7 @@ enum ToriRS_ParkOn
  *   TRIGGER  any other trigger (TASK_AWAIT_TRIGGER): the trigger's name
  *            says which.
  *   WORKER   a part of a sealed task (CreateTask_Sealed,
- *            coop/bridge/coop_bridge.h). The trigger's owner is the outside
+ *            task/workers/task_workers.h). The trigger's owner is the outside
  *            party ("sealed task").
  *   FRAME    a frame it asked for (TASK_AWAIT_FRAME): the main queue's alone.
  *   READ     the answer to an ask at the door (TASK_AWAIT_READ, io/io_door.h).

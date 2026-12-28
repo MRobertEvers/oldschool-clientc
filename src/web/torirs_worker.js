@@ -5,7 +5,7 @@
  * its own, running the platform's worker loop (platform/platform_worker_host.h).
  * The page starts it from platform/platform_worker_web.js.
  *
- * It speaks only when spoken to: a 'wire' block (coop/coop_wire.h) from the page
+ * It speaks only when spoken to: a 'wire' block (task/task_wire.h) from the page
  * is a message for the loop; a 'wire' block back is a reply.
  * Blocks arrive as transferred ArrayBuffers and are copied into this
  * module's heap; replies are copied out and transferred back.

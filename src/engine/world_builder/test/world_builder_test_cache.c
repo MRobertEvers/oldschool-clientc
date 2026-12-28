@@ -1,4 +1,4 @@
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "test_harness.h"
 #include <assert.h>
 

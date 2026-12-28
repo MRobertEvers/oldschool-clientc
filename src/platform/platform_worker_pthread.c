@@ -11,7 +11,7 @@
  */
 #include "platform/platform_worker.h"
 
-#include "coop/coop_wire.h"
+#include "task/task_wire.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_worker_host.h"
 #include "platform/platform_worker_share.h"

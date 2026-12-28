@@ -2,13 +2,13 @@
  * The matrices of a skeletal sequence, for the scene that has the sequence. Hundreds
  * of kilobytes made from hundreds more, so nobody waits for it: the task lives on
  * the load queue, and its work is done in steps when a frame has time, or by the
- * worker (coop/kinds/coop_skeletal_decode.h).
+ * worker (task/kinds/task_skeletal_decode.h).
  */
 #include "engine/dat2/dat2_tasks.h"
 
 #include "asyncio.h"
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_skeletal_decode.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_skeletal_decode.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"

@@ -23,7 +23,7 @@
 
 #include "asyncio.h"
 #include "cfgstore/cfgstore_disk.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"

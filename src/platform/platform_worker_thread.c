@@ -13,8 +13,8 @@
 #include "platform/platform_features.h"
 #include "platform/platform_worker_share.h"
 
-#include "coop/coop_wire.h"
-#include "coop/kinds/coop_kinds.h"
+#include "task/task_wire.h"
+#include "task/kinds/task_kinds.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>

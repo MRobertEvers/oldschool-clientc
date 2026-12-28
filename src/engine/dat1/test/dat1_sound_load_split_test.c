@@ -30,8 +30,8 @@
 #include "engine/torirs_sound_from_rscache.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_sound_render.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_sound_render.h"
 #include "platform/platform_worker_thread.h"
 
 #include <assert.h>
@@ -390,7 +390,7 @@ render_units(
 }
 
 /* The units of work a render may do in one step of a spent slice: the one it is
- * owed, so that a step is never empty (coop_bridge.c, step_what_fits). */
+ * owed, so that a step is never empty (task_workers.c, step_what_fits). */
 #define RENDER_UNITS_PER_STEP 1
 
 /* MODE B: every background slice already over when it is given, so the

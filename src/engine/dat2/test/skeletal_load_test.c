@@ -15,7 +15,7 @@
  *   make -C src test-skeletal-load [SKELETAL_NTH=1]
  */
 #include "asyncio.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "datatypes/dat2_animaya.h"
 #include "datatypes/dat2_config_sequence.h"
 #include "datatypes/dat2_framemap.h"

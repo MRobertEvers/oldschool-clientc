@@ -6,8 +6,8 @@
 #include "engine/torirs_sound_from_rscache.h"
 
 #include "asyncio.h"
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_sound_render.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_sound_render.h"
 
 #include <assert.h>
 #include <stdio.h>

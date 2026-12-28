@@ -1868,7 +1868,7 @@ app_wev_advance_bobs(struct App* app)
          * span (the deob's playable window), which the loader clamps to the
          * bake. The curves can run longer (authoring range the game never
          * shows: the 2x5 idle's run 661 ticks, it plays 240), and a seq with
-         * a mayarange is baked only that far (coop_skeletal_decode.h). */
+         * a mayarange is baked only that far (task_skeletal_decode.h). */
         sk = anim->skeletal;
         if( anim->frame_count <= 0 || sk->frame_count <= 0 || sk->bone_count <= 0 )
             continue;

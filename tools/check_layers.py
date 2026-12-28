@@ -33,7 +33,7 @@ LAYERS = [
                                 "boot_telemetry.c boot_telemetry.h executor_config.c executor_config.h"),
     ("the game", "game"),
     ("pictures", "render"),
-    ("cache files to usable things", "engine coop library"),
+    ("cache files to usable things", "engine library task/kinds task/workers"),
     ("the operating system", "platform"),
     ("the interface tree", "ui"),
     ("parts that know none of the others", "world worldstream painters zonelight cs2vm2 cs1vm input audio net js5 cfgstore "
@@ -45,12 +45,19 @@ LAYERS = [
 ]
 NOT_THE_CLIENT = set("torirsserver torirsmaped torirspack ioserver websiteserver accountserver hiscoresserver daemon devstore "
                      "scriptrun serverscript content web test".split())
+# (A folder in a folder may have a layer of its own: task/kinds.)
 # The renderer is told which zone to bake, send or free by one file, so that the world stream's order is the only one.
 ZONE_WORK = (re.compile(r"\btrspk_host_\w+\s*\("), "src/app/app_world_stream.c")
 LIST = "tools/layers_today.txt"
 
 LEVEL = {name: len(LAYERS) - i for i, (_, names) in enumerate(LAYERS) for name in names.split()}
 SOURCE = (".c", ".h", ".m", ".mm", ".cpp", ".inc")
+
+
+def layer_name(path):
+    """What LAYERS calls the place `path` is in."""
+    parts = path.split("/")
+    return "/".join(parts[1:3]) if "/".join(parts[1:3]) in LEVEL else parts[1]
 
 
 def judged(path):
@@ -66,6 +73,8 @@ def self_test():
         "an include that goes up": ({"src/ui/a.c": '#include "game/g.h"\n'}, "src/ui/a.c: includes src/game/g.h"),
         "the same from beside it": ({"src/ui/a.c": '#include "../game/g.h"\n'}, "src/ui/a.c: includes src/game/g.h"),
         "a listed include that has gone": ({"src/world/w.c": ""}, "take the line out"),
+        "up into a folder with a layer of its own": ({"src/task/t.c": '#include "task/kinds/k.h"\n', "src/task/kinds/k.h": ""},
+                                                     "src/task/t.c: includes src/task/kinds/k.h"),
         "a folder no layer names": ({"src/new/n.c": ""}, "no layer names new"),
         "zone work from elsewhere": ({"src/app/x.c": "trspk_host_bake();\n"}, "src/app/x.c: gives the renderer zone work"),
         "zone work in a comment": ({"src/app/x.c": "/* trspk_host_bake() */\n"}, None),
@@ -110,17 +119,17 @@ def main():
     for f in files:
         if not judged(f):
             continue
-        name = f.split("/")[1]
+        name = layer_name(f)
         if name not in LEVEL:
             bad.append("%s: no layer names %s (LAYERS in tools/check_layers.py)" % (f, name))
             continue
         text = open(os.path.join(root, f), encoding="utf-8", errors="replace").read()
         for inc in re.findall(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', text, re.M):
             to = resolve(f, inc)
-            if not to or not judged(to) or to.split("/")[1] not in LEVEL:
+            if not to or not judged(to) or layer_name(to) not in LEVEL:
                 continue
             seen += 1
-            if LEVEL[to.split("/")[1]] > LEVEL[name]:
+            if LEVEL[layer_name(to)] > LEVEL[name]:
                 up.add((f, to))
         if f != ZONE_WORK[1] and "trspk_host_" in text:
             code = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
@@ -128,7 +137,7 @@ def main():
                 bad.append("%s: gives the renderer zone work; only %s does" % (f, ZONE_WORK[1]))
 
     if "--count" in sys.argv:
-        of = lambda p: p.split("/")[1]
+        of = layer_name
         for (a, b), n in collections.Counter((of(a), of(b)) for a, b in up).most_common():
             print("%4d  %s -> %s" % (n, a, b))
         print("%4d  of %d includes, from %d files" % (len(up), seen, len({a for a, _ in up})))
@@ -139,7 +148,7 @@ def main():
         line = line.split("#")[0].strip()
         if line:
             today.add(tuple(p.strip() for p in line.split(">")))
-    bad += ["%s: includes %s, which is higher up (%s)" % (a, b, LAYERS[len(LAYERS) - LEVEL[b.split("/")[1]]][0])
+    bad += ["%s: includes %s, which is higher up (%s)" % (a, b, LAYERS[len(LAYERS) - LEVEL[layer_name(b)]][0])
             for a, b in sorted(up - today)]
     bad += ["%s: no include of %s goes up any more; take the line out of %s" % (a, b, LIST) for a, b in sorted(today - up)]
     for b in bad:

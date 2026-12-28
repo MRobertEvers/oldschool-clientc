@@ -5,7 +5,7 @@
  */
 
 #include "app/app_internal.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "platform/platform_worker_thread.h"
 
 #include <assert.h>

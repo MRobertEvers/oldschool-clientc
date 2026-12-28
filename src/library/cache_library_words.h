@@ -3,13 +3,13 @@
 
 /*
  * What a sealed task says to its loop's library, and what it is answered
- * (coop/coop_sealed.h, RECORDS): plain parcels, no address in them.
+ * (task/task_sealed.h, RECORDS): plain parcels, no address in them.
  *
  * Includes: the parcel, the wire profile, libc.
  */
 
-#include "coop/coop_parcel.h"
-#include "coop/kinds/coop_profile.h"
+#include "task/task_parcel.h"
+#include "task/kinds/task_cache_profile.h"
 
 #include <stdint.h>
 

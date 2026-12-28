@@ -13,7 +13,7 @@
  * ends; routes each block by its wire header's `channel` to its subsystem;
  * gives every subsystem a turn of one slice, in turn; and sends back their
  * replies with their channel. Registered now: the coop runtime's sealed tasks
- * (coop/coop_carrier_platform.c). What they hold is counted against the
+ * (task/workers/task_carrier_platform.c). What they hold is counted against the
  * thread's cap (ToriMem_WorkerCap, 128 MB).
  */
 

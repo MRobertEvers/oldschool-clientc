@@ -13,7 +13,7 @@
 #include "platform/platform_worker_share.h"
 #include "platform/platform_worker_thread.h"
 
-#include "coop/coop_wire.h"
+#include "task/task_wire.h"
 
 #include <assert.h>
 #include <stdio.h>

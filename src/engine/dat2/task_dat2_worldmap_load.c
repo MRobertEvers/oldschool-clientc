@@ -5,8 +5,8 @@
 #include "engine/store_read.h"
 #include "engine/torirs_types.h"
 #include "engine/torirs_worldmap_from_rscache.h"
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_worldmap_decode.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_worldmap_decode.h"
 
 #include "asyncio.h"
 
@@ -33,7 +33,7 @@
  *
  *   THE COMPOSITE, Task_Dat2WorldMapLoad (the assets table's
  *   ASSET_CONFIG_WORLDMAP): "compositemap" and "compositetexture", decoded
- *   by a sealed task (coop/kinds/coop_worldmap_decode.h) a file a part, because
+ *   by a sealed task (task/kinds/task_worldmap_decode.h) a file a part, because
  *   reading and decoding them is 10-13 ms on osrs243. The load fills the
  *   areas already on the provider IN PLACE in its last step (an area record
  *   never moves: struct ToriRS_WorldMapAreas). A provider with no areas yet (a

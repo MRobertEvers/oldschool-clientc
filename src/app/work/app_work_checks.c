@@ -6,7 +6,7 @@
  */
 
 #include "app/app_internal.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "task_order.h"
 #include "telemetry/telemetry.h"
 

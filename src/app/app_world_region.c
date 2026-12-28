@@ -1,6 +1,6 @@
 /*
  * THE REGIONS: everything the game reads of a window -- heights, collision, what
- * stands where -- made by a sealed task (coop/kinds/coop_world.h), read into a
+ * stands where -- made by a sealed task (task/kinds/task_world.h), read into a
  * World beside the one in use, and made the world. A region is there for as long
  * as a zone is made of it or its World is the one in use, so there may be a few;
  * what is done of which, and when, is the world stream's to say
@@ -21,7 +21,7 @@
 #include "app/app_internal.h"
 #include "app/app_world_region.h"
 #include "app/app_world_stream.h"
-#include "coop/kinds/coop_world.h"
+#include "task/kinds/task_world.h"
 #include "engine/world_builder/world_builder.h"
 #include "engine/world_builder/world_wire_parts.h"
 #include "mem/torirs_mem.h"

@@ -8,8 +8,8 @@
 
 #if TORIRS_CLIENT_MONITOR
 
-#include "coop/bridge/coop_bridge.h"
-#include "coop/coop_wire.h"
+#include "task/workers/task_workers.h"
+#include "task/task_wire.h"
 #include "perf/client_monitor.h"
 #include "platform/platform_io.h"
 #include "platform/platform_worker_host.h"

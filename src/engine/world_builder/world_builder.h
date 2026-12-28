@@ -733,7 +733,7 @@ WorldBuilder_TimingNowMs(void);
  *       bring what WorldBuilder_ZoneLocs and _ZoneModels answer; WorldBuilder_ZoneMake;
  *   WorldBuilder_BuildEnd(builder);
  *
- * as the rebuild's sealed tasks do it (coop/kinds/coop_world.h). The region is cut into
+ * as the rebuild's sealed tasks do it (task/kinds/task_world.h). The region is cut into
  * units a caller can spread: the reset, each map square's (instance: zone's) terrain,
  * each one's scenery, then collision, the bridge/flag passes, the terrain mesh a level
  * at a time and what is left. No loc change may land in the World of a build under way

@@ -21,7 +21,7 @@
  *   Task_Spawn              a task starts another, goes on, and waits for it later;
  *                           TASK_AWAIT_TASK starts one and waits at once. Work that
  *                           may go to the worker thread is a task too
- *                           (CreateTask_Sealed, coop/bridge/coop_bridge.h)
+ *                           (CreateTask_Sealed, task/workers/task_workers.h)
  *   Assets_Want             a file is to be loaded; nobody waits for it
  *   TaskRunner_RunAlone     a task run here, to its end: a save as the client quits
  *

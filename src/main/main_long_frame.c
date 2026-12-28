@@ -41,7 +41,7 @@
 #include "main/main_internal.h"
 
 #include "core/trspk_bake.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "engine/asset_requests.h"
 #include "mem/torirs_mem.h"
 #include "perf/long_frame.h"

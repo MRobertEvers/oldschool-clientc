@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Sealed tasks in a browser</title>
+<!--
+  task/test/task_web_test.c is this page's module; web/torirs_worker.js and
+  torirs_worker_module.wasm are the worker. Run by tools/web/coop_browser_test.mjs,
+  which serves this directory. Four runs of one set: on the page's thread, on the
+  worker, on a worker killed half way, and on one of another build, which the page
+  refuses. Ends with window.__done and window.__result. ?noworker=1 takes Worker
+  away.
+-->
+</head>
+<body>
+<pre id="log"></pre>
+<script>
+'use strict';
+const NO_WORKER = new URLSearchParams(location.search).get('noworker') === '1';
+if (NO_WORKER) { window.TORIRS_NO_WORKERS = true; }
+
+const cwtTick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+async function cwtRun(name, tasks, onWorker, killAt) {
+  const started = performance.now();
+  let longest = 0;
+  Module._cwt_begin(onWorker ? 1 : 0);
+  for (;;) {
+    const t0 = performance.now();
+    const ended = Module._cwt_step();
+    longest = Math.max(longest, performance.now() - t0);
+    if (killAt >= 0 && ended >= killAt) { Module._cwt_kill(); killAt = -1; }
+    if (ended === tasks) { break; }
+    if (performance.now() - started > 60000) { throw new Error(`${name}: ${ended} of ${tasks} after a minute`); }
+    await cwtTick();
+  }
+  const result = JSON.parse(Module.UTF8ToString(Module._cwt_end(name === 'page' ? 1 : 0)));
+  result.name = name;
+  result.ms = performance.now() - started;
+  result.longestMs = longest;
+  document.getElementById('log').textContent += JSON.stringify(result) + '\n';
+  return result;
+}
+
+var Module = {
+  torirsWorkerStore: { idb: '', cacheKey: '' },
+  torirsWorkerUrl: 'torirs_worker.js',
+  onRuntimeInitialized: async () => {
+    try {
+      const set = new Uint8Array(await (await fetch('coop_kinds_set.bin')).arrayBuffer());
+      const at = Module._malloc(set.length);
+      Module.HEAPU8.set(set, at);
+      const tasks = Module._cwt_load(at, set.length);
+      Module._free(at);
+      const runs = [await cwtRun('page', tasks, false, -1)];
+      if (!NO_WORKER) {
+        runs.push(await cwtRun('worker', tasks, true, -1));
+        runs.push(await cwtRun('killed', tasks, true, tasks >> 1));
+        Module.torirsWorkerStamp = 'not-this-build';
+        runs.push(await cwtRun('stale', tasks, true, -1));
+      }
+      window.__result = { runs: runs };
+    } catch (err) {
+      window.__result = { error: String(err && err.stack || err) };
+    }
+    window.__done = true;
+  },
+};
+</script>
+<script src="coop_web_test.js"></script>
+</body>
+</html>

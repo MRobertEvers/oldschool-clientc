@@ -110,8 +110,7 @@ src/platform/platform_web_renderer_webgl2_painter.c > src/engine/boot_bar.h
 src/platform/platform_web_renderer_webgl2_ui.c > src/render/trspk_sprite.h
 src/platform/platform_web_renderer_webgl2_zbuffer.c > src/engine/boot_bar.h
 src/platform/platform_web_renderer_webgl2_zbuffer.c > src/render/trspk_pose_pool.h
-src/platform/platform_web_worker_main.c > src/coop/coop_wire.h
-src/platform/platform_web_worker_main.c > src/coop/kinds/coop_kinds.h
+src/platform/platform_web_worker_main.c > src/task/kinds/task_kinds.h
 src/platform/platform_win32_renderer_d3d9.h > src/render/torirs_pick.h
 src/platform/platform_win32_renderer_d3d9.h > src/render/torirs_render.h
 src/platform/platform_win32_renderer_d3d9_core.c > src/engine/boot_bar.h
@@ -121,13 +120,8 @@ src/platform/platform_win32_renderer_d3d9_core.h > src/render/torirs_frame.h
 src/platform/platform_win32_renderer_d3d9_core.h > src/render/torirs_polygon.h
 src/platform/platform_win32_renderer_d3d9_core.h > src/render/trspk_pose_pool.h
 src/platform/platform_win32_renderer_d3d9_core.h > src/render/trspk_toridraw.h
-src/platform/platform_worker_host.c > src/coop/coop_carrier_platform.h
-src/platform/platform_worker_host.c > src/coop/coop_clock.h
-src/platform/platform_worker_host.c > src/coop/coop_wire.h
-src/platform/platform_worker_pthread.c > src/coop/coop_wire.h
-src/platform/platform_worker_thread.c > src/coop/coop_wire.h
-src/platform/platform_worker_thread.c > src/coop/kinds/coop_kinds.h
-src/platform/platform_worker_win32.c > src/coop/coop_wire.h
+src/platform/platform_worker_host.c > src/task/workers/task_carrier_platform.h
+src/platform/platform_worker_thread.c > src/task/kinds/task_kinds.h
 src/revconfig/revconfig.c > src/ui/torirs_chrome_inkwell.h
 src/revconfig/revconfig_load.c > src/platform/platform_window.h
 src/task_runner.h > src/platform/platform_io.h

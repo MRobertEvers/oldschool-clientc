@@ -67,7 +67,7 @@
  *   TORIRS_SEGMENT_SCAN=N       how many model ids to sweep (default 4000).
  */
 
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"

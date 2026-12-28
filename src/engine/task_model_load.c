@@ -1,12 +1,12 @@
 /*
  * A model, of either cache container: decoded by a sealed task
- * (coop/kinds/coop_model_decode.h) and added to the provider. Whoever loads one
+ * (task/kinds/task_model_decode.h) and added to the provider. Whoever loads one
  * waits for it, and a decode is microseconds, so it is never sliced.
  */
 #include "engine/task_model_load.h"
 
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_model_decode.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_model_decode.h"
 #include "engine/cache_provider.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"

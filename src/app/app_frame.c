@@ -14,7 +14,7 @@
 #include "app/app_internal.h"
 #include "platform/platform_window.h"
 #include "platform/platform_worker_thread.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "app/app_frame_phases.h"
 #include "platform/platform_web_telemetry.h"
 #include "perf/frame_stats.h"

@@ -1,8 +1,8 @@
 #include "mem/torimem_rscache.h"
 #include "mem/torirs_mem.h"
 #include "engine/torirs_sound_from_rscache.h"
-#include "coop/kinds/coop_sample_decode.h"
-#include "coop/kinds/coop_sound_render.h"
+#include "task/kinds/task_sample_decode.h"
+#include "task/kinds/task_sound_render.h"
 #include <assert.h>
 
 #include <stdlib.h>

@@ -1,8 +1,8 @@
 #include "engine/dat2/task_dat2_sequence_load.h"
 
 #include "asyncio.h"
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_sequence_decode.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_sequence_decode.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_group_await.h"

@@ -20,7 +20,7 @@
 #include "plugin/porcelain/torirs_porcelain.h"
 #include "platform/platform_window.h"
 #include "platform/platform_worker_thread.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "library/cache_library.h"
 
 #if defined(TORIRS_PLATFORM_WEB)

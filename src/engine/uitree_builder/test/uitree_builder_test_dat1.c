@@ -5,7 +5,7 @@
  *
  * Run from src/: make test-uitree-builder-dat1 [DAT1_CACHE=../cache254]
  */
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
 #include "engine/dat1/dat1_tasks.h"

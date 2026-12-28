@@ -6,7 +6,7 @@
  * (platform/platform_features.h), whether this machine can spare it, and whether this
  * run wants it; starts it or does not; and tells those it concerns. All of them share
  * it: the coop runtime was given the thread's holder when the App was made and finds it
- * running or not (coop/bridge/coop_bridge.c), and the software renderer is told here
+ * running or not (task/workers/task_workers.c), and the software renderer is told here
  * whether it takes a renderer's work.
  */
 #include "main/main_internal.h"

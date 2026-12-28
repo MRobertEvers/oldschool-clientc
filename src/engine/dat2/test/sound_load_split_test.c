@@ -1,6 +1,6 @@
 /*
  * A sound effect's load is a table load on the asset (parallel) queue; the
- * render of its record is a sealed task (coop/kinds/coop_sound_render.h) that
+ * render of its record is a sealed task (task/kinds/task_sound_render.h) that
  * the load awaits, done in slices of the later queue's time or on the
  * worker thread.
  *
@@ -40,7 +40,7 @@
 #include "toridraw_scene.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "platform/platform_worker_thread.h"
 
 #include <assert.h>

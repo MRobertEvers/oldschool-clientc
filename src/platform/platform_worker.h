@@ -9,7 +9,7 @@
  * worker loop (platform_worker_host.c) is what dispatches to them:
  *
  *   the coop subsystem   the coop runtime's sealed tasks: one CoopLoop over
- *                        the client's kinds (coop/coop_carrier_platform.c,
+ *                        the client's kinds (task/workers/task_carrier_platform.c,
  *                        CoopWorker_Subsystem).
  *
  * The game thread's hold on the thread is platform/platform_worker_thread.h

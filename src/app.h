@@ -125,7 +125,7 @@
 #include "revconfig/revconfig_refs.h"
 #include "task_runner.h"
 #include "engine/world_builder/rebuild_frame_stats.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "engine/world_builder/world_ask.h"
 #include "worldstream/worldstream.h"
 #include "engine/world_builder/world_load_state.h"
@@ -827,7 +827,7 @@ struct App
     /* The platform's worker thread (platform/platform_worker_thread.h): the sealed
      * tasks'. */
     struct ToriPlatform_WorkerThread* worker_thread;
-    /** Where the loaders start sealed tasks (coop/bridge/coop_bridge.h),
+    /** Where the loaders start sealed tasks (task/workers/task_workers.h),
      *  pumped every App_PumpAsync: the COOP channel of that thread, or time on
      *  the later queue. */
     struct CoopBridge* coop;

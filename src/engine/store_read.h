@@ -16,7 +16,7 @@
  */
 
 #include "asyncio.h"
-#include "coop/kinds/coop_archive_bytes.h"
+#include "task/kinds/task_archive_bytes.h"
 
 struct CacheProvider;
 

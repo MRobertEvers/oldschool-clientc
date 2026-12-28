@@ -6,7 +6,7 @@
  *
  *   a region     app_world_region.c, and the game's half of the commit
  *                app_world_job.c;
- *   a zone       made by a sealed task (coop/kinds/coop_world.h), read onto its
+ *   a zone       made by a sealed task (task/kinds/task_world.h), read onto its
  *                elements (WorldZoneReader), shown and freed in the scene
  *                (toridraw_scene_zones.h);
  *   its parts    cut, baked and sent by the renderer that keeps zones
@@ -23,7 +23,7 @@
 #include "app/app_internal.h"
 #include "app/app_world_region.h"
 #include "app/app_world_stream.h"
-#include "coop/kinds/coop_world.h"
+#include "task/kinds/task_world.h"
 #include "core/trspk_host.h"
 #include "engine/world_builder/world_builder.h"
 #include "engine/world_builder/world_wire_parts.h"

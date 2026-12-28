@@ -382,7 +382,7 @@ struct ToriRS_TaskQueue
     int count;
     /* Those of them that are not parked, in rows by the unit they go on with. */
     struct TaskReadyList ready;
-    /* The sealed tasks that are ready on this thread (coop/coop_loop.h), in the same rows
+    /* The sealed tasks that are ready on this thread (task/task_loop.h), in the same rows
      * and of the same count of ages: they are on no queue, and have their turns among the
      * tasks of this one. NULL: it has none. */
     struct TaskReadyList* sealed;
@@ -724,7 +724,7 @@ ToriRS_TaskWaitsCycle(
  *   TASK_AWAIT_STORE        an archive (engine/store_read.h); _GROUP, a dat2 config
  *                           group (engine/dat2/dat2_group_await.h)
  *   TASK_AWAIT_TASK         a task it starts now; _IF, one that may be nothing (NULL).
- *                           Sealed work is one (coop/bridge/coop_bridge.h)
+ *                           Sealed work is one (task/workers/task_workers.h)
  *   TASK_AWAIT_TASKS        those it started with Task_Spawn, all of them
  *   TASK_AWAIT_ASSETS       the loads the assets table counts for it
  *   TASK_AWAIT_TRIGGER      something another has promised

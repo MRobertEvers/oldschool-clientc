@@ -7,9 +7,9 @@
 #include "engine/torirs_sound_from_rscache.h"
 
 #include "asyncio.h"
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_sample_decode.h"
-#include "coop/kinds/coop_song_unpack.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_sample_decode.h"
+#include "task/kinds/task_song_unpack.h"
 #include "engine/store_read.h"
 
 #include <assert.h>
@@ -67,11 +67,11 @@
  *
  *  - the track's unpack (RSCache_MusicSongNewDecode): up to 2.9 ms of CPU for
  *    the largest osrs239 track natively, several times that in wasm. It is a
- *    sealed task (coop/kinds/coop_song_unpack.h) that reads the track itself;
+ *    sealed task (task/kinds/task_song_unpack.h) that reads the track itself;
  *  - decoding the samples: a Vorbis sample is up to 8 ms of CPU natively, a
  *    rendered percussion effect up to 0.7 ms (one whole sample was a 15-16 ms
  *    step in wasm, which aborted a strict web session at login). It is a
- *    sealed task (coop/kinds/coop_sample_decode.h) for every
+ *    sealed task (task/kinds/task_sample_decode.h) for every
  *    COOP_SAMPLES_MAX samples, sliced here or done on the worker. Each sample
  *    goes into the bank as it comes, and the song is installed after the last:
  *    a song starts with every sample ready.

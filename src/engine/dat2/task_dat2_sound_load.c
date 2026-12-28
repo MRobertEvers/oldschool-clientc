@@ -7,9 +7,9 @@
 #include "engine/torirs_sound_from_rscache.h"
 
 #include "asyncio.h"
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_sample_decode.h"
-#include "coop/kinds/coop_sound_render.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_sample_decode.h"
+#include "task/kinds/task_sound_render.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -44,7 +44,7 @@
  * Rendering the record is not small -- an FM synthesiser program run sample by
  * sample, up to 7.9 ms of processor time natively for one osrs242 effect (id
  * 8787), several times that in wasm -- so it is a sealed task
- * (coop/kinds/coop_sound_render.h) that this load awaits: sliced on this
+ * (task/kinds/task_sound_render.h) that this load awaits: sliced on this
  * thread or done on the worker, and unsliced here when a main-queue task runs
  * the load. An audio deadline finishes one on the spot
  * (CacheProvider_SoundRenderFinish), which is why this load reads the record and
@@ -54,7 +54,7 @@
  * milliseconds to decompress.
  *
  * A rev-727 recorded sample's Vorbis decode is a sealed task as well
- * (coop/kinds/coop_sample_decode.h).
+ * (task/kinds/task_sample_decode.h).
  */
 
 struct Task_Dat2SoundLoad

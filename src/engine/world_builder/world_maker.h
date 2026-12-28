@@ -9,7 +9,7 @@
  * as bytes (world_wire_parts.h).
  */
 
-#include "coop/kinds/coop_world.h"
+#include "task/kinds/task_world.h"
 
 struct CacheProvider;
 struct ToriDraw_WireOut;

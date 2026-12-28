@@ -1,7 +1,7 @@
 /*
  * The world map loads in two halves (struct ToriRS_WorldMapAreas): the areas
  * inline (the boot's load), then the composite -- decoded by a sealed task
- * (coop/kinds/coop_worldmap_decode.h) -- filled into the same areas in place.
+ * (task/kinds/task_worldmap_decode.h) -- filled into the same areas in place.
  *
  * task_dat2_worldmap_load.c: the map editor's Square map (and the game's
  * world map, through the assets table) loads table 19 with ONE task on the
@@ -42,7 +42,7 @@
 #include "engine/torirs_types.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "platform/platform_worker_thread.h"
 
 #include <assert.h>

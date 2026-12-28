@@ -1,7 +1,7 @@
 #include "engine/store_read.h"
 
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_archive_read.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_archive_read.h"
 #include "engine/cache_provider.h"
 #include "mem/torimem_rscache.h"
 #include "mem/torirs_mem.h"

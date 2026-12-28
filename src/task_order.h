@@ -9,7 +9,7 @@
  *
  * turn      the client cycle the game's logic had reached
  * runner    main | load | later | landing, or sealed:
- *           a unit of a sealed task on this thread (coop/bridge/coop_bridge.h)
+ *           a unit of a sealed task on this thread (task/workers/task_workers.h)
  * result    done; the wait it ended in (read | trigger | count | cycle);
  *           yield, spent or render; error; dropped (it was
  *           cancelled). Of a sealed unit: more, wait,

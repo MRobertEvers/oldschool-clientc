@@ -7,7 +7,7 @@
 
 #include "app/app_internal.h"
 #include "app/app_world_stream.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 
 #include <assert.h>
 

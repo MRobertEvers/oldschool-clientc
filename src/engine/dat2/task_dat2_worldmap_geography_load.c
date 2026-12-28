@@ -1,5 +1,5 @@
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_worldmap_region.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_worldmap_region.h"
 #include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
@@ -17,7 +17,7 @@
 
 /*
  * One map surface region's tiles (cache table 18), decoded by a sealed task
- * (coop/kinds/coop_worldmap_region.h). Nobody waits for one: the map draws its
+ * (task/kinds/task_worldmap_region.h). Nobody waits for one: the map draws its
  * background where a region has not come.
  *
  * A region either comes whole from a single compositemap record, or is stitched

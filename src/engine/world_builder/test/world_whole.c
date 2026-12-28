@@ -1,8 +1,8 @@
 #include "engine/world_builder/test/world_whole.h"
 
 #include "asyncio.h"
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_world.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_world.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/world_builder/world_builder.h"

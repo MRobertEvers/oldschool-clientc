@@ -5,8 +5,8 @@
  */
 #include "library/cache_library_internal.h"
 
-#include "coop/bridge/coop_bridge.h"
-#include "coop/coop_clock.h"
+#include "task/workers/task_workers.h"
+#include "task/task_clock.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"

@@ -21,9 +21,9 @@
  * the wire and one sender on the game thread:
  *
  *   TORIPLATFORM_WORKER_CHANNEL_COOP    the coop subsystem: sealed tasks. Sent
- *        ONLY by the coop runtime's carrier (coop/coop_carrier_platform.h).
+ *        ONLY by the coop runtime's carrier (task/workers/task_carrier_platform.h).
  *
- * What a sender posts is a wire block (coop/coop_wire.h; the header's
+ * What a sender posts is a wire block (task/task_wire.h; the header's
  * `channel` names the subsystem), MOVED into the platform's mailbox; nothing
  * is shared and nothing waits. What comes back is sorted by channel. The
  * worker's memory cap (PLATFORM_WORKER_HEAP_MAX, 128 MB) covers the whole
@@ -42,7 +42,7 @@ enum ToriPlatform_WorkerChannel
      * MONITOR_OFF, STATS; platform_worker_host.h), no subsystem's. Sent only
      * while the Client Settings Status page is open (perf/client_monitor.c). */
     TORIPLATFORM_WORKER_CHANNEL_MONITOR = 0,
-    /* The coop runtime's: sealed tasks (coop/coop_carrier_platform.h). */
+    /* The coop runtime's: sealed tasks (task/workers/task_carrier_platform.h). */
     TORIPLATFORM_WORKER_CHANNEL_COOP = 1,
     TORIPLATFORM_WORKER_CHANNEL_COUNT
 };

@@ -2,7 +2,7 @@
  * The worker module's entry (torirs_worker_module.js / .wasm): the
  * platform's worker loop (platform/platform_worker_host.h) in the platform's
  * Web Worker, driven by torirs_worker.js -- the coop runtime's subsystem
- * (coop/coop_carrier_platform.h) registered on it. This module links the kinds
+ * (task/workers/task_carrier_platform.h) registered on it. This module links the kinds
  * of sealed task, the cache format, the world builder and the loading path, and
  * nothing of the App, the network or a renderer: a kind that named one would
  * not link here.
@@ -12,8 +12,8 @@
  * Assets, loaders, load tasks, the dat2 provider -- linked from the page's
  * objects (makefile WEB_WORKER_ARCHIVE).
  */
-#include "coop/coop_wire.h"
-#include "coop/kinds/coop_kinds.h"
+#include "task/task_wire.h"
+#include "task/kinds/task_kinds.h"
 #include "mem/torimem_rscache.h"
 #include "mem/torimem_toridraw.h"
 #include "mem/torirs_mem_libs.h"

@@ -30,7 +30,7 @@
  *
  *   make -C src test-wev-rebuild    (runs from src/, cache at ../cache.osrs239)
  */
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "library/cache_library.h"
 #include "app.h"
 #include "app/app_continuation.h"

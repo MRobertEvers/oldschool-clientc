@@ -21,10 +21,10 @@
  *   make -C src test-task-join-worker [COOP_ROOT=<directory>]
  *   make -C src test-task-join-worker-tsan
  */
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_sequence_decode.h"
-#include "coop/kinds/coop_sound_render.h"
-#include "coop/test/coop_test.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_sequence_decode.h"
+#include "task/kinds/task_sound_render.h"
+#include "task/test/task_test.h"
 #include "engine/asset_requests.h"
 #include "game/rs_continuation.h"
 #include "platform/platform_worker_thread.h"

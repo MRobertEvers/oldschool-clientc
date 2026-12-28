@@ -370,7 +370,7 @@ struct CacheProvider
     struct Assets* assets;
 
     /** Where the loaders start sealed tasks, their decodes and their reads, and
-     *  await them (coop/bridge/coop_bridge.h). Borrowed; NULL until named. */
+     *  await them (task/workers/task_workers.h). Borrowed; NULL until named. */
     struct CoopBridge* coop;
 
     /**

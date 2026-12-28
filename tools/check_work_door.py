@@ -18,14 +18,14 @@ import sys
 import tempfile
 
 DOORS = re.compile(r"\b(ToriRS_TaskQueue_Add|ToriRS_TaskQueue_AddParallelPoolSubTask|TaskRunner_Post|Task_SpawnOn)\s*\(")
-HOME = ("src/asyncio.h", "src/task_runner.h", "src/task/", "src/app/work/")
+HOME = ("src/asyncio.h", "src/task_runner.h", "src/app/work/")
 TODAY = {
     # CacheProvider_StartLoad itself.
     "src/engine/cache_provider.h": 1,
     # RS_Continuation_Start itself: onto the landing queue.
     "src/game/rs_continuation.h": 1,
     # The worker thread's side, and the link to it: they have queues of their own.
-    "src/coop/bridge/coop_bridge.c": 1,
+    "src/task/workers/task_workers.c": 1,
     "src/library/cache_library.c": 3,
     "src/library/cache_library_client.c": 1,
 }
@@ -65,8 +65,8 @@ def self_test():
         "nothing": ({}, None),
         "a post from the game": ({"src/game/g.c": "    TaskRunner_Post(&app->main_queue, t);\n"}, "src/game/g.c:1"),
         "one in a comment": ({"src/game/g.c": "/* TaskRunner_Post(r, t) */\n"}, None),
-        "one more where one is": ({"src/coop/bridge/coop_bridge.c": "ToriRS_TaskQueue_Add(q, t);\n" * 2}, "coop_bridge.c:2"),
-        "one that has gone": ({"src/coop/bridge/coop_bridge.c": ""}, "lower it"),
+        "one more where one is": ({"src/task/workers/task_workers.c": "ToriRS_TaskQueue_Add(q, t);\n" * 2}, "task_workers.c:2"),
+        "one that has gone": ({"src/task/workers/task_workers.c": ""}, "lower it"),
     }
     wrong = 0
     for what, (change, expected) in cases.items():

@@ -6,7 +6,7 @@
  */
 
 #include "app/app_internal.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "engine/asset_load_task.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"

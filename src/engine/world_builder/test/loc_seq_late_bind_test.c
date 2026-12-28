@@ -32,7 +32,7 @@
  *   make -C src test-loc-seq-bind
  */
 
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "asyncio.h"
 #include "engine/asset_requests.h"
 #include "engine/asset_cache_loaders.h"

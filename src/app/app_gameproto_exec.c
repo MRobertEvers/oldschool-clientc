@@ -26,7 +26,7 @@
 #include "app/app_internal.h"
 #include "engine/world_builder/world_builder.h"
 #include "app/app_gameproto_exec.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "torirs_env.h"
 
 #include "inv/inv_manager.h"

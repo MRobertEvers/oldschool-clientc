@@ -13,12 +13,12 @@
  *                  the store has not got it asks the client for, once for all
  *                  of it, and reads when the client has stored it.
  *
- * It is messages in and out (coop/coop_port.h): NEED and LET_GO come from the
+ * It is messages in and out (task/task_port.h): NEED and LET_GO come from the
  * loop, HAVE goes to it; a worker's sends NEED on to the client and takes its
  * HAVE. The records a task was given are not trimmed until it lets them go.
  */
 
-#include "coop/coop_port.h"
+#include "task/task_port.h"
 #include "library/cache_library_words.h"
 #include "platform/platform_io.h"
 

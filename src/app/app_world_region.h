@@ -6,7 +6,7 @@
  * is one command of the world stream (worldstream/worldstream.h) carried out.
  */
 
-#include "coop/coop_parcel.h"
+#include "task/task_parcel.h"
 #include "engine/world_builder/world_ask.h"
 #include "engine/world_builder/world_patch.h"
 #include "engine/world_builder/world_wire_parts.h"

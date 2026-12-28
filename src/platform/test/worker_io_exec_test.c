@@ -32,7 +32,7 @@
  * pumps it (library/cache_library_worker.c).
  */
 #include "asyncio.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"

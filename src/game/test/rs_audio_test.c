@@ -36,7 +36,7 @@
 #include "platform/platform_audio_null.h"
 #include "platform/platform_x_io.h"
 #include "varp/varp_manager.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "platform/platform_worker_thread.h"
 #include "task_runner.h"
 #include "engine/asset_load_task.h"

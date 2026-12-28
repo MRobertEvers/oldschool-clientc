@@ -1,5 +1,5 @@
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_font_decode.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_font_decode.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
@@ -24,7 +24,7 @@ struct Task_Dat2FontLoad
     struct SealedAnswer answer;
 };
 
-/* The font, decoded by a sealed task (coop/kinds/coop_font_decode.h). */
+/* The font, decoded by a sealed task (task/kinds/task_font_decode.h). */
 static enum ToriRS_TaskStep
 Task_Dat2FontLoad_Step(
     struct ToriRS_Task* task_base,

@@ -11,9 +11,9 @@
  */
 #include "platform/platform_worker_host.h"
 
-#include "coop/coop_carrier_platform.h"
-#include "coop/coop_clock.h"
-#include "coop/coop_wire.h"
+#include "task/workers/task_carrier_platform.h"
+#include "task/task_clock.h"
+#include "task/task_wire.h"
 #include "mem/torirs_mem.h"
 #include "perf/client_monitor.h"
 #include "platform/platform_worker.h"
