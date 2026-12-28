@@ -1148,12 +1148,10 @@ App_Shutdown(struct App* app)
     /* While the provider still holds the scripts the store serializes. */
     app_cs2jit_flush(app);
     app_cs2jit_report(app);
-    /* The provider borrows the cache; it is freed after the queues below. */
+    /* The provider borrows the cache; both go after the queues below. */
     if( app->provider )
         CacheProvider_ClientScriptStatsReport(app->provider, "exit");
-    CacheMounts_CloseBuildCaches(&app->cache_mounts);
     Platform_IO_Free(app->frame_runner.px);
-    CacheMounts_CloseDisks(&app->cache_mounts);
     /* Before the queues: a queue frees its tasks without ending their joins,
      * and a loader freed with it must not end the table's either. */
     Assets_Close(app->assets);
@@ -1164,6 +1162,10 @@ App_Shutdown(struct App* app)
     ToriRS_Pass_Free(app->packet_runner.pass);
     ToriRS_TaskQueue_Free(app->frame_runner.queue);
     ToriRS_Pass_Free(app->frame_runner.pass);
+    /* A task that waits for its loads leaves the assets table as it is freed, and
+     * finds that by its provider. */
+    CacheMounts_CloseBuildCaches(&app->cache_mounts);
+    CacheMounts_CloseDisks(&app->cache_mounts);
     /* Telemetry's worker source: said when the worker was used (a frame-locked
      * run never uses it, so its log is unchanged); at a level (alias
      * TORIRS_WORKER_COUNTS) always. */
