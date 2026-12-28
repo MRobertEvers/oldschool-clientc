@@ -181,7 +181,8 @@ test_what_waits(void)
     printf("TEST: the rows that hold the packet queue say so\n");
 
     CHECK(gameproto_packet_kind(PKT_NAME_IF_OPENSUB)->wait & GAMEPROTO_WAIT_REQUIRED, "a mount");
-    CHECK(gameproto_packet_kind(PKT_NAME_REBUILD_NORMAL)->wait & GAMEPROTO_WAIT_REQUIRED, "a rebuild");
+    CHECK(gameproto_packet_kind(PKT_NAME_REBUILD_NORMAL)->wait == GAMEPROTO_WAIT_PARALLEL,
+        "a rebuild holds nothing back: its new world is made beside the old one");
     CHECK(gameproto_packet_kind(PKT_NAME_NPC_INFO)->wait & GAMEPROTO_WAIT_REQUIRED, "npc configs");
     CHECK(gameproto_packet_kind(PKT_NAME_LOC_ADD_CHANGE)->wait == GAMEPROTO_WAIT_PARALLEL,
         "a loc change waits on the parallel queue only");
