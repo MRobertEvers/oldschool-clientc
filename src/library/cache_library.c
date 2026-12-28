@@ -201,6 +201,7 @@ CacheLibraryTask_End(
     ToriRS_Trigger_Retire(&self->answered);
     ToriMem_Free(ToriMem_Assets(), self->asked);
     ToriMem_Free(ToriMem_Assets(), self->outcomes);
+    ToriMem_Free(ToriMem_Assets(), self->nowhere);
     CoopParcel_Free(self->told);
     CoopParcel_Free(self->msg.parcel);
     if( self->prev )

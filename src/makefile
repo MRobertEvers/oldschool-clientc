@@ -6979,6 +6979,7 @@ test-coop-world: $(COOP_WORLD_TEST_BIN)
 	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) memory
 	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) events
 	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) xtea
+	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) nowhere
 	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) threads
 	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) skeletal
 	./$(COOP_WORLD_TEST_BIN) $(WRW_ROOT) skeletal worker

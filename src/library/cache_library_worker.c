@@ -297,26 +297,57 @@ put_records(
     return count;
 }
 
-/* The records that ended not resident: a gather's, or of those asked. */
+/* Has the client said that it cannot have it either? */
+static int
+is_nowhere(
+    struct CacheLibraryTask const* self,
+    struct AssetKey key)
+{
+    for( int i = 0; i < self->nowhere_count; i++ )
+        if( self->nowhere[i].kind == (int)key.kind && self->nowhere[i].id == key.id &&
+            self->nowhere[i].variant == key.variant )
+            return 1;
+    return 0;
+}
+
+static int
+put_lacking_keys(
+    struct CacheLibraryTask const* self,
+    struct AssetKey const* keys,
+    int count,
+    struct CacheLibraryRecord* to)
+{
+    int put = 0;
+
+    for( int i = 0; i < count; i++ )
+        if( !is_nowhere(self, keys[i]) )
+            to[put++] = (struct CacheLibraryRecord){ keys[i].kind, keys[i].id, keys[i].variant };
+    return put;
+}
+
+/* The records that are not here and may be with the client: those that ended not
+ * resident, a gather's or of those asked, and a gather's that this store could not
+ * read, which the client may have right (a square's key). */
 static int
 put_lacking(
     struct CacheLibraryTask const* self,
     struct CacheLibraryRecord* to)
 {
-    int count = 0;
+    int count =
+        put_lacking_keys(self, self->out.not_resident, self->out.not_resident_count, to);
 
-    for( int i = 0; i < self->out.not_resident_count; i++ )
-    {
-        struct AssetKey const key = self->out.not_resident[i];
-
-        to[count++] = (struct CacheLibraryRecord){ key.kind, key.id, key.variant };
-    }
+    count += put_lacking_keys(self, self->out.failed, self->out.failed_count, to + count);
     for( int i = 0; i < self->asked_count; i++ )
         if( self->outcomes[i] == ASSET_OUTCOME_NOT_RESIDENT )
-            to[count++] = (struct CacheLibraryRecord){ self->asked[i].kind,
-                                                       self->asked[i].id,
-                                                       self->asked[i].variant };
+            count += put_lacking_keys(self, &self->asked[i], 1, to + count);
     return count;
+}
+
+/* The most put_lacking puts. */
+static size_t
+lacking_max(struct CacheLibraryTask const* self)
+{
+    return (size_t)(self->out.not_resident_count + self->out.failed_count + self->asked_count);
 }
 
 /* What is lacking, and the window's textures and sequences, asked of the client
@@ -324,8 +355,8 @@ put_lacking(
 static void
 ask_client(struct CacheLibraryTask* self)
 {
-    size_t const n = (size_t)(self->out.not_resident_count + self->asked_count +
-                              self->out.texture_count + self->out.seq_count);
+    size_t const n =
+        lacking_max(self) + (size_t)(self->out.texture_count + self->out.seq_count);
     struct CacheLibraryNeed const* const need = CacheLibraryTask_Need(self);
     struct CacheLibraryNeed ask = { .cache = need->cache, .what = CACHE_LIBRARY_RECORDS };
     struct CoopLayout layout = { 0 };
@@ -367,13 +398,48 @@ CacheLibraryWorker_Told(
     ToriRS_Trigger_Fire(&self->answered);
 }
 
-static int
-lacks(struct CacheLibraryTask const* self)
+/* What the client said of the records it was asked for. */
+static void
+take_word(struct CacheLibraryTask* self)
 {
-    int count = self->out.not_resident_count;
+    struct CacheLibraryHave const* const told =
+        COOP_PARCEL_READ_ROOT(self->told, struct CacheLibraryHave);
+    struct CacheLibrarySaid const* const said =
+        COOP_PARCEL_READ_AT(self->told, told->said, struct CacheLibrarySaid);
+    size_t const n = (size_t)(self->nowhere_count + told->said_count) + 1u;
 
-    for( int i = 0; i < self->asked_count; i++ )
-        count += self->outcomes[i] == ASSET_OUTCOME_NOT_RESIDENT;
+    self->nowhere =
+        ToriMem_Realloc(ToriMem_Assets(), self->nowhere, n * sizeof(*self->nowhere));
+    assert(self->nowhere);
+    for( int i = 0; i < told->said_count; i++ )
+    {
+        if( said[i].word == CACHE_LIBRARY_NO_KEY )
+            ToriPlatform_WorkerIOExec_NoKey(
+                self->records->exec, said[i].record.id >> 16, said[i].record.id & 0xFFFF);
+        else
+        {
+            assert(said[i].word == CACHE_LIBRARY_NOWHERE);
+            self->nowhere[self->nowhere_count++] = said[i].record;
+            self->lacking--;
+        }
+    }
+    assert(self->lacking >= 0);
+}
+
+/* How many are not here that the client has; `*kind`: the first's. */
+static int
+lacks(
+    struct CacheLibraryTask const* self,
+    int32_t* kind)
+{
+    struct CacheLibraryRecord* const records =
+        ToriMem_Alloc(ToriMem_Assets(), (lacking_max(self) + 1u) * sizeof(*records));
+    int count;
+
+    assert(records);
+    count = put_lacking(self, records);
+    *kind = count > 0 ? records[0].kind : 0;
+    ToriMem_Free(ToriMem_Assets(), records);
     return count;
 }
 
@@ -391,8 +457,10 @@ answer(struct CacheLibraryTask const* self)
 
     head.loc_count = self->out.loc_count;
     head.model_count = self->out.model_count;
-    /* What this store has wrong the client may have right: a square's key. */
-    head.missing = lacks(self) + self->out.failed_count;
+    head.said_count = 0;
+    head.said = 0;
+    head.missing = lacks(self, &head.missing_kind);
+    head.failed = self->nowhere_count;
     head.rounds = self->rounds;
     head.textures =
         CoopLayout_Add(&layout, (size_t)head.texture_count * sizeof(struct CacheLibraryTexture));
@@ -456,10 +524,11 @@ worker_run(
             TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
         }
         /* A window's textures and sequences only the client knows. */
-        if( lacks(self) == 0 && CacheLibraryTask_Need(self)->what == CACHE_LIBRARY_RECORDS )
+        if( lacks(self, &(int32_t){ 0 }) == 0 && CacheLibraryTask_Need(self)->what == CACHE_LIBRARY_RECORDS )
             break;
         ask_client(self);
         TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_WORKER, &self->answered);
+        take_word(self);
         if( self->lacking == 0 || self->stale >= STALE_ROUNDS_MAX )
             break;
     }

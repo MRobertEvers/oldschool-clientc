@@ -547,6 +547,8 @@ CoopBridge_Stats(struct CoopBridge const* bridge)
     return (struct CoopBridgeStats){ .here = bridge->hub.dispatch.given_here,
         .worker = bridge->hub.dispatch.given_worker,
         .run_again = bridge->hub.dispatch.run_again,
+        .lacked = bridge->hub.dispatch.lacked,
+        .lacked_what = bridge->hub.dispatch.lacked_what,
         .urgent_sent = bridge->hub.dispatch.urgent_sent,
         .reads = bridge->hub.store.reads,
         .asks = bridge->hub.here.asks_sent,

@@ -79,6 +79,24 @@ struct CacheLibrarySequence
     int32_t skeletal;
 };
 
+enum CacheLibraryWord
+{
+    /* The client cannot have it either: the cache has none, or nobody can read
+     * it. What is built without it is what the client would build. */
+    CACHE_LIBRARY_NOWHERE = 1,
+    /* A square's scenery, in a cache that encrypts it: there, and the client has
+     * no key of it. It is one that reads plain. */
+    CACHE_LIBRARY_NO_KEY,
+};
+
+/* What the client says of a record that a worker asked for, where it is not that
+ * the store has it now. */
+struct CacheLibrarySaid
+{
+    struct CacheLibraryRecord record;
+    int32_t word;
+};
+
 struct CacheLibraryHave
 {
     int32_t texture_count;
@@ -92,11 +110,16 @@ struct CacheLibraryHave
     int32_t loc_count;
     CoopOffset locs;
     int32_t model_count;
-    /* Records a worker's store has not got, or has and could not read, and the
-     * client could not put there: what is built without them is not what the
-     * client would build. The client's own library says 0. */
+    /* The client's, to a worker's library: struct CacheLibrarySaid. */
+    int32_t said_count;
+    CoopOffset said;
+    /* Records a worker's store has not got, or has and could not read, that the
+     * client has and could not put there: what is built without them is not what
+     * the client would build. And the kind of the first (engine/asset_requests.h).
+     * The client's own library says 0. */
     int32_t missing;
-    /* Records the client's library could not read: built without. */
+    int32_t missing_kind;
+    /* Records nobody can read: built without. */
     int32_t failed;
     /* Times the client was asked. */
     int32_t rounds;

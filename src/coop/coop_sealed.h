@@ -75,6 +75,9 @@ struct CoopSealed
     struct CoopParcel* need;
     struct CoopParcel const* have;
     void* library;
+    /* With COOP_STEP_LACKS: what is lacking, a number of the library's words, for
+     * whoever counts them; 0: another task said. */
+    int lacks;
     /* Set by a step that begins to make what is kept with the first answer, for
      * what is too dear to be made twice at once: over when that is there. */
     int making;

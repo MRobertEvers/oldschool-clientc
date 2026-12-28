@@ -65,6 +65,34 @@ hd_materials(
     return count;
 }
 
+/* What a worker is told of the records it asked for, those that ended: a square's
+ * scenery that is here and has no key reads plain. */
+static int
+say(
+    struct CacheLibraryTask const* self,
+    struct CacheLibrarySaid* to)
+{
+    struct CacheLibrary const* const library = self->library;
+    int const encrypted = RSCache_MapLocsEncrypted(CacheProvider_Profile(library->provider));
+    int count = 0;
+
+    for( int i = 0; i < self->asked_count; i++ )
+    {
+        struct AssetKey const key = self->asked[i];
+        struct CacheLibraryRecord const record = { key.kind, key.id, key.variant };
+
+        /* Which it lists for what only the client knows. */
+        if( key.kind == ASSET_KIND_TEXTURE )
+            continue;
+        if( self->outcomes[i] == ASSET_OUTCOME_FAILED )
+            to[count++] = (struct CacheLibrarySaid){ record, CACHE_LIBRARY_NOWHERE };
+        else if( encrypted && key.kind == ASSET_KIND_MAP_SCENERY &&
+                 !Platform_IO_MapKeyPersist(library->px, key.id >> 16, key.id & 0xFFFF) )
+            to[count++] = (struct CacheLibrarySaid){ record, CACHE_LIBRARY_NO_KEY };
+    }
+    return count;
+}
+
 /* The answer about `textures` and `sequences`, beside the records; for a window,
  * about the materials too. */
 static struct CoopParcel*
@@ -79,6 +107,7 @@ answer(
     /* A worker's library asks for a window's facts by record. */
     int const window =
         CacheLibraryTask_Need(self)->what == CACHE_LIBRARY_WINDOW || self->msg.loop != 0;
+    size_t const said_max = self->msg.loop != 0 ? (size_t)self->asked_count : 0u;
     int32_t* const hd =
         window ? ToriMem_Alloc(ToriMem_Assets(), MATERIALS_MAX * sizeof(*hd)) : NULL;
     struct CacheLibraryHave head = { .texture_count = texture_count,
@@ -86,11 +115,17 @@ answer(
                                      .loc_count = self->out.loc_count,
                                      .model_count = self->out.model_count,
                                      .failed = self->out.failed_count };
+    struct CacheLibrarySaid* const said =
+        ToriMem_Alloc(ToriMem_Assets(), (said_max + 1u) * sizeof(*said));
     struct CoopLayout layout = { 0 };
     CoopOffset const at = CoopLayout_Add(&layout, sizeof(head));
     struct CoopParcel* have;
 
     assert(hd || !window);
+    assert(said);
+    if( said_max > 0u )
+        head.said_count = say(self, said);
+    head.said = CoopLayout_Add(&layout, (size_t)head.said_count * sizeof(*said));
     if( window )
         head.hd_count = hd_materials(library, hd);
     head.textures =
@@ -101,6 +136,8 @@ answer(
     head.locs = CoopLayout_Add(&layout, (size_t)head.loc_count * sizeof(int32_t));
     have = CoopParcel_New(&layout);
     CoopParcel_Write(have, at, &head, sizeof(head));
+    CoopParcel_Write(have, head.said, said, (size_t)head.said_count * sizeof(*said));
+    ToriMem_Free(ToriMem_Assets(), said);
     for( int i = 0; i < texture_count; i++ )
         COOP_PARCEL_AT(have, head.textures, struct CacheLibraryTexture)
     [i] = texture_of(library, textures[i]);
@@ -146,44 +183,59 @@ answer_records(struct CacheLibraryTask const* self)
 
 /* ---- the records ---------------------------------------------------------- */
 
-/* One record a worker's store has not got: loaded, and so stored. A sequence
- * is never loaded for a build. */
+/* A model that a worker's store has not got: only the worker decodes it. */
 static void
-load(
+touch_model(
     struct CacheLibraryTask* self,
-    struct CacheLibraryRecord const* record)
+    int id)
 {
     struct CacheProvider* const provider = self->library->provider;
 
-    if( record->kind == ASSET_KIND_SEQUENCE ||
-        (record->kind == ASSET_KIND_TEXTURE && !CacheProvider_TextureIsSd(provider, record->id)) )
-        return;
-    if( self->msg.loop != 0 && record->kind == ASSET_KIND_MODEL )
-    {
-        /* Only the worker decodes it. */
-        (void)Task_SpawnOn(
-            &self->task,
-            provider->asset_queue,
-            CreateTask_Dat2GroupTouch(provider, RSCACHE_DAT2_TABLE_MODELS, record->id),
-            &self->gather_join);
-        return;
-    }
-    /* A square's locs are missing, too, when its key is not stored. */
-    if( self->msg.loop != 0 && record->kind == ASSET_KIND_MAP_SCENERY )
-        (void)Platform_IO_MapKeyPersist(self->library->px, record->id >> 16, record->id & 0xFFFF);
-    (void)Assets_Await(
-        provider->assets, AssetKey_Make(record->kind, record->id, record->variant), &self->pending);
+    (void)Task_SpawnOn(
+        &self->task,
+        provider->asset_queue,
+        CreateTask_Dat2GroupTouch(provider, RSCACHE_DAT2_TABLE_MODELS, id),
+        &self->gather_join);
 }
 
+/* Is it loaded as it is? A sequence is never loaded for a build. */
+static int
+loads(
+    struct CacheLibraryTask const* self,
+    struct CacheLibraryRecord const* record)
+{
+    if( record->kind == ASSET_KIND_SEQUENCE )
+        return 0;
+    if( record->kind == ASSET_KIND_TEXTURE )
+        return CacheProvider_TextureIsSd(self->library->provider, record->id);
+    return record->kind != ASSET_KIND_MODEL || self->msg.loop == 0;
+}
+
+/* The records listed: loaded, and so stored. */
 static void
 load_all(struct CacheLibraryTask* self)
 {
     struct CacheLibraryNeed const* const need = CacheLibraryTask_Need(self);
     struct CacheLibraryRecord const* const records =
         COOP_PARCEL_READ_AT(self->msg.parcel, need->records, struct CacheLibraryRecord);
+    struct CacheLibraryRecord* const loaded =
+        ToriMem_Alloc(ToriMem_Assets(), ((size_t)need->record_count + 1u) * sizeof(*loaded));
+    int count = 0;
 
+    assert(loaded);
     for( int i = 0; i < need->record_count; i++ )
-        load(self, &records[i]);
+    {
+        if( loads(self, &records[i]) )
+            loaded[count++] = records[i];
+        else if( records[i].kind == ASSET_KIND_MODEL )
+            touch_model(self, records[i].id);
+        /* A square's locs are missing, too, when its key is not stored. */
+        if( self->msg.loop != 0 && records[i].kind == ASSET_KIND_MAP_SCENERY )
+            (void)Platform_IO_MapKeyPersist(
+                self->library->px, records[i].id >> 16, records[i].id & 0xFFFF);
+    }
+    CacheLibraryTask_Ask(self, self->library->provider->assets, loaded, count);
+    ToriMem_Free(ToriMem_Assets(), loaded);
 }
 
 /* ---- the task ------------------------------------------------------------- */

@@ -17,7 +17,11 @@
  *
  *   coop_world_test <directory> xtea
  *       cache.osrs231, whose locs are encrypted: a worker whose store has no
- *       key, has the keys, and has a wrong one.
+ *       key, has the keys, and has a wrong one; and the same with no key at all.
+ *
+ *   coop_world_test <directory> nowhere
+ *       Windows beside map squares that the cache does not have, one of them an
+ *       instance's: the worker's, as any other.
  *
  *   coop_world_test <directory> threads
  *       A region and its zones made here while the worker makes others: for
@@ -259,6 +263,21 @@ frame(struct Game* game)
 
 /* ---- a rebuild -------------------------------------------------------------- */
 
+/* The window is an instance's, whose every zone is a copy of the one that would
+ * stand there. */
+static int g_instance;
+
+static void
+instance_of(struct CacheLibraryNeed* need)
+{
+    need->instance = 1;
+    for( int level = 0; level < 4; level++ )
+        for( int x = 0; x < 13; x++ )
+            for( int z = 0; z < 13; z++ )
+                need->templates[(level * 13 + x) * 13 + z] =
+                    level << 24 | (need->zone_x - 6 + x) << 14 | (need->zone_z - 6 + z) << 3;
+}
+
 static struct CoopParcel*
 window_parcel(
     struct Rebuild const* self,
@@ -295,6 +314,11 @@ window_parcel(
             head.need.squares[head.need.square_count * 2 + 1] = z;
             head.need.square_count++;
         }
+    if( g_instance )
+    {
+        head.kind = WORLD_BUILD_INSTANCE;
+        instance_of(&head.need);
+    }
     memcpy(head.readbit, self->varps.readbit, sizeof(head.readbit));
     head.varps = CoopLayout_Add(&layout, 0);
     head.varp_high = CoopLayout_Add(&layout, 0);
@@ -726,8 +750,10 @@ events_run(char const* root)
         rebuild(&game, 401, 428, &(struct Way){ "an empty store", 1, 0, NOT_KILLED }),
         "an empty store");
     CHECK(
-        CoopBridge_Stats(game.coop).run_again > 100,
-        "the worker lacked it all, and nobody here was told");
+        CoopBridge_Stats(game.coop).run_again > 100 &&
+            CoopBridge_Stats(game.coop).lacked == CoopBridge_Stats(game.coop).run_again &&
+            CoopBridge_Stats(game.coop).lacked_what != 0,
+        "the worker lacked it all, and that is counted, with its kind");
     game.store = NULL;
     same(&want, rebuild(&game, 401, 428, &k_worker), "the store again");
     CoopBridge_CacheChanged(game.coop);
@@ -770,6 +796,42 @@ keys_store(
             "a wrong key");
 }
 
+/* A window whose squares are not all to be had: the worker's all the same. */
+static void
+made_there(
+    char const* root,
+    char const* cache,
+    int zone_x,
+    int zone_z)
+{
+    struct Game game;
+    struct Bytes want;
+
+    game_open(&game, root, cache, 0, 1);
+    want = rebuild(&game, zone_x, zone_z, &k_here);
+    same(&want, rebuild(&game, zone_x, zone_z, &k_worker), cache);
+    CHECK(CoopBridge_Stats(game.coop).run_again == 0, "nothing the worker lacked was with the client");
+    free(want.at);
+    game_close(&game);
+}
+
+static void
+nowhere_run(char const* root)
+{
+    static int const k_beside[][2] = {
+        { 60 * 8 + 4, 99 * 8 + 4 },
+        { 400,        784        },
+        /* None but the one it stands in. */
+        { 23 * 8 + 4, 70 * 8 + 4 },
+    };
+
+    for( size_t i = 0; i < sizeof(k_beside) / sizeof(k_beside[0]); i++ )
+        made_there(root, "osrs242", k_beside[i][0], k_beside[i][1]);
+    g_instance = 1;
+    made_there(root, "osrs242", k_beside[0][0], k_beside[0][1]);
+    g_instance = 0;
+}
+
 static void
 xtea_run(char const* root)
 {
@@ -802,11 +864,24 @@ xtea_run(char const* root)
             rebuild(&game, 402, 400, &(struct Way){ k_phases[phase], 1, 0, NOT_KILLED }),
             k_phases[phase]);
         CHECK(
-            (CoopBridge_Stats(game.coop).run_again > 0) == (phase == 2),
-            "what the worker has wrong, and that alone, is made again here");
+            CoopBridge_Stats(game.coop).run_again == 0,
+            "a key it has not, or has wrong, the worker is given");
         game_close(&game);
     }
     free(want.at);
+    /* The same cache with no key file: its squares' locs are nobody's. */
+    snprintf(
+        command,
+        sizeof(command),
+        "mkdir -p '%s/cache.osrs231' && ln -s \"$(cd '%s' && pwd)\"/cache.osrs231/main_file_cache.* '%s/cache.osrs231/'",
+        derived,
+        root,
+        derived);
+    if( system(command) != 0 )
+        abort();
+    snprintf(file, sizeof(file), "%s/none", derived);
+    setenv("TORIRS_DERIVED_DIR", file, 1);
+    made_there(derived, "osrs231", 402, 400);
     snprintf(command, sizeof(command), "rm -rf '%s'", derived);
     CHECK(system(command) == 0, "its own directory goes");
 }
@@ -1019,7 +1094,7 @@ main(
         fprintf(
             stderr,
             "usage: %s <directory holding cache.osrs242> "
-            "[events|memory|xtea|threads|skeletal|time|zone_x,zone_z ...]\n",
+            "[events|memory|xtea|nowhere|threads|skeletal|time|zone_x,zone_z ...]\n",
             argv[0]);
         return 2;
     }
@@ -1037,6 +1112,8 @@ main(
         memory_run(argv[1]);
     else if( argc > 2 && strcmp(argv[2], "xtea") == 0 )
         xtea_run(argv[1]);
+    else if( argc > 2 && strcmp(argv[2], "nowhere") == 0 )
+        nowhere_run(argv[1]);
     else if( argc > 2 && strcmp(argv[2], "threads") == 0 )
         threads_run(argv[1]);
     else if( argc > 2 && strcmp(argv[2], "skeletal") == 0 )

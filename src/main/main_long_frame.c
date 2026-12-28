@@ -41,6 +41,8 @@
 #include "main/main_internal.h"
 
 #include "core/trspk_bake.h"
+#include "coop/bridge/coop_bridge.h"
+#include "engine/asset_requests.h"
 #include "engine/world_builder/world_rebuild_job.h"
 #include "mem/torirs_mem.h"
 #include "perf/long_frame.h"
@@ -121,6 +123,8 @@ struct MainLongFrame
         int over_after;
         int sent;
         int restarts;        /* another job began inside the window */
+        int again_start;     /* sealed tasks run again here, and the ones the */
+        int lacked_start;    /* worker had not the records for, before it */
         uint64_t start_us;
         uint64_t present_us;
         uint64_t worst_us;
@@ -405,7 +409,8 @@ main_rebuild_summary(
 {
     struct MainRebuildWindow const* rb = &lf->rb;
     struct WorldRebuildJob const* job = &host->app.world_job;
-    char line[900];
+    struct CoopBridgeStats const sealed = CoopBridge_Stats(host->app.coop);
+    char line[1000];
     char const* end = job->ended == WORLD_REBUILD_JOB_ENDED_COMMITTED   ? "committed"
                       : job->ended == WORLD_REBUILD_JOB_ENDED_CANCELLED ? "cancelled"
                                                                         : "pending";
@@ -418,7 +423,7 @@ main_rebuild_summary(
         "1f,"
         "\"worst_at\":\"%s\",\"worst_ph\":\"%s\",\"worst_ph_ms\":%.1f,\"heap_start_mb\":%.1f,"
         "\"heap_peak_mb\":%.1f,\"gpu_start_mb\":%.1f,\"gpu_peak_mb\":%.1f,\"restarts\":%d,\"sent\":"
-        "%d}",
+        "%d,\"again\":%d,\"lacked\":%d,\"lacked_what\":\"%s\"}",
         job->zone_x,
         job->zone_z,
         end,
@@ -438,7 +443,12 @@ main_rebuild_summary(
         (double)rb->gpu_start / 1048576.0,
         (double)rb->gpu_peak / 1048576.0,
         rb->restarts,
-        rb->sent);
+        rb->sent,
+        sealed.run_again - rb->again_start,
+        sealed.lacked - rb->lacked_start,
+        sealed.lacked > rb->lacked_start && sealed.lacked_what > 0
+            ? Assets_Policy((enum AssetKind)(sealed.lacked_what - 1))->name
+            : "");
     long_frame_emit("world_job_summary", line);
 }
 
@@ -471,6 +481,8 @@ main_rebuild_window_frame(
             memset(rb, 0, sizeof(*rb));
             rb->open = 1;
             rb->start_us = lf->start_us;
+            rb->again_start = CoopBridge_Stats(host->app.coop).run_again;
+            rb->lacked_start = CoopBridge_Stats(host->app.coop).lacked;
             main_rebuild_sample(&rb->heap_start, &rb->gpu_start);
             rb->heap_peak = rb->heap_start;
             rb->gpu_peak = rb->gpu_start;

@@ -69,6 +69,10 @@ struct CoopDispatch
     int given_worker;
     int run_again;
     int urgent_sent;
+    /* Of those run again, the ones a worker had not the records for, and what the
+     * last to say so lacked (CoopSealed::lacks). */
+    int lacked;
+    int lacked_what;
 };
 
 /* `room_here`: what tasks on this thread may hold together. */

@@ -133,6 +133,15 @@ ToriPlatform_WorkerIOExec_Process(
     struct ToriPlatform_WorkerIOExec* exec,
     struct ToriRS_IOBatch* io);
 
+/* The game thread has no key of square (map_x, map_z): while the store has none, its
+ * key read answers that there is none (the square is read plain), not
+ * NOT_RESIDENT. */
+void
+ToriPlatform_WorkerIOExec_NoKey(
+    struct ToriPlatform_WorkerIOExec* exec,
+    int map_x,
+    int map_z);
+
 /* Let go of the archives it shares between the reads of a burst (a world
  * gather's loc loads all asking for the one loc group): its owner's queue
  * has drained, and nothing will ask for them again soon. */

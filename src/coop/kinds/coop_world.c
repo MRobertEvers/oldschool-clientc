@@ -75,12 +75,18 @@ need_window(struct CoopSealed* self)
     return COOP_STEP_WAIT;
 }
 
-/* What this loop's store lacks and the client could not put there: made
+/* What this loop's store lacks, that the client has and could not put there: made
  * without, it would be another world. */
 static int
-lacking(struct CoopSealed const* self)
+lacking(struct CoopSealed* self)
 {
-    return self->have && COOP_PARCEL_READ_ROOT(self->have, struct CacheLibraryHave)->missing > 0;
+    struct CacheLibraryHave const* const have =
+        self->have ? COOP_PARCEL_READ_ROOT(self->have, struct CacheLibraryHave) : NULL;
+
+    if( !have || have->missing == 0 )
+        return 0;
+    self->lacks = have->missing_kind + 1;
+    return 1;
 }
 
 /* ---- to the region -------------------------------------------------------- */

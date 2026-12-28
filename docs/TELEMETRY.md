@@ -366,8 +366,11 @@ events on the web and natively, as `world_job:` / `world_stream:` /
   commit frame), `commit_ms`, `worst_ms` / `worst_at` / `worst_ph` /
   `worst_ph_ms` (the longest frame, where it fell and its top phase),
   `heap_start_mb` / `heap_peak_mb` (tracked),
-  `gpu_start_mb` / `gpu_peak_mb` (the zones' filled bytes), `restarts` and
-  `sent` (the window's long_frame events). A job that begins inside the
+  `gpu_start_mb` / `gpu_peak_mb` (the zones' filled bytes), `restarts`,
+  `sent` (the window's long_frame events), `again` (sealed tasks made again on
+  the game thread) and `lacked` / `lacked_what` (of those, the ones the worker had
+  not the records for, and the kind of record: its store does not keep what it is
+  given. Any other of `again` lost its worker). A job that begins inside the
   previous one's 10 frames after closes that window early, and its summary
   then names the new job's zone.
 

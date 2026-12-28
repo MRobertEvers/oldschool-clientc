@@ -84,6 +84,9 @@ struct CacheLibraryTask
     struct ToriRS_Trigger answered;
     struct CoopParcel* told;
     int waits;
+    /* Of what it asked for, what the client cannot have either. */
+    struct CacheLibraryRecord* nowhere;
+    int nowhere_count;
     int lacking;
     int stale;
     int rounds;

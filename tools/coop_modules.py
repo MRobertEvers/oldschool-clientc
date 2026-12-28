@@ -58,7 +58,7 @@ BOUND = {
          "engine/world_builder/task_world_load.h", "platform/platform_io.h", "platform/platform_worker_io.h",
          "toridraw_animation.h", "toridraw_scene.h"],
         SDK + ["CacheLibrary", "CoopPort_", "CacheProvider_", "Assets_", "CreateTask_", "WorldLoadGatherOut_", "ToriRS_",
-               "Task_", "PlatformX_IO_MapKeyPersist", "ToriPlatform_Store", "ToriDraw_SceneAnimationGet"],
+               "Task_", "PlatformX_IO_MapKeyPersist", "RSCache_MapLocsEncrypted", "ToriPlatform_Store", "ToriDraw_SceneAnimationGet"],
     ),
     # A window's builder and its two kinds. What a kind reads of the cache it is
     # given; it reaches no task, no file and no App.

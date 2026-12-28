@@ -222,6 +222,11 @@ struct CoopBridgeStats
     int here;
     int worker;
     int run_again;
+    /* Of them, those the worker had not the records for, and the kind of one that
+     * was lacking last (enum AssetKind, and 1): the store does not keep what it is
+     * given. */
+    int lacked;
+    int lacked_what;
     int urgent_sent;
     int asks;
     int keys;

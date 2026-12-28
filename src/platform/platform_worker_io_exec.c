@@ -99,6 +99,11 @@ struct ToriPlatform_WorkerIOExec
     uint32_t recent_used[EXEC_RECENT];
     uint32_t recent_clock;
 
+    /* The squares the game thread has no key of (ToriPlatform_WorkerIOExec_NoKey). */
+    int* no_key;
+    int no_key_count;
+    int no_key_cap;
+
     struct ToriPlatform_WorkerIOExecStats stats;
 };
 
@@ -131,6 +136,7 @@ ToriPlatform_WorkerIOExec_Free(struct ToriPlatform_WorkerIOExec* exec)
     for( int i = 0; i < EXEC_TABLES; i++ )
         if( exec->tables[i] )
             RSCache_ReferenceTableFree(exec->tables[i]);
+    ToriMem_Free(ToriMem_Assets(), exec->no_key);
     ToriMem_Free(ToriMem_Assets(), exec->waits);
     ToriPlatform_WorkerIO_Free(exec->backing);
     ToriMem_Free(ToriMem_Assets(), exec);
@@ -393,10 +399,43 @@ serve_cache(
     read_raw(exec, EXEC_TOKEN_META | (uint32_t)table, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, table);
 }
 
+static int
+has_no_key(
+    struct ToriPlatform_WorkerIOExec const* exec,
+    int square)
+{
+    for( int i = 0; i < exec->no_key_count; i++ )
+        if( exec->no_key[i] == square )
+            return 1;
+    return 0;
+}
+
+void
+ToriPlatform_WorkerIOExec_NoKey(
+    struct ToriPlatform_WorkerIOExec* exec,
+    int map_x,
+    int map_z)
+{
+    int const square = ToriPlatform_MapKeys_Square(map_x, map_z);
+
+    assert(exec);
+    if( has_no_key(exec, square) )
+        return;
+    if( exec->no_key_count == exec->no_key_cap )
+    {
+        exec->no_key_cap = exec->no_key_cap ? exec->no_key_cap * 2 : 16;
+        exec->no_key = ToriMem_Realloc(
+            ToriMem_Assets(), exec->no_key, (size_t)exec->no_key_cap * sizeof(*exec->no_key));
+        assert(exec->no_key);
+    }
+    exec->no_key[exec->no_key_count++] = square;
+}
+
 /* TORIRS_IOK_MAP_KEY: the square's key from the PERSISTED key store
  * (platform/platform_map_keys.h: the game thread writes it there), read like a
  * group at (TORIPLATFORM_MAP_KEYS_TABLE, mapsquare); not stored is
- * NOT_RESIDENT, for the client to persist the key it has and ask again. */
+ * NOT_RESIDENT, for the client to persist the key it has and ask again, or to say
+ * that it has none. */
 static void
 serve_map_key(
     struct ToriPlatform_WorkerIOExec* exec,
@@ -534,7 +573,7 @@ ToriPlatform_WorkerIOExec_Landed(
         if( bytes && ToriPlatform_MapKeys_Decode((uint8_t const*)bytes, size, item->u.map_key.key) )
             answer(exec, item, NULL, 0, 0);
         else
-            answer(exec, item, NULL, 0, TORIRS_IO_ERR_NOT_RESIDENT);
+            answer(exec, item, NULL, 0, has_no_key(exec, wait->archive) ? -1 : TORIRS_IO_ERR_NOT_RESIDENT);
         if( bytes )
             RSCACHE_FREE(bytes);
         wait_end(exec, w);

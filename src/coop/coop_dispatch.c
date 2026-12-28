@@ -271,6 +271,9 @@ CoopDispatch_FromLoop(
         dispatch->kinds[job->kind].else_here )
     {
         assert(!part.parcel);
+        dispatch->lacked++;
+        if( part.arg != 0 )
+            dispatch->lacked_what = part.arg;
         again_here(dispatch, job);
         return;
     }

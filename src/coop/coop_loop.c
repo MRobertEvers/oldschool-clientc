@@ -530,6 +530,7 @@ CoopLoop_Step(
         .part = run->parts,
         .last = step >= COOP_STEP_DONE,
         .status = step > COOP_STEP_DONE ? failure(sealed, step) : COOP_OK,
+        .arg = sealed->lacks,
         .parcel = sealed->emit };
     sealed->emit = NULL;
     if( part.last || part.parcel )
