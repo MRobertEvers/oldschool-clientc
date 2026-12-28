@@ -158,8 +158,7 @@ main(void)
         int queued;
 
         ToriDraw_SceneSetZoneWindow(scene, 3200, 3200, 104);
-        ToriDraw_SceneWorldBegin(scene);
-        ToriDraw_SceneWorldEnd(scene);
+        ToriDraw_SceneZonesPresent(scene, 0, 3200, 3200, 104);
         queued = ToriDraw_SceneEvents(scene)->count;
         CHECK(queued > 0, "the world queued nothing");
 

@@ -535,8 +535,6 @@ App_Init(
             TORIDRAW_SCENE_SMALL | TORIDRAW_SCENE_DEPTH_16K | TORIDRAW_SCENE_MODEL_ZBUFFER, tier);
     }
     assert(app->scene);
-    /* The world stream says what is shown (app/app_world_stream.c). */
-    ToriDraw_SceneSetZonesTold(app->scene, true);
     /* Once each, not once a frame: the outline/shadow LRU inside a renderer is
      * only worth having if it survives the frame that filled it. */
     app->soft = ToriPlatform_Renderer_Soft3D_New();

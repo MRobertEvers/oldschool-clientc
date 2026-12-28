@@ -194,8 +194,8 @@
 #define TRSPK_ZONE_TILES 8
 #define TRSPK_ZONE_UNITS (TRSPK_ZONE_TILES * 128)
 /* Zones at once: the largest window a scene sends
- * (TORIDRAW_ZONE_WINDOW_MAX_SIDE squared: a 512-tile editor or offline load,
- * built in place) and room beside it for what is held. The table's loops run
+ * (TORIDRAW_ZONE_WINDOW_MAX_SIDE squared: a 512-tile editor or offline load)
+ * and room beside it for what is held. The table's loops run
  * to the highest slot in use (TRSPK_ZoneTable::high), not to this. */
 #define TRSPK_ZONE_CAP 4352u
 /* The parts of them: a buffer and a binding each (twice, Post-TFA OSRS's

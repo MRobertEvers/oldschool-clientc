@@ -151,32 +151,6 @@ ToriDraw_SceneZonesPresent(
     int base_tile_z,
     int size_tiles);
 
-/*
- * A BUILD IN PLACE: between the two, a model on an element of view 0's static pool
- * is heard of by nobody; the End makes the zones of the window
- * (ToriDraw_SceneSetZoneWindow) of what is in the pool, landed. They are shown at
- * once, unless whoever decides what is shown says so of each
- * (ToriDraw_SceneSetZonesTold). The pool is cleared before.
- */
-void
-ToriDraw_SceneWorldBegin(struct ToriDraw_Scene* scene);
-
-void
-ToriDraw_SceneWorldEnd(struct ToriDraw_Scene* scene);
-
-void
-ToriDraw_SceneSetZonesTold(
-    struct ToriDraw_Scene* scene,
-    bool told);
-
-/* A version of the zone at (zone_x, zone_z), or NONE: for a build in place, of
- * which there is one. Looks at all there are. */
-ToriDraw_ZoneId
-ToriDraw_SceneZoneAt(
-    struct ToriDraw_Scene const* scene,
-    int zone_x,
-    int zone_z);
-
 /* What is drawn where `element_id` stands: itself, the one that stands in for it,
  * or -1, nothing. */
 int

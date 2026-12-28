@@ -1647,7 +1647,6 @@ ToriDraw_SceneClear(struct ToriDraw_Scene* scene)
         ToriDraw_IntrusiveListRelease(&scene->elements, i);
     }
 
-    scene->world_building = false;
     scene->anim_list_dirty = true;
 
     td_scene_emit(scene, TORIDRAW_EVENT_SCENE_RESET, 0, 0, 0, NULL, NULL, NULL);
@@ -1723,7 +1722,6 @@ ToriDraw_SceneClearPool(
     if( clear_world )
     {
         /* The renderer drops the pool's per-element models wholesale. */
-        scene->world_building = false;
         td_scene_emit(scene, TORIDRAW_EVENT_WORLD_CLEAR, 0, 0, 0, NULL, NULL, NULL);
     }
 }
@@ -2066,10 +2064,7 @@ td_scene_element_deferred(
 {
     struct ToriDraw_SceneZone const* const zone = td_zone_of_element(scene, element);
 
-    if( zone )
-        return !zone->landed;
-    /* A build in place: it goes with its zone, at the end. */
-    return scene->world_building && element->pool == TORIDRAW_SCENE_POOL_STATIC;
+    return zone && !zone->landed;
 }
 
 /* It is to be ticked. Not what nobody sees: a loc in a zone that is not shown
@@ -2903,15 +2898,8 @@ ToriDraw_SceneFontsReemitLoads(struct ToriDraw_Scene* scene)
     ToriDraw_MapIterFree(iter);
 }
 
-bool
-ToriDraw_SceneWorldBuilding(struct ToriDraw_Scene const* scene)
-{
-    assert(scene);
-    return scene->world_building;
-}
-
 /* An element's tracks, after its model: the order SetModel then SetAnimation
- * emits them in for a loc built in place. */
+ * emits them in. */
 static void
 td_scene_reemit_tracks(
     struct ToriDraw_Scene* scene,
@@ -2946,9 +2934,6 @@ ToriDraw_SceneReemitRendererLoads(struct ToriDraw_Scene* scene)
     struct ToriDraw_TextureState* tex_state;
 
     assert(scene);
-    /* A build in place has members whose zone add is still to come; a
-     * MODEL_LOAD for them here would bake them twice. */
-    assert(!scene->world_building);
 
     tex_state = ToriDraw_SceneTexState(scene);
     if( tex_state )

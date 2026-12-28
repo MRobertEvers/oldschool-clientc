@@ -1448,9 +1448,6 @@ struct ToriDraw_Scene
      * (ToriDraw_SceneLitColours). */
     struct ToriDraw_LitColoursStore* lit_colours;
 
-    /** Between ToriDraw_SceneWorldBegin and _End: a build in place of view
-     *  0's static world, sent as its zones at the End. */
-    bool world_building;
     /** Whoever decides what is shown has not enough of it for a picture
      *  (ToriDraw_SceneSetWorldAwaited). */
     bool world_awaited;
@@ -1473,8 +1470,6 @@ struct ToriDraw_Scene
     int zones_shown;
     unsigned zones_changed; /* how often one came to be changed */
     struct ToriDraw_ZoneBase zone_base[TORIDRAW_SCENE_POOL_VIEW_MAX];
-    /** What is shown is told a zone at a time (ToriDraw_SceneSetZonesTold). */
-    bool zones_told;
     /** Live elements by pool. */
     int pool_live[256];
 

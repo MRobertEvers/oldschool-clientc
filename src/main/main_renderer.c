@@ -582,11 +582,8 @@ MainRenderer_FollowRequest(struct MainHost* host)
                     renderer_refuse(host, request);
             }
         }
-        else if( !ToriDraw_SceneWorldBuilding(host->app.scene) )
-        {
-            if( !renderer_switch(host, wanted) )
-                renderer_refuse(host, request);
-        }
+        else if( !renderer_switch(host, wanted) )
+            renderer_refuse(host, request);
     }
     MainRenderer_Publish(host);
 }

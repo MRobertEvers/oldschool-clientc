@@ -933,10 +933,6 @@ ToriDraw_SceneElementSetPositionPitchYaw(
     int pitch,
     int yaw);
 
-/** True between ToriDraw_SceneWorldBegin and ToriDraw_SceneWorldEnd. */
-bool
-ToriDraw_SceneWorldBuilding(struct ToriDraw_Scene const* scene);
-
 /* Events and frame lifecycle */
 
 void
@@ -948,14 +944,13 @@ ToriDraw_SceneFontsReemitLoads(struct ToriDraw_Scene* scene);
 /**
  * Queue the load events a retained renderer needs to draw the scene as it
  * stands: every texture, view 0's static pool as the zones of its window and
- * the present (a build in place's), and every other non-dynamic element's
+ * the present, and every other non-dynamic element's
  * model and animation tracks as a MODEL_LOAD. A scene whose world was never
  * built (no window set: the login screen) sends no zones.
  *
  * For a renderer started after those loads were first emitted -- a live
  * renderer switch. The queue should be empty first (ToriDraw_SceneFrameEnd),
- * or a load still queued from before is baked twice. Must not be called
- * during a build in place.
+ * or a load still queued from before is baked twice.
  */
 void
 ToriDraw_SceneReemitRendererLoads(struct ToriDraw_Scene* scene);

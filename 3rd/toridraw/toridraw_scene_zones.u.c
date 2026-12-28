@@ -25,7 +25,7 @@ struct ToriDraw_SceneZone
     /* The one this stands in for. */
     ToriDraw_ZoneId stands_for;
     int* elements;
-    /* By element; NULL: none has one (a build in place). */
+    /* By element; NULL: none has one. */
     uint32_t* names;
     int count;
     int cap;
@@ -722,114 +722,4 @@ td_zones_free_all(
     for( int i = 0; i < scene->zones_count; i++ )
         if( scene->zones[i].live && scene->zones[i].view == view )
             (void)ToriDraw_SceneZoneFree(scene, td_zone_id(scene, &scene->zones[i]), INT32_MAX);
-}
-
-/* ---- a build in place ----------------------------------------------------- */
-
-void
-ToriDraw_SceneWorldBegin(struct ToriDraw_Scene* scene)
-{
-    assert(scene);
-    assert(!scene->world_building);
-    /* Its pool was cleared: another window's would be drawn from this one's
-     * base. */
-    assert(scene->zones_live == 0);
-    scene->world_building = true;
-}
-
-/* The window's zone `element` is of, by where it is: one that reaches out of the
- * window, the nearest. */
-static int
-td_zone_place_of(
-    struct ToriDraw_SceneElement const* element,
-    int side)
-{
-    int x = element->world_position.x >> 10;
-    int z = element->world_position.z >> 10;
-
-    _Static_assert(TORIDRAW_ZONE_UNITS == 1 << 10, "a zone is so many units");
-    x = x < 0 ? 0 : x >= side ? side - 1 : x;
-    z = z < 0 ? 0 : z >= side ? side - 1 : z;
-    return x + z * side;
-}
-
-static bool
-td_zone_takes(struct ToriDraw_SceneElement const* element)
-{
-    return element && element->pool == TORIDRAW_SCENE_POOL_STATIC && !element->dynamic &&
-           !element->zone_plus1;
-}
-
-void
-ToriDraw_SceneWorldEnd(struct ToriDraw_Scene* scene)
-{
-    struct ToriDraw_ZoneWindow const window = scene->zone_window_live;
-    int const side = (window.size_tiles + TORIDRAW_ZONE_TILES - 1) / TORIDRAW_ZONE_TILES;
-    int const places = side * side;
-    int* counts;
-    ToriDraw_ZoneId* zones;
-
-    assert(scene);
-    assert(scene->world_building);
-    assert(window.set);
-    scene->world_building = false;
-    counts = (int*)TORIDRAW_CALLOC((size_t)places, sizeof(*counts));
-    zones = (ToriDraw_ZoneId*)TORIDRAW_CALLOC((size_t)places, sizeof(*zones));
-    assert(counts);
-    assert(zones);
-    for( int id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL;
-         id = scene->elements.nodes[id].next )
-        if( td_zone_takes(td_scene_element_ptr(scene, id)) )
-            counts[td_zone_place_of(td_scene_element_ptr(scene, id), side)]++;
-    for( int i = 0; i < places; i++ )
-        zones[i] = ToriDraw_SceneZoneNew(
-            scene,
-            0,
-            window.base_tile_x / TORIDRAW_ZONE_TILES + i % side,
-            window.base_tile_z / TORIDRAW_ZONE_TILES + i / side,
-            counts[i]);
-    ToriDraw_SceneZonesPresent(scene, 0, window.base_tile_x, window.base_tile_z, window.size_tiles);
-    for( int id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL;
-         id = scene->elements.nodes[id].next )
-    {
-        struct ToriDraw_SceneElement* const element = td_scene_element_ptr(scene, id);
-
-        if( !td_zone_takes(element) )
-            continue;
-        td_zone_member_add(
-            scene, td_zone_named(scene, zones[td_zone_place_of(element, side)]), id, 0u);
-        element->world_position.x += scene->zone_base[0].x;
-        element->world_position.z += scene->zone_base[0].z;
-        td_anim_list_note(scene, id);
-    }
-    for( int i = 0; i < places; i++ )
-    {
-        ToriDraw_SceneZoneLanded(scene, zones[i], 0u);
-        if( !scene->zones_told )
-            ToriDraw_SceneZoneShow(scene, zones[i], TORIDRAW_ZONE_ID_NONE);
-    }
-    TORIDRAW_FREE(counts);
-    TORIDRAW_FREE(zones);
-}
-
-void
-ToriDraw_SceneSetZonesTold(
-    struct ToriDraw_Scene* scene,
-    bool told)
-{
-    assert(scene);
-    scene->zones_told = told;
-}
-
-ToriDraw_ZoneId
-ToriDraw_SceneZoneAt(
-    struct ToriDraw_Scene const* scene,
-    int zone_x,
-    int zone_z)
-{
-    assert(scene);
-    for( int i = 0; i < scene->zones_count; i++ )
-        if( scene->zones[i].live && scene->zones[i].x == zone_x && scene->zones[i].z == zone_z )
-            return td_zone_id(scene, &scene->zones[i]);
-    return TORIDRAW_ZONE_ID_NONE;
 }
