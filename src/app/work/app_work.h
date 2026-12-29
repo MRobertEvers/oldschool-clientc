@@ -35,7 +35,8 @@
  *                does, every frame
  *   landing_queue  what App_WorkWhenHere was given: each asks for what it needs as
  *                the turn that made it ends, and lands between two turns, oldest
- *                first, while the frame has room
+ *                first, while the frame has room; what the interface draws lands
+ *                before the interface is drawn, room or not
  *   later_queue  a piece at a time, for as many frames as it takes, while the
  *                frame has room (ledger/ledger.h)
  *
@@ -128,8 +129,8 @@
  *   5. A PACKET HANDLER LEAVES A CONTINUATION where its work waits on an
  *      asset it does not need in order to continue (App_WorkWhenHere;
  *      app/app_continuation.h): a task of the landing queue, which lands
- *      between two turns, and which the want table (app->pending) finds and
- *      cancels by what it is for. Work too long for a frame it puts on the
+ *      between two turns (8 has the exception), and which the want table
+ *      (app->pending) finds and cancels by what it is for. Work too long for a frame it puts on the
  *      later queue (the REBUILD's world job). What a
  *      later task asks the assets table for is a table load on the
  *      load queue, always pumped (by the frame's pumps, and by the
@@ -152,6 +153,15 @@
  *      it naps, pumping between
  *      naps (App_PumpAsync) and giving the later queue the slack,
  *      and goes back to its frames as soon as a pump moves anything.
+ *
+ *   8. WHAT IS IN MEMORY IS NOT LATE. The interface's draw list is made inside
+ *      App_RunOnce, so what waits for "between two turns" misses it even when
+ *      nothing has to be loaded: a chathead came a frame after its chatbox.
+ *      What the interface draws (RS_ContinuationDef::interface_draws) lands
+ *      just before that list is made (App_ContinuationsLandDrawn). Not every
+ *      continuation: a change to the world may raise a client script (a
+ *      LOC_ADD trigger), which would unsettle the frame about to be shown,
+ *      and the world is drawn from the scene once App_RunOnce has ended.
  *
  * Exceptions, named where they live: the replay
  * seek holds the screen (RenderSkip_Held) -- a driver's mode, not a

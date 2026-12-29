@@ -428,6 +428,7 @@ ScriptPackModelsContinuation_Free(struct ToriRS_Task* task)
 
 static struct RS_ContinuationDef const k_ScriptPackModelsContinuation = {
     .name = "ScriptPackModelsContinuation",
+    .interface_draws = true,
     .vtable = { .step = ScriptPackModelsContinuation_Step, .free = ScriptPackModelsContinuation_Free },
 };
 

@@ -932,7 +932,8 @@ app_frame_eval_value_scripts(struct App* app)
  * The pump is last because every one of those can ask for a load, and a frame is
  * published over a load queue at a standstill
  * (TaskRunner_CheckPublishedAtStandstill). It can raise no script: a load that
- * ends applies nothing by itself, what waited for it lands between turns.
+ * ends applies nothing by itself, and of what waited for it only what the
+ * interface draws lands here (App_ContinuationsLandDrawn), which raises none.
  */
 static int
 app_frame_last_pump(
@@ -967,7 +968,9 @@ app_frame_last_pump(
             break;
     }
     (void)app_load_queue_pump(app, 0, &steps, &moved);
-    assert(!app->main_queue.frame_settle_pending && "a load raised a client script");
+    /* A chathead, a widget's model: in this frame if all of it is in memory. */
+    App_ContinuationsLandDrawn(app);
+    assert(!app->main_queue.frame_settle_pending && "a load or a landing raised a client script");
     return 1;
 }
 

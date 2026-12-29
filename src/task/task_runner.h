@@ -1435,6 +1435,39 @@ TaskRunner_Land(
 }
 
 /*
+ * Of what is ready to land, only what `only` accepts, with no limit, until none of it can
+ * go on: it waits for reads, or for the load queue's tasks, which the caller pumps between
+ * two calls. The rest stays ready for TaskRunner_Land. Whether any ran. Not a pump.
+ */
+static inline int
+TaskRunner_LandOnly(
+    struct TaskRunner* runner,
+    int (*only)(
+        void* ud,
+        struct ToriRS_Task const* task),
+    void* only_ud)
+{
+    int ran = 0;
+
+    assert(runner);
+    assert(only);
+    assert(!runner->only);
+    assert(!runner->in_pump);
+    if( ToriRS_Trigger_Primed(&runner->opens) )
+        ToriRS_Trigger_Fire(&runner->opens);
+    runner->only = only;
+    runner->only_ud = only_ud;
+    do
+    {
+        (void)TaskRunner_StepUntil(runner, 0);
+        ran |= runner->progressed;
+    } while( runner->progressed );
+    runner->only = NULL;
+    runner->only_ud = NULL;
+    return ran;
+}
+
+/*
  * Run ONE TREE of work on this queue with no limit, and nothing else on the
  * queue: only the tasks `only` accepts are stepped, until `*done` reaches 0
  * or a pass moves none of them (they wait -- on reads, or on another

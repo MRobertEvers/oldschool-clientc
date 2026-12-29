@@ -10,7 +10,8 @@
  * said. It is a task of the landing queue (game/rs_continuation.h has the shape,
  * task_runner.h the queue): it asks for what it needs when the turn it was made in is
  * over, and lands between two turns, so nothing lands while packets, ticks or scripts
- * are half done. This table does not run it. It finds it, by what it is for:
+ * are half done (what the interface draws, once they are done and before the frame is
+ * drawn: RS_ContinuationDef::interface_draws). This table does not run it. It finds it, by what it is for:
  *
  *   - is one of this kind pending for this key? (tests, later packets);
  *   - cancel the one for this key (a newer packet replaces an older one);
@@ -239,6 +240,12 @@ struct RS_ContinuationDef
     /* What one landing of it is to the frame's ledger (enum LedgerKindId); 0:
      * a small thing. */
     int unit;
+    /* The interface draws it, and nothing else put it there at once: whatever of it is
+     * ready lands before the frame's interface is drawn, whatever the ledger says, so what
+     * is in memory is seen in the frame that asked for it (App_ContinuationsLandDrawn). It
+     * raises no client script. Not for a kind that comes by the hundred (a bank's icons):
+     * its maker applies what is in memory, and the ledger spreads what had to be loaded. */
+    bool interface_draws;
     /* A task's step, and its free, which calls RS_Continuation_Release however it
      * ended. */
     struct ToriRS_TaskVTable vtable;

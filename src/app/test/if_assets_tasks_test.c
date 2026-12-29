@@ -1680,6 +1680,72 @@ test_inv_icon_resident_at_request_applies_on_the_spot(void)
     fixture_free(&fx);
 }
 
+/*
+ * A chathead whose every part is in memory is on its widget in the frame whose packet set
+ * it: the frame's last pump lands it (App_ContinuationsLandDrawn) before the publish binds
+ * (app_if_head_poll). It came a frame after its chatbox, every time. One whose model has
+ * to be loaded comes when that is here.
+ */
+static void
+test_a_head_in_memory_is_not_late(void)
+{
+    struct Fixture fx;
+    struct UITreeNodeSpec spec;
+    int const com[2] = { 0x00e70002, 0x00e70003 };
+    int32_t node[2];
+
+    printf("TEST: a chathead in memory is drawn in the frame that set it\n");
+    fixture_init(&fx);
+    fx.app.load_queue.pass = ToriRS_Pass_New();
+    fx.app.load_queue.px = PlatformX_IO_New();
+    fx.app.load_queue.parallel = 1;
+    fx.app.tree = UITree_New(16);
+    for( int i = 0; i < 2; i++ )
+    {
+        struct ToriRS_Npctype* type = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*type));
+
+        assert(type);
+        type->transform_varbit = -1;
+        type->transform_varp = -1;
+        type->heads_count = 1;
+        type->heads = ToriMem_Alloc(ToriMem_Assets(), sizeof(*type->heads));
+        assert(type->heads);
+        type->heads[0] = 81 + i;
+        CacheProvider_NpctypeAdd(&fx.provider, 501 + i, type);
+        memset(&spec, 0, sizeof(spec));
+        spec.type = UIELEM_RS_MODEL;
+        spec.component_id = com[i];
+        spec.width = 32;
+        spec.height = 32;
+        spec.u.rs_model.gamecache_model_id = -1;
+        spec.u.rs_model.active_model_id = -1;
+        node[i] = UITree_Push(fx.app.tree, -1, &spec);
+        TEST_ASSERT(node[i] >= 0, "the head's widget");
+    }
+    CacheProvider_ModelAdd(&fx.provider, 81, a3_triangle());
+
+    App_SetInterfaceNpcHead(&fx.app, com[0], 501);
+    App_SetInterfaceNpcHead(&fx.app, com[1], 502);
+    app_if_head_wants(&fx.app);
+    App_ContinuationsLandDrawn(&fx.app);
+    app_if_head_poll(&fx.app);
+    TEST_ASSERT(UITree_CompRsModel(fx.app.tree, node[0])->gamecache_model_id >= 0, "the one in memory is on its widget");
+    TEST_ASSERT(UITree_CompRsModel(fx.app.tree, node[1])->gamecache_model_id < 0, "the other is not");
+    TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 82, 0) == 1, "its model is being loaded");
+
+    CacheProvider_ModelAdd(&fx.provider, 82, a3_triangle());
+    Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_MODEL, 82, 0), true);
+    App_ContinuationsLandDrawn(&fx.app);
+    app_if_head_poll(&fx.app);
+    TEST_ASSERT(UITree_CompRsModel(fx.app.tree, node[1])->gamecache_model_id >= 0, "and is in the frame after it came");
+
+    UITree_Free(fx.app.tree);
+    fx.app.tree = NULL;
+    ToriRS_Pass_Free(fx.app.load_queue.pass);
+    PlatformX_IO_Free(fx.app.load_queue.px);
+    fixture_free(&fx);
+}
+
 int
 main(void)
 {
@@ -1708,6 +1774,7 @@ main(void)
     test_head_bind_adds_no_task();
     test_active_head_follow_is_a_want_not_a_bind();
     test_custom_heads_are_released();
+    test_a_head_in_memory_is_not_late();
     if( g_failures )
     {
         printf("if_assets_tasks: %d failure(s)\n", g_failures);

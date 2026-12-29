@@ -15,6 +15,12 @@
  * next turn, once what arrived meanwhile has been taken. Each landing is a unit
  * of the frame's sliced work (ledger/ledger.h). App_Logout cancels all of them.
  *
+ * WHAT IS IN MEMORY IS NOT LATE. The interface's draw list is made inside
+ * App_RunOnce, before the first of those moments, so a chathead whose every part
+ * was here still came a frame after its chatbox. A def that says
+ * `interface_draws` asks and lands just before that list is made
+ * (App_ContinuationsLandDrawn), with no limit; only a load makes it late.
+ *
  * One, in its family's unit (app/app_tasks.h lists them):
  *
  *     static enum ToriRS_TaskStep

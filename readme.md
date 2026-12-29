@@ -170,7 +170,7 @@ There are four queues:
 |---|---|---|
 | the main queue, `app->main_queue` | packets, the boot, and what they start behind themselves, one at a time and in order; a client script has its turn between two of them | waits |
 | the load queue, `app->load_queue` | reads and what is decoded from them; every task that can run does, each frame | does not wait, unless the main queue waits for one of them |
-| the landing queue, `app->landing_queue` | changes that wait for something of their own, each until that is here; they land between two turns of the game, oldest first, while the ledger says there is room | does not wait |
+| the landing queue, `app->landing_queue` | changes that wait for something of their own, each until that is here; they land between two turns of the game, oldest first, while the ledger says there is room; what the interface draws and is in memory lands before the interface is drawn, room or not | does not wait |
 | the later queue, `app->later_queue` | work nobody waits for, a unit at a time while the ledger says there is room | does not wait |
 
 The whole rule is the first comment of [`src/app/work/app_work.h`](src/app/work/app_work.h);

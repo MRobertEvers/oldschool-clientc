@@ -67,6 +67,27 @@ App_ContinuationsAsk(struct App* app)
         pump_loads(app);
 }
 
+static int
+interface_draws(
+    void* ud,
+    struct ToriRS_Task const* task)
+{
+    (void)ud;
+    /* Every task of this queue is a row (App_WorkWhenHere). */
+    return ((struct RS_Continuation const*)(void const*)task)->def->interface_draws;
+}
+
+void
+App_ContinuationsLandDrawn(struct App* app)
+{
+    assert(app);
+    if( ToriRS_TaskQueue_Empty(app->landing_queue.queue) )
+        return;
+    App_ContinuationsAsk(app);
+    while( TaskRunner_LandOnly(&app->landing_queue, interface_draws, NULL) )
+        pump_loads(app);
+}
+
 static void
 land(
     struct App* app,

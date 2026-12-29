@@ -138,6 +138,7 @@ IfPlayerModelBuildContinuation_Free(struct ToriRS_Task* task)
 
 static struct RS_ContinuationDef const k_IfPlayerModelBuildContinuation = {
     .name = "IfPlayerModelBuildContinuation",
+    .interface_draws = true,
     .vtable = { .step = IfPlayerModelBuildContinuation_Step, .free = IfPlayerModelBuildContinuation_Free },
 };
 
@@ -271,6 +272,14 @@ static struct RS_ContinuationDef const k_MountModelContinuation = {
     .vtable = { .step = MountModelContinuation_Step, .free = MountModelContinuation_Free },
 };
 
+/* The avatar's parts may all be in memory when it is asked for; a model is only asked for
+ * when it is not (InterfaceOpen_NodeModelWants), and a mount has many. */
+static struct RS_ContinuationDef const k_MountAvatarContinuation = {
+    .name = "MountAvatarContinuation",
+    .interface_draws = true,
+    .vtable = { .step = MountModelContinuation_Step, .free = MountModelContinuation_Free },
+};
+
 static int
 mount_model_kind(enum InterfaceOpenModelWantKind want)
 {
@@ -340,7 +349,13 @@ mount_model_continuation(
         task->close_serial = key.gen;
         task->want = wants[w].kind;
         task->model_id = wants[w].model_id;
-        App_WorkWhenHere(app, &task->cont, &k_MountModelContinuation, kind, key, -1);
+        App_WorkWhenHere(
+            app,
+            &task->cont,
+            task->want == INTERFACE_OPEN_WANT_AVATAR ? &k_MountAvatarContinuation : &k_MountModelContinuation,
+            kind,
+            key,
+            -1);
         added++;
         if( TaskRunner_ContractTrace() )
             TORI_TELEM_LINE(QUEUE_CONTRACT,

@@ -586,6 +586,35 @@ test_nothing_applies_where_it_asks(void)
     example_free(&ex);
 }
 
+static int
+is_the_second(
+    void* ud,
+    struct ToriRS_Task const* task)
+{
+    return task == ud;
+}
+
+/* What the interface draws lands before the frame's draw list is made; the rest keeps its
+ * place for the landing after (App_ContinuationsLandDrawn). */
+static void
+test_a_landing_of_some(void)
+{
+    struct Example ex;
+    struct PaintTileContinuation* b;
+
+    example_init(&ex);
+    ex.resident[ex.resident_count++] = 100;
+    packet_paint_tile(&ex, "A", 0, 1, 100, false);
+    b = packet_paint_tile(&ex, "B", 0, 2, 100, false);
+    (void)ask(&ex);
+    TEST_ASSERT(TaskRunner_LandOnly(&ex.landing, is_the_second, &b->cont.task), "one of them had a turn");
+    TEST_ASSERT(logged(&ex, 0, "B:applied") && ex.log_count == 1, "the one that was asked for, and no other");
+    TEST_ASSERT(!TaskRunner_LandOnly(&ex.landing, is_the_second, NULL), "nothing more of that sort");
+    TEST_ASSERT(ask(&ex) == 0, "the one passed over has asked already");
+    TEST_ASSERT(land(&ex, NULL) == 1 && logged(&ex, 1, "A:applied"), "and lands with the rest");
+    example_free(&ex);
+}
+
 static void
 test_the_landings_go_in_start_order(void)
 {
@@ -906,6 +935,7 @@ main(void)
     test_a_chain();
     test_two_for_one_key_apply_in_order();
     test_nothing_applies_where_it_asks();
+    test_a_landing_of_some();
     test_the_landings_go_in_start_order();
     test_a_row_the_frame_has_no_room_for();
     test_awaiting_a_landing();

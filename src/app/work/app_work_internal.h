@@ -149,6 +149,13 @@ app_landing_queue_free(struct App* app);
 void
 App_ContinuationsAsk(struct App* app);
 
+/** The turn is over and its interface is about to be drawn: every row asks, and what is
+ *  ready of those the interface draws (RS_ContinuationDef::interface_draws) lands, with no
+ *  limit. The rest, the world's, is drawn from the scene as it is once App_RunOnce has
+ *  ended, and lands by then as the ledger lets it. */
+void
+App_ContinuationsLandDrawn(struct App* app);
+
 /** What is ready lands, as far as the frame's ledger lets it; the loads a step
  *  asked for are run, and what they readied goes on. Between turns only. */
 void

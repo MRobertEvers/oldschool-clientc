@@ -158,6 +158,7 @@ InvIconContinuation_Free(struct ToriRS_Task* task);
 
 static struct RS_ContinuationDef const k_IfModelContinuation = {
     .name = "IfModelContinuation",
+    .interface_draws = true,
     .vtable = { .step = IfModelContinuation_Step, .free = IfModelContinuation_Free },
 };
 
