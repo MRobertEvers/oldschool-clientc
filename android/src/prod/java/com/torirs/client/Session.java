@@ -29,6 +29,11 @@ import java.security.GeneralSecurityException;
  *      game's WebSocket. The ticket is renewed from the refresh token exactly
  *      as the IaP session is.
  *
+ * Either wall also takes a DEVICE CODE instead of its password (RFC 8628, both
+ * servers' own grant): this phone shows a code, as a QR code the IaP draws, and
+ * a device already signed in approves it on that server's /device page
+ * ({@link #newCode}, {@link #pollCode}). What comes back is the same.
+ *
  * So a phone in use never signs in again: each renewal starts both 30-day
  * windows over. No password is kept: only the two refresh tokens, the
  * current session and the ticket, in this app's private preferences (allowBackup is off, so they never
@@ -137,6 +142,158 @@ final class Session
         if( r.status != 200 )
             throw new SignInRequired(errorOf(r, "Sign-in failed"));
         return store(r);
+    }
+
+    /* ---- by device code -------------------------------------------------- */
+
+    private static final String CODE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
+
+    /** A code waiting for someone to approve it on another device. */
+    static final class DeviceCode
+    {
+        /** The torirs gate's, rather than the IaP's. */
+        boolean gate;
+        /** The secret this phone polls with; never shown. */
+        String deviceCode;
+        /** What the approval page shows too: "BCDF-GHJK". */
+        String userCode;
+        /** Where it can be typed: "auth.mrobertevers.com/device". */
+        String page;
+        /** The approval page as a QR code (a PNG), or null when the IaP drew
+         *  none: the code can still be typed. */
+        byte[] qr;
+        /** How long to wait before the next poll. pollCode raises it when told
+         *  to slow down, or when the server could not be reached. */
+        long pollMs;
+        /** On the System.nanoTime clock. */
+        long endsNanos;
+
+        boolean ended()
+        {
+            return System.nanoTime() - endsNanos >= 0;
+        }
+    }
+
+    /** What a poll found. */
+    static final class CodeAnswer
+    {
+        boolean approved;
+        /** The IaP's account, once approved; null for the gate. */
+        IapAccount account;
+    }
+
+    /** Ask the IaP, or the torirs gate behind it, for a new code. Blocking. */
+    DeviceCode newCode(boolean gate) throws IOException, GeneralSecurityException, SignInRequired
+    {
+        String device = Build.MANUFACTURER + " " + Build.MODEL;
+        Http.Response r;
+        if( gate )
+        {
+            r = Http.postForm(app, "https://" + BuildConfig.SERVER_HOST + "/device/authorize",
+                    IAP_COOKIE + "=" + iapSession(), "device", device);
+            refusedByIap(r);
+        }
+        else
+            r = Http.postJson(app, BuildConfig.IAP_ORIGIN + "/api/device/authorize", null,
+                    json("device", device));
+        if( r.status != 200 )
+            throw new IOException(gate ? gateErrorOf(r, "the server refused")
+                    : errorOf(r, "the server refused"));
+        DeviceCode code = new DeviceCode();
+        try
+        {
+            JSONObject j = new JSONObject(r.text());
+            code.gate = gate;
+            code.deviceCode = j.getString("device_code");
+            code.userCode = j.getString("user_code");
+            code.pollMs = j.getLong("interval") * 1000L;
+            code.endsNanos = System.nanoTime() + j.getLong("expires_in") * 1000000000L;
+        }
+        catch( JSONException e )
+        {
+            throw new IOException("the server's answer made no sense: " + e.getMessage());
+        }
+        String host = gate ? BuildConfig.SERVER_HOST
+                : BuildConfig.IAP_ORIGIN.substring("https://".length());
+        code.page = host + "/device";
+        code.qr = codeQr(code);
+        return code;
+    }
+
+    /* The IaP draws both servers' codes: app= names the one behind it by its
+     * subdomain. Failing to is not failing to sign in. */
+    private byte[] codeQr(DeviceCode code) throws GeneralSecurityException
+    {
+        String url = BuildConfig.IAP_ORIGIN + "/api/device/qr?code=" + code.userCode;
+        if( code.gate )
+            url += "&app=" + BuildConfig.SERVER_HOST.substring(0, BuildConfig.SERVER_HOST.indexOf('.'));
+        try
+        {
+            Http.Response r = Http.request(app, "GET", url, null, null, null);
+            return r.status == 200 ? r.body : null;
+        }
+        catch( IOException e )
+        {
+            return null;
+        }
+    }
+
+    /**
+     * Whether the code has been approved; if so, the sign-in is stored exactly
+     * as the password's would be. SignInRequired means the code is over
+     * (denied, expired, forgotten by a restart); IOException, that this poll
+     * failed and the next may not. Blocking.
+     */
+    CodeAnswer pollCode(DeviceCode code)
+            throws IOException, GeneralSecurityException, SignInRequired
+    {
+        Http.Response r;
+        if( code.gate )
+        {
+            r = Http.postForm(app, "https://" + BuildConfig.SERVER_HOST + GATE_TOKEN_PATH,
+                    IAP_COOKIE + "=" + iapSession(),
+                    "grant_type", CODE_GRANT, "device_code", code.deviceCode);
+            refusedByIap(r);
+        }
+        else
+            r = Http.postJson(app, BuildConfig.IAP_ORIGIN + "/api/device/token", null,
+                    json("grant_type", CODE_GRANT, "device_code", code.deviceCode));
+        CodeAnswer answer = new CodeAnswer();
+        if( r.status == 200 )
+        {
+            answer.approved = true;
+            if( code.gate )
+                storeGate(r);
+            else
+                answer.account = store(r);
+            return answer;
+        }
+        String why = jsonField(r, code.gate ? "error" : "error_code");
+        /* RFC 8628 3.5: five seconds more, for this and every later poll. */
+        if( "slow_down".equals(why) )
+            code.pollMs += 5000;
+        if( "authorization_pending".equals(why) || "slow_down".equals(why) )
+            return answer;
+        if( "access_denied".equals(why) )
+            throw new SignInRequired("The other device denied this sign-in.");
+        if( "expired_token".equals(why) || "invalid_grant".equals(why) )
+            throw new SignInRequired("That code has expired.");
+        throw new IOException("the server answered " + r.status);
+    }
+
+    private static String json(String... keyValues)
+    {
+        JSONObject body = new JSONObject();
+        try
+        {
+            for( int i = 0; i + 1 < keyValues.length; i += 2 )
+                body.put(keyValues[i], keyValues[i + 1]);
+        }
+        catch( JSONException e )
+        {
+            throw new IllegalStateException(e);
+        }
+        return body.toString();
     }
 
     /**

@@ -1,19 +1,29 @@
 package com.torirs.client;
 
 import android.app.Activity;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.InputType;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+
+import java.io.IOException;
 
 /**
  * The prod app's sign-in, natively: the two walls in front of the game, one
@@ -26,6 +36,11 @@ import android.widget.TextView;
  *   step 2  ToriRS            -- the torirs web login's name and password.
  *                                Kept as the gate's own 30-day refresh
  *                                token (io_gate.c /device/token).
+ *
+ * Either step can be done with a QR code instead: another device, signed in
+ * there, scans it (or types the code under it) and approves, and this screen,
+ * polling, goes on by itself. A first step done that way opens the second the
+ * same way.
  *
  * A step already held is skipped, so a gate ticket that ran out asks only for
  * step 2. Passwords are sent and dropped; neither is stored.
@@ -47,8 +62,19 @@ public final class SignInActivity extends Activity
     private EditText second;
     private Button submit;
     private Button secondary;
+    /** To the QR code from a password step, and back. */
+    private Button other;
+    private TextView title;
+    /** The picture and the code under it, or beside it on a phone on its side. */
+    private LinearLayout codeRow;
+    private ImageView qr;
+    private TextView userCode;
     private int step;
     private boolean busy;
+    /** The step is being done by QR code rather than password. */
+    private boolean byCode;
+    /** Counts each code asked for or left: a thread polling an older one stops. */
+    private volatile int codeRound;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -62,17 +88,26 @@ public final class SignInActivity extends Activity
         showStep(s.hasIap() ? STEP_GATE : STEP_IAP);
     }
 
+    @Override
+    protected void onDestroy()
+    {
+        codeRound++;
+        super.onDestroy();
+    }
+
     /* ---- steps ----------------------------------------------------------- */
 
     private void showStep(int which)
     {
         step = which;
         busy = false;
+        leaveCode();
         submit.setEnabled(true);
         secondary.setVisibility(View.GONE);
         first.setText("");
         second.setText("");
         second.setVisibility(View.VISIBLE);
+        other.setVisibility(which == STEP_VERIFY ? View.GONE : View.VISIBLE);
         Session s = Session.get(this);
         if( which == STEP_IAP )
         {
@@ -124,6 +159,11 @@ public final class SignInActivity extends Activity
     {
         if( busy )
             return;
+        if( byCode )
+        {
+            showCode();
+            return;
+        }
         final String a = first.getText().toString().trim();
         final String b = second.getText().toString();
         if( a.isEmpty() || (second.getVisibility() == View.VISIBLE && b.isEmpty()) )
@@ -181,6 +221,219 @@ public final class SignInActivity extends Activity
             }
         }).start();
     }
+
+    /* ---- by QR code ------------------------------------------------------- */
+
+    /** The current step, by a new code: ask for it, show it, and poll until
+     *  it is approved, over, or left. */
+    private void showCode()
+    {
+        final int mine = ++codeRound;
+        final boolean gate = step == STEP_GATE;
+        byCode = true;
+        busy = false;
+        error.setText("");
+        ((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE))
+                .hideSoftInputFromWindow(form.getWindowToken(), 0);
+        first.setVisibility(View.GONE);
+        second.setVisibility(View.GONE);
+        submit.setVisibility(View.GONE);
+        secondary.setVisibility(View.GONE);
+        qr.setVisibility(View.GONE);
+        userCode.setVisibility(View.GONE);
+        /* Room for the whole picture on a phone on its side. */
+        title.setVisibility(View.GONE);
+        other.setText("Use your password");
+        note.setText("Getting a code…");
+        /* Someone is looking at it while their hands are on another device. */
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        new Thread(new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                awaitCode(mine, gate);
+            }
+        }, "sign-in code").start();
+    }
+
+    /** The thread of one code, start to end. */
+    private void awaitCode(final int mine, boolean gate)
+    {
+        Session s = Session.get(this);
+        try
+        {
+            final Session.DeviceCode code = s.newCode(gate);
+            final Bitmap picture = code.qr == null ? null
+                    : BitmapFactory.decodeByteArray(code.qr, 0, code.qr.length);
+            onCode(mine, new Runnable()
+            {
+                @Override
+                public void run()
+                {
+                    drawCode(code, picture);
+                }
+            });
+            while( mine == codeRound )
+            {
+                Thread.sleep(code.pollMs);
+                if( mine != codeRound )
+                    return;
+                if( code.ended() )
+                    throw new Session.SignInRequired("That code has expired.");
+                Session.CodeAnswer answer;
+                try
+                {
+                    answer = s.pollCode(code);
+                }
+                catch( IOException e )
+                {
+                    /* A dropped connection or the server restarting: the
+                     * code may well still be waiting. Back off meanwhile. */
+                    code.pollMs = Math.min(60000, code.pollMs * 2);
+                    continue;
+                }
+                if( !answer.approved )
+                    continue;
+                final boolean mustVerify = answer.account != null && answer.account.mustVerify;
+                final int at = gate ? STEP_GATE : STEP_IAP;
+                /* Not onCode: it is signed in now, even if the person had
+                 * just gone back to the password. */
+                runOnUiThread(new Runnable()
+                {
+                    @Override
+                    public void run()
+                    {
+                        if( step == at && !isFinishing() )
+                            codeApproved(mustVerify);
+                    }
+                });
+                return;
+            }
+        }
+        catch( Session.SignInRequired e )
+        {
+            codeOver(mine, e.getMessage(), gate && !s.hasIap());
+        }
+        catch( IOException e )
+        {
+            codeOver(mine, "Could not get a code: " + e.getMessage(), false);
+        }
+        catch( Exception e )
+        {
+            codeOver(mine, "Could not reach the server: " + e.getMessage(), false);
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration now)
+    {
+        super.onConfigurationChanged(now);
+        layOutCode(now);
+    }
+
+    private void layOutCode(Configuration now)
+    {
+        codeRow.setOrientation(now.orientation == Configuration.ORIENTATION_LANDSCAPE
+                ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+    }
+
+    private void drawCode(Session.DeviceCode code, Bitmap picture)
+    {
+        String type = "open " + code.page + " on another device and enter this code. "
+                + "Approve it there and this phone signs in by itself.";
+        if( picture != null )
+        {
+            int side = dp(246);
+            /* Unfiltered: a scanner wants the squares' edges, not a blur. */
+            qr.setImageBitmap(Bitmap.createScaledBitmap(picture, side, side, false));
+            qr.setVisibility(View.VISIBLE);
+            type = "Scan this with another phone's camera, or " + type;
+        }
+        else
+            type = "O" + type.substring(1);
+        note.setText((step == STEP_GATE ? "Step 2 of 2. " : "Step 1 of 2. ") + type);
+        userCode.setText(code.userCode);
+        userCode.setVisibility(View.VISIBLE);
+    }
+
+    private void codeApproved(boolean mustVerify)
+    {
+        if( step == STEP_GATE )
+        {
+            setResult(RESULT_OK);
+            finish();
+            return;
+        }
+        showStep(mustVerify ? STEP_VERIFY : STEP_GATE);
+        if( !mustVerify )
+            showCode();
+    }
+
+    /** The code is over, or never came: say why and offer another. */
+    private void codeOver(int mine, final String why, final boolean iapGone)
+    {
+        onCode(mine, new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                if( iapGone )
+                    showStep(STEP_IAP);
+                else
+                {
+                    qr.setVisibility(View.GONE);
+                    userCode.setVisibility(View.GONE);
+                    note.setText("");
+                    submit.setText("Get a new code");
+                    submit.setVisibility(View.VISIBLE);
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+                error.setText(why);
+            }
+        });
+    }
+
+    /** Back to the password form's own views; showStep fills them in. */
+    private void leaveCode()
+    {
+        codeRound++;
+        byCode = false;
+        qr.setVisibility(View.GONE);
+        userCode.setVisibility(View.GONE);
+        title.setVisibility(View.VISIBLE);
+        first.setVisibility(View.VISIBLE);
+        submit.setVisibility(View.VISIBLE);
+        other.setText("Sign in with a QR code");
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    /** On the UI thread, unless that code has been left since. */
+    private void onCode(final int mine, final Runnable what)
+    {
+        runOnUiThread(new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                if( mine == codeRound )
+                    what.run();
+            }
+        });
+    }
+
+    private void onOther()
+    {
+        if( busy )
+            return;
+        error.setText("");
+        if( byCode )
+            showStep(step);
+        else
+            showCode();
+    }
+
+    /* ---------------------------------------------------------------------- */
 
     private void onSecondary()
     {
@@ -271,7 +524,8 @@ public final class SignInActivity extends Activity
         form.setPadding(dp(24), dp(20), dp(24), dp(20));
         scroller.addView(form);
 
-        form.addView(label("ToriRS", 26, Color.WHITE));
+        title = label("ToriRS", 26, Color.WHITE);
+        form.addView(title);
         heading = label("", 20, Color.WHITE);
         heading.setPadding(0, dp(18), 0, dp(6));
         form.addView(heading);
@@ -301,6 +555,19 @@ public final class SignInActivity extends Activity
         form.addView(first);
         form.addView(second);
 
+        qr = new ImageView(this);
+        qr.setContentDescription("QR code that opens the approval page");
+        codeRow = new LinearLayout(this);
+        codeRow.setGravity(Gravity.CENTER);
+        codeRow.addView(qr, new LinearLayout.LayoutParams(dp(246), dp(246)));
+        userCode = label("", 28, Color.WHITE);
+        userCode.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        userCode.setPadding(dp(24), dp(12), dp(24), dp(4));
+        codeRow.addView(userCode);
+        form.addView(codeRow, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        layOutCode(getResources().getConfiguration());
+
         error = label("", 14, Color.rgb(255, 140, 120));
         error.setPadding(0, dp(8), 0, dp(8));
         form.addView(error);
@@ -315,6 +582,18 @@ public final class SignInActivity extends Activity
             }
         });
         form.addView(submit, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        other = new Button(this);
+        other.setOnClickListener(new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View v)
+            {
+                onOther();
+            }
+        });
+        form.addView(other, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         secondary = new Button(this);

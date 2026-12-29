@@ -439,6 +439,14 @@ when it changes. A client change is a server deploy; nobody reinstalls anything.
      kept under `<saves>/oauth/gate_refresh/`. A refresh token used twice ends the
      sign-in, and so does a refresh for a web login that has since been revoked.
 
+   Either sign-in also takes a **QR code** instead of its password ("Sign in with a QR
+   code"): the app asks that server for a device code (RFC 8628: `POST
+   /api/device/authorize` on the IaP, `POST /device/authorize` on the gate), shows
+   `auth.mrobertevers.com/api/device/qr?code=…` (the IaP draws the gate's too, with
+   `&app=torirs`) with the code under it, and polls the same token endpoint until a device
+   that is signed in there approves it on `/device`. If the picture cannot be had, the code
+   can still be typed there.
+
    So a phone that plays at least once a month never asks to sign in again. Neither
    password is stored. Sign out (on the launcher) revokes both sign-ins on their servers.
 2. **`/android/latest.json`**, signature checked (`GamePack.java`). It names a library
