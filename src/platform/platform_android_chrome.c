@@ -321,24 +321,34 @@ chrome_close(void* user)
     memset(&g_java, 0, sizeof(g_java));
 }
 
-/** Find the app's ChromeSurfaces. Leaves g_java empty when it has none. */
-static void
-chrome_find(JNIEnv* env)
+/** The activity's way to its ChromeSurfaces, NULL in an app that has none. */
+static jmethodID
+chrome_getter(JNIEnv* env)
 {
     jobject const activity = PlatformAndroidJni_Activity();
     jclass cls;
     jmethodID get;
-    jobject local;
 
     assert(activity);
     cls = (*env)->GetObjectClass(env, activity);
     get = (*env)->GetMethodID(env, cls, "chromeSurfaces", "()Ljava/lang/Object;");
     (*env)->DeleteLocalRef(env, cls);
     if( !get )
-    {
         (*env)->ExceptionClear(env);
+    return get;
+}
+
+/** Find the app's ChromeSurfaces. Leaves g_java empty when it has none. */
+static void
+chrome_find(JNIEnv* env)
+{
+    jobject const activity = PlatformAndroidJni_Activity();
+    jmethodID const get = chrome_getter(env);
+    jclass cls;
+    jobject local;
+
+    if( !get )
         return;
-    }
     local = (*env)->CallObjectMethod(env, activity, get);
     chrome_check(env);
     assert(local);
@@ -353,6 +363,13 @@ chrome_find(JNIEnv* env)
     chrome_check(env);
     (*env)->DeleteLocalRef(env, cls);
     (*env)->DeleteLocalRef(env, local);
+}
+
+int
+PlatformAndroidChrome_AppHasSurfaces(struct PlatformWindow* platform)
+{
+    assert(platform);
+    return chrome_getter(chrome_env()) != NULL;
 }
 
 struct ToriRSChromeExecutor

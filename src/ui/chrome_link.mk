@@ -2,8 +2,8 @@
 # that the pieces of one subsystem are not spread over it.
 CHROME_LINK_SRCS = ui/torirs_chrome_picture.c ui/torirs_chrome_link.c ui/torirs_chrome_handle.c
 
-# A platform with an executor of its own. TORIRS_CHROME_EXECUTOR=native asks
-# for it at run time; the default is still the platform's older presentation.
+# A platform with an executor of its own: its chrome everywhere but in low memory
+# mode (main_boot_window.c). TORIRS_CHROME_EXECUTOR=native|web|browser names one.
 ifneq ($(filter $(PLATFORM),macos android win32 win64 web),)
 CHROME_NATIVE_SRCS = $(CHROME_LINK_SRCS) ui/torirs_chrome_exec_native.c
 PLATFORM_CFLAGS += -DTORIRS_CHROME_NATIVE_AVAILABLE=1

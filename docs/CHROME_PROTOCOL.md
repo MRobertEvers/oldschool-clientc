@@ -5,7 +5,11 @@ reaches the screen on every platform. Agreed with the owner on 2026-12-28.
 The look it draws is the canvas "ToriRS chrome redesign"
 (https://claude.ai/artifact/4sYBoyEJkGrWYEkDj8dG4A).
 
-Status: **being built**. "Build order" at the end says what exists.
+Status: **the default since 2026-12-28** on macOS, Windows, Android and the web,
+except in low memory mode (`TORIRS_LOW_MEMORY=1`), which keeps the presentation
+it had, and in an Android app too old to have the Java half.
+`TORIRS_CHROME_EXECUTOR=native|web|browser` names one. "Build order" at the end
+says what exists.
 
 ## The idea
 
@@ -256,18 +260,15 @@ bundle. Each stays until its replacement has been used on its platform.
 ## Build order
 
 1. The protocol, the link, the handle's place, tests. **Written.**
-2. macOS executor. **Written**, asked for with `TORIRS_CHROME_EXECUTOR=native`.
-3. Android executor: handle and sheet. **Written**, the same switch in
-   `env.txt`; used on the emulator and a Moto X. Typing into a field goes the
+2. macOS executor. **Written.**
+3. Android executor: handle and sheet. **Written**; used on the emulator and a Moto X. Typing into a field goes the
    way the web's does and has not been tried there. `ASK` is not carried yet.
 4. The new theme: flat, round corners, switches **(begun:
    `torirs_chrome_theme_graphite`)**; still to come are touch sizes, flick
    scrolling and the plugins that draw their own boxes.
-5. Windows executor, one for XP and everything after it. **Written**, the same
-   switch; used on Windows 11 in both builds, not yet on an XP machine. The
+5. Windows executor, one for XP and everything after it. **Written**; used on Windows 11 in both builds, not yet on an XP machine. The
    pictures are painted by `ui/torirs_chrome_raster.c`, which Linux can use.
-6. Web, with the iPhone's margins: `platform_web_chrome.{c,js}`. **Written**,
-   asked for with `?env=TORIRS_CHROME_EXECUTOR=native`; not yet used on a phone
-   in the hand. Then Linux.
+6. Web, with the iPhone's margins: `platform_web_chrome.{c,js}`. **Written**;
+   not yet used on a phone in the hand. Then Linux.
 7. Delete the HTML bundle and `ToriRSChromeCmd`.
 8. Pinned cards, new widgets, search.

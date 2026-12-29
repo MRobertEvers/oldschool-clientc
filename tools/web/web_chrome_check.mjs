@@ -4,7 +4,7 @@
  * Android phone. What a surface shows is read from its own picture, so nothing
  * here compares pixels; the pictures are written beside, to be looked at.
  *
- *   node web_chrome_check.mjs <out dir> [desk|iphone|android ...]
+ *   node web_chrome_check.mjs <out dir> [desk|iphone|android|lowmem ...]
  *
  * Environment: WEB_CHROME_URL and WEB_CHROME_JS5 (io_server, js5_server),
  * WEB_CHROME_MANIFEST, PLAYWRIGHT_DIR (a folder whose node_modules has
@@ -26,6 +26,7 @@ const CASES = {
   desk: { engine: 'chromium', options: { viewport: { width: 1400, height: 850 }, deviceScaleFactor: 2 } },
   iphone: { engine: 'webkit', options: { ...PHONE, userAgent: IPHONE }, safe: '0px 59px 21px 59px', orientation: -90 },
   android: { engine: 'chromium', options: { ...PHONE, userAgent: PIXEL } },
+  lowmem: { engine: 'chromium', options: { viewport: { width: 1400, height: 850 } }, env: ['TORIRS_LOW_MEMORY=1'], old: true },
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -71,7 +72,7 @@ async function boot(name) {
     });
   }, { safe: c.safe, orientation: c.orientation });
   let url = `${URL_}?arg=--manifest&arg=${MANIFEST}&arg=--offline&js5_url=${encodeURIComponent(JS5)}&fullcanvas=1&devicecheck=0`;
-  for (const e of ['TORIRS_PLUGINS=1', 'TORIRS_CHROME_EXECUTOR=native']) { url += `&env=${encodeURIComponent(e)}`; }
+  for (const e of ['TORIRS_PLUGINS=1', ...(c.env || [])]) { url += `&env=${encodeURIComponent(e)}`; }
   await page.goto(url);
   const t = {
     name, page, ctx, errors,
@@ -109,11 +110,12 @@ async function boot(name) {
       return document.activeElement === k && k.getAttribute('inputmode') === 'text';
     }),
   };
-  const up = await t.until(s => s.rail || s.handle, LOAD_MS);
+  const bundle = () => page.evaluate(() => document.querySelectorAll('#plugin-chrome-frame').length);
+  const up = await t.until(async s => (c.old ? await bundle() : s.rail || s.handle), LOAD_MS);
   t.check(!!up, `the chrome comes up within ${LOAD_MS / 1000} s`, `the page last said: ${said}`);
   /* The profile keeps what was read, so a slow first load goes on next time. */
   if (!up) { await ctx.close(); return null; }
-  t.check(await page.evaluate(() => document.querySelectorAll('#plugin-chrome-frame').length) === 0, 'and no old bundle is loaded');
+  if (!c.old) { t.check(await bundle() === 0, 'and no old bundle is loaded'); }
   await sleep(1500);
   return t;
 }
@@ -134,6 +136,9 @@ async function settings(t, tap) {
 }
 
 const RUN = {
+  async lowmem(t) {
+    t.check(Object.keys(await t.surfaces()).length === 0, 'low memory mode keeps the chrome it had');
+  },
   async desk(t) {
     const { page } = t;
     const click = (x, y) => page.mouse.click(x, y);

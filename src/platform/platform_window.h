@@ -572,6 +572,11 @@ PlatformWindow_PluginCornerYield(struct PlatformWindow* platform, int yield);
  *  The caller hands it to a link, which closes it. */
 struct ToriRSChromeExecutor
 PlatformWindow_ChromeExecutor(struct PlatformWindow* platform);
+#if defined(TORIRS_PLATFORM_ANDROID)
+/** Has the app this library was loaded by the Java half of that executor? */
+int
+PlatformAndroidChrome_AppHasSurfaces(struct PlatformWindow* platform);
+#endif
 #endif
 
 #if defined(TORIRS_PLATFORM_WEB)

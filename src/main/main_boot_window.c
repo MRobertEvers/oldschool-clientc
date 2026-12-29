@@ -28,6 +28,31 @@ touch_overlay_owns_point(
     return App_PointerOwnedByUi((struct App*)user, x, y);
 }
 
+#if defined(TORIRS_CHROME_NATIVE_AVAILABLE)
+/**
+ * Is the native chrome what this client gets when nobody named a presentation?
+ *
+ * Everywhere but in low memory mode (the owner, 2026-12-28), which keeps what
+ * it had. And not in an Android app older than this library, which has no Java
+ * half to open a surface with: the launcher takes the library from the server
+ * and the app from its store.
+ */
+static int
+main_native_chrome_default(struct PlatformWindow* platform)
+{
+    char const* const low_memory = torirs_env_low_memory();
+
+    if( low_memory && atoi(low_memory) != 0 )
+        return 0;
+#if defined(TORIRS_PLATFORM_ANDROID)
+    return PlatformAndroidChrome_AppHasSurfaces(platform);
+#else
+    (void)platform;
+    return 1;
+#endif
+}
+#endif
+
 /* The OS window and the renderer it presents with, the touch and screen
  * keyboard facts, the chrome executor and both command buses.
  * MAIN_CONTINUE, or the exit code. */
@@ -362,10 +387,11 @@ MainBoot_Window(struct MainHost* host)
          * plugin window is opened, so a session that never opens it never opens a
          * second OS window either.
          *
-         * TORIRS_CHROME_EXECUTOR names one (`web` or `browser`), beside
-         * TORIRS_CHROME_THEME which the developer chrome already reads. An unknown
-         * name, or one this build has no executor for, lands on the in-canvas
-         * chrome -- which is what every lane without a native executor uses anyway.
+         * TORIRS_CHROME_EXECUTOR names one (`native`, `web` or `browser`),
+         * beside TORIRS_CHROME_THEME which the developer chrome already reads. An
+         * unknown name, or one this build has no executor for, lands on the
+         * in-canvas chrome -- which is what every lane without a native executor
+         * uses anyway.
          */
         /* plugins=none: no plugin window, so no presentation for one -- the
          * executor's vtable is not even made (App_Init set the flag). */
@@ -401,10 +427,10 @@ MainBoot_Window(struct MainHost* host)
             if( !chosen )
                 wanted = -1;
 #if defined(TORIRS_CHROME_NATIVE_AVAILABLE)
-            /* TORIRS_CHROME_EXECUTOR=native: this platform's own surfaces over
-             * the chrome protocol (docs/CHROME_PROTOCOL.md). Asked for by name
-             * until it has been used enough to be the default. */
-            if( want && strcmp(want, "native") == 0 )
+            /* This platform's own surfaces over the chrome protocol
+             * (docs/CHROME_PROTOCOL.md). */
+            if( want && want[0] ? strcmp(want, "native") == 0
+                                : !chosen && main_native_chrome_default(host->platform) )
             {
                 struct ToriRSChromeNativeWindow const window = {
                     .window = host->platform,
