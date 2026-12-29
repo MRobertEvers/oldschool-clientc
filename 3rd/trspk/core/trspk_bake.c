@@ -3,6 +3,7 @@
 #include "../trspk_alloc.h"
 
 #include <assert.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -105,8 +106,14 @@ trspk_bake_page_write(
     assert(bake);
     assert(out_previous);
     assert(out_fresh);
-    /* The pose cache's cap keeps the static group to about a third of this. */
-    assert(page < TRSPK_BAKE_POSE_PAGE_MAX);
+    /* The pose cache's cap and its arena's compaction (trspk_modelarena_gc_budget) keep
+     * the static group far under this. Past it this would write over the pool, so a
+     * build without asserts stops here too. */
+    if( page >= TRSPK_BAKE_POSE_PAGE_MAX )
+    {
+        fprintf(stderr, "trspk: the static group's page %u of %u\n", page, TRSPK_BAKE_POSE_PAGE_MAX);
+        abort();
+    }
     pool = &bake->pool;
     *out_previous = 0u;
     *out_fresh = page >= pool->page_count;

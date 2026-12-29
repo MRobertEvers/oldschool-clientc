@@ -158,6 +158,11 @@ trspk_modelarena_gc(struct TRSPK_ModelArena* arena);
  * Every step leaves the arena whole: a moved slot is at its new base, the
  * rest at theirs, the ranges they left are holes no slot names. did_compact
  * when a slot moved (rebuild cached bases). UINT32_MAX: trspk_modelarena_gc.
+ *
+ * Once the holes are more than the live slots the whole of it is moved: so after a
+ * call the arena spans twice its live vertices at most, however much a frame loads
+ * and unloads. (A field of 235 swaying locs, Moto X, 2026-12-28: 100,000 vertices baked
+ * and unloaded a frame against 65,536 moved, and the arena grew past the page list.)
  */
 /* A drawn retained arena's step a frame: one page of vertices (2-3.4 MB of
  * upload at the ES lanes' vertices, a few ms on a desktop). */

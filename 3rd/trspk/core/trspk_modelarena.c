@@ -609,6 +609,11 @@ trspk_modelarena_gc_budget(
 
     qsort(alive, alive_count, sizeof(struct TRSPK_ModelSlot*), compare_slots_by_vertex_base);
 
+    /* The holes never outgrow the living: a compaction that falls behind what is
+     * loaded and unloaded a frame ends at once. */
+    if( (uint64_t)arena->write_cursor > arena->live_vertices * 2u )
+        max_move_vertices = UINT32_MAX;
+
     uint32_t write_cursor = 0u;
     uint64_t moved = 0u;
     bool stopped = false;

@@ -12,6 +12,7 @@
  *
  *   make test-trspk-modelarena-index
  */
+#include "core/trspk_bake.h"
 #include "core/trspk_modelarena.h"
 #include "core/trspk_pose.h"
 #include "core/trspk_triangles.h"
@@ -179,6 +180,44 @@ test_stepped_compaction(void)
     }
 }
 
+/* A field of swaying locs: every frame each of them is baked in its next pose, and its
+ * oldest one goes. More is loaded and unloaded a frame than a step moves; the arena
+ * stays within twice what lives in it all the same, and whole. */
+static void
+test_compaction_keeps_up(void)
+{
+    enum { LOCS = 130, KEPT = 5, VERTICES = 804, FRAMES = 300 };
+    struct TRSPK_VBO* vbo = trspk_vbo_create(1024u, TRSPK_VERTEX_FORMAT_D3D9);
+    struct TRSPK_Triangles triangles;
+    struct TRSPK_ModelArena* arena;
+    uint64_t span = 0u;
+    int bounded = 1;
+    int whole = 1;
+    printf("  compaction keeps up\n");
+    memset(&triangles, 0, sizeof(triangles));
+    arena = trspk_modelarena_create(vbo, &triangles, TRSPK_PAGE_VERTICES, 64u);
+    for( int frame = 0; frame < FRAMES; frame++ )
+    {
+        for( int loc = 0; loc < LOCS; loc++ )
+        {
+            if( frame >= KEPT )
+                trspk_modelarena_unload(arena, trspk_modelarena_find(arena, loc, frame - KEPT));
+            mark_slot(arena, trspk_modelarena_load(arena, loc, frame, VERTICES));
+        }
+        (void)trspk_modelarena_gc_budget(arena, TRSPK_MODELARENA_GC_STEP_VERTICES);
+        bounded &= arena->write_cursor <= TRSPK_PAGE_VERTICES || arena->write_cursor <= arena->live_vertices * 2u;
+        whole &= frame % 50 != 0 || marks_whole(arena);
+        span = arena->write_cursor > span ? arena->write_cursor : span;
+    }
+    printf("    %u live, %u at most\n", (unsigned)arena->live_vertices, (unsigned)span);
+    check(bounded, "after a gc the arena spans twice its live vertices at most");
+    check(whole, "every live slot's data stays whole");
+    check(span / TRSPK_PAGE_VERTICES < TRSPK_BAKE_POSE_PAGE_MAX / 4u, "it stays far under the page list");
+    trspk_modelarena_free(arena);
+    trspk_triangles_free(&triangles);
+    trspk_vbo_free(vbo);
+}
+
 int
 main(void)
 {
@@ -190,6 +229,7 @@ main(void)
     int p;
 
     printf("trspk-modelarena-index\n");
+    test_compaction_keeps_up();
 
     vbo = trspk_vbo_create(1024u, TRSPK_VERTEX_FORMAT_D3D9);
     if( !vbo )
