@@ -3438,6 +3438,24 @@ app_plugin_surface_route_input(struct App* app)
     }
 }
 
+/** Scroll the active field into what is left of the page: when it becomes
+ *  active, and when a phone's keyboard has taken the lower half. Not on every
+ *  frame, or nobody could scroll away from it. */
+static void
+app_plugin_surface_show_field(struct App* app)
+{
+    struct PluginPanel* const win = app->plugin_win;
+    int const field = ToriRSChrome_InputFocused(&win->ui);
+    int const view_h = field >= 0 ? win->ui.panels[win->ui.widgets[field].panel].view_h : 0;
+
+    if( field == win->shown_field && view_h == win->shown_view_h )
+        return;
+    win->shown_field = field;
+    win->shown_view_h = view_h;
+    if( field >= 0 && ToriRSChrome_PanelShowWidget(&win->ui, field) )
+        RedrawRequest_Raise(&app->redraw_request);
+}
+
 /*
  * The window's toggle key, registered with the side-app registry (the one list
  * is app_tools.c) and delivered at the plugin window's point of its tick
@@ -3837,6 +3855,7 @@ app_plugin_panel_tick(struct App* app, struct LibToriRS_Input* input)
                 if( input->curr.mouse_button_down[TORIRSM_LEFT] )
                     (void)ToriRSChrome_FocusWidget(&app->plugin_win->ui, -1, 0);
                 app_chrome_route_keys(app, &app->plugin_win->ui, input);
+                app_plugin_surface_show_field(app);
             }
         }
         else if( app->plugin_win->exec_kind == TORIRS_CHROME_EXEC_BUFFER )

@@ -109,7 +109,9 @@ global.document = priorDocument;
 
 const host = global_.torirsPluginChromeHost;
 assert(host instanceof exported.PluginChromeHost);
-assert.strictEqual(built.mount.children.length, 1, 'one app-owned frame is mounted at boot');
+assert.strictEqual(built.mount.children.length, 0, 'no bundle is loaded until the client asks');
+assert.strictEqual(global_.torirsPluginChromeShow(0), true, 'the client asks');
+assert.strictEqual(built.mount.children.length, 1, 'one app-owned frame is mounted');
 const frame = built.mount.children[0];
 assert.strictEqual(frame.tagName, 'IFRAME');
 assert.strictEqual(frame.src, 'plugin_chrome/modern.html');

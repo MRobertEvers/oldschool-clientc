@@ -168,7 +168,9 @@
         lastSelectedPlugin: -1, selectedEntry: -1, expanded: false,
         entries: []
       };
-      this.ensureFrame();
+      /* The frame is made when the client asks for its chrome (show, open):
+       * a client with no plugins, or with chrome of its own
+       * (platform_web_chrome.js), never loads the bundle. */
       this.installResize();
     }
 

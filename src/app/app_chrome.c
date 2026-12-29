@@ -383,6 +383,8 @@ App_SetChromeScaleQ(
     struct App* app,
     int q)
 {
+    int page_q;
+
     assert(app);
     /* Clamped, not asserted: this number comes from the DISPLAY, and a 4x
      * monitor is a fact about the world rather than a caller's bug. Chrome one
@@ -392,8 +394,14 @@ App_SetChromeScaleQ(
         q = TORIRS_CHROME_SCALE_Q_MIN;
     if( q > TORIRS_CHROME_SCALE_Q_MAX )
         q = TORIRS_CHROME_SCALE_Q_MAX;
+    page_q = q;
+#if defined(TORIRS_CHROME_NATIVE_AVAILABLE)
+    /* A page on a surface of its own is laid out in that surface's pixels. */
+    if( ToriRSChromeExec_NativeScaleQ() )
+        page_q = ToriRSChromeExec_NativeScaleQ();
+#endif
     if( (!app->dev_overlay || ToriRSChrome_ScaleQ(&app->dev_overlay->ui) == q) &&
-        (!app->plugin_win || ToriRSChrome_ScaleQ(&app->plugin_win->ui) == q) &&
+        (!app->plugin_win || ToriRSChrome_ScaleQ(&app->plugin_win->ui) == page_q) &&
         UITreeSceneBridge_ChromeScaleQ(&app->bridge) == q )
         return 0;
 
@@ -407,7 +415,7 @@ App_SetChromeScaleQ(
      * face the renderer draws at 2x -- text overflowing boxes sized for a
      * smaller font, which is the exact failure SetScale exists to prevent. */
     if( app->plugin_win )
-        ToriRSChrome_SetScaleQ(&app->plugin_win->ui, q);
+        ToriRSChrome_SetScaleQ(&app->plugin_win->ui, page_q);
     UITreeSceneBridge_SetChromeScaleQ(&app->bridge, q);
     app_chrome_skin_tile(app);
     app_chrome_fonts_resolve(app);
@@ -1031,13 +1039,14 @@ app_chrome_handle_blocked(struct App* app, int fresh)
     struct ToriRSChromeHandleBox boxes[NATIVE_BLOCKED_MAX];
     int const canvas_w = UITREE_LAYOUT_ROOT_W;
     int const canvas_h = UITREE_LAYOUT_ROOT_H;
-    int const window_w = app->client_scale.window_w;
-    int const window_h = app->client_scale.window_h;
+    int window_w = 0;
+    int window_h = 0;
     int const band = canvas_h * HANDLE_BAND_PERCENT / 100;
     int count = 0;
 
     assert(app);
-    if( !ToriRSChromeExec_NativeWantsBlocked() || window_w <= 0 || window_h <= 0 )
+    if( !ToriRSChromeExec_NativeWantsBlocked() ||
+        !ToriRSChromeExec_NativeWindowSize(&window_w, &window_h) )
         return;
     /* The list on the screen is the one read last time: only the count of how
      * long it has stood moves, and that ends. */

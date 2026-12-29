@@ -1,6 +1,9 @@
 #include "telemetry/telemetry.h"
 #include "main/main_internal.h"
 #include "ui/torirs_chrome_exec_native.h"
+#if defined(TORIRS_PLATFORM_WEB)
+#include "platform/platform_web_chrome.h"
+#endif
 #include "render/renderer_launch.h"
 #if defined(TORIRS_PLATFORM_ANDROID)
 #include "platform/platform_android.h"
@@ -405,12 +408,21 @@ MainBoot_Window(struct MainHost* host)
             {
                 struct ToriRSChromeNativeWindow const window = {
                     .window = host->platform,
+#if defined(TORIRS_PLATFORM_WEB)
+                    .executor = PlatformWebChrome_Executor,
+                    .rail_open = PlatformWebChrome_RailOpen,
+                    .page_open = PlatformWebChrome_PageOpen,
+                    .page_close = PlatformWebChrome_PageClose,
+                    .rail_width = PlatformWebChrome_RailWidth,
+                    .page_width = PlatformWebChrome_PageWidth,
+#else
                     .executor = PlatformWindow_ChromeExecutor,
                     .rail_open = PlatformWindow_ChromeRailOpen,
                     .page_open = PlatformWindow_ChromeOpen,
                     .page_close = PlatformWindow_ChromeClose,
                     .rail_width = PlatformWindow_ChromeRailWidth,
                     .page_width = PlatformWindow_ChromePageWidth,
+#endif
                 };
                 chrome_exec = ToriRSChromeExec_Native(&window);
                 chosen = 0;

@@ -4,13 +4,19 @@ CHROME_LINK_SRCS = ui/torirs_chrome_picture.c ui/torirs_chrome_link.c ui/torirs_
 
 # A platform with an executor of its own. TORIRS_CHROME_EXECUTOR=native asks
 # for it at run time; the default is still the platform's older presentation.
-ifneq ($(filter $(PLATFORM),macos android win32 win64),)
+ifneq ($(filter $(PLATFORM),macos android win32 win64 web),)
 CHROME_NATIVE_SRCS = $(CHROME_LINK_SRCS) ui/torirs_chrome_exec_native.c
 PLATFORM_CFLAGS += -DTORIRS_CHROME_NATIVE_AVAILABLE=1
 SRCS += $(CHROME_NATIVE_SRCS)
 endif
 ifeq ($(PLATFORM),android)
 SRCS += platform/platform_android_chrome.c
+endif
+ifeq ($(PLATFORM),web)
+SRCS += platform/platform_web_chrome.c
+PLATFORM_LDFLAGS += --js-library $(SRC_DIR)/platform/platform_web_chrome.js
+# A link input, as the other two are (the link rule's own list).
+PLATFORM_WORKER_JS_LIBRARY += $(SRC_DIR)/platform/platform_web_chrome.js
 endif
 ifeq ($(PLATFORM),macos)
 PLATFORM_OBJC_SRCS += platform/platform_macos_chrome.m
@@ -62,3 +68,18 @@ build-win32-chrome-test: $(OBJ_DIR)
 		$(WIN32_PLATFORM_TEST_LDFLAGS) -lpsapi
 test-win32-chrome: build-win32-chrome-test
 	./$(OBJ_DIR)/win32_chrome_test$(PLATFORM_EXE_SUFFIX) $(CHROME_RASTER_OUT)
+
+# The web executor in real browsers: a desk, a notched iPhone (WebKit) and an
+# Android phone. Serves WEB_CHROME_ROOT, a built web directory; needs node,
+# Playwright (PLAYWRIGHT_DIR) and cache.osrs243, and says SKIPPED without them.
+# Ports: WEB_CHROME_PORT and the next.
+WEB_CHROME_PORT ?= 47591
+WEB_CHROME_ROOT ?= $(REPO_ROOT)/build-web
+.PHONY: test-web-chrome
+test-web-chrome:
+	@if ! command -v node >/dev/null 2>&1; then echo "test-web-chrome: SKIPPED: no node on PATH"; \
+	elif [ ! -f $(WEB_CHROME_ROOT)/torirs.wasm ]; then echo "test-web-chrome: SKIPPED: no web build in $(WEB_CHROME_ROOT)"; \
+	elif [ ! -d $(REPO_ROOT)/cache.osrs243 ]; then echo "test-web-chrome: SKIPPED: no cache.osrs243"; \
+	else $(MAKE) js5-server io-server >/dev/null && sh $(REPO_ROOT)/tools/web/web_chrome_check.sh $(REPO_ROOT) \
+		$(WEB_CHROME_ROOT) $(abspath $(JS5_SERVER_BIN)) $(abspath $(IO_SERVER_OBJ_DIR))/io_server \
+		$(abspath $(OBJ_DIR))/web_chrome $(WEB_CHROME_PORT); fi

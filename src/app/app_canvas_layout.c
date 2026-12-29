@@ -781,6 +781,12 @@ app_wants_text_input(struct App const* app)
     if( UIChatLine_InputActive(&app->chat_line) )
         return 1;
 
+    /* A field of a plugin page on a surface: the game's window has its keys.
+     * An older presentation's field is the browser's and brings its own. */
+    if( app->plugin_win && app->plugin_win->sync.exec.surface_prims &&
+        ToriRSChrome_InputFocused(&app->plugin_win->ui) >= 0 )
+        return 1;
+
     /* The mobile scripts' own request, then a plugin's
      * (torirs_plugin_bridge.u.c). @see TextInputGate_Wanted. */
     return TextInputGate_Wanted(&app->text_input_gate, 0);

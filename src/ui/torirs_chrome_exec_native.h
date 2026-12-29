@@ -49,6 +49,16 @@ ToriRSChromeExec_NativeShow(void);
 int
 ToriRSChromeExec_NativeWantsBlocked(void);
 
+/** The window as its executor counts it, which NativeSetBlocked's boxes are in:
+ *  on the web the game's canvas has fewer pixels. @return 0 before it is known. */
+int
+ToriRSChromeExec_NativeWindowSize(int* out_w, int* out_h);
+
+/** The scale the page is laid out at, in quarters: its surface's pixels, not
+ *  the canvas's. @return 0 before it is known. */
+int
+ToriRSChromeExec_NativeScaleQ(void);
+
 /** What the game has on the screen, in window pixels. */
 void
 ToriRSChromeExec_NativeSetBlocked(struct ToriRSChromeHandleBox const* blocked, int count);

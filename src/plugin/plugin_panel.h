@@ -135,6 +135,10 @@ struct PluginPanel
     /** The kind the boot line last named, so re-binding the window on every
      *  open does not restate it. -1 until the first bind. */
     int exec_logged_kind;
+    /** The active field, and the height of the page's scroll window it was last
+     *  brought into. */
+    int shown_field;
+    int shown_view_h;
     /**
      * Someone NAMED that executor, rather than getting it by default.
      *

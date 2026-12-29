@@ -11,7 +11,10 @@
  *   a mouse  the rail and the page are docked at the window's right, in the
  *            strip the platform makes room for (ToriRSChromeNativeWindow);
  *   a touch  the game keeps the whole window. A handle stands on the edge; the
- *            rail and the page open as a sheet over the left.
+ *            rail and the page open as a sheet over the left. A phone that
+ *            keeps an empty margin on both sides of a notch has room for the
+ *            rail in the one without it: it stands there, and there is no
+ *            handle.
  */
 
 #include "ui/torirs_chrome_exec_native.h"
@@ -36,6 +39,11 @@
 #define NATIVE_DOT 7
 #define NATIVE_PAGE_W 300
 #define NATIVE_SHEET_W 220
+/* On a screen this wide the sheet has room for a longer line. */
+#define NATIVE_WIDE_W 800
+#define NATIVE_WIDE_SHEET_W 244
+/* A rail in the margin begins below the screen's round corner. */
+#define NATIVE_CORNER 41
 #define NATIVE_POPOUT_W 320
 #define NATIVE_POPOUT_H 480
 #define NATIVE_HANDLE_LENGTH 46
@@ -164,6 +172,8 @@ native_q(struct NativeExec const* n)
     int const q = (int)((long long)ToriRSChromeLink_Facts(&n->link)->dp_milli *
                         TORIRS_CHROME_SCALE_Q_ONE / 1000);
 
+    if( q > TORIRS_CHROME_SCALE_Q_MAX )
+        return TORIRS_CHROME_SCALE_Q_MAX;
     return q < TORIRS_CHROME_SCALE_Q_MIN ? TORIRS_CHROME_SCALE_Q_MIN : q;
 }
 
@@ -175,14 +185,52 @@ native_touch(struct NativeExec const* n)
     return facts && facts->touch;
 }
 
+/** The margin without the notch, when the rail fits in it. @return its width,
+ *  0 for no such margin. */
+static int
+native_margin(struct NativeExec const* n, int* out_x)
+{
+    struct ToriRSChromeFacts const* facts = ToriRSChromeLink_Facts(&n->link);
+    int const left = facts->cutout == TORIRS_CHROME_CUTOUT_RIGHT;
+    int const width = left ? facts->safe_left : facts->safe_right;
+
+    *out_x = left ? 0 : facts->window_w - width;
+    if( !facts->touch || (!left && facts->cutout != TORIRS_CHROME_CUTOUT_LEFT) )
+        return 0;
+    return width >= native_px(n, NATIVE_RAIL_W) ? width : 0;
+}
+
 /* ---- the rail ------------------------------------------------------------ */
+
+/** What the last cell of the rail does: close the sheet on a phone, pop the
+ *  page out on a desk that can. */
+static int
+native_rail_foot(struct NativeExec const* n)
+{
+    int x;
+
+    if( native_touch(n) )
+        return native_margin(n, &x) ? NATIVE_CELL_NONE : NATIVE_CELL_CLOSE;
+    return n->open && ToriRSChromeLink_Facts(&n->link)->roles & 1u << TORIRS_CHROME_ROLE_WINDOW
+               ? NATIVE_CELL_POPOUT
+               : NATIVE_CELL_NONE;
+}
+
+static int
+native_rail_top(struct NativeExec const* n)
+{
+    int x;
+
+    return native_margin(n, &x) ? native_px(n, NATIVE_CORNER) : 0;
+}
 
 static int
 native_rail_rows(struct NativeExec const* n, int h)
 {
     int const cell = native_px(n, NATIVE_CELL_H);
-    /* The foot holds pop-out on a desk and close on a phone. */
-    int const rows = h / cell - 1;
+    int const top = native_rail_top(n);
+    /* The foot's cell, or the other corner. */
+    int const rows = top > 0 ? (h - 2 * top) / cell : h / cell - 1;
 
     return rows < 1 ? 1 : rows;
 }
@@ -199,6 +247,7 @@ static int
 native_rail_cell_at(struct NativeExec const* n, int x, int y)
 {
     int const cell = native_px(n, NATIVE_CELL_H);
+    int const top = native_rail_top(n);
     int w;
     int h;
     int row;
@@ -206,15 +255,14 @@ native_rail_cell_at(struct NativeExec const* n, int x, int y)
     if( !ToriRSChromeLink_SurfaceSize(&n->link, n->rail_surface, &w, &h) || x < 0 || y < 0 ||
         x >= w || y >= h )
         return NATIVE_CELL_NONE;
-    if( y >= h - cell )
-    {
-        if( native_touch(n) )
-            return NATIVE_CELL_CLOSE;
-        return n->open ? NATIVE_CELL_POPOUT : NATIVE_CELL_NONE;
-    }
-    row = y / cell + n->rail_scroll;
-    return y / cell < native_rail_rows(n, h) && row < n->rail.entry_count ? row
-                                                                          : NATIVE_CELL_NONE;
+    if( top == 0 && y >= h - cell )
+        return native_rail_foot(n);
+    if( y < top )
+        return NATIVE_CELL_NONE;
+    row = (y - top) / cell;
+    if( row >= native_rail_rows(n, h) || row + n->rail_scroll >= n->rail.entry_count )
+        return NATIVE_CELL_NONE;
+    return row + n->rail_scroll;
 }
 
 static void
@@ -254,7 +302,7 @@ native_paint_rail(struct NativeExec* n)
     {
         int const index = row + n->rail_scroll;
         int const x = (w - plate) / 2;
-        int const y = row * cell + (cell - plate) / 2;
+        int const y = native_rail_top(n) + row * cell + (cell - plate) / 2;
         struct ToriRSChromeRailEntry const* entry;
         int on;
         int hover;
@@ -287,9 +335,9 @@ native_paint_rail(struct NativeExec* n)
                 &n->paint, x + plate - dot - native_px(n, 3), y + native_px(n, 3), dot, dot, dot,
                 NATIVE_C_ALERT);
     }
-    if( native_touch(n) || n->open )
+    if( native_rail_foot(n) != NATIVE_CELL_NONE )
     {
-        int const cell_id = native_touch(n) ? NATIVE_CELL_CLOSE : NATIVE_CELL_POPOUT;
+        int const cell_id = native_rail_foot(n);
 
         native_glyph(
             n, 0, h - cell, w, cell, n->rail_hover == cell_id ? NATIVE_C_INK_HOVER : NATIVE_C_INK,
@@ -367,7 +415,26 @@ native_arrange_touch(
     struct ToriRSChromeFacts const* facts = ToriRSChromeLink_Facts(&n->link);
     int const rail = native_px(n, NATIVE_RAIL_W);
     int const h = facts->window_h - facts->keyboard_h;
+    int const page =
+        native_px(n, facts->window_w >= native_px(n, NATIVE_WIDE_W) ? NATIVE_WIDE_SHEET_W
+                                                                    : NATIVE_SHEET_W);
+    int margin_x;
+    int const margin = native_margin(n, &margin_x);
 
+    if( margin > 0 )
+    {
+        n->handle_surface = 0;
+        native_want(
+            n, wants, count, &n->rail_surface, TORIRS_CHROME_ROLE_RAIL, margin_x, 0, margin,
+            facts->window_h, "Plugins");
+        if( n->open )
+            native_want(
+                n, wants, count, &n->page_surface, TORIRS_CHROME_ROLE_PAGE,
+                margin_x == 0 ? margin : margin_x - page, 0, page, h, "Plugin page");
+        else
+            n->page_surface = 0;
+        return;
+    }
     if( n->sheet )
     {
         n->handle_surface = 0;
@@ -377,7 +444,7 @@ native_arrange_touch(
         if( n->open )
             native_want(
                 n, wants, count, &n->page_surface, TORIRS_CHROME_ROLE_PAGE,
-                facts->safe_left + rail, 0, native_px(n, NATIVE_SHEET_W), h, "Plugin page");
+                facts->safe_left + rail, 0, page, h, "Plugin page");
         else
             n->page_surface = 0;
         return;
@@ -584,6 +651,14 @@ native_page_report(struct NativeExec* n, struct ToriRSChromeReport const* r)
         n->page_pressed = 0;
         n->page_scrolling = 0;
         native_page_input(n, &input);
+        /* A finger that has been lifted is over nothing. */
+        if( native_touch(n) )
+        {
+            input.mouse_up = 0;
+            input.mouse_x = -1;
+            input.mouse_y = -1;
+            native_page_input(n, &input);
+        }
         return;
     case TORIRS_CHROME_INPUT_CANCEL:
     case TORIRS_CHROME_INPUT_LEAVE:
@@ -1078,7 +1153,31 @@ ToriRSChromeExec_NativeActive(void)
 int
 ToriRSChromeExec_NativeWantsBlocked(void)
 {
-    return g_native && native_touch(g_native) && !g_native->sheet;
+    int x;
+
+    return g_native && native_touch(g_native) && !g_native->sheet &&
+           !native_margin(g_native, &x);
+}
+
+int
+ToriRSChromeExec_NativeWindowSize(int* out_w, int* out_h)
+{
+    struct ToriRSChromeFacts const* const facts =
+        g_native ? ToriRSChromeLink_Facts(&g_native->link) : NULL;
+
+    assert(out_w);
+    assert(out_h);
+    if( !facts )
+        return 0;
+    *out_w = facts->window_w;
+    *out_h = facts->window_h;
+    return 1;
+}
+
+int
+ToriRSChromeExec_NativeScaleQ(void)
+{
+    return g_native && ToriRSChromeLink_Facts(&g_native->link) ? native_q(g_native) : 0;
 }
 
 void

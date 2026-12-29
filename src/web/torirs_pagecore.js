@@ -72,7 +72,9 @@ globalThis.torirsPageKeyboard = function (keyboard) {
     // inputmode="none" -- focused, no keyboard -- and the request only changes
     // the inputmode, which raises or lowers the keyboard over a field that
     // already has the focus, with no tap needed. Off the canvas the focus is
-    // left alone: the page's own fields and buttons keep their taps.
+    // left alone: the page's own fields and buttons keep their taps. The plugin
+    // chrome's surfaces are canvases too (platform_web_chrome.js), with fields
+    // drawn on them.
     //
     // While nothing wants typing the field still has the focus, so its keys
     // go on to SDL like any other (a tablet's hardware keyboard turns the
@@ -103,7 +105,7 @@ globalThis.torirsPageKeyboard = function (keyboard) {
       keyboard.focus({ preventScroll: true });
     }
     function keyboardTap(e) {
-      if (e.target && e.target.id === 'canvas') { keyboardFocus(); }
+      if (e.target && (e.target.id === 'canvas' || (e.target.dataset && e.target.dataset.torirsKeys))) { keyboardFocus(); }
     }
     keyboard.addEventListener('input', () => {
       if (!keyboardWanted) { keyboardReset(); return; }

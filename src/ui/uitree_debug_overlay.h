@@ -3756,6 +3756,11 @@ ToriRSChrome_PanelScroll(struct ToriRSChrome const* ui, int panel);
 void
 ToriRSChrome_PanelSetScroll(struct ToriRSChrome* ui, int panel, int scroll);
 
+/** Scroll a widget's panel by as little as brings its whole row into view, its
+ *  top first when it is taller. After a Build. @return 1 when it moved. */
+int
+ToriRSChrome_PanelShowWidget(struct ToriRSChrome* ui, int widget);
+
 void
 ToriRSChrome_SetChecked(struct ToriRSChrome* ui, int widget, int checked);
 

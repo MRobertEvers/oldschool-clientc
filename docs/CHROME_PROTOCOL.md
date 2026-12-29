@@ -68,7 +68,7 @@ C asks by purpose; the executor chooses the object.
 | `PAGE` | the open plugin page: dock or sheet | child window | View | child HWND | canvas |
 | `HANDLE` | the draggable tab on a phone | - | View | - | canvas |
 | `CARD` | a pinned card over the game | child window | View | child HWND | canvas |
-| `WINDOW` | a popped-out page | NSWindow | refused | top-level HWND | browser window, or refused |
+| `WINDOW` | a popped-out page | NSWindow | refused | top-level HWND | refused |
 | `SCREEN` | a page that takes the whole screen | refused | Activity | refused | refused |
 
 A wanted surface is `{ id, role, x, y, w, h, z, title }`. The box is in the client's
@@ -126,8 +126,9 @@ Sent once at the start and again, whole, whenever one changes:
 C keeps the last copy and reads it freely. Before the first one it opens
 nothing.
 
-The rail goes in the margin without the cutout. When `cutout` is unknown it
-stays a handle, so no icon can end up under a notch.
+The rail goes in the margin without the cutout, when it fits there (an iPhone
+keeps one on both sides), and stays: no handle, no sheet to open. When `cutout`
+is unknown it stays a handle, so no icon can end up under a notch.
 
 ## Input
 
@@ -142,7 +143,9 @@ executor decides nothing: it does not tell a tap from a drag.
 
 On a desk the game's window keeps the keyboard. Its keys, and the clipboard
 chords, go to the page's active field until the person clicks the game; a
-popped-out window hands on what is typed at it.
+popped-out window hands on what is typed at it. A phone's keyboard comes the
+same way: an active field asks for it as the chat line does, `keyboard_h` says
+what it covers, the page ends above it and scrolls the field into view.
 
 `EDIT` says that a text field is active: its surface, box, contents and
 selection. Where typing needs a real field (a phone's keyboard, an IME) the
@@ -220,6 +223,13 @@ for XP, draws the same pages pixel for pixel.
 A surface keeps its picture's words and no pixels: 200 pop-outs leave the same
 16 GDI and 4 USER objects.
 
+Chrome on macOS, 2026-12-28, a 1400x850 page, the plugin list open: the new
+chrome adds no document and three elements to the page (the old one an iframe,
+300 elements and 1 MB of script heap); the frame's time is the same with either.
+A still frame makes no call out of the module: what happens on the page is
+written into the client's memory when it happens. With plugins off neither
+loads; the old bundle used to load at every start.
+
 ## Keeping executors honest
 
 - `ui/test/torirs_chrome_link_test.c` drives the C side with an executor that
@@ -231,6 +241,10 @@ A surface keeps its picture's words and no pixels: 200 pop-outs leave the same
 - `platform/test/win32_chrome_test.c` uses the Windows executor with window
   messages: a drag off the surface, a press taken away, a fine wheel, a resize
   heard late, 200 pop-outs.
+
+- `tools/web/web_chrome_check.mjs` (`make test-web-chrome`) uses the page in a
+  desktop Chrome, an iPhone-shaped WebKit and an Android-shaped Chrome: opens a
+  plugin's settings, types, scrolls, drags the handle, turns the phone round.
 
 ## What it replaces
 
@@ -244,14 +258,16 @@ bundle. Each stays until its replacement has been used on its platform.
 1. The protocol, the link, the handle's place, tests. **Written.**
 2. macOS executor. **Written**, asked for with `TORIRS_CHROME_EXECUTOR=native`.
 3. Android executor: handle and sheet. **Written**, the same switch in
-   `env.txt`; used on the emulator, not yet on the Moto X. Typing into a field
-   is not carried yet (`EDIT` is ignored there), nor any `ASK`.
+   `env.txt`; used on the emulator and a Moto X. Typing into a field goes the
+   way the web's does and has not been tried there. `ASK` is not carried yet.
 4. The new theme: flat, round corners, switches **(begun:
    `torirs_chrome_theme_graphite`)**; still to come are touch sizes, flick
    scrolling and the plugins that draw their own boxes.
 5. Windows executor, one for XP and everything after it. **Written**, the same
    switch; used on Windows 11 in both builds, not yet on an XP machine. The
    pictures are painted by `ui/torirs_chrome_raster.c`, which Linux can use.
-6. Web, with the iPhone's margins. Then Linux.
+6. Web, with the iPhone's margins: `platform_web_chrome.{c,js}`. **Written**,
+   asked for with `?env=TORIRS_CHROME_EXECUTOR=native`; not yet used on a phone
+   in the hand. Then Linux.
 7. Delete the HTML bundle and `ToriRSChromeCmd`.
 8. Pinned cards, new widgets, search.

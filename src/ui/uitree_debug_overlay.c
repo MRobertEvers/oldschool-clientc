@@ -11018,6 +11018,28 @@ dbg_panel_scroll_to(struct ToriRSChrome* ui, int panel, int scroll)
     return 1;
 }
 
+int
+ToriRSChrome_PanelShowWidget(struct ToriRSChrome* ui, int widget)
+{
+    struct ToriRSChromeWidget const* w;
+    struct ToriRSChromePanel const* p;
+    int top;
+    int below;
+
+    assert(ui);
+    assert(dbg_valid_widget(ui, widget));
+    w = &ui->widgets[widget];
+    p = &ui->panels[w->panel];
+    /* Not the row's own h: Build leaves 0 there while it is out of view. */
+    top = w->y - p->content_y;
+    below = top + dbg_widget_height(ui, w) - p->view_h;
+    if( below > top )
+        below = top;
+    if( top < 0 )
+        return dbg_panel_scroll_to(ui, w->panel, p->scroll_y + top);
+    return below > 0 && dbg_panel_scroll_to(ui, w->panel, p->scroll_y + below);
+}
+
 /**
  * Press on a panel's bar: an arrow steps, the track pages, the grip starts a
  * drag. @return 1 when the press belonged to a bar.
