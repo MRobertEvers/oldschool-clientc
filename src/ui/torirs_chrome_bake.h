@@ -106,6 +106,32 @@ ToriRSChromeGlyphs_Rasterise(int font_slot, int q, int smooth, struct ToriDraw_F
 void
 ToriRSChromeGlyphs_RasteriseUi(int font_slot, int q, struct ToriDraw_Font* out);
 
+/** The TrueType file a UI slot is drawn from, for a platform with a text
+ *  drawer of its own. Two slots of one face answer the same bytes. */
+unsigned char const*
+ToriRSChromeGlyphs_UiTtf(int font_slot, int* out_size);
+
+/** One glyph of a UI face. */
+struct ToriRSChromeUiGlyph
+{
+    /** Its box from the pen and the baseline, y down. */
+    int x;
+    int y;
+    int w;
+    int h;
+    /** w * h, 0..255; NULL for a glyph with no ink. */
+    uint8_t* coverage;
+};
+
+/**
+ * One byte (Latin-1) of a UI face, `em` pixels to the em, drawn as
+ * RasteriseUi draws it. For a painter that keeps only the glyphs it shows. The
+ * coverage is the caller's, to free in ToriMem_Ui().
+ */
+void
+ToriRSChromeGlyphs_UiGlyph(
+    int font_slot, float em, unsigned char byte, struct ToriRSChromeUiGlyph* out);
+
 /**
  * The vector face `vec` at scale `q`, as described above, for the bitmap face
  * `src` (its charcodeset, advances and draw widths, converted with

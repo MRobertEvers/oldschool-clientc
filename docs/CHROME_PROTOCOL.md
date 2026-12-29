@@ -140,6 +140,10 @@ released (the system took the gesture).
 C turns these into scrolling, flicks, drags of the handle and presses. An
 executor decides nothing: it does not tell a tap from a drag.
 
+On a desk the game's window keeps the keyboard. Its keys, and the clipboard
+chords, go to the page's active field until the person clicks the game; a
+popped-out window hands on what is typed at it.
+
 `EDIT` says that a text field is active: its surface, box, contents and
 selection. Where typing needs a real field (a phone's keyboard, an IME) the
 executor puts one there and sends back `TEXT` with the whole new contents.
@@ -201,13 +205,30 @@ plugins off, 168 MB with plugins on and the handle up, 176 MB with a page open.
 No thread is added. The WebView this lane once had cost 34 to 60 MB and 28
 threads (Moto X, 2026-09-02).
 
+Windows 11, 2026-12-28, the software renderer, a 1200x800 window at 1x:
+
+| | 64-bit | 32-bit (the XP build) |
+|---|---|---|
+| Private memory, plugins off | 101.9 MB | - |
+| Plugins on, the rail up | 110.6 MB | 105.4 MB |
+| After a page was opened, popped out and docked | 119.6 MB | 113.8 MB |
+| CPU standing still, off and on | the same, 148 % and 147 % of a core | |
+| The question a still frame asks | 19 to 33 ns | |
+
+A surface keeps its picture's words and no pixels: 200 pop-outs leave the same
+16 GDI and 4 USER objects.
+
 ## Keeping executors honest
 
 - `ui/test/torirs_chrome_link_test.c` drives the C side with an executor that
   opens late, refuses, closes in the middle of a press, resizes, repeats old
   messages and restarts.
-- One recorded set of pictures is drawn by every executor and compared with the
-  reference one, so a platform cannot quietly draw something else.
+- `ui/test/torirs_chrome_raster_test.c` draws one page at nine scales with the
+  portable painter and, on macOS, with Core Graphics, and compares them. It
+  found icons standing left of their middle on macOS and Android.
+- `platform/test/win32_chrome_test.c` uses the Windows executor with window
+  messages: a drag off the surface, a press taken away, a fine wheel, a resize
+  heard late, 200 pop-outs.
 
 ## What it replaces
 
@@ -226,6 +247,9 @@ bundle. Each stays until its replacement has been used on its platform.
 4. The new theme: flat, round corners, switches **(begun:
    `torirs_chrome_theme_graphite`)**; still to come are touch sizes, flick
    scrolling and the plugins that draw their own boxes.
-5. Web, with the iPhone's margins. Then Windows and Linux.
-6. Delete the HTML bundle and `ToriRSChromeCmd`.
-7. Pinned cards, new widgets, search.
+5. Windows executor, one for XP and everything after it. **Written**, the same
+   switch; used on Windows 11 in both builds, not yet on an XP machine. The
+   pictures are painted by `ui/torirs_chrome_raster.c`, which Linux can use.
+6. Web, with the iPhone's margins. Then Linux.
+7. Delete the HTML bundle and `ToriRSChromeCmd`.
+8. Pinned cards, new widgets, search.

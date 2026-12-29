@@ -98,7 +98,7 @@ enum ToriRSChromeOp
 #define TORIRS_CHROME_OP_TEXT_WORDS 5
 #define TORIRS_CHROME_OP_IMAGE_WORDS 6
 
-/** TEXT's face is an enum ToriRSChromeFontSlot; torirs_chrome_faces.h has its
+/** TEXT's face is an enum ToriRSChromeFontSlot; torirs_chrome_bake.h has its
  *  file. Its size is the em in 1/64 of a pixel. */
 #define TORIRS_CHROME_TEXT_SIZE_ONE 64
 

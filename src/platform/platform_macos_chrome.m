@@ -4,7 +4,7 @@
 #include "platform_macos_chrome.h"
 #include "platform_window.h"
 
-#include "../ui/torirs_chrome_faces.h"
+#include "../ui/torirs_chrome_bake.h"
 #include "../ui/torirs_chrome_picture.h"
 #include "../ui/uitree_debug_overlay.h"
 
@@ -37,22 +37,23 @@
 {
     NSNumber* key = @(((long long)size << 8) | face);
     id font = self.fonts[key];
-    struct ToriRSChromeUiFontFile const* file;
+    unsigned char const* ttf;
+    int ttf_size;
     CGFontRef drawn;
 
     if( font )
         return (__bridge CTFontRef)font;
-    file = ToriRSChromeFaces_File(face);
-    drawn = (__bridge CGFontRef)self.faces[@((uintptr_t)file)];
+    ttf = ToriRSChromeGlyphs_UiTtf(face, &ttf_size);
+    drawn = (__bridge CGFontRef)self.faces[@((uintptr_t)ttf)];
     if( !drawn )
     {
         CGDataProviderRef bytes =
-            CGDataProviderCreateWithData(NULL, file->ttf, (size_t)file->ttf_size, NULL);
+            CGDataProviderCreateWithData(NULL, ttf, (size_t)ttf_size, NULL);
 
         drawn = CGFontCreateWithDataProvider(bytes);
         CGDataProviderRelease(bytes);
         assert(drawn);
-        self.faces[@((uintptr_t)file)] = CFBridgingRelease(drawn);
+        self.faces[@((uintptr_t)ttf)] = CFBridgingRelease(drawn);
     }
     font = CFBridgingRelease(CTFontCreateWithGraphicsFont(
         drawn, (CGFloat)size / TORIRS_CHROME_TEXT_SIZE_ONE, NULL, NULL));

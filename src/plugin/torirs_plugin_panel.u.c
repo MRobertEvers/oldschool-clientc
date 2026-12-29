@@ -3824,7 +3824,18 @@ app_plugin_panel_tick(struct App* app, struct LibToriRS_Input* input)
          * though nothing draws it. The keyboard must still flow, because the
          * text fields being typed into are the model's. */
         if( app_plugin_page_on_surface(app) )
+        {
             app_plugin_surface_route_input(app);
+            /* The chrome protocol's surfaces leave the keyboard with the game's
+             * window, so its keys are the active field's, until the person
+             * goes back to the game. */
+            if( app->plugin_win->sync.exec.surface_prims )
+            {
+                if( input->curr.mouse_button_down[TORIRSM_LEFT] )
+                    (void)ToriRSChrome_FocusWidget(&app->plugin_win->ui, -1, 0);
+                app_chrome_route_keys(app, &app->plugin_win->ui, input);
+            }
+        }
         else if( app->plugin_win->exec_kind == TORIRS_CHROME_EXEC_BUFFER )
             app_chrome_route_input(app, &app->plugin_win->ui, input);
         else

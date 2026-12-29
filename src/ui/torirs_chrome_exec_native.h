@@ -5,13 +5,27 @@
 #include "ui/torirs_chrome_handle.h"
 #include "ui/torirs_chrome_protocol.h"
 
+#include <stdbool.h>
+
 /** Boxes of the game's own interface the handle must not cover. */
 #define NATIVE_BLOCKED_MAX 24
 
-/** PlatformWindow_ChromeExecutor (platform/platform_window.h). */
 struct PlatformWindow;
-typedef struct ToriRSChromeExecutor (*ToriRSChromeNative_MakeExecutor)(
-    struct PlatformWindow* platform);
+
+/** The client's window: its executor, and the strip at its right that a desk's
+ *  chrome stands in. Each is the PlatformWindow_ function of that name
+ *  (platform/platform_window.h), which ui/ does not include. */
+struct ToriRSChromeNativeWindow
+{
+    struct PlatformWindow* window;
+    struct ToriRSChromeExecutor (*executor)(struct PlatformWindow* window);
+    /** Sizes in dp here, in pixels below. */
+    bool (*rail_open)(struct PlatformWindow* window, int width, char const* title);
+    bool (*page_open)(struct PlatformWindow* window, int width, int height, char const* title);
+    void (*page_close)(struct PlatformWindow* window);
+    int (*rail_width)(struct PlatformWindow const* window);
+    int (*page_width)(struct PlatformWindow const* window);
+};
 
 /**
  * The plugin window over the chrome protocol. One at a time.
@@ -21,7 +35,7 @@ typedef struct ToriRSChromeExecutor (*ToriRSChromeNative_MakeExecutor)(
  * to show, so a client with none pays nothing.
  */
 struct ToriRSChromeExec
-ToriRSChromeExec_Native(void* platform, ToriRSChromeNative_MakeExecutor make);
+ToriRSChromeExec_Native(struct ToriRSChromeNativeWindow const* window);
 
 /** Is the plugin window bound to one? */
 int

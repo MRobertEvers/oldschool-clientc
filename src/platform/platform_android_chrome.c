@@ -15,7 +15,7 @@
 
 #include "platform/platform_android_jni.h"
 #include "platform/platform_window.h"
-#include "ui/torirs_chrome_faces.h"
+#include "ui/torirs_chrome_bake.h"
 #include "ui/torirs_chrome_picture.h"
 #include "ui/uitree_debug_overlay.h"
 
@@ -200,16 +200,17 @@ chrome_faces(JNIEnv* env, struct ToriRSChromePicture const* picture)
     while( (op = ToriRSChromePicture_Next(
                 picture->words, picture->count, &at, &args, &count)) != 0 )
     {
-        struct ToriRSChromeUiFontFile const* file;
+        unsigned char const* ttf;
+        int size;
         jbyteArray bytes;
 
         if( op != TORIRS_CHROME_OP_TEXT || g_java.faces & 1u << args[0] )
             continue;
         g_java.faces |= 1u << args[0];
-        file = ToriRSChromeFaces_File(args[0]);
-        bytes = (*env)->NewByteArray(env, file->ttf_size);
+        ttf = ToriRSChromeGlyphs_UiTtf(args[0], &size);
+        bytes = (*env)->NewByteArray(env, size);
         assert(bytes);
-        (*env)->SetByteArrayRegion(env, bytes, 0, file->ttf_size, (jbyte const*)file->ttf);
+        (*env)->SetByteArrayRegion(env, bytes, 0, size, (jbyte const*)ttf);
         (*env)->CallVoidMethod(env, g_java.object, g_java.face, (jint)args[0], bytes);
         chrome_check(env);
         (*env)->DeleteLocalRef(env, bytes);

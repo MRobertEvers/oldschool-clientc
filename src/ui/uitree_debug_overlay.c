@@ -7036,6 +7036,22 @@ dbg_push_field_chrome(
         clip);
 }
 
+/** The active field's outline: the hairline of a round field, the inner of a
+ *  square one's two. */
+static void
+dbg_push_field_focus(
+    struct ToriRSChrome* ui, struct ToriRSChromeRect box, struct ToriRSChromeRect clip)
+{
+    struct ToriRSChromeTheme const* th = &ui->theme;
+
+    if( th->corner > 0 )
+        dbg_push_round(ui, box, th->input_border_focus, 0, DBG_PX(th->corner), clip);
+    else
+        dbg_push_rect(
+            ui, box.x + DBG_RULE, box.y + DBG_RULE, box.w - 2 * DBG_RULE, box.h - 2 * DBG_RULE,
+            th->input_border_focus, 0, clip);
+}
+
 /*
  * The closed dropdown button, as script_3850 builds it.
  *
@@ -8786,15 +8802,7 @@ dbg_build_window(struct ToriRSChrome* ui, struct ToriRSChromePanel* p)
                 field.h = box_h;
                 dbg_push_field_chrome(ui, field, clip);
                 if( focused )
-                    dbg_push_rect(
-                        ui,
-                        box_x + DBG_RULE,
-                        box_y + DBG_RULE,
-                        box_w - 2 * DBG_RULE,
-                        box_h - 2 * DBG_RULE,
-                        th->input_border_focus,
-                        0,
-                        clip);
+                    dbg_push_field_focus(ui, field, clip);
             }
 
             /* Scroll the content so the caret stays inside the box — the
@@ -9021,15 +9029,7 @@ dbg_build_window(struct ToriRSChrome* ui, struct ToriRSChromePanel* p)
                 field.h = box_h;
                 dbg_push_field_chrome(ui, field, clip);
                 if( focused )
-                    dbg_push_rect(
-                        ui,
-                        box_x + DBG_RULE,
-                        box_y + DBG_RULE,
-                        box_w - 2 * DBG_RULE,
-                        box_h - 2 * DBG_RULE,
-                        th->input_border_focus,
-                        0,
-                        clip);
+                    dbg_push_field_focus(ui, field, clip);
             }
 
             /* The sample, framed so a colour close to the field's own black

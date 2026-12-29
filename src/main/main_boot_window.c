@@ -403,8 +403,16 @@ MainBoot_Window(struct MainHost* host)
              * until it has been used enough to be the default. */
             if( want && strcmp(want, "native") == 0 )
             {
-                chrome_exec =
-                    ToriRSChromeExec_Native(host->platform, PlatformWindow_ChromeExecutor);
+                struct ToriRSChromeNativeWindow const window = {
+                    .window = host->platform,
+                    .executor = PlatformWindow_ChromeExecutor,
+                    .rail_open = PlatformWindow_ChromeRailOpen,
+                    .page_open = PlatformWindow_ChromeOpen,
+                    .page_close = PlatformWindow_ChromeClose,
+                    .rail_width = PlatformWindow_ChromeRailWidth,
+                    .page_width = PlatformWindow_ChromePageWidth,
+                };
+                chrome_exec = ToriRSChromeExec_Native(&window);
                 chosen = 0;
             }
             else

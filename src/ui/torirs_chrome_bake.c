@@ -1122,6 +1122,53 @@ ToriRSChromeGlyphs_RasteriseUi(int font_slot, int q, struct ToriDraw_Font* out)
     g_atlas_builds++;
 }
 
+unsigned char const*
+ToriRSChromeGlyphs_UiTtf(int font_slot, int* out_size)
+{
+    struct ToriRSChromeUiFontFile const* const file = bake_ui_file(font_slot);
+
+    assert(out_size);
+    *out_size = file->ttf_size;
+    return file->ttf;
+}
+
+void
+ToriRSChromeGlyphs_UiGlyph(
+    int font_slot, float em, unsigned char byte, struct ToriRSChromeUiGlyph* out)
+{
+    stbtt_fontinfo info;
+    float scale;
+    int glyph;
+    int x1 = 0;
+    int y1 = 0;
+    int ok;
+
+    assert(out);
+    assert(em > 0.0f);
+    memset(out, 0, sizeof(*out));
+    ok = stbtt_InitFont(&info, bake_ui_file(font_slot)->ttf, 0);
+    assert(ok);
+    (void)ok;
+    glyph = stbtt_FindGlyphIndex(&info, byte);
+    /* The face has no outline for it: the pen moves, nothing is drawn. */
+    if( glyph == 0 )
+        return;
+    scale = stbtt_ScaleForMappingEmToPixels(&info, em);
+    stbtt_GetGlyphBitmapBoxSubpixel(
+        &info, glyph, scale, scale, 0.0f, 0.0f, &out->x, &out->y, &x1, &y1);
+    out->w = x1 - out->x;
+    out->h = y1 - out->y;
+    if( out->w <= 0 || out->h <= 0 )
+    {
+        out->w = 0;
+        out->h = 0;
+        return;
+    }
+    out->coverage = ToriMem_Calloc(ToriMem_Ui(), (size_t)out->w * (size_t)out->h, 1);
+    stbtt_MakeGlyphBitmapSubpixel(
+        &info, out->coverage, out->w, out->h, out->w, scale, scale, 0.0f, 0.0f, glyph);
+}
+
 /** A UI face's atlas at scale `q`, built the first time it is asked for. */
 static struct ToriDraw_Font const*
 bake_ui_atlas(int font_slot, int q)

@@ -9,7 +9,7 @@
  * Two arrangements, chosen by the platform's own facts:
  *
  *   a mouse  the rail and the page are docked at the window's right, in the
- *            strip the platform makes room for (PlatformWindow_ChromeOpen);
+ *            strip the platform makes room for (ToriRSChromeNativeWindow);
  *   a touch  the game keeps the whole window. A handle stands on the edge; the
  *            rail and the page open as a sheet over the left.
  */
@@ -17,7 +17,6 @@
 #include "ui/torirs_chrome_exec_native.h"
 
 #include "mem/torirs_mem.h"
-#include "platform/platform_window.h"
 #include "ui/torirs_chrome_handle.h"
 #include "ui/torirs_chrome_icons.h"
 #include "ui/torirs_chrome_link.h"
@@ -82,7 +81,6 @@ struct NativeKnownImage
 
 struct NativeExec
 {
-    struct PlatformWindow* platform;
     struct ToriRSChromeLink link;
     struct ToriRSChromePaint paint;
 
@@ -146,8 +144,8 @@ struct NativeExec
 /** NULL until the client has plugins to show (ToriRSChromeExec_NativeShow), so
  *  that a client without them has no executor, no surface and no memory. */
 static struct NativeExec* g_native;
-static struct PlatformWindow* g_native_platform;
-static ToriRSChromeNative_MakeExecutor g_native_make;
+/** Its `window` is NULL while the plugin window is not bound to this. */
+static struct ToriRSChromeNativeWindow g_window;
 static struct ToriRSChromeHandlePlace g_native_handle_home = { TORIRS_CHROME_HANDLE_LEFT, 311 };
 
 static int
@@ -447,8 +445,8 @@ native_arrange(struct NativeExec* n)
     if( !native_touch(n) )
     {
         /* The platform makes the strip, and may make it another size. */
-        int const rail = PlatformWindow_ChromeRailWidth(n->platform);
-        int const page = PlatformWindow_ChromePageWidth(n->platform);
+        int const rail = g_window.rail_width(g_window.window);
+        int const page = g_window.page_width(g_window.window);
 
         n->arrange |= rail != n->strip_rail || page != n->strip_page;
         n->strip_rail = rail;
@@ -605,7 +603,7 @@ native_page_report(struct NativeExec* n, struct ToriRSChromeReport const* r)
         native_page_input(n, &input);
         return;
     case TORIRS_CHROME_INPUT_TYPED:
-        snprintf(input.text, sizeof(input.text), "%s", r->text);
+        snprintf(input.text, sizeof(input.text), "%.*s", (int)sizeof(input.text) - 1, r->text);
         native_page_input(n, &input);
         return;
     default:
@@ -784,10 +782,10 @@ native_set_popped(struct NativeExec* n, int popped)
     n->popped = popped;
     n->arrange = 1;
     if( popped )
-        PlatformWindow_ChromeClose(n->platform);
+        g_window.page_close(g_window.window);
     else
-        (void)PlatformWindow_ChromeOpen(
-            n->platform, NATIVE_PAGE_W, NATIVE_POPOUT_H, "Plugins");
+        (void)g_window.page_open(
+            g_window.window, NATIVE_PAGE_W, NATIVE_POPOUT_H, "Plugins");
     n->rail_dirty = 1;
 }
 
@@ -1003,7 +1001,7 @@ native_begin(void* user)
         return 0;
     if( native_touch(n) )
         n->sheet = 1;
-    else if( !PlatformWindow_ChromeOpen(n->platform, NATIVE_PAGE_W, NATIVE_POPOUT_H, "Plugins") )
+    else if( !g_window.page_open(g_window.window, NATIVE_PAGE_W, NATIVE_POPOUT_H, "Plugins") )
         return 0;
     n->open = 1;
     n->popped = 0;
@@ -1022,7 +1020,7 @@ native_end(void* user)
     if( !n || !n->open )
         return;
     if( !native_touch(n) && !n->popped )
-        PlatformWindow_ChromeClose(n->platform);
+        g_window.page_close(g_window.window);
     n->open = 0;
     n->popped = 0;
     n->input_count = 0;
@@ -1074,7 +1072,7 @@ native_take_rail_lost(void* user)
 int
 ToriRSChromeExec_NativeActive(void)
 {
-    return g_native_make != NULL;
+    return g_window.window != NULL;
 }
 
 int
@@ -1103,51 +1101,51 @@ ToriRSChromeExec_NativeShow(void)
 {
     struct ToriRSChromeExecutor executor;
 
-    assert(g_native_make);
+    assert(g_window.window);
     if( g_native )
         return;
     g_native = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*g_native));
-    g_native->platform = g_native_platform;
     g_native->rail_hover = NATIVE_CELL_NONE;
     g_native->rail_pressed = NATIVE_CELL_NONE;
     g_native->handle_home = g_native_handle_home;
-    executor = g_native_make(g_native_platform);
+    executor = g_window.executor(g_window.window);
     ToriRSChromeLink_Open(&g_native->link, &executor);
     native_pump(g_native);
     /* A phone's game keeps its whole window. */
     if( !native_touch(g_native) )
-        (void)PlatformWindow_ChromeRailOpen(g_native_platform, NATIVE_RAIL_W, "Plugins");
+        (void)g_window.rail_open(g_window.window, NATIVE_RAIL_W, "Plugins");
 }
 
 void
 ToriRSChromeExec_NativeShutdown(void)
 {
-    g_native_make = NULL;
-    if( !g_native )
+    struct NativeExec* const n = g_native;
+
+    memset(&g_window, 0, sizeof(g_window));
+    if( !n )
         return;
-    g_native_handle_home = g_native->handle_home;
-    ToriRSChromeLink_Close(&g_native->link);
-    ToriRSChromePaint_Free(&g_native->paint);
-    if( g_native->known )
-        ToriMem_Free(ToriMem_Ui(), g_native->known);
-    ToriMem_Free(ToriMem_Ui(), g_native);
+    g_native_handle_home = n->handle_home;
+    ToriRSChromeLink_Close(&n->link);
+    ToriRSChromePaint_Free(&n->paint);
+    if( n->known )
+        ToriMem_Free(ToriMem_Ui(), n->known);
+    ToriMem_Free(ToriMem_Ui(), n);
     g_native = NULL;
 }
 
 struct ToriRSChromeExec
-ToriRSChromeExec_Native(void* platform, ToriRSChromeNative_MakeExecutor make)
+ToriRSChromeExec_Native(struct ToriRSChromeNativeWindow const* window)
 {
     struct ToriRSChromeExec exec;
 
-    assert(platform);
-    assert(make);
+    assert(window);
+    assert(window->window);
     ToriRSChromeExec_NativeShutdown();
-    g_native_platform = platform;
-    g_native_make = make;
+    g_window = *window;
 
     memset(&exec, 0, sizeof(exec));
-    /* The state is made later; what identifies this binding is the maker. */
-    exec.user = &g_native_make;
+    /* The state is made later; what identifies this binding is the window. */
+    exec.user = &g_window;
     exec.begin = native_begin;
     exec.end = native_end;
     exec.rail_sync = native_rail_sync;

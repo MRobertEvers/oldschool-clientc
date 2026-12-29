@@ -10575,6 +10575,13 @@ test-light-model: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		$(TORIDRAW_DIR)/toridraw_light_model_test.c $(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/light_model_test
 
+# A chat head's vertices are drawn at the whole-pixel positions its faces were
+# sorted and culled by, on every GPU renderer.
+test-widget-model-place: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
+	$(CC) $(CFLAGS) -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/widget_model_place_test \
+		$(TORIDRAW_DIR)/toridraw_widget_model_place_test.c $(TORIDRAW_UNITY_LINK_OBJS)
+	./$(OBJ_DIR)/widget_model_place_test
+
 # ToriDraw_SceneElementApplyAnimation skips a pose the model already holds;
 # every mutator that can change a pose must force a re-pose.
 test-scene-anim-skip: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
@@ -11134,7 +11141,7 @@ endif
 .PHONY: test-win32-platform
 ifneq ($(filter $(PLATFORM),win32 win64),)
 WIN32_PLATFORM_TEST_CFLAGS := -std=c11 -O2 -Wall -Wextra -g \
-	-I$(SRC_DIR) -I$(REPO_ROOT) -I$(BMP_DIR) \
+	-I$(SRC_DIR) -I$(REPO_ROOT) -I$(BMP_DIR) -I$(TORIDRAW_DIR) \
 	$(PLATFORM_CFLAGS)
 WIN32_PLATFORM_TEST_LDFLAGS := -static -static-libgcc \
 	-lgdi32 -luser32 -lole32 -loleaut32 -luuid -lwinmm -lkernel32
@@ -11154,6 +11161,7 @@ test-win32-platform: $(OBJ_DIR)
 		platform/test/win32_gdi_test.c platform/platform_win32gdi.c \
 		platform/test/win32_browser_backend_fake.c $(BMP_DIR)/bmp.c \
 		platform/platform_win32_timing.c platform/platform_app_icon.c \
+		$(CHROME_WIN32_TEST_SRCS) \
 		cmd/cmdbus.c cmd/cmdring.c \
 		input/torirs_keymap.c input/torirs_touch.c input/torirs_gesture.c $(WIN32_PLATFORM_TEST_LDFLAGS)
 	./$(OBJ_DIR)/win32_gdi_test$(PLATFORM_EXE_SUFFIX)
@@ -11177,6 +11185,7 @@ build-win32-plugin-chrome-capture: $(OBJ_DIR)
 		platform/test/win32_plugin_chrome_capture.c \
 		platform/platform_win32gdi.c platform/platform_win32_timing.c \
 		platform/platform_app_icon.c $(WIN32_CHROME_BROWSER_BACKEND) \
+		$(CHROME_WIN32_TEST_SRCS) \
 		ui/torirs_chrome_exec_winbrowser.c ui/torirs_chrome_mirror.c \
 		cmd/cmdbus.c cmd/cmdring.c input/torirs_keymap.c input/torirs_touch.c input/torirs_gesture.c \
 		-lm $(WIN32_PLATFORM_TEST_LDFLAGS)

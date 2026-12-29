@@ -229,6 +229,12 @@ struct PlatformWindow
     /* The browser child keeps existing but reserves no rail width. See
      * PlatformWindow_ChromeSetRailHidden. */
     int     chrome_rail_hidden;
+    /* The chrome protocol's executor draws the chrome (platform_win32_chrome.c)
+     * and no browser is made. The strip it stands in is kept here: the rail in
+     * dp, the page (chrome_requested_w) in pixels of `chrome_dpi`. */
+    int     chrome_native;
+    int     chrome_native_rail_dp;
+    int     chrome_dpi;
     /*
      * The page's pop-out window: an owned top-level window holding a second
      * control on the page view (modern.html#page). Both are NULL while the
@@ -255,6 +261,13 @@ struct PlatformWindow
 
 static LRESULT CALLBACK
 chrome_rail_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
+
+/* The rail and the page as this window was asked for them, in its pixels. */
+static int
+win32_chrome_px(struct PlatformWindow const* p, int dp)
+{
+    return MulDiv(dp, p->chrome_dpi, 96);
+}
 
 static int
 win32_main_client_size(struct PlatformWindow const* p, int* out_w, int* out_h)
@@ -296,10 +309,12 @@ win32_resize_client(struct PlatformWindow* p, int width, int height)
         SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
-/* The rail's width inside the browser child: none while it is hidden. */
+/* The rail's width: none while it is hidden. */
 static int
 win32_rail_width(struct PlatformWindow const* p)
 {
+    if( p && p->chrome_native )
+        return p->chrome_rail_hidden ? 0 : win32_chrome_px(p, p->chrome_native_rail_dp);
     return p && p->chrome_rail_hwnd && !p->chrome_rail_hidden ? WIN32_CHROME_RAIL_W : 0;
 }
 
@@ -1025,6 +1040,8 @@ wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
         break;
 
     case WM_MOUSEWHEEL:
+        if( p && p->chrome_native && PlatformWin32Chrome_TakesWheel(wparam, lparam) )
+            return 0;
         if( bus )
         {
             int const raw = GET_WHEEL_DELTA_WPARAM(wparam);
@@ -1112,6 +1129,15 @@ wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
          * drawable, and the next frame reads the new density. */
         {
             RECT const* suggested = (RECT const*)lparam;
+            if( p && p->chrome_native )
+            {
+                int const dpi = LOWORD(wparam);
+
+                p->chrome_requested_w = MulDiv(p->chrome_requested_w, dpi, p->chrome_dpi);
+                p->chrome_collapsed_client_w =
+                    MulDiv(p->chrome_collapsed_client_w, dpi, p->chrome_dpi);
+                p->chrome_dpi = dpi;
+            }
             SetWindowPos(hwnd, NULL, suggested->left, suggested->top, suggested->right - suggested->left,
                 suggested->bottom - suggested->top, SWP_NOZORDER | SWP_NOACTIVATE);
         }
@@ -1126,6 +1152,8 @@ wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
             int game_w;
 
             win32_chrome_layout(p, client_w, client_h);
+            if( p->chrome_native )
+                PlatformWin32Chrome_Slide(hwnd, client_w);
             if( p->gdi_frame_valid )
                 InvalidateRect(hwnd, NULL, FALSE);
             if( p->canvas_follows_window )
@@ -1343,9 +1371,10 @@ win32_dpi_aware_once(void)
 }
 
 /** The window's DPI (96 = 100 %); 96 where the system cannot say (XP). */
-static int
-win32_window_dpi(HWND hwnd)
+int
+PlatformWin32_WindowDpi(void* native_window)
 {
+    HWND const hwnd = (HWND)native_window;
     static win32_dpi_for_window_fn for_window = NULL;
     static win32_dpi_for_system_fn for_system = NULL;
     static int looked = 0;
@@ -1405,7 +1434,7 @@ PlatformWindow_Init(struct PlatformWindow* p, int width, int height, char const*
      * screen's own resolution already). */
     if( !fullscreen )
     {
-        int const dpi = win32_window_dpi(NULL);
+        int const dpi = PlatformWin32_WindowDpi(NULL);
         width = MulDiv(width, dpi, 96);
         height = MulDiv(height, dpi, 96);
     }
@@ -1501,6 +1530,18 @@ PlatformWindow_NativeWindowHandle(struct PlatformWindow* p)
     return p ? (void*)p->hwnd : NULL;
 }
 
+#if defined(TORIRS_CHROME_NATIVE_AVAILABLE)
+struct ToriRSChromeExecutor
+PlatformWindow_ChromeExecutor(struct PlatformWindow* p)
+{
+    assert(p);
+    assert(p->hwnd);
+    p->chrome_native = 1;
+    p->chrome_dpi = PlatformWin32_WindowDpi(p->hwnd);
+    return PlatformWin32Chrome_Executor(p->hwnd);
+}
+#endif
+
 bool
 PlatformWindow_ChromeOpen(
     struct PlatformWindow* p, int width, int height, char const* title)
@@ -1512,7 +1553,11 @@ PlatformWindow_ChromeOpen(
 
     (void)title; /* The attached page shares its top-level window's title. */
     assert(p);
-    if( !p->hwnd || width <= 0 || !PlatformWindow_PluginBrowserEnsure(p) )
+    if( !p->hwnd || width <= 0 )
+        return false;
+    if( p->chrome_native )
+        width = win32_chrome_px(p, width);
+    else if( !PlatformWindow_PluginBrowserEnsure(p) )
         return false;
     if( !win32_main_client_size(p, &client_w, &client_h) )
         return false;
@@ -1555,7 +1600,8 @@ PlatformWindow_ChromeOpen(
 
     p->chrome_width = p->chrome_layout_w;
     p->chrome_height = client_h;
-    InvalidateRect(p->chrome_rail_hwnd, NULL, FALSE);
+    if( p->chrome_rail_hwnd )
+        InvalidateRect(p->chrome_rail_hwnd, NULL, FALSE);
     return true;
 }
 
@@ -1563,10 +1609,28 @@ bool
 PlatformWindow_ChromeRailOpen(
     struct PlatformWindow* p, int width, char const* title)
 {
-    (void)width; /* Windows browser bundle owns its 48px (legacy 46px) rail. */
+    LONG_PTR style;
+    int client_w;
+    int client_h;
+
     (void)title;
     assert(p);
-    return PlatformWindow_PluginBrowserEnsure(p);
+    /* The browser bundle owns its 48px (legacy 46px) rail. */
+    if( !p->chrome_native )
+        return PlatformWindow_PluginBrowserEnsure(p);
+    if( p->chrome_native_rail_dp == width )
+        return true;
+    if( !win32_main_client_size(p, &client_w, &client_h) )
+        return false;
+    client_w -= win32_rail_width(p);
+    p->chrome_native_rail_dp = width;
+    /* The game keeps its size where the window can grow. */
+    style = GetWindowLongPtr(p->hwnd, GWL_STYLE);
+    if( !(style & WS_POPUP) && !(style & WS_MAXIMIZE) )
+        win32_resize_client(p, client_w + win32_rail_width(p), client_h);
+    win32_main_client_size(p, &client_w, &client_h);
+    win32_chrome_layout(p, client_w, client_h);
+    return true;
 }
 
 bool
@@ -1670,7 +1734,7 @@ PlatformWindow_ChromeSetRailHidden(struct PlatformWindow* p, bool hidden)
     if( (p->chrome_rail_hidden != 0) == hidden )
         return;
     p->chrome_rail_hidden = hidden ? 1 : 0;
-    if( !p->hwnd || !p->chrome_rail_hwnd )
+    if( !p->hwnd || (!p->chrome_rail_hwnd && !p->chrome_native) )
         return;
     rail_after = win32_rail_width(p);
     win32_main_client_size(p, &client_w, &client_h);
@@ -2756,7 +2820,7 @@ PlatformWindow_DisplayDensityPercent(struct PlatformWindow* p)
      * monitor's scale is the density the client lays the game out at. 100
      * where the system cannot say (XP). */
     assert(p);
-    return win32_window_dpi(p->hwnd) * 100 / 96;
+    return PlatformWin32_WindowDpi(p->hwnd) * 100 / 96;
 }
 
 int
