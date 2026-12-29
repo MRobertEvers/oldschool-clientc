@@ -17,12 +17,13 @@
         </activity>
         <!-- The two sign-ins, natively: the IaP's email and password, then the
              torirs web login. adjustResize so the keyboard never covers the
-             button being pressed. -->
+             button being pressed, and stateHidden so it does not open over the
+             QR code button before a field is touched. -->
         <activity
             android:name=".SignInActivity"
             android:exported="false"
             android:screenOrientation="fullSensor"
-            android:windowSoftInputMode="adjustResize|stateVisible"
+            android:windowSoftInputMode="adjustResize|stateHidden"
             android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize" />
         <!-- Restarts the app in a fresh process when a newer game pack arrives
              while an older one is loaded: it lives in a process of its own so
