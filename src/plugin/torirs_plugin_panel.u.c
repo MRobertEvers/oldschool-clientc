@@ -2792,7 +2792,10 @@ app_plugin_exec_bind(struct App* app)
         fprintf(
             stderr,
             "chrome: plugin window executor = %s (%s)\n",
-            ToriRSChromeExec_KindName(app->plugin_win->exec_kind),
+            /* The chrome protocol has no kind of its own: it is BUFFER's page. */
+            app->plugin_win->sync.exec.surface_prims
+                ? "native"
+                : ToriRSChromeExec_KindName(app->plugin_win->exec_kind),
             app->plugin_win->exec_explicit ? "configured" : "default");
     }
 }

@@ -205,15 +205,17 @@ plugins off, 168 MB with plugins on and the handle up, 176 MB with a page open.
 No thread is added. The WebView this lane once had cost 34 to 60 MB and 28
 threads (Moto X, 2026-09-02).
 
-Windows 11, 2026-12-28, the software renderer, a 1200x800 window at 1x:
+Windows 11, 2026-12-28, the 64-bit client with the software renderer, a
+1200x800 window at 1x, Client Settings open, every process it started counted:
 
-| | 64-bit | 32-bit (the XP build) |
-|---|---|---|
-| Private memory, plugins off | 101.9 MB | - |
-| Plugins on, the rail up | 110.6 MB | 105.4 MB |
-| After a page was opened, popped out and docked | 119.6 MB | 113.8 MB |
-| CPU standing still, off and on | the same, 148 % and 147 % of a core | |
-| The question a still frame asks | 19 to 33 ns | |
+| | Private memory | Processes | Threads |
+|---|---|---|---|
+| Plugins off | 157.4 MB | 1 | 5 |
+| The old chrome (WebView2) | 384.7 MB | 7 | 193 |
+| This one | 174.0 MB | 1 | 5 |
+
+The question a still frame asks takes 11 to 33 ns. The 32-bit client, the one
+for XP, draws the same pages pixel for pixel.
 
 A surface keeps its picture's words and no pixels: 200 pop-outs leave the same
 16 GDI and 4 USER objects.
