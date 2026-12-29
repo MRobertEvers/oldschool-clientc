@@ -10568,6 +10568,13 @@ test-light-model: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
 		$(TORIDRAW_DIR)/toridraw_light_model_test.c $(TORIDRAW_UNITY_LINK_OBJS)
 	./$(OBJ_DIR)/light_model_test
 
+# A chat head's vertices are drawn at the whole-pixel positions its faces were
+# sorted and culled by, on every GPU renderer.
+test-widget-model-place: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
+	$(CC) $(CFLAGS) -lm $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/widget_model_place_test \
+		$(TORIDRAW_DIR)/toridraw_widget_model_place_test.c $(TORIDRAW_UNITY_LINK_OBJS)
+	./$(OBJ_DIR)/widget_model_place_test
+
 # ToriDraw_SceneElementApplyAnimation skips a pose the model already holds;
 # every mutator that can change a pose must force a re-pose.
 test-scene-anim-skip: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)

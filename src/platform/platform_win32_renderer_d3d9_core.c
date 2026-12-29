@@ -3445,14 +3445,18 @@ d3d9_widget_model_overlay_vertex(
     if( transform->orthographic )
     {
         float scale = (float)(transform->zoom2d > 100 ? transform->zoom2d : 100);
-        logical_x = origin_x + source->cx * (float)transform->zoom3d / scale;
-        logical_y = origin_y + source->cy * (float)transform->zoom3d / scale;
+        logical_x = origin_x +
+            ToriDraw_WidgetModelScreenOffset(source->cx, transform->zoom3d, scale);
+        logical_y = origin_y +
+            ToriDraw_WidgetModelScreenOffset(source->cy, transform->zoom3d, scale);
         out->rhw = 1.0f;
     }
     else
     {
-        logical_x = origin_x + source->cx * (float)transform->zoom3d / source->cz;
-        logical_y = origin_y + source->cy * (float)transform->zoom3d / source->cz;
+        logical_x = origin_x +
+            ToriDraw_WidgetModelScreenOffset(source->cx, transform->zoom3d, source->cz);
+        logical_y = origin_y +
+            ToriDraw_WidgetModelScreenOffset(source->cy, transform->zoom3d, source->cz);
         out->rhw = 1.0f / source->cz;
     }
     out->x = d3d9_ui_x(renderer, logical_x);
