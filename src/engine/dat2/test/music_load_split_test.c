@@ -29,7 +29,7 @@
  *   make -C src test-music-load
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "task/workers/task_workers.h"
 #include "platform/platform_worker_thread.h"
 #include "audio/torirs_music.h"
@@ -37,7 +37,7 @@
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "platform/platform_x_io.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <stdio.h>

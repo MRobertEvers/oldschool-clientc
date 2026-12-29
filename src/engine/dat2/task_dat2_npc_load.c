@@ -5,7 +5,7 @@
 #include "engine/store_read.h"
 #include "engine/torirs_npctype_from_rscache.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/dat2/dat2_group_await.h"
 
 #include <assert.h>

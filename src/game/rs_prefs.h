@@ -2,7 +2,7 @@
 #define SRC_GAME_RS_PREFS_H
 
 #include "game/rs_save_debounce.h"
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "game/rs_cs2_host.h"
 
 #include <stdbool.h>

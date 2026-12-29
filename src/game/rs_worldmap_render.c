@@ -9,7 +9,7 @@
 #include "engine/uitree_scene_bridge.h"
 #include "engine/world_builder/world_decode_tile.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <rscache.h>

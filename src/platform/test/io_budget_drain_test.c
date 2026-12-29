@@ -22,11 +22,11 @@
  * flushed to get them through.
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/asset_load_task.h"
 #include "engine/asset_requests.h"
 #include "platform/platform_x_io.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <stdio.h>

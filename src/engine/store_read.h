@@ -15,7 +15,7 @@
  * from here (a worker's) is counted on the loader as any such read is.
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "task/kinds/task_archive_bytes.h"
 
 struct CacheProvider;

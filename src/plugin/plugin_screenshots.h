@@ -26,7 +26,7 @@
  * the frame's pixels takes each waiting capture and queues the write.
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "plugin/torirs_plugin_host.h"
 #include "plugin/torirs_plugin_types.h"
 

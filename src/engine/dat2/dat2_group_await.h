@@ -1,7 +1,7 @@
 #ifndef DAT2_GROUP_AWAIT_H
 #define DAT2_GROUP_AWAIT_H
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_group_cache.h"
 

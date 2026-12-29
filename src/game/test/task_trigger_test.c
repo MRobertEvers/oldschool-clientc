@@ -36,10 +36,10 @@
  *
  *   make -C src test-task-trigger
  */
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/asset_requests.h"
-#include "task_runner.h"
-#include "task_trigger.h"
+#include "task/task_runner.h"
+#include "task/task_trigger.h"
 
 #include <assert.h>
 #include <signal.h>

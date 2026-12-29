@@ -8,7 +8,7 @@
 #include "mem/torirs_mem.h"
 #include "perf/long_frame.h"
 #include "platform/platform_worker_thread.h"
-#include "task_order.h"
+#include "task/task_order.h"
 
 #include <assert.h>
 #include <stddef.h>

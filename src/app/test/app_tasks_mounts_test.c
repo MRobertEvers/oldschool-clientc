@@ -32,7 +32,7 @@
 #include "app/app_internal.h"
 #include "app/test/test_continuations.h"
 #include "app/app_gameproto_exec.h"
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/uitree_builder/task_interface_open.h"

@@ -14,8 +14,8 @@
  *      CreateTask_*Load gives) is not counted, so a fan-out with nothing to
  *      load joins at once.
  */
-#include "asyncio.h"
-#include "task_runner.h"
+#include "task/asyncio.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <stdio.h>

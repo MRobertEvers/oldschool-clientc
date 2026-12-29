@@ -31,14 +31,14 @@
  *   cs2_jit_pack_task_test <scratch dir>     (emptied and recreated)
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/cache_provider.h"
 #include "engine/cs2_jit_cache.h"
 #include "engine/task_cs2_jit_pack.h"
 #include "engine/test/cs2_jit_test_scripts.h"
 #include "platform/platform_x_io.h"
 #include "rscache_revs.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <stdio.h>

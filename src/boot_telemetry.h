@@ -1,7 +1,7 @@
 #ifndef SRC_BOOT_TELEMETRY_H
 #define SRC_BOOT_TELEMETRY_H
 
-#include "task_runner.h"
+#include "task/task_runner.h"
 
 #include <stdint.h>
 #include <stdio.h>

@@ -7,7 +7,7 @@
 #include "game/rs_hitsplat.h"
 #include "world/entity_pathing.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>

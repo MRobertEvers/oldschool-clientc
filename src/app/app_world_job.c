@@ -44,7 +44,7 @@
 #include "platform/platform_web_telemetry.h"
 #include "platform/platform_io.h"
 #include "platform/platform_worker_io.h"
-#include "task_trigger.h"
+#include "task/task_trigger.h"
 #include "engine/world_builder/world_asset_source.h"
 #include "engine/world_builder/world_gather.h"
 #include "engine/dat2/dat2_tasks.h"

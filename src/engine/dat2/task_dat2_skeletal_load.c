@@ -6,7 +6,7 @@
  */
 #include "engine/dat2/dat2_tasks.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "task/workers/task_workers.h"
 #include "task/kinds/task_skeletal_decode.h"
 #include "engine/asset_requests.h"

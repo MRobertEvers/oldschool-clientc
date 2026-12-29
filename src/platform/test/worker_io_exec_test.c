@@ -31,7 +31,7 @@
  * The worker side's queue is pumped here by hand (pump_worker), as its library
  * pumps it (library/cache_library_worker.c).
  */
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "task/workers/task_workers.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/asset_requests.h"
@@ -43,7 +43,7 @@
 #include "mem/torirs_mem.h"
 #include "platform/platform_map_keys.h"
 #include "platform/platform_worker_io.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 
 #include <rscache.h>
 

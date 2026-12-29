@@ -2,13 +2,13 @@
  * (scriptrun_tasks.h). */
 #include "scriptrun/scriptrun_tasks.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/asset_requests.h"
 #include "game/rs_continuation.h"
 #include "game/rs_pending.h"
 #include "mem/torirs_mem.h"
 #include "scriptrun/scriptrun_core.h"
-#include "task_trigger.h"
+#include "task/task_trigger.h"
 #include "world/world.h"
 
 #include <assert.h>

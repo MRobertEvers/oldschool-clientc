@@ -21,14 +21,14 @@
  *   make -C src test-cfgstore-gather OSRS_REV=osrs243
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "cfgstore/cfgstore_disk.h"
 #include "task/workers/task_workers.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "platform/platform_x_io.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <signal.h>

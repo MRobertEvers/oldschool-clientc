@@ -6,7 +6,7 @@
 #include "engine/store_read.h"
 #include "game/rs_soundscape.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>

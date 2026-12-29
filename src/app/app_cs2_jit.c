@@ -8,7 +8,7 @@
  */
 
 #include "app/app_internal.h"
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/cache_provider.h"
 #include "engine/cs2_jit_cache.h"
 #include "engine/cs2_opcode_dialect.h"

@@ -23,13 +23,13 @@
  *   make -C src test-dat1-sound-load
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
 #include "engine/dat1/dat1_tasks.h"
 #include "engine/torirs_sound_from_rscache.h"
 #include "platform/platform_x_io.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 #include "task/workers/task_workers.h"
 #include "task/kinds/task_sound_render.h"
 #include "platform/platform_worker_thread.h"

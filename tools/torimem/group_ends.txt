@@ -3,7 +3,7 @@
 src/app/app_frame.c                        app_frame_begin          ToriMem_FrameEnd         # FRAME (client): the frame's prologue, App_RunOnce's first call -- a frame is one App_RunOnce to the next, every lane
 src/torirsserver/torirs_server_host.c      ToriRSServer_HostRun     ToriMem_FrameEnd         # FRAME (standalone server): one host-loop iteration
 src/torirsserver/torirs_server_world.c     ToriRSServer_WorldTick   ToriMem_CheckedRewind    # FRAME tick scope: a tick frees its scratch; nested inside the client frame when embedded
-src/asyncio.h                              task_free                ToriMem_GroupDelete      # task:*: after the vtable free, every task
+src/task/asyncio.h                              task_free                ToriMem_GroupDelete      # task:*: after the vtable free, every task
 src/main/main_renderer.c                   renderer_memory_end      ToriMem_RendererEnd      # renderer: every renderer stop (switch, exit) and every start that failed
 src/main/main_teardown.c                   MainTeardown_Shutdown    ToriMem_Shutdown         # PROCESS + lib:* (client): every exit from main
 src/main/main_renderer_check.c             check_and_save           ToriMem_Shutdown         # PROCESS + lib:* (client): the launchers' speed check, which runs with no client

@@ -33,7 +33,7 @@
  */
 
 #include "task/workers/task_workers.h"
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/asset_requests.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/cache_provider.h"
@@ -43,7 +43,7 @@
 #include "library/cache_library.h"
 #include "engine/world_builder/world_builder.h"
 #include "platform/platform_x_io.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 #include "varp/varp_manager.h"
 #include "world/world.h"
 

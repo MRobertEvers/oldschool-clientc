@@ -22,7 +22,7 @@
 
 #include "plugin/task_plugin_io.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "plugin/torirs_plugin_host.h"
 #include "plugin/torirs_plugin_lua.h"
 #include "plugin/torirs_plugin_drive.h"

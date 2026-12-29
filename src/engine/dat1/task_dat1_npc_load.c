@@ -4,7 +4,7 @@
 #include "engine/dat1/dat1_buildcache.h"
 #include "engine/torirs_npctype_from_rscache.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>

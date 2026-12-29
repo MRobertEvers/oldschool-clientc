@@ -7,7 +7,7 @@
 #include "engine/store_read.h"
 #include "engine/toridraw_animation_from_rscache.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "toridraw_animation.h"
 #include "toridraw_scene.h"
 

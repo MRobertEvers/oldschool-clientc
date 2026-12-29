@@ -3,7 +3,7 @@
 
 /* What the client's half and a worker's half of the library share. */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "task/task_port.h"
 #include "engine/asset_requests.h"
 #include "engine/world_builder/world_gather.h"

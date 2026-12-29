@@ -21,8 +21,8 @@
  *   6. TaskRunner_PrintTree prints the main head, its inline child and the
  *      children counted on either, wherever they are queued.
  */
-#include "asyncio.h"
-#include "task_runner.h"
+#include "task/asyncio.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <stdio.h>

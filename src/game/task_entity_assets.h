@@ -1,7 +1,7 @@
 #ifndef SRC_GAME_TASK_ENTITY_ASSETS_H
 #define SRC_GAME_TASK_ENTITY_ASSETS_H
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "game/rs_pending.h"
 
 /*

@@ -56,7 +56,7 @@ BOUND = {
         ["src:library/cache_library", "src:library/cache_library_words", "src:library/cache_library_internal",
          "src:library/cache_library_client", "src:library/cache_library_absent"],
         ["port", "profile"],
-        [MEM, "asyncio.h", "engine/asset_requests.h", "engine/cache_provider.h", "engine/dat2/dat2_tasks.h",
+        [MEM, "task/asyncio.h", "engine/asset_requests.h", "engine/cache_provider.h", "engine/dat2/dat2_tasks.h",
          "engine/world_builder/world_gather.h", "platform/platform_io.h", "platform/platform_worker_io.h",
          "toridraw_animation.h", "toridraw_scene.h"],
         SDK + ["CacheLibrary", "TaskPort_", "CacheProvider_", "Assets_", "CreateTask_", "WorldGatherOut_", "ToriRS_",
@@ -103,8 +103,8 @@ BOUND = {
     "workers": (
         ["workers/task_workers", "workers/task_fetch"],
         ["hub", "carrier_platform", "kinds", "library"],
-        [MEM, "asyncio.h", "io/io_door.h", "perf/long_frame.h", "platform/platform_worker_thread.h",
-         "task_order.h"],
+        [MEM, "task/asyncio.h", "io/io_door.h", "perf/long_frame.h", "platform/platform_worker_thread.h",
+         "task/task_order.h"],
         SDK + ["Task", "CacheLibrary_", "ToriRS_", "RSCache_", "ToriPlatform_WorkerThread_", "LongFrame_", "g_long_frame", "_tlv_bootstrap", "vfprintf", "snprintf", "getenv"],
     ),
     "library_worker": (
@@ -116,6 +116,11 @@ BOUND = {
                "dat2_buildcache_", "CreateTask_", "ToriRS_", "Task", "WorldGatherOut_", "RSCache_", "ToriPlatform_", "snprintf", "getenv"],
     ),
 }
+# Of src/task too, and no module of this map: the client's queues, which every part above uses (check-layers judges
+# them): what a task is, the runner of a queue, what a task waits on, and what they measure.
+QUEUES = {f"task/{file}" for file in (
+    "asyncio.h", "asyncio_abi.c", "task_order.h", "task_profiling.h", "task_runner.h", "task_runner_profiling.h",
+    "task_runner_telemetry.h", "task_trigger.c", "task_trigger.h")}
 STATICS_EXEMPT = {"workers", "library", "library_worker"}
 CC = os.environ.get("CC", "cc").split()
 FLAGS = ["-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-D_GNU_SOURCE"]
@@ -275,7 +280,7 @@ def main():
     known = {f"{path_of(file)}{suffix}" for name in [*MODULES, *BOUND] for file in files_of(name) for suffix in (".c", ".h")}
     for folder in ("task/", "task/kinds/", "task/workers/", "library/"):
         for file in sorted(os.listdir(f"{src}/{folder}")):
-            if file.endswith((".c", ".h")) and folder + file not in known:
+            if file.endswith((".c", ".h")) and folder + file not in known | QUEUES:
                 print(f"{folder}{file} belongs to no module")
                 total += 1
     for name, (faults, how) in check_all(src, src).items():

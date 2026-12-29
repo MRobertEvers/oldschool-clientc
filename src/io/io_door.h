@@ -19,7 +19,7 @@
 
 #include "io/io_item.h"
 #include "mem/torirs_mem.h"
-#include "task_trigger.h"
+#include "task/task_trigger.h"
 
 #include <assert.h>
 #include <stddef.h>

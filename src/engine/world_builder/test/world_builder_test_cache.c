@@ -2,7 +2,7 @@
 #include "test_harness.h"
 #include <assert.h>
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/cache_provider.h"
 #include "engine/asset_requests.h"
@@ -18,7 +18,7 @@
 #include "painters/painters.h"
 #include "painters/scene_occluders.h"
 #include "platform/platform_x_io.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 #include "varp/varp_manager.h"
 #include "world/world.h"
 

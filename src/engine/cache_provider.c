@@ -2,7 +2,7 @@
 #include "engine/cache_provider.h"
 #include "cfgstore/cfgstore.h"
 #include "modelfacts/modelfacts.h"
-#include "asyncio.h"
+#include "task/asyncio.h"
 
 #include "cs2vm2/cs2vm2_runtime.h"
 #include "cs2vm2/cs2vm2_script.h"

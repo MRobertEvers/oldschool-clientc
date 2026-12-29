@@ -184,7 +184,7 @@ endif
 # TASK_PROFILING=1 compiles in what the task queues measure about the tasks
 # they run: TORIRS_TASK_SLOW_MS's task_slow lines, the parallel queue's compute
 # check, the background queue's longest step and its unit meter
-# (src/task_profiling.h). Off by default, where TaskRunner_Step reads no clock
+# (src/task/task_profiling.h). Off by default, where TaskRunner_Step reads no clock
 # for any of them (in the browser each read is a call to performance.now()).
 # The one-line default: set it to 1 here to measure every build. It changes
 # CFLAGS for every unit, so it owns its object directory suffix.
@@ -921,7 +921,7 @@ endif
 # $(SRCS) for the reason PORCELAIN_SRCS states just below.
 # The trigger layer (task_trigger.c, what a parked task waits on) rides with
 # the allocator: every binary that has a task queue links this list.
-TORIMEM_SRCS = mem/torirs_mem.c task_trigger.c
+TORIMEM_SRCS = mem/torirs_mem.c task/task_trigger.c
 
 # What runs sealed tasks (src/task; tools/task_modules.py is its map), and what the
 # client and the worker add to it: the kinds of sealed task and the carrier
@@ -1979,9 +1979,9 @@ WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/task/*.c $(SRC_DIR)
 	$(SRC_DIR)/platform/platform_worker_thread.* $(SRC_DIR)/platform/platform_worker_host.* \
 	$(SRC_DIR)/platform/platform_features.* $(SRC_DIR)/platform/platform_worker_share.h \
 	$(SRC_DIR)/platform/platform_worker_none.c $(SRC_DIR)/platform/platform_web_worker_main.c \
-	$(SRC_DIR)/mem/torirs_mem.c $(SRC_DIR)/mem/torirs_mem.h $(SRC_DIR)/task_trigger.c \
+	$(SRC_DIR)/mem/torirs_mem.c $(SRC_DIR)/mem/torirs_mem.h $(SRC_DIR)/task/task_trigger.c \
 	$(SRC_DIR)/engine/png_decode.c $(SRC_DIR)/engine/png_decode.h \
-	$(SRC_DIR)/asyncio.h $(SRC_DIR)/web/torirs_worker.js $(RSCACHE_DIR)/src/*.c $(RSCACHE_DIR)/src/*.h \
+	$(SRC_DIR)/task/asyncio.h $(SRC_DIR)/web/torirs_worker.js $(RSCACHE_DIR)/src/*.c $(RSCACHE_DIR)/src/*.h \
 	$(RSCACHE_DIR)/src/datatypes/*.c $(RSCACHE_DIR)/src/datatypes/*.h \
 	$(RSCACHE_DIR)/rscache_unity.c $(RSCACHE_DIR)/include/*.h \
 	$(RSCACHE_DIR)/src/forms/*/*.c $(RSCACHE_DIR)/src/forms/*/*.h $(RSCACHE_DIR)/src/forms/*/*.inc \
@@ -7268,7 +7268,7 @@ WORLD_FINISH_CALLERS = app/app_world_load.c app/app_world_edit.c
 # No blocking IO outside tests: TaskRunner_Drain must appear only under */test/.
 check-no-drain:
 	@! grep -rn "TaskRunner_Drain" --include="*.c" --include="*.h" . \
-		| grep -v "/test/" | grep -v "task_runner.h" \
+		| grep -v "/test/" | grep -v "task/task_runner.h" \
 		&& echo "check-no-drain: PASS (no runtime Drain)" \
 		|| (echo "check-no-drain: FAIL â runtime TaskRunner_Drain found" && exit 1)
 	@bad=$$(grep -rln "App_WorldStreamFinish(" --include="*.c" . | sed 's#^\./##' | grep -v "/test/" \

@@ -31,7 +31,7 @@
 #include "mem/torimem_rscache.h"
 #include "platform/platform_web_io.h"
 #include "platform/platform_map_keys.h"
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "perf/long_frame.h"
 #include "platform/platform_web_telemetry.h"
 #include "engine/cs2_jit_cache.h"

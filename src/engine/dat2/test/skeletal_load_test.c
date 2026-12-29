@@ -14,7 +14,7 @@
  *
  *   make -C src test-skeletal-load [SKELETAL_NTH=1]
  */
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "task/workers/task_workers.h"
 #include "datatypes/dat2_animaya.h"
 #include "datatypes/dat2_config_sequence.h"
@@ -32,7 +32,7 @@
 #include "mem/torimem_toridraw.h"
 #include "platform/platform_worker_thread.h"
 #include "platform/platform_x_io.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 #include "toridraw_animation.h"
 #include "toridraw_scene.h"
 

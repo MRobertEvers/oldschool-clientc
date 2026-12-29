@@ -34,14 +34,14 @@
  *   make -C src test-worldmap-load
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "engine/png_decode.h"
 #include "engine/torirs_types.h"
 #include "platform/platform_x_io.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 #include "task/workers/task_workers.h"
 #include "platform/platform_worker_thread.h"
 

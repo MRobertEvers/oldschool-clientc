@@ -11,7 +11,7 @@
  * src/web/torirs_hostio.js). Nothing here touches a file itself.
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "editor/editor_layout.h"
 
 /** What the load task hands back. The caller owns it and must keep it alive

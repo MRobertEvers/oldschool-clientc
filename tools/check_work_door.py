@@ -18,7 +18,7 @@ import sys
 import tempfile
 
 DOORS = re.compile(r"\b(ToriRS_TaskQueue_Add|ToriRS_TaskQueue_AddParallelPoolSubTask|TaskRunner_Post|Task_SpawnOn)\s*\(")
-HOME = ("src/asyncio.h", "src/task_runner.h", "src/app/work/")
+HOME = ("src/task/asyncio.h", "src/task/task_runner.h", "src/app/work/")
 TODAY = {
     # CacheProvider_StartLoad itself.
     "src/engine/cache_provider.h": 1,

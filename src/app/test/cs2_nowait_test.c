@@ -30,7 +30,7 @@
 #include "app.h"
 #include "app/app_internal.h"
 #include "app/test/test_continuations.h"
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "cs2vm2/cs2vm2.h"
 #include "cs2vm2/cs2vm2_host.h"
 #include "cfgstore/cfgstore.h"

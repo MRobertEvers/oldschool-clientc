@@ -12,7 +12,7 @@
 
 #include "datatypes/dat2_proctexture.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <rscache.h>

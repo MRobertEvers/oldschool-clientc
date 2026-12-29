@@ -3,7 +3,7 @@
 client task.
 
 Those minipt macros say "it waits" and not for what: ToriRS_TaskQueue_RunTask
-(src/asyncio.h) asserts on a wait that is on nothing. A task that waits says for
+(src/task/asyncio.h) asserts on a wait that is on nothing. A task that waits says for
 what with the awaits asyncio.h makes of PT_WAIT (TASK_AWAIT_READ, _ASKED,
 _COUNT, ...).
 
@@ -17,7 +17,7 @@ import sys
 
 root = sys.argv[1] if len(sys.argv) > 1 else 'src'
 skip = (os.path.join(root, 'torirsserver'), os.path.join(root, '3rd'))
-awaits = (os.path.join(root, 'asyncio.h'),)
+awaits = (os.path.join(root, 'task', 'asyncio.h'),)
 hits = []
 for d, _, files in os.walk(root):
     if d.startswith(skip):

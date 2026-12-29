@@ -15,7 +15,7 @@
 #include "game/rs_prefs.h"
 #include "mem/torirs_mem.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>

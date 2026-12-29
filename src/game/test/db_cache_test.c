@@ -6,7 +6,7 @@
  *   - table 0 is the quest list; row 0 = "Animal Magnetism"; row 3997 -> table 80.
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "cfgstore/cfgstore_build.h"
 #include "cfgstore/cfgstore_disk.h"
 #include <assert.h>
@@ -20,7 +20,7 @@
 #include "game/rs_cs2_host.h"
 #include "inv/inv_manager.h"
 #include "platform/platform_x_io.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 #include "ui/uitree.h"
 
 #include <rscache.h>

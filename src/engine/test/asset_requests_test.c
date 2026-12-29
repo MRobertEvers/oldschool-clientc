@@ -25,7 +25,7 @@
  */
 
 #include "engine/asset_requests.h"
-#include "task_trigger.h"
+#include "task/task_trigger.h"
 
 #include "mem/torirs_mem.h"
 

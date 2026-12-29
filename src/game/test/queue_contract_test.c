@@ -45,11 +45,11 @@
  *
  *   make -C src test-queue-contract
  */
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/asset_requests.h"
 #include "game/rs_pending.h"
 #include "ledger/ledger_kinds.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <signal.h>

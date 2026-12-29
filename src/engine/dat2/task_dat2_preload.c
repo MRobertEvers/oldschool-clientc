@@ -22,7 +22,7 @@
 #include "game/rs_login_replies.h"
 #include "game/rs_preload.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "log/torirs_log.h"
 #include "platform/platform_web_telemetry.h"
 #include "platform/platform_window.h"

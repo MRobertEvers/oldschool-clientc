@@ -17,7 +17,7 @@
  *
  * The queue is a plain C struct in the wasm heap, so this reads it there. The
  * offsets are not written down here -- they are asked of the queue itself at
- * startup (ToriRS_IO_DescribeAbi, src/asyncio_abi.c), because a hand-copied
+ * startup (ToriRS_IO_DescribeAbi, src/task/asyncio_abi.c), because a hand-copied
  * offset desyncs silently the first time somebody adds a field, and a silently
  * misread queue dispatches an item on a `kind` decoded out of the middle of a
  * path.
