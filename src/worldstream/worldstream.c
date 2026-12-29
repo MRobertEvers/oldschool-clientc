@@ -1609,7 +1609,7 @@ give_free(
     if( r >= 0 )
     {
         struct Region* region = &ws->region[r];
-        uint32_t const n = ask(ws, ledger, out, WORLD_STREAM_FREE_REGION, LEDGER_RETIRE,
+        uint32_t const n = ask(ws, ledger, out, WORLD_STREAM_FREE_REGION, LEDGER_REGION_FREE,
             WORLD_STREAM_REGION_LEAST,
             smaller(region->units - region->done, WORLD_STREAM_REGION_UNITS), 0);
         if( n == 0 )

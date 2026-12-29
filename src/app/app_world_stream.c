@@ -1047,7 +1047,7 @@ stream_tidy_some(
 
     if( s->tidies == STREAM_TIDY_MAKER )
     {
-        if( !Ledger_Ask(ledger, LEDGER_RETIRE, 1, 0) )
+        if( !Ledger_Ask(ledger, LEDGER_MAKER_FREE, 1, 0) )
             return false;
         /* Unless another window has come since, and it goes with its region. */
         if( s->region == s->whole )
@@ -1415,7 +1415,7 @@ stream_no_wait(
     Ledger_SetCounted(all, true);
     if( stream_edits(s) && regions < APP_WORLD_REGIONS_MAX / 4 )
     {
-        all->kind[LEDGER_RETIRE].counted_amount = 0;
+        all->kind[LEDGER_REGION_FREE].counted_amount = 0;
         all->kind[LEDGER_FREE].counted_amount = 0;
     }
     Ledger_Open(all, 0, 1000);

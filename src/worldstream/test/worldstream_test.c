@@ -404,7 +404,7 @@ ledger_of_all(bool keep)
     Ledger_SetCounted(&all, true);
     if( keep )
     {
-        all.kind[LEDGER_RETIRE].counted_amount = 0;
+        all.kind[LEDGER_REGION_FREE].counted_amount = 0;
         all.kind[LEDGER_FREE].counted_amount = 0;
     }
     Ledger_Open(&all, 0, 1000);
@@ -750,6 +750,32 @@ test_a_frame_is_filled_and_not_over(void)
     }
     CHECK(over == 0, "%d of %d frames are over", over, frames);
     CHECK(frames < 400, "and it gets on: %d frames", frames);
+    rig_leave(rig);
+    rig_close(rig);
+}
+
+/* What made the last window is let go after it is whole (stream_tidy): one unit of some
+ * hundred microseconds. The region left next is thousands of units of next to none, and
+ * frames of light work take it without force. */
+static void
+test_a_left_region_goes_by_its_own_cost(void)
+{
+    struct Rig* rig = rig_open(limits_of(SQUARE, false, true), false);
+    struct LedgerKind const* const freed = &rig->ledger.kind[LEDGER_REGION_FREE];
+
+    want_and_settle(rig, SQUARE);
+    for( int i = 0; i < 4; i++ )
+    {
+        Ledger_Open(&rig->ledger, (uint64_t)rig->now_us, PERIOD_US);
+        Ledger_Drawn(&rig->ledger, (uint64_t)rig->now_us + PERIOD_US);
+        CHECK(Ledger_Ask(&rig->ledger, LEDGER_MAKER_FREE, 1, 0), "there is room for the maker");
+        rig->now_us += 300;
+        Ledger_Done(&rig->ledger);
+        rig->now_us += PERIOD_US;
+        want_and_settle(rig, i % 2 ? SQUARE : DESERT);
+        CHECK(rig->client.largest[WORLD_STREAM_FREE_REGION] == WORLD_STREAM_REGION_UNITS, "in large parts");
+        CHECK(freed->units > 0 && freed->forced == 0, "%u parts, %u of them forced", freed->units, freed->forced);
+    }
     rig_leave(rig);
     rig_close(rig);
 }
@@ -1394,6 +1420,7 @@ rules(void)
     test_units_are_bounded();
     test_every_place_comes_whole();
     test_a_frame_is_filled_and_not_over();
+    test_a_left_region_goes_by_its_own_cost();
     test_it_always_goes_on();
     test_a_step_makes_what_the_client_made();
     test_walking_back();

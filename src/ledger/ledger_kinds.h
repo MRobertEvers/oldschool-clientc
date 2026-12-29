@@ -46,7 +46,8 @@ enum LedgerKindId
     LEDGER_REGION, /* a region of it decoded: 1 */
     LEDGER_MUSIC,  /* a step of a song's unpacking: 1 */
     LEDGER_JIT,    /* scripts written into the script store */
-    LEDGER_RETIRE, /* a part of a used region freed: 1 */
+    LEDGER_REGION_FREE, /* a part of a region the world has left: its units */
+    LEDGER_MAKER_FREE,  /* what made a whole window let go, a message to the workers: 1 */
     LEDGER_FREE,   /* its models freed: models */
     LEDGER_DROP,   /* models only a build read dropped: models */
     LEDGER_TRIM,   /* free chunks of the worlds' pool given back to malloc: chunks */
@@ -67,7 +68,8 @@ LedgerKindId_Name(int kind)
         [LEDGER_BUILD] = "build",       [LEDGER_START] = "start",     [LEDGER_PLACE] = "place",
         [LEDGER_COMMIT] = "commit",     [LEDGER_PACKETS] = "packets", [LEDGER_LAND] = "land",
         [LEDGER_SHOW] = "show",         [LEDGER_MAP] = "map",         [LEDGER_REGION] = "region",
-        [LEDGER_MUSIC] = "music",       [LEDGER_JIT] = "jit",         [LEDGER_RETIRE] = "retire",
+        [LEDGER_MUSIC] = "music",       [LEDGER_JIT] = "jit",         [LEDGER_REGION_FREE] = "region_free",
+        [LEDGER_MAKER_FREE] = "maker_free",
         [LEDGER_FREE] = "free",
         [LEDGER_DROP] = "drop",
         [LEDGER_TRIM] = "trim",

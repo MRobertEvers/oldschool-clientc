@@ -51,7 +51,7 @@ void
 app_slice_report(struct App const* app)
 {
     struct Ledger const* l = &app->ledger;
-    char line[512];
+    char line[1024];
     int n;
 
     if( !WorldBuilder_TimingOn() )
