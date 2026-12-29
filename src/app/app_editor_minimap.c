@@ -262,7 +262,7 @@ app_mm_compose(
     }
     if( layers & EDITOR_VIEW_STATE_LAYER_COLLISION )
     {
-        struct EditorCollCache* cache = EditorCollCache_Process();
+        struct EditorCollCache* cache = app_coll_view_cache();
         /* Blocks are cut on the scene's grid; a raster is a map square. A
          * block straddles up to four squares. */
         for( int tz = 0; tz < EDITOR_MINIMAP_BLOCK; tz++ )
@@ -327,7 +327,7 @@ EditorMinimap_AppBlocks(
     layers &= EDITOR_VIEW_STATE_LAYER_COLLISION | EDITOR_VIEW_STATE_LAYER_COLL_ALL;
     if( !(layers & EDITOR_VIEW_STATE_LAYER_COLLISION) )
         layers = 0;
-    coll_builds = EditorCollCache_Process()->builds;
+    coll_builds = layers ? app_coll_view_cache()->builds : 0;
     recompose_all = layers != s_mm.composed_layers || (layers && coll_builds != s_mm.composed_coll_builds);
     side = app_mm_blocks_side(s_mm.size);
     for( int bz = 0; bz < side; bz++ )
@@ -353,7 +353,7 @@ EditorMinimap_AppBlocks(
         }
     /* The composes may have rebuilt rasters: what was drawn is current. */
     s_mm.composed_layers = layers;
-    s_mm.composed_coll_builds = EditorCollCache_Process()->builds;
+    s_mm.composed_coll_builds = layers ? app_coll_view_cache()->builds : 0;
     *out_base_x = s_mm.base_x;
     *out_base_z = s_mm.base_z;
     *out_size = s_mm.size;

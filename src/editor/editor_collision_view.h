@@ -169,7 +169,7 @@ struct EditorCollCache
 {
     struct EditorCollRaster rasters[EDITOR_COLL_CACHE_MAX];
     int count;
-    /** Rasters rebuilt since start, for the agent API and the frame cost. */
+    /** Rasters rebuilt since it was made, for the agent API and the frame cost. */
     uint32_t builds;
 };
 
@@ -198,10 +198,6 @@ EditorCollCache_MarkSquare(
 /** The window was rebaked or moved: every raster is rebuilt when next asked. */
 void
 EditorCollCache_MarkAll(struct EditorCollCache* cache);
-
-/** The App's one cache (one World per process). */
-struct EditorCollCache*
-EditorCollCache_Process(void);
 
 /* ---- the tile inspector -------------------------------------------------- */
 

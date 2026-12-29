@@ -16,6 +16,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if !defined(_WIN32)
+#include <signal.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 static int g_failures;
 
@@ -399,6 +404,34 @@ test_pose_pages_never_written_in_flight(void)
     fake_free(&f);
 }
 
+#if !defined(_WIN32)
+/* A page past the list ends the program, in a build without asserts as well: it would
+ * be written over the pool. */
+static void
+test_no_page_past_the_list(void)
+{
+    int status = 0;
+    pid_t child;
+    printf("TEST: the static group's page list is never written past\n");
+    fflush(stdout);
+    child = fork();
+    if( child == 0 )
+    {
+        struct Fake f;
+        uint32_t previous;
+        bool fresh;
+        fake_init(&f, 0u);
+        (void)trspk_bake_page_write(&f.bake, TRSPK_BAKE_POSE_PAGE_MAX - 1u, &previous, &fresh);
+        if( f.bake.pool.page_count != TRSPK_BAKE_POSE_PAGE_MAX )
+            _exit(3);
+        (void)trspk_bake_page_write(&f.bake, TRSPK_BAKE_POSE_PAGE_MAX, &previous, &fresh);
+        _exit(0);
+    }
+    CHECK(child > 0 && waitpid(child, &status, 0) == child, "the child ran");
+    CHECK(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT, "the page past the last aborts (status %d)", status);
+}
+#endif
+
 static void
 test_gpu_cap(void)
 {
@@ -417,6 +450,9 @@ main(void)
     test_whole_is_said_once();
     test_step_without_a_surface();
     test_pose_pages_never_written_in_flight();
+#if !defined(_WIN32)
+    test_no_page_past_the_list();
+#endif
     test_gpu_cap();
 #if TORIRS_BAKE_PROFILING
     /* Every report one JSON object, and the windows' captures closed whole. */

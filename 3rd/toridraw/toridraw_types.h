@@ -1467,6 +1467,9 @@ struct ToriDraw_Scene
     int zones_cap;
     int zones_free; /* none below it */
     int zones_live;
+    /* Times an element's pose was asked for, to be drawn or measured: counted up,
+     * read by whoever wants a difference (main_frame.c's `draw:` line). */
+    uint32_t poses_asked;
     int zones_shown;
     unsigned zones_changed; /* how often one came to be changed */
     struct ToriDraw_ZoneBase zone_base[TORIDRAW_SCENE_POOL_VIEW_MAX];

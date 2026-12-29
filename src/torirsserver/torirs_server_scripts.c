@@ -18078,8 +18078,8 @@ script_command(
                     used = i + 1;
             srv->active_player->bank.open = 1;
             ToriRSServer_ContainerClean(row);
-            ToriRSServer_SendInvFull(srv->active_player, (int)component, (int)inv_id, row->items,
-                                  used);
+            ToriRSServer_SendInvFull(srv->active_player, (int)component, (int)inv_id, TORIRSSERVER_INV_OWN,
+                                  row->items, used);
             return 1;
         }
         if( !ToriRSServer_ContainerBind(srv, srv->active_player, inv_id, component) )
@@ -18155,7 +18155,7 @@ script_command(
                 if( row->listeners[l].player == srv->active_player &&
                     row->listeners[l].other_inventory == other_inventory ) still_listening = 1;
         if( row && (wire->revision < 239 || !still_listening) )
-            stop_inv = row->inv_id + (other_inventory ? 32768 : 0);
+            stop_inv = row->inv_id;
 
         /* The bank owns its transmit outside the generic listener registry.
          * Its close script names bankmain:scrollbar even though the payload
@@ -18168,11 +18168,12 @@ script_command(
         {
             srv->active_player->bank.open = 0;
             stop_inv = ToriRSServer_Ids()->inv_bank;
+            other_inventory = TORIRSSERVER_INV_OWN;
         }
 
         if( stop_inv >= 0 )
             ToriRSServer_SendInvStopTransmit(
-                srv->active_player, (int)component, stop_inv);
+                srv->active_player, (int)component, stop_inv, other_inventory);
         return 1;
     }
 

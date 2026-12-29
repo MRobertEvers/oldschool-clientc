@@ -17,6 +17,7 @@
  */
 
 #include "app/app_internal.h"
+#include "app/app_world_overlay_verts.h"
 #include "app/app_editor_campath.h"
 #include "app/app_mapeditor_state.h"
 #include "editor/editor_doc.h"
@@ -1956,12 +1957,83 @@ app_map_editor_view_filter_paint(
     }
 }
 
+/* The box the layers are drawn over this frame: its cells, which of its
+ * tiles the painter draws, its corner heights, and each corner's screen point
+ * (projected at most once a frame, so two items that share a corner share the
+ * pixel). */
+struct AppCollBox
+{
+    /** Scene tile of the box's (0, 0). */
+    int x0;
+    int z0;
+    int w;
+    int h;
+    int level;
+    uint32_t cells[EDITOR_COLL_DRAW_MAX * EDITOR_COLL_DRAW_MAX];
+    uint8_t drawn[EDITOR_COLL_DRAW_MAX * EDITOR_COLL_DRAW_MAX];
+    int32_t heights[(EDITOR_COLL_DRAW_MAX + 1) * (EDITOR_COLL_DRAW_MAX + 1)];
+    int sx[(EDITOR_COLL_DRAW_MAX + 1) * (EDITOR_COLL_DRAW_MAX + 1)];
+    int sy[(EDITOR_COLL_DRAW_MAX + 1) * (EDITOR_COLL_DRAW_MAX + 1)];
+    /** 0 not projected yet, 1 projected, 2 not projectable. */
+    uint8_t projected[(EDITOR_COLL_DRAW_MAX + 1) * (EDITOR_COLL_DRAW_MAX + 1)];
+};
+
+/** One item of the frame's draw list: a fill, an edge or a dot, and how far
+ *  (tiles x 16) its centre is from the camera. */
+struct AppCollItem
+{
+    int dist16;
+    uint8_t kind;
+    int index;
+};
+
+/* What the collision view has, over 2 MB: there from its first frame on, until its layer is
+ * off again or the editor closes. A client that never opens it has none. */
+struct AppCollView
+{
+    struct EditorCollCache cache;
+    struct AppCollBox box;
+    struct EditorCollDrawOut draw;
+    struct AppCollItem* items;
+    int item_capacity;
+};
+/* One World view per process. */
+static struct AppCollView* s_coll_view;
+
+static struct AppCollView*
+app_coll_view(void)
+{
+    if( !s_coll_view )
+    {
+        s_coll_view = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*s_coll_view));
+        assert(s_coll_view);
+    }
+    return s_coll_view;
+}
+
+void
+app_coll_view_close(void)
+{
+    if( !s_coll_view )
+        return;
+    ToriMem_Free(ToriMem_Editor(), s_coll_view->items);
+    ToriMem_Free(ToriMem_Editor(), s_coll_view);
+    s_coll_view = NULL;
+}
+
+struct EditorCollCache*
+app_coll_view_cache(void)
+{
+    return &app_coll_view()->cache;
+}
+
 void
 app_map_editor_collision_mark_square(
     int map_x,
     int map_z)
 {
-    EditorCollCache_MarkSquare(EditorCollCache_Process(), map_x, map_z);
+    if( s_coll_view )
+        EditorCollCache_MarkSquare(&s_coll_view->cache, map_x, map_z);
 }
 
 /** The World camera's focus tile and the chunks the painter draws round it,
@@ -2125,6 +2197,8 @@ app_map_editor_view_frame(struct App* app)
     s_view_seen.serial = link->serial;
     s_view_seen.layers = link->state.layers;
     (void)EditorViewStateLink_Tick(link, app->map_editor->session, app_view_now_ms());
+    if( !(link->state.layers & EDITOR_VIEW_STATE_LAYER_COLLISION) )
+        app_coll_view_close();
 
     /* Stale rasters: a window made whole or one that moved invalidates them all; an
      * edit marked its own squares (app_map_editor_collision_mark_square). */
@@ -2133,7 +2207,8 @@ app_map_editor_view_frame(struct App* app)
         uint32_t const made = app->world->load_seq;
         if( app->world != s_view_seen.world || app->world->_base_tile_x != s_view_seen.base_x
             || app->world->_base_tile_z != s_view_seen.base_z || made != s_view_seen.load_seq )
-            EditorCollCache_MarkAll(EditorCollCache_Process());
+            if( s_coll_view )
+                EditorCollCache_MarkAll(&s_coll_view->cache);
         s_view_seen.world = app->world;
         s_view_seen.base_x = app->world->_base_tile_x;
         s_view_seen.base_z = app->world->_base_tile_z;
@@ -2237,28 +2312,6 @@ app_coll_segment(
     app_overlay_push_segment(app, xs[0], ys[0], xs[1], ys[1], color, width);
 }
 
-/* The box the layers are drawn over this frame: its cells, which of its
- * tiles the painter draws, its corner heights, and each corner's screen point
- * (projected at most once a frame, so two items that share a corner share the
- * pixel). One World view per process, so file statics. */
-static struct
-{
-    /** Scene tile of the box's (0, 0). */
-    int x0;
-    int z0;
-    int w;
-    int h;
-    int level;
-    uint32_t cells[EDITOR_COLL_DRAW_MAX * EDITOR_COLL_DRAW_MAX];
-    uint8_t drawn[EDITOR_COLL_DRAW_MAX * EDITOR_COLL_DRAW_MAX];
-    int32_t heights[(EDITOR_COLL_DRAW_MAX + 1) * (EDITOR_COLL_DRAW_MAX + 1)];
-    int sx[(EDITOR_COLL_DRAW_MAX + 1) * (EDITOR_COLL_DRAW_MAX + 1)];
-    int sy[(EDITOR_COLL_DRAW_MAX + 1) * (EDITOR_COLL_DRAW_MAX + 1)];
-    /** 0 not projected yet, 1 projected, 2 not projectable. */
-    uint8_t projected[(EDITOR_COLL_DRAW_MAX + 1) * (EDITOR_COLL_DRAW_MAX + 1)];
-} s_coll_box;
-static struct EditorCollDrawOut s_coll_draw;
-
 /** Box corner (cx, cz) on screen; 0 when it cannot be projected. */
 static int
 app_coll_corner(
@@ -2268,16 +2321,17 @@ app_coll_corner(
     int* out_x,
     int* out_y)
 {
-    int const i = cx * (s_coll_box.h + 1) + cz;
+    struct AppCollBox* const box = &s_coll_view->box;
+    int const i = cx * (box->h + 1) + cz;
 
-    if( s_coll_box.projected[i] == 0 )
-        s_coll_box.projected[i] = app_world_project_at(app, (s_coll_box.x0 + cx) * 128, (s_coll_box.z0 + cz) * 128,
-                                      s_coll_box.heights[i], &s_coll_box.sx[i], &s_coll_box.sy[i])
+    if( box->projected[i] == 0 )
+        box->projected[i] = app_world_project_at(app, (box->x0 + cx) * 128, (box->z0 + cz) * 128,
+                                      box->heights[i], &box->sx[i], &box->sy[i])
                                       ? 1
                                       : 2;
-    *out_x = s_coll_box.sx[i];
-    *out_y = s_coll_box.sy[i];
-    return s_coll_box.projected[i] == 1;
+    *out_x = box->sx[i];
+    *out_y = box->sy[i];
+    return box->projected[i] == 1;
 }
 
 /** A fill class's colour (0xRRGGBB): the layer's legend colour, and for the
@@ -2356,15 +2410,6 @@ app_coll_fill_trans(
     return base + (255 - base) * (dist16 - fade_from16) / (fade_to16 - fade_from16 + 1);
 }
 
-/** One item of the frame's draw list: a fill, an edge or a dot, and how far
- *  (tiles x 16) its centre is from the camera. */
-struct AppCollItem
-{
-    int dist16;
-    uint8_t kind;
-    int index;
-};
-
 static int
 app_coll_item_cmp(
     const void* a,
@@ -2414,8 +2459,7 @@ enum
      *  depth without lifting it visibly. */
     APP_COLL_WORLD_LIFT = 3,
 };
-static struct ToriRS_WorldOverlayVertex s_world_verts[APP_COLL_WORLD_VERTS_MAX];
-static int s_world_count;
+static struct AppWorldOverlayVerts s_world_verts;
 /** Where the lines start: fills before, lines and dots after. */
 static int s_world_line_first;
 
@@ -2435,31 +2479,35 @@ app_map_editor_world_overlay(
     assert(out_count);
     assert(out_line_first);
     (void)app;
-    line_first = s_world_line_first < s_world_count ? s_world_line_first : s_world_count;
+    line_first = s_world_line_first < s_world_verts.count ? s_world_line_first : s_world_verts.count;
     /* The plugins' in-scene tile markers (app_world_overlay_mark_tile) join
      * it: their washes after the collision fills, their borders after the
      * collision lines, so the renderer's covered-lines pass treats them alike.
      * They stand until the overlay list is emptied, a retained frame
      * included; the collision part is this frame's only. */
     app_world_overlay_marks(&mark_fills, &mark_fill_count, &mark_lines, &mark_line_count);
-    if( mark_fill_count + mark_line_count > 0 &&
-        s_world_count + mark_fill_count + mark_line_count <= APP_COLL_WORLD_VERTS_MAX )
+    if( mark_fill_count + mark_line_count > 0 )
     {
-        memmove(&s_world_verts[line_first + mark_fill_count],
-            &s_world_verts[line_first],
-            (size_t)(s_world_count - line_first) * sizeof(s_world_verts[0]));
-        memcpy(&s_world_verts[line_first], mark_fills, (size_t)mark_fill_count * sizeof(s_world_verts[0]));
+        int const lines = s_world_verts.count - line_first;
+        struct ToriRS_WorldOverlayVertex* at;
+
+        (void)AppWorldOverlayVerts_Add(&s_world_verts, mark_fill_count + mark_line_count);
+        at = s_world_verts.at + line_first;
+        memmove(at + mark_fill_count, at, (size_t)lines * sizeof(*at));
+        if( mark_fill_count > 0 )
+            memcpy(at, mark_fills, (size_t)mark_fill_count * sizeof(*at));
+        if( mark_line_count > 0 )
+            memcpy(at + mark_fill_count + lines, mark_lines, (size_t)mark_line_count * sizeof(*at));
         line_first += mark_fill_count;
-        s_world_count += mark_fill_count;
-        memcpy(&s_world_verts[s_world_count], mark_lines, (size_t)mark_line_count * sizeof(s_world_verts[0]));
-        s_world_count += mark_line_count;
     }
     /* Once: a frame whose overlay phase built nothing hands nothing on. */
-    *out_count = s_world_count;
+    *out_count = s_world_verts.count;
     *out_line_first = line_first;
-    s_world_count = 0;
     s_world_line_first = 0;
-    return *out_count > 0 ? s_world_verts : NULL;
+    if( *out_count == 0 )
+        AppWorldOverlayVerts_Free(&s_world_verts);
+    s_world_verts.count = 0;
+    return s_world_verts.at;
 }
 
 /** One world-space quad (two triangles), corners in order round it. */
@@ -2472,14 +2520,16 @@ app_coll_world_quad(
 {
     static const int k_order[6] = { 0, 1, 2, 0, 2, 3 };
 
-    if( s_world_count + 6 > APP_COLL_WORLD_VERTS_MAX )
+    struct ToriRS_WorldOverlayVertex* v;
+
+    if( s_world_verts.count + 6 > APP_COLL_WORLD_VERTS_MAX )
     {
         s_coll_stats.truncated++;
         return;
     }
-    for( int i = 0; i < 6; i++ )
+    v = AppWorldOverlayVerts_Add(&s_world_verts, 6);
+    for( int i = 0; i < 6; i++, v++ )
     {
-        struct ToriRS_WorldOverlayVertex* v = &s_world_verts[s_world_count++];
         v->x = x[k_order[i]];
         v->y = y[k_order[i]];
         v->z = z[k_order[i]];
@@ -2526,9 +2576,11 @@ app_coll_draw(
     int cam_z,
     int radius)
 {
-    static struct AppCollItem items[EDITOR_COLL_DRAW_MAX * EDITOR_COLL_DRAW_MAX * 2];
     struct World* world = app->world;
-    struct EditorCollCache* cache = EditorCollCache_Process();
+    struct AppCollView* const view = app_coll_view();
+    struct AppCollBox* const box = &view->box;
+    struct EditorCollDrawOut* const draw = &view->draw;
+    struct AppCollItem* items;
     struct EditorCollDrawIn in;
     int const scene = world->_scene_size;
     int bx0 = cam_x - radius;
@@ -2557,11 +2609,11 @@ app_coll_draw(
         bz1 = bz0 + EDITOR_COLL_DRAW_MAX - 1;
     if( bx1 < bx0 || bz1 < bz0 )
         return;
-    s_coll_box.x0 = bx0;
-    s_coll_box.z0 = bz0;
-    s_coll_box.w = bx1 - bx0 + 1;
-    s_coll_box.h = bz1 - bz0 + 1;
-    s_coll_box.level = level;
+    box->x0 = bx0;
+    box->z0 = bz0;
+    box->w = bx1 - bx0 + 1;
+    box->h = bz1 - bz0 + 1;
+    box->level = level;
 
     /* The 2D overlay is drawn over the finished scene, so under a shown roof
      * it would lie across the roof: with planes above this one drawn (and
@@ -2584,13 +2636,13 @@ app_coll_draw(
             {
                 keys[n][0] = mx;
                 keys[n][1] = mz;
-                rasters[n] = EditorCollCache_Get(cache, mx, mz, level, app_coll_tile, app);
+                rasters[n] = EditorCollCache_Get(&view->cache, mx, mz, level, app_coll_tile, app);
                 s_coll_stats.rasters++;
                 n++;
             }
-        for( int x = 0; x < s_coll_box.w; x++ )
+        for( int x = 0; x < box->w; x++ )
         {
-            for( int z = 0; z < s_coll_box.h; z++ )
+            for( int z = 0; z < box->h; z++ )
             {
                 int const ax = bx0 + x + world->_base_tile_x;
                 int const az = bz0 + z + world->_base_tile_z;
@@ -2603,30 +2655,39 @@ app_coll_draw(
                         c = rasters[r]->cells[(ax & 63) * EDITOR_COLL_SQUARE + (az & 63)];
                         break;
                     }
-                s_coll_box.cells[x * s_coll_box.h + z] = c;
-                s_coll_box.drawn[x * s_coll_box.h + z] =
+                box->cells[x * box->h + z] = c;
+                box->drawn[x * box->h + z] =
                     dx * dx + dz * dz <= radius * radius
                     && !(roof_cull && (World_TileFlagGet(world, bx0 + x, bz0 + z, level) & RSCACHE_FLOFLAG_REMOVE_ROOF));
             }
         }
     }
-    for( int cx = 0; cx <= s_coll_box.w; cx++ )
-        for( int cz = 0; cz <= s_coll_box.h; cz++ )
+    for( int cx = 0; cx <= box->w; cx++ )
+        for( int cz = 0; cz <= box->h; cz++ )
         {
-            int const i = cx * (s_coll_box.h + 1) + cz;
-            s_coll_box.heights[i] = World_HeightAt(world, (bx0 + cx) * 128, (bz0 + cz) * 128, level);
-            s_coll_box.projected[i] = 0;
+            int const i = cx * (box->h + 1) + cz;
+            box->heights[i] = World_HeightAt(world, (bx0 + cx) * 128, (bz0 + cz) * 128, level);
+            box->projected[i] = 0;
         }
 
     memset(&in, 0, sizeof(in));
-    in.w = s_coll_box.w;
-    in.h = s_coll_box.h;
-    in.cells = s_coll_box.cells;
-    in.drawn = s_coll_box.drawn;
-    in.heights = s_coll_box.heights;
+    in.w = box->w;
+    in.h = box->h;
+    in.cells = box->cells;
+    in.drawn = box->drawn;
+    in.heights = box->heights;
     in.layers = layers;
     in.plane_tolerance = APP_COLL_PLANE_TOLERANCE;
-    EditorCollDraw_Build(&in, &s_coll_draw);
+    EditorCollDraw_Build(&in, draw);
+    count = draw->fill_count + draw->edge_count + draw->dot_count;
+    if( count > view->item_capacity )
+    {
+        view->items = ToriMem_Realloc(ToriMem_Editor(), view->items, (size_t)count * sizeof(*view->items));
+        assert(view->items);
+        view->item_capacity = count;
+    }
+    items = view->items;
+    count = 0;
 
     /* Line width by how big a tile is on screen at the camera: 2 px close
      * in, 1 px further out. */
@@ -2635,31 +2696,31 @@ app_coll_draw(
         int ay;
         int bx;
         int by;
-        int const tx = cam_x - bx0 < 0 ? 0 : cam_x - bx0 >= s_coll_box.w ? s_coll_box.w - 1 : cam_x - bx0;
-        int const tz = cam_z - bz0 < 0 ? 0 : cam_z - bz0 >= s_coll_box.h ? s_coll_box.h - 1 : cam_z - bz0;
+        int const tx = cam_x - bx0 < 0 ? 0 : cam_x - bx0 >= box->w ? box->w - 1 : cam_x - bx0;
+        int const tz = cam_z - bz0 < 0 ? 0 : cam_z - bz0 >= box->h ? box->h - 1 : cam_z - bz0;
         if( app_coll_corner(app, tx, tz, &ax, &ay) && app_coll_corner(app, tx + 1, tz, &bx, &by) )
             width = abs(bx - ax) + abs(by - ay) >= 40 ? 2 : 1;
     }
 
-    for( int i = 0; i < s_coll_draw.fill_count; i++ )
+    for( int i = 0; i < draw->fill_count; i++ )
     {
-        struct EditorCollDrawFillRect const* r = &s_coll_draw.fills[i];
+        struct EditorCollDrawFillRect const* r = &draw->fills[i];
         items[count].kind = 2;
         items[count].index = i;
         items[count].dist16 = app_coll_dist16(cam_x - bx0, cam_z - bz0, (r->x0 + r->x1) * 8, (r->z0 + r->z1) * 8);
         count++;
     }
-    for( int i = 0; i < s_coll_draw.edge_count; i++ )
+    for( int i = 0; i < draw->edge_count; i++ )
     {
-        struct EditorCollDrawEdge const* e = &s_coll_draw.edges[i];
+        struct EditorCollDrawEdge const* e = &draw->edges[i];
         items[count].kind = 0;
         items[count].index = i;
         items[count].dist16 = app_coll_dist16(cam_x - bx0, cam_z - bz0, (e->x0 + e->x1) * 8, (e->z0 + e->z1) * 8);
         count++;
     }
-    for( int i = 0; i < s_coll_draw.dot_count; i++ )
+    for( int i = 0; i < draw->dot_count; i++ )
     {
-        struct EditorCollDrawDot const* d = &s_coll_draw.dots[i];
+        struct EditorCollDrawDot const* d = &draw->dots[i];
         items[count].kind = 1;
         items[count].index = i;
         items[count].dist16 = app_coll_dist16(cam_x - bx0, cam_z - bz0, d->x * 16, d->z * 16);
@@ -2683,11 +2744,11 @@ app_coll_draw(
             float y[4];
             float z[4];
             if( it->kind != 2 && line_first < 0 )
-                line_first = s_world_count;
+                line_first = s_world_verts.count;
             if( it->kind == 2 )
             {
-                struct EditorCollDrawFillRect const* r = &s_coll_draw.fills[it->index];
-                int const trans = app_coll_fill_trans(r->cls, s_coll_draw.fill_region[it->index], it->dist16,
+                struct EditorCollDrawFillRect const* r = &draw->fills[it->index];
+                int const trans = app_coll_fill_trans(r->cls, draw->fill_region[it->index], it->dist16,
                     fade_from16, fade_to16);
                 int const cx[4] = { r->x0, r->x1, r->x1, r->x0 };
                 int const cz[4] = { r->z0, r->z0, r->z1, r->z1 };
@@ -2697,14 +2758,14 @@ app_coll_draw(
                 {
                     x[c] = (float)((bx0 + cx[c]) * 128);
                     z[c] = (float)((bz0 + cz[c]) * 128);
-                    y[c] = (float)(s_coll_box.heights[cx[c] * (s_coll_box.h + 1) + cz[c]] - APP_COLL_WORLD_LIFT);
+                    y[c] = (float)(box->heights[cx[c] * (box->h + 1) + cz[c]] - APP_COLL_WORLD_LIFT);
                 }
                 app_coll_world_quad(x, y, z, (uint32_t)(255 - trans) << 24 | app_coll_fill_rgb(r->cls));
                 s_coll_stats.fills++;
             }
             else if( it->kind == 0 )
             {
-                struct EditorCollDrawEdge const* e = &s_coll_draw.edges[it->index];
+                struct EditorCollDrawEdge const* e = &draw->edges[it->index];
                 int const along_x = e->z0 == e->z1;
                 int const off = e->side * APP_COLL_INSET;
                 int const fx0 = (bx0 + e->x0) * 128 + (along_x ? 0 : off);
@@ -2728,7 +2789,7 @@ app_coll_draw(
             }
             else
             {
-                struct EditorCollDrawDot const* d = &s_coll_draw.dots[it->index];
+                struct EditorCollDrawDot const* d = &draw->dots[it->index];
                 int const fx = (bx0 + d->x) * 128;
                 int const fz = (bz0 + d->z) * 128;
                 float const r = 2.0f * app_coll_world_half_width(app, fx, fz);
@@ -2742,9 +2803,9 @@ app_coll_draw(
                 s_coll_stats.dots++;
             }
         }
-        s_world_line_first = line_first < 0 ? s_world_count : line_first;
-        s_coll_stats.items = s_world_count / 3;
-        s_coll_stats.world_vertices = s_world_count;
+        s_world_line_first = line_first < 0 ? s_world_verts.count : line_first;
+        s_coll_stats.items = s_world_verts.count / 3;
+        s_coll_stats.world_vertices = s_world_verts.count;
         return;
     }
 
@@ -2776,12 +2837,12 @@ app_coll_draw(
         struct AppCollItem const* it = &items[k];
         if( it->kind == 2 )
         {
-            struct EditorCollDrawFillRect const* r = &s_coll_draw.fills[it->index];
+            struct EditorCollDrawFillRect const* r = &draw->fills[it->index];
             int const cx[4] = { r->x0, r->x1, r->x1, r->x0 };
             int const cz[4] = { r->z0, r->z0, r->z1, r->z1 };
             int px[4];
             int py[4];
-            int const trans = app_coll_fill_trans(r->cls, s_coll_draw.fill_region[it->index], it->dist16,
+            int const trans = app_coll_fill_trans(r->cls, draw->fill_region[it->index], it->dist16,
                 fade_from16, fade_to16);
             int ok = 1;
             if( trans >= 248 )
@@ -2796,7 +2857,7 @@ app_coll_draw(
         }
         else if( it->kind == 0 )
         {
-            struct EditorCollDrawEdge const* e = &s_coll_draw.edges[it->index];
+            struct EditorCollDrawEdge const* e = &draw->edges[it->index];
             int xs[2];
             int ys[2];
             if( e->side == 0 )
@@ -2843,7 +2904,7 @@ app_coll_draw(
         }
         else
         {
-            struct EditorCollDrawDot const* d = &s_coll_draw.dots[it->index];
+            struct EditorCollDrawDot const* d = &draw->dots[it->index];
             int const rd = width + 2;
             int x;
             int y;
@@ -3028,7 +3089,11 @@ app_map_editor_collision_inspect(
     int level,
     struct EditorCollInspect* out)
 {
-    static struct EditorCollLocIn locs[1024];
+    enum
+    {
+        LOCS_MAX = 1024
+    };
+    struct EditorCollLocIn* locs;
     struct World* world = app->world;
     int count = 0;
     int loading = 0;
@@ -3046,6 +3111,8 @@ app_map_editor_collision_inspect(
     sz = z - world->_base_tile_z;
     if( sx < 0 || sz < 0 || sx >= world->_scene_size || sz >= world->_scene_size )
         return 0;
+    locs = ToriMem_Alloc(ToriMem_Editor(), LOCS_MAX * sizeof(*locs));
+    assert(locs);
     for( int c = 0; c < 4; c++ )
         settings[c] = World_TileFlagGet(world, sx, sz, c);
     if( world->collision_maps[level] )
@@ -3078,7 +3145,7 @@ app_map_editor_collision_inspect(
                  * looked at -- the 22 "unexplained" tiles. */
                 if( l->level != level && l->level != level + 1 )
                     continue;
-                if( count >= (int)(sizeof(locs) / sizeof(locs[0])) )
+                if( count >= LOCS_MAX )
                 {
                     dropped++;
                     continue;
@@ -3173,6 +3240,7 @@ app_map_editor_collision_inspect(
         }
     }
     EditorColl_Inspect(x, z, level, settings, flags, locs, count, out);
+    ToriMem_Free(ToriMem_Editor(), locs);
     out->records_loading = loading;
     out->dropped += dropped;
     /* The loaded window's outer ring holds collision_map_reset's sentinel,
@@ -3199,7 +3267,7 @@ app_view_legend(
 {
     static const int k_line_layer[EDITOR_COLL_LAYER_COUNT] = { 1, 0, 0, 1, 0, 0, 0 };
     struct World* world = app->world;
-    struct EditorCollCache* cache = EditorCollCache_Process();
+    struct EditorCollCache* const cache = app_coll_view_cache();
     int const vx = app->world_views.emit_desc.x;
     int const vy = app->world_views.emit_desc.y;
     int const vh = app->world_views.emit_desc.h;
@@ -3404,7 +3472,7 @@ app_overlay_build_editor_view_layers(struct App* app)
     s_coll_stats.dots = 0;
     s_coll_stats.world_vertices = 0;
     /* A frame whose layers are off hands the renderer nothing. */
-    s_world_count = 0;
+    s_world_verts.count = 0;
     s_world_line_first = 0;
 
     coll = (st->layers & EDITOR_VIEW_STATE_LAYER_COLLISION) ? (st->layers & EDITOR_VIEW_STATE_LAYER_COLL_ALL) : 0;
@@ -3418,7 +3486,7 @@ app_overlay_build_editor_view_layers(struct App* app)
         app_coll_draw(app, coll | (st->layers & EDITOR_VIEW_STATE_LAYER_COLL_XRAY), st->active_level,
             app->world_views.frame->world_camera_pos.x >> 7,
             app->world_views.frame->world_camera_pos.z >> 7, radius);
-        s_coll_stats.builds = EditorCollCache_Process()->builds;
+        s_coll_stats.builds = app_coll_view_cache()->builds;
     }
     if( st->layers & EDITOR_VIEW_STATE_LAYER_CHUNK_GRID )
         app_view_chunk_grid(app, st);

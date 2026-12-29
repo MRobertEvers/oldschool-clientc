@@ -475,7 +475,8 @@ bank_transmit(struct ToriRSServer* srv)
             used = i + 1;
 
     ToriRSServer_SendInvFull(
-        srv->active_player, ToriRSServer_Ids()->com_bankmain_items, ToriRSServer_Ids()->inv_bank, bank->slots, used);
+        srv->active_player, ToriRSServer_Ids()->com_bankmain_items, ToriRSServer_Ids()->inv_bank, TORIRSSERVER_INV_OWN,
+        bank->slots, used);
 }
 
 void
@@ -652,6 +653,7 @@ ToriRSServer_BankOpen(struct ToriRSServer* srv)
         srv->active_player,
         ids->com_bankside_items,
         ids->inv_backpack,
+        TORIRSSERVER_INV_OWN,
         srv->active_player->inv,
         TORIRSSERVER_INV_SLOTS);
     bank->dirty = 0;
@@ -689,6 +691,7 @@ ToriRSServer_BankClose(struct ToriRSServer* srv)
         srv->active_player,
         ids->com_inventory_items,
         ids->inv_backpack,
+        TORIRSSERVER_INV_OWN,
         srv->active_player->inv,
         TORIRSSERVER_INV_SLOTS);
 

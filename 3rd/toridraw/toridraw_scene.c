@@ -2790,6 +2790,7 @@ ToriDraw_SceneElementApplyAnimation(struct ToriDraw_Scene* scene,
 {
     assert(scene);
     assert(td_scene_element_valid(scene,element_id));
+    scene->poses_asked++;
     ToriDraw_SceneElementApplyAnimationResolved(td_scene_element_ptr(scene,element_id),
         element_id,primary,frame,true);
 }

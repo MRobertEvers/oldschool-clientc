@@ -1018,7 +1018,7 @@ bind_row(
      * interface being painted needs it: a paint hook only runs on a transmit,
      * so a panel mounted before the container existed stays empty otherwise.
      * Only this listener's first_seen is cleared — other listeners keep theirs. */
-    ToriRSServer_SendInvFull(viewer, (int)component, (int)inv_id + (other_inventory ? 32768 : 0), row->items, full_capacity(row));
+    ToriRSServer_SendInvFull(viewer, (int)component, (int)inv_id, other_inventory, row->items, full_capacity(row));
     row->listeners[listener_i].first_seen = 0;
     return 1;
 }
@@ -1115,10 +1115,10 @@ ToriRSServer_ContainerFlush(struct ToriRSServerPlayer* player)
             if( !dirty && !row->listeners[l].first_seen )
                 continue;
             if( row->per_slot && dirty && !row->listeners[l].first_seen )
-                ToriRSServer_SendInvPartial(target, (int)component, (int)row->inv_id + (row->listeners[l].other_inventory ? 32768 : 0), row->items,
+                ToriRSServer_SendInvPartial(target, (int)component, (int)row->inv_id, row->listeners[l].other_inventory, row->items,
                                          row->slots, ToriRSServer_ContainerSlotMask(row));
             else
-                ToriRSServer_SendInvFull(target, (int)component, (int)row->inv_id + (row->listeners[l].other_inventory ? 32768 : 0), row->items,
+                ToriRSServer_SendInvFull(target, (int)component, (int)row->inv_id, row->listeners[l].other_inventory, row->items,
                                       full_capacity(row));
             row->listeners[l].first_seen = 0;
         }
@@ -1170,10 +1170,10 @@ ToriRSServer_ContainerFlushWorld(struct ToriRSServer* srv)
             if( !dirty && !row->listeners[l].first_seen )
                 continue;
             if( row->per_slot && dirty && !row->listeners[l].first_seen )
-                ToriRSServer_SendInvPartial(target, (int)component, (int)row->inv_id + (row->listeners[l].other_inventory ? 32768 : 0), row->items,
+                ToriRSServer_SendInvPartial(target, (int)component, (int)row->inv_id, row->listeners[l].other_inventory, row->items,
                                          row->slots, ToriRSServer_ContainerSlotMask(row));
             else
-                ToriRSServer_SendInvFull(target, (int)component, (int)row->inv_id + (row->listeners[l].other_inventory ? 32768 : 0), row->items,
+                ToriRSServer_SendInvFull(target, (int)component, (int)row->inv_id, row->listeners[l].other_inventory, row->items,
                                       full_capacity(row));
             row->listeners[l].first_seen = 0;
         }

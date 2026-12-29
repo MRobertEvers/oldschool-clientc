@@ -917,39 +917,49 @@ send_wide_obj(struct ToriRSServerPlayer* player)
     slots[0].count = 1;
     slots[1].obj_id = TORIRSSERVER_ID_SERVER_BASE + 1;
     slots[1].count = 1;
-    ToriRSServer_SendInvFull(player, -1, 93, slots, 2);
+    ToriRSServer_SendInvFull(player, -1, 93, TORIRSSERVER_INV_OWN, slots, 2);
 }
 
 static void
 send_wide_inv(struct ToriRSServerPlayer* player)
 {
-    ToriRSServer_SendInvFull(player, -1, RSCACHE_SERVER_ONLY_INV_MAX + 1, NULL, 0);
+    ToriRSServer_SendInvFull(player, -1, RSCACHE_SERVER_ONLY_INV_MAX + 1, TORIRSSERVER_INV_OWN, NULL, 0);
 }
 
 static void
 send_wide_inv_partial(struct ToriRSServerPlayer* player)
 {
-    ToriRSServer_SendInvPartial(player, -1, RSCACHE_SERVER_ONLY_INV_MAX + 1, NULL, 0, 0);
+    ToriRSServer_SendInvPartial(player, -1, RSCACHE_SERVER_ONLY_INV_MAX + 1, TORIRSSERVER_INV_OWN, NULL, 0, 0);
 }
 
 static void
 send_wide_inv_stop(struct ToriRSServerPlayer* player)
 {
-    ToriRSServer_SendInvStopTransmit(player, -1, TORIRSSERVER_ID_SERVER_BASE + 1);
+    ToriRSServer_SendInvStopTransmit(player, -1, TORIRSSERVER_ID_SERVER_BASE + 1, TORIRSSERVER_INV_OWN);
 }
 
-/* The first and the last inventory of ours, by every packet that names one. */
+/* The first and the last inventory of ours, the player's own and another's, by every
+ * packet that names one. */
 static void
 send_our_invs(struct ToriRSServerPlayer* player)
 {
     static const int k_ids[] = { RSCACHE_SERVER_ONLY_INV_BAND, RSCACHE_SERVER_ONLY_INV_MAX };
 
-    for( int i = 0; i < 2; i++ )
+    for( int i = 0; i < 4; i++ )
     {
-        ToriRSServer_SendInvFull(player, -1, k_ids[i], NULL, 0);
-        ToriRSServer_SendInvPartial(player, -1, k_ids[i], NULL, 0, 0);
-        ToriRSServer_SendInvStopTransmit(player, -1, k_ids[i]);
+        enum ToriRSServerInvCopy const copy = i < 2 ? TORIRSSERVER_INV_OWN : TORIRSSERVER_INV_OTHER;
+
+        ToriRSServer_SendInvFull(player, -1, k_ids[i & 1], copy, NULL, 0);
+        ToriRSServer_SendInvPartial(player, -1, k_ids[i & 1], copy, NULL, 0, 0);
+        ToriRSServer_SendInvStopTransmit(player, -1, k_ids[i & 1], copy);
     }
+}
+
+/* Another player's copy is no way past the check on the id itself. */
+static void
+send_wide_inv_other(struct ToriRSServerPlayer* player)
+{
+    ToriRSServer_SendInvFull(player, -1, RSCACHE_SERVER_ONLY_INV_MAX + 1, TORIRSSERVER_INV_OTHER, NULL, 0);
 }
 
 static void
@@ -992,7 +1002,8 @@ test_wire(struct ToriRSServerPlayer* player)
     CHECK(aborts(send_wide_inv, player), "UPDATE_INV_FULL for an inv past 15 bits aborts");
     CHECK(aborts(send_wide_inv_partial, player), "UPDATE_INV_PARTIAL for one aborts");
     CHECK(aborts(send_wide_inv_stop, player), "UPDATE_INV_STOPTRANSMIT for one aborts");
-    CHECK(!aborts(send_our_invs, player), "an inventory of ours is sent");
+    CHECK(aborts(send_wide_inv_other, player), "and so does another player's copy of one");
+    CHECK(!aborts(send_our_invs, player), "an inventory of ours is sent, own and another player's");
     CHECK(aborts(send_wide_npchead, player), "IF_SETNPCHEAD with a server-only npc aborts");
     CHECK(!aborts(send_client_varp, player), "a client varp passes the same check");
 }

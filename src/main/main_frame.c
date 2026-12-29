@@ -421,6 +421,7 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
         static int debug_rendered = 0;
         static uint64_t debug_work_us = 0;
         static int debug_work_frames = 0;
+        static uint32_t debug_poses = 0;
         /* Telemetry's draw_summary source (alias TORIRS_SWAP_DEBUG). */
         if( TORI_TELEM_ON(DRAW_SUMMARY) )
         {
@@ -450,14 +451,16 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
                 TORI_TELEM_LINE(DRAW_SUMMARY,
                     "draw: %d of %d loop iterations re-rendered "
                     "(cap %d fps, draw period %d ms, async %d) work mean %.2f ms "
-                    "over %d frames\n",
+                    "over %d frames, %.1f poses asked a frame\n",
                     debug_rendered,
                     debug_frames,
                     App_FrameCapFps(&host->app),
                     ToriRS_Pacer_DrawPeriodMs(&host->pacing.frame_pacer),
                     App_AsyncPending(&host->app) ? 1 : 0,
                     debug_work_frames ? (double)debug_work_us / debug_work_frames / 1000.0 : 0.0,
-                    debug_work_frames);
+                    debug_work_frames,
+                    debug_rendered ? (double)(host->app.scene->poses_asked - debug_poses) / debug_rendered : 0.0);
+                debug_poses = host->app.scene->poses_asked;
                 debug_frames = 0;
                 debug_rendered = 0;
                 debug_work_us = 0;

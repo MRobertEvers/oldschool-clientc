@@ -17084,14 +17084,14 @@ ToriRSServer_WorldSelftest(void)
             ToriRSServer_SendIfSetplayermodelObj(
                 player, 0x11223344, 0x2b3c);
             ToriRSServer_SendIfSetplayermodelSelf(player, 0x11223344, 1);
-            ToriRSServer_SendInvStopTransmit(player, 0x11223344, 0x0123);
+            ToriRSServer_SendInvStopTransmit(player, 0x11223344, 0x0123, TORIRSSERVER_INV_OWN);
             {
                 const struct ToriRSServerItem slots[] = {
                     { .obj_id = -1, .count = 0 },
                     { .obj_id = 0x2b3c, .count = 7 },
                 };
 
-                ToriRSServer_SendInvPartial(player, -1, 0x0123, slots, 2, 0x3);
+                ToriRSServer_SendInvPartial(player, -1, 0x0123, TORIRSSERVER_INV_OWN, slots, 2, 0x3);
             }
             ToriRSServer_SendSetActiveWorld(player);
             ToriRSServer_CaptureEnd(srv);
@@ -17150,7 +17150,7 @@ ToriRSServer_WorldSelftest(void)
                 ToriRSServer_CaptureBegin(srv, &capture);
                 ToriRSServer_SendIfMovesub(player, 0x11223344, 0x55667788);
                 ToriRSServer_SendIfSethide(player, 0x11223344, 1);
-                ToriRSServer_SendInvStopTransmit(player, 0x11223344, 0x0123);
+                ToriRSServer_SendInvStopTransmit(player, 0x11223344, 0x0123, TORIRSSERVER_INV_OWN);
                 ToriRSServer_SendIfSetrotatespeed(
                     player, 0x11223344, 0x5566, 0x7788);
                 ToriRSServer_SendIfSetangle(

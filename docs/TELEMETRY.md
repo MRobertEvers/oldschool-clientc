@@ -87,7 +87,7 @@ watches (`world_watch`) are what report a world drawn black.
 | 20 MEMCPY_PROFILE | `memcpy_profile` | counter | N A | in a `make MEMCPY_PROFILE=1` build | stderr | -- | Who calls memcpy, by call site and bytes, every 600 frames: `memcpy_profile:` lines (src/perf/memcpy_profile.h). A build of its own (below); off, no copy is recorded. |
 | 21 PACER | `pacer` | event | N A W | N A W | stderr | TORIRS_PACER_TRACE (level) | The `pacer:` line at init; at a level the `[pacer]` trace (row 22). The pacer's adaptation is behaviour. |
 | 22 FPS | `fps` | event | N A W | -- | stderr | TORIRS_FPS_REPORT | The `[fps]` line every 2 s (row 22). |
-| 23 DRAW_SUMMARY | `draw_summary` | counter | N A W | -- | stderr | TORIRS_SWAP_DEBUG | `draw:` every 300 frames, and the platforms' `swap:` present timings (row 23). |
+| 23 DRAW_SUMMARY | `draw_summary` | counter | N A W | -- | stderr | TORIRS_SWAP_DEBUG | `draw:` every 300 frames (redraws, work, poses asked), and the platforms' `swap:` present timings (row 23). |
 | 24 DAMAGE | `damage` | counter | N A W | -- | stderr | TORIRS_DAMAGE_REPORT | `[damage]` every 600 frames (row 23). |
 | 25 WORKER | `worker` | counter | N A W | N A W | stderr | TORIRS_WORKER_COUNTS (level: always) | The sealed tasks' and the decode stats at exit, when a worker was used (row 24). |
 | 26 ONDEMAND | `ondemand` | counter | N A W | -- | stderr | TORIRS_OD_STATS | The on-demand fetch tally and wire lines (row 24). |
