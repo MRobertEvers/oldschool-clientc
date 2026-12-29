@@ -8,7 +8,6 @@
 
 #include <assert.h>
 #include <stddef.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -102,6 +101,20 @@ UITree_BakePackRuntimeHooks(
         BAKE_HOOK(UITREE_HOOK_ON_TARGET_LEAVE, TORIRS_COMPONENT_HOOK_TARGET_LEAVE);
 #undef BAKE_HOOK
     }
+}
+
+/* A component's strings are pointers into its block (ToriRS_ComponentSetStrings),
+ * never NULL and cut to TORIRS_MENU_ACTION_LEN there. */
+static void
+menu_text_copy(
+    char dst[UITREE_MENU_OPTION_LEN],
+    char const* src)
+{
+    size_t const len = strlen(src);
+
+    _Static_assert(TORIRS_MENU_ACTION_LEN <= UITREE_MENU_OPTION_LEN, "a cut menu text must fit");
+    assert(len < UITREE_MENU_OPTION_LEN);
+    memcpy(dst, src, len + 1);
 }
 
 void
@@ -229,19 +242,16 @@ UITree_FillBuildFromToriRS(
     }
 
     dst->hide = src->hide;
-    /* Torirs carries 5 op slots; the live tree has 10 (IF3). Copy what the
-     * cache decoded and clear the unused high slots. The component's strings
-     * are pointers into its block (ToriRS_ComponentSetStrings), never NULL and
-     * never longer than these fields, which are the arrays they used to be. */
+    /* Torirs carries 5 op slots; the live tree has 10 (IF3): the high slots
+     * stay as the memset above left them. */
     _Static_assert(
         TORIRS_MENU_ACTION_SLOTS <= (int)(sizeof(dst->ops) / sizeof(dst->ops[0])),
         "torirs op slots must fit in uitree op slots");
-    snprintf(dst->option, sizeof(dst->option), "%s", src->option);
-    memset(dst->ops, 0, sizeof(dst->ops));
+    menu_text_copy(dst->option, src->option);
     for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
-        snprintf(dst->ops[i], sizeof(dst->ops[i]), "%s", src->ops[i]);
-    snprintf(dst->target_verb, sizeof(dst->target_verb), "%s", src->target_verb);
-    snprintf(dst->target_base, sizeof(dst->target_base), "%s", src->target_base);
+        menu_text_copy(dst->ops[i], src->ops[i]);
+    menu_text_copy(dst->target_verb, src->target_verb);
+    menu_text_copy(dst->target_base, src->target_base);
     dst->button_type = src->button_type;
     dst->client_code = src->client_code;
     dst->click_mask = src->click_mask;
