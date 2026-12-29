@@ -11352,13 +11352,15 @@ else
 # by seven of them) rebuilt nothing.
 -include $(wildcard $(TORIRSSERVER_OBJ_DIR)/*.d)
 endif
-# Sources that moved: every objdir built before the move holds a .d naming the
-# old path as its object's first prerequisite, and -MP writes phony targets for
-# headers only, so without these a stale objdir stops at "No rule to make
-# target". An empty rule makes the old path always out of date, and the object
-# recompiles from the new one, which rewrites its .d.
-engine/world_builder/heightmap.c engine/world_builder/collision_map.c \
-engine/world_builder/action_plan.c engine/world_builder/minimap.c:
+# A source that has moved since an object was built: the object's .d still names it where it
+# was. -MP gives each header an empty rule for that, and the source none, so make would stop
+# ("No rule to make target 'task_trigger.c'") in every object directory older than the move.
+# With an empty rule the object is only out of date, and is built from where the source is now.
+DEP_SRCS := $(shell cat $(OBJ_DIR)/*.d $(TORIRSSERVER_OBJ_DIR)/*.d 2>/dev/null | tr ' ' '\n' | grep '\.c$$' | sort -u)
+GONE_SRCS := $(filter-out $(wildcard $(DEP_SRCS)),$(DEP_SRCS))
+ifneq ($(GONE_SRCS),)
+$(GONE_SRCS):
+endif
 
 # The three revision-239 music packets: encode as RSProt does, parse back.
 test-midi-packets: $(OBJ_DIR) $(OBJS)
