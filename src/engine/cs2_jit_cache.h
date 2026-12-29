@@ -99,7 +99,7 @@ enum CS2JitPackReject
 
 /*
  * Counted always (integer adds at script load and per store); the *_ns
- * fields only while timing is on (CS2JitCache_SetTiming, TORIRS_CS2_JIT_STATS=1).
+ * and *_pcs fields only while timing is on (CS2JitCache_SetTiming, TORIRS_CS2_JIT_STATS=1).
  * docs/archive/2026-11/CS2_JIT.md section 5 says what each is for.
  */
 struct CS2JitCacheStats
@@ -154,7 +154,7 @@ struct CS2JitCacheStats
     int store_failures;
 
     /* Static overlay totals over every overlay built or attached
-     * (CS2VM2_JitGetInfo). */
+     * (CS2VM2_JitGetInfo). 0 unless timing is on, as the timers. */
     int64_t fused_group_pcs;
     int64_t declared_local_pcs;
     int64_t constant_string_pcs;

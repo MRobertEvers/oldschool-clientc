@@ -338,6 +338,9 @@ note_overlay(
 {
     struct CS2VM2_JitInfo info;
 
+    /* A pass over the whole script, for the `cs2jit:` line alone. */
+    if( !cache->timing )
+        return;
     CS2VM2_JitGetInfo(script, &info);
     cache->stats.fused_group_pcs += info.fused_group_pcs;
     cache->stats.declared_local_pcs += info.declared_local_pcs;
