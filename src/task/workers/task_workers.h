@@ -145,7 +145,8 @@ CreateTask_SealedParts(
 
 /* The same as CreateTask_Sealed, for an owner that is no task and looks each frame
  * whether it has ended (the world stream's zones): begun here, not at the task's
- * first turn, and always sliced or the worker's. To let go of it, take the task off
+ * first turn, and always sliced or the worker's. The owner answers for it: nothing that
+ * asks whether the client is still loading counts it. To let go of it, take the task off
  * its queue (ToriRS_TaskQueue_Remove). */
 struct ToriRS_Task*
 CreateTask_SealedBegun(

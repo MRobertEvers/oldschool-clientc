@@ -208,6 +208,10 @@ struct ToriRS_Task
     /* A later SAVE (App_WorkLaterSave): its owner finishes it at exit
      * (App_WorkLaterSavesFinish) rather than dropping it with the queue. */
     uint8_t finish_at_exit;
+    /* Its owner is no task, looks whether it is done, and is asked itself: the world
+     * stream for its zones (App_WorldSettled). So it is not what "is the client still
+     * loading?" means (app/work/app_work_left.c). */
+    uint8_t owner_answers;
 
     struct ToriRS_Task* next;
     struct ToriRS_Task* prev;

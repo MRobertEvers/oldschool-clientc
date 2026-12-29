@@ -609,6 +609,44 @@ test_widget_icons_released_twelve_a_tick(void)
     fixture_free();
 }
 
+static enum ToriRS_TaskStep
+begun_step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
+{
+    (void)task;
+    (void)pass;
+    return TORIRS_STEP_MORE;
+}
+
+static void
+begun_free(struct ToriRS_Task* task)
+{
+    ToriMem_Free(ToriMem_Assets(), task);
+}
+
+/* A zone the world stream has made is a task of the later queue, and the stream is asked
+ * whether it is done (App_WorldSettled): the client is not loading because of it. */
+static void
+test_a_task_its_owner_answers_for_is_not_the_clients_work(void)
+{
+    static struct ToriRS_TaskVTable const vtable = { .step = begun_step, .free = begun_free };
+    struct ToriRS_Task* task;
+
+    printf("TEST: a task its owner answers for is not the client's work\n");
+    fixture_init();
+    task = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*task));
+    task->vtable = &vtable;
+    snprintf(task->name, sizeof(task->name), "Begun");
+    ToriRS_TaskQueue_Add(g_fx.app->later_queue.queue, task);
+    CHECK(App_AsyncPending(g_fx.app), "later work is pending");
+    CHECK(App_ClientBusy(g_fx.app), "and the client is busy with it");
+    task->owner_answers = 1;
+    CHECK(!App_AsyncPending(g_fx.app), "not when its owner answers for it");
+    CHECK(!App_ClientBusy(g_fx.app), "nor is the client busy");
+    fixture_free();
+}
+
 static void
 test_widget_icon_missing_parts_ask_again_after_backoff(void)
 {
@@ -746,6 +784,7 @@ main(void)
     test_widget_icons_one_task_per_cell_newest_wins();
     test_widget_icons_released_twelve_a_tick();
     test_widget_icons_released_per_elapsed_tick();
+    test_a_task_its_owner_answers_for_is_not_the_clients_work();
     test_widget_icon_missing_parts_ask_again_after_backoff();
     test_widget_icon_asked_again_in_its_pause_is_due_at_once();
 

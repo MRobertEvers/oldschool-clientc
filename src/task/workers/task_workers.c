@@ -924,6 +924,7 @@ CreateTask_SealedBegun(
     struct SealedTask* const self = sealed_task_new(workers, kind, share, NULL, answer, 0);
 
     self->begun = 1;
+    self->task.owner_answers = 1;
     wait_start(workers, &self->task, &self->wait, kind, share, in, 0);
     return &self->task;
 }

@@ -32,7 +32,8 @@ app_queue_busy(
 /* Is `task` part of a JOB's tree on the later queue (a world job's gather
  * or stage, a local load), not later work: its root, up the parent links
  * (join_parent: the task awaiting it; inline_parent: the task running it
- * inline), is counted on something? App_WorldSettled is the question for a
+ * inline), is counted on something, or its owner answers for it (the zones the world
+ * stream has made)? App_WorldSettled is the question for a
  * job; a loader's decode half is its loader's (the loader is a table load on
  * the load queue, which the pump's report already covers). */
 static int
@@ -47,7 +48,7 @@ app_later_task_is_a_jobs(struct ToriRS_Task const* task)
         else
             break;
     }
-    return task->join != NULL || !Task_OnLaterQueue(task);
+    return task->join != NULL || task->owner_answers || !Task_OnLaterQueue(task);
 }
 
 /* Is LATER work on the later queue still working -- ready, reading, or
@@ -143,7 +144,8 @@ app_task_waits_on_work(struct ToriRS_Task const* task)
 
 /* `ready_counts`: a ready task is work too, on a queue every frame pumps
  * (the load and later queues); the main queue runs its ready
- * tasks in a logic cycle, which a held clock does not give it. */
+ * tasks in a logic cycle, which a held clock does not give it. One whose owner answers
+ * for it is not asked about here. */
 static int
 app_queue_busy(
     struct TaskRunner const* runner,
@@ -157,7 +159,7 @@ app_queue_busy(
     if( ready_counts && ToriRS_TaskQueue_SealedReady(runner->queue) )
         return 1;
     for( task = runner->queue->head; task; task = task->next )
-        if( app_task_waits_on_work(task) || (ready_counts && !task->parked) )
+        if( !task->owner_answers && (app_task_waits_on_work(task) || (ready_counts && !task->parked)) )
             return 1;
     return 0;
 }
