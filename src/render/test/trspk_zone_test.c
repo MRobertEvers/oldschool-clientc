@@ -7,6 +7,7 @@
  */
 #include "core/trspk_bake.h"
 #include "core/trspk_host.h"
+#include "core/trspk_modelarena.h"
 #include "core/trspk_pose.h"
 #include "core/trspk_zone.h"
 #include "core/trspk_zone_lane.h"
@@ -16,6 +17,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if !defined(_WIN32)
+#include <signal.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 static int g_failures;
 
@@ -1622,10 +1628,83 @@ test_lane_helpers(void)
     trspk_slots_free(&slots);
 }
 
+#if !defined(_WIN32)
+/* One past each table whose need follows the world: the program ends, in a build
+ * without asserts as well. */
+static void
+ask_past(int which)
+{
+    struct Fake f;
+    struct ToriDraw_ModelHandle model;
+    struct ToriDraw_Position position;
+    fake_init(&f);
+    memset(&model, 0, sizeof(model));
+    memset(&position, 0, sizeof(position));
+    if( which == 0 )
+    {
+        for( uint32_t z = 0u; z < TRSPK_ZONE_CAP; z++ )
+        {
+            trspk_zone_begin(&f.bake, (int)(z % 256u), (int)(z / 256u), 1u);
+            trspk_zone_end(&f.bake, (int)(z % 256u), (int)(z / 256u));
+        }
+        if( f.bake.zones->high != TRSPK_ZONE_CAP )
+            _exit(3);
+        trspk_zone_begin(&f.bake, 0, 200, 1u);
+    }
+    else if( which == 1 )
+    {
+        trspk_zone_begin(&f.bake, 1, 1, 1u);
+        trspk_zone_add(&f.bake, 1, 1, 7, 0, 0, 3u, model, &position);
+        f.bake.zones->part_count = TRSPK_PART_CAP;
+        trspk_zone_end(&f.bake, 1, 1);
+    }
+    else if( which == 2 )
+    {
+        trspk_zone_begin(&f.bake, 1, 1, 1u);
+        trspk_zone_add(&f.bake, 1, 1, 7, 0, 0, TRSPK_POSE_MAX_VERTICES + 3u, model, &position);
+    }
+    else
+    {
+        struct TRSPK_Triangles triangles;
+        struct TRSPK_VBO* const vbo = trspk_vbo_create(1024u, TRSPK_VERTEX_FORMAT_GLES2_OS1);
+        memset(&triangles, 0, sizeof(triangles));
+        if( which == 3 )
+            (void)trspk_modelarena_load(
+                trspk_modelarena_create(vbo, &triangles, TRSPK_PAGE_VERTICES, 4u), 7, 0, TRSPK_POSE_MAX_VERTICES + 3u);
+        else
+            (void)trspk_vbo_place(vbo, 0u, TRSPK_POSE_MAX_VERTICES + 3u);
+    }
+}
+
+static void
+test_nothing_past_a_table(void)
+{
+    static char const* const names[] = { "a zone", "a part", "a record", "a model of the arena", "a run of a VBO" };
+    printf("TEST: past a table that follows the world the program ends\n");
+    for( int i = 0; i < 5; i++ )
+    {
+        int status = 0;
+        pid_t child;
+        fflush(stdout);
+        child = fork();
+        if( child == 0 )
+        {
+            ask_past(i);
+            _exit(0);
+        }
+        CHECK(child > 0 && waitpid(child, &status, 0) == child, "the child ran");
+        CHECK(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT, "%s too many (status %d)", names[i], status);
+    }
+}
+#endif
+
 int
 main(void)
 {
     setvbuf(stdout, NULL, _IOLBF, 0);
+#if !defined(_WIN32)
+    test_nothing_past_a_table();
+#endif
     test_class_sizes();
     test_table();
     test_the_game_decides();

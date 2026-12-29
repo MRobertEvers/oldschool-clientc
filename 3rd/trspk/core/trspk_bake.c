@@ -1,9 +1,9 @@
 #include "trspk_bake.h"
 #include "trspk_bake_profiling.h"
+#include "trspk_full.h"
 #include "../trspk_alloc.h"
 
 #include <assert.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -109,11 +109,7 @@ trspk_bake_page_write(
     /* The pose cache's cap and its arena's compaction (trspk_modelarena_gc) keep
      * the static group far under this. Past it this would write over the pool, so a
      * build without asserts stops here too. */
-    if( page >= TRSPK_BAKE_POSE_PAGE_MAX )
-    {
-        fprintf(stderr, "trspk: the static group's page %u of %u\n", page, TRSPK_BAKE_POSE_PAGE_MAX);
-        abort();
-    }
+    trspk_check_room("pages of the static group", page + 1u, TRSPK_BAKE_POSE_PAGE_MAX);
     pool = &bake->pool;
     *out_previous = 0u;
     *out_fresh = page >= pool->page_count;

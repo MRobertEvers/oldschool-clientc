@@ -1,4 +1,5 @@
 #include "trspk_modelarena.h"
+#include "trspk_full.h"
 #include "../trspk_alloc.h"
 
 #include <assert.h>
@@ -383,7 +384,7 @@ trspk_modelarena_load(
     {
         assert(arena->vbo != NULL);
 
-        assert(vertex_count <= TRSPK_POSE_MAX_VERTICES);
+        trspk_check_room("vertices of a model", vertex_count, TRSPK_POSE_MAX_VERTICES);
         uint32_t base = align_vertex_base(arena->write_cursor, vertex_count, arena_page(arena));
         if( base > arena->write_cursor )
             trspk_vbo_growby(arena->vbo, base - arena->write_cursor);

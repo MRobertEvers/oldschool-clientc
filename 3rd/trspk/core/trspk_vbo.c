@@ -1,4 +1,5 @@
 #include "trspk_vbo.h"
+#include "trspk_full.h"
 #include "../trspk_alloc.h"
 
 #include <assert.h>
@@ -48,7 +49,6 @@ trspk_os241_place_projector_run(
     uint32_t slot;
     assert(vbo);
     assert(projector_faces > 0u);
-    assert(count <= TRSPK_POSE_MAX_VERTICES);
     slot = trspk_vbo_place(vbo, (vbo->vertex_count + 1u) & ~1u, count);
     assert((slot & 1u) == 0u);
     return slot;
@@ -306,7 +306,7 @@ trspk_vbo_place(
     uint32_t end;
     assert(vbo);
     assert(count > 0u);
-    assert(count <= TRSPK_POSE_MAX_VERTICES);
+    trspk_check_room("vertices of a model", count, TRSPK_POSE_MAX_VERTICES);
     /* Decided on the index alone, small or paged: a small VBO's vertices
      * become page 0's when it pages, so a pose placed before then must
      * already keep to page 0. */

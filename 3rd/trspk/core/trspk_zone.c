@@ -1,6 +1,7 @@
 #include "trspk_zone.h"
 #include "trspk_bake.h"
 #include "trspk_bake_profiling.h"
+#include "trspk_full.h"
 #include "../trspk_alloc.h"
 #include "toridraw_element_id.h"
 
@@ -430,7 +431,7 @@ trspk_zone_part_new(
     {
         /* Four a zone of the largest window: a zone of the busiest city has
          * three (Varrock, 741 over 229). */
-        assert(table->part_count < TRSPK_PART_CAP);
+        trspk_check_room("zone parts", table->part_count + 1u, TRSPK_PART_CAP);
         if( table->part_count == table->part_cap )
         {
             uint32_t const cap = table->part_cap ? table->part_cap * 2u : 1024u;
@@ -679,12 +680,11 @@ trspk_zone_begin(
             break;
     if( z == TRSPK_ZONE_CAP )
     {
-        /* Zones without a buffer take no room on the GPU but a slot here. */
-        bool const evicted = trspk_zone_evict(bake);
-        /* The largest window and what is drawn of the one before: the scene drops what it no
+        /* Zones without a buffer take no room on the GPU but a slot here. There is room for
+         * the largest window and what is drawn of the one before: the scene drops what it no
          * longer presents, and holds a window to TORIDRAW_ZONE_WINDOW_MAX_SIDE. */
-        assert(evicted);
-        (void)evicted;
+        if( !trspk_zone_evict(bake) )
+            trspk_check_room("zones", TRSPK_ZONE_CAP + 1u, TRSPK_ZONE_CAP);
         for( z = 0u; table->zones[z].state != TRSPK_ZONE_FREE; z++ )
             ;
     }
@@ -749,7 +749,7 @@ trspk_zone_add(
     assert(index >= 0);
     assert(vertex_count > 0u);
     /* A record is placed whole in one page of the scratch. */
-    assert(vertex_count <= TRSPK_POSE_MAX_VERTICES);
+    trspk_check_room("vertices of a model", vertex_count, TRSPK_POSE_MAX_VERTICES);
     table = bake->zones;
     /* An add belongs to the zone its BEGIN opened. */
     assert(table->open < TRSPK_ZONE_CAP);
