@@ -80,7 +80,7 @@
  *
  * WHAT IS STORED, NOT WHAT IS IN IT: a dat2 group is answered as its container,
  * with what its table lists of it. No executor unpacks one: the store's reader has
- * that done (coop/kinds/coop_archive_unpack.h).
+ * that done (task/kinds/task_archive_unpack.h).
  */
 
 #if defined(TORIRS_PLATFORM_WEB)

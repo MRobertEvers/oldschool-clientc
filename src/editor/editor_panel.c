@@ -410,7 +410,7 @@ hook_floor_request(
     task = is_overlay ? CreateTask_FlotypeLoad(app->provider, id - 1)
                       : CreateTask_UnderlayLoad(app->provider, id - 1);
     if( task )
-        App_TaskDetach(app, task);
+        App_WorkLater(app, task);
 }
 
 static void

@@ -370,17 +370,13 @@ Task_Dat1Preload_Step(
             task->done = 0;
             compose_caption(task);
             if( task->step->render )
-                TASK_AWAIT_FRAME(
-                    &task->task,
-                    &task->pt,
-                    pass,
-                    TORIRS_RENDER_BOOT_BAR,
-                    task->step->percent,
-                    task->caption);
+                TASK_AWAIT_FRAME(task, TORIRS_RENDER_BOOT_BAR, task->step->percent, task->caption);
 
-            STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-                CoopArchiveBytes_SpaceKey(
-                    COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_CONFIGS, task->slot->archive));
+            TASK_AWAIT_STORE(
+                task,
+                &task->bc->base,
+                &task->read,
+                TaskArchiveBytes_SpaceKey( TASK_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_CONFIGS, task->slot->archive));
             jagfile = StoreRead_Jagfile(&task->read);
             StoreRead_End(&task->read);
             if( !jagfile )
@@ -468,13 +464,7 @@ Task_Dat1Preload_Step(
          * to name what is being waited on rather than what just arrived. */
         compose_caption(task);
         if( task->step->render )
-            TASK_AWAIT_FRAME(
-                &task->task,
-                &task->pt,
-                pass,
-                TORIRS_RENDER_BOOT_BAR,
-                task->step->percent,
-                task->caption);
+            TASK_AWAIT_FRAME(task, TORIRS_RENDER_BOOT_BAR, task->step->percent, task->caption);
 
         for( task->i = 0;; task->i++ )
         {
@@ -485,7 +475,7 @@ Task_Dat1Preload_Step(
                 if( task->i >= task->vl->anim_version_count )
                     break;
                 task->key =
-                    CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, task->i);
+                    TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, task->i);
             }
             else if( task->pass == DAT1_ONDEMAND_PASS_MODELS )
             {
@@ -493,7 +483,7 @@ Task_Dat1Preload_Step(
                     break;
                 if( !(task->vl->model_index[task->i] & 0x1) )
                     continue;
-                task->key = CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_MODELS, task->i);
+                task->key = TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_MODELS, task->i);
             }
             else
             {
@@ -506,14 +496,14 @@ Task_Dat1Preload_Step(
                     break;
                 RSCache_MapSquareCoord(
                     &coord, task->vl->map_squares->squares[task->i / 2].map_id);
-                task->key = CoopArchiveBytes_SpaceKey(
-                    (task->i & 1) == 0 ? COOP_ARCHIVE_DAT1_TERRAIN : COOP_ARCHIVE_DAT1_SCENERY,
+                task->key = TaskArchiveBytes_SpaceKey(
+                    (task->i & 1) == 0 ? TASK_ARCHIVE_DAT1_TERRAIN : TASK_ARCHIVE_DAT1_SCENERY,
                     RSCACHE_DAT1_DISK_TABLE_MAPS, RSCache_MapSquareId(coord.map_x, coord.map_z));
             }
 
             /* The read is what puts it in the platform's own store: the bytes
              * are for whoever loads it later. */
-            STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->key);
+            TASK_AWAIT_STORE(task, &task->bc->base, &task->read, task->key);
             StoreRead_End(&task->read);
             task->done++;
 
@@ -526,13 +516,7 @@ Task_Dat1Preload_Step(
             {
                 task->shown_percent = task->done * 100 / task->total;
                 compose_caption(task);
-                TASK_AWAIT_FRAME(
-                    &task->task,
-                    &task->pt,
-                    pass,
-                    TORIRS_RENDER_BOOT_BAR,
-                    task->step->percent,
-                    task->caption);
+                TASK_AWAIT_FRAME(task, TORIRS_RENDER_BOOT_BAR, task->step->percent, task->caption);
             }
         }
     }

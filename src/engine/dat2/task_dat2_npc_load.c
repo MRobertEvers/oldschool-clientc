@@ -108,10 +108,7 @@ Task_Dat2NpcLoad_Step(
      * id whose *converted* npctype is resident, so the map was only ever read
      * by the task that had just filled it.
      */
-    DAT2_GROUP_AWAIT(
-        &task->task, &task->pt, pass, task->bc, task->group_table,
-        task->group_id,
-        task->group);
+    TASK_AWAIT_GROUP(task, task->bc, task->group_table, task->group_id, task->group);
 
     if( !task->group )
     {
@@ -149,8 +146,11 @@ Task_Dat2NpcLoad_Step(
     /* RS2: resolve BasType idle/walk into the npc anim fields before convert. */
     if( task->bas_type_id >= 0 && !dat2_buildcache_bas_get(task->bc, task->bas_type_id) )
     {
-        STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-            CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_BAS));
+        TASK_AWAIT_STORE(
+            task,
+            &task->bc->base,
+            &task->read,
+            TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_BAS));
         archive = StoreRead_KeepDat2(&task->read);
         if( !archive )
         {

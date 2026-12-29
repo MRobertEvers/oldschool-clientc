@@ -57,8 +57,7 @@ Task_Dat2InvtypeLoad_Step(
     if( task->group_id < 0 )
         task->group_id = RSCACHE_DAT2_CONFIG_KIND_INV;
 
-    DAT2_GROUP_AWAIT(
-        &task->task, &task->pt, pass, task->bc, task->group_table, task->group_id, task->group);
+    TASK_AWAIT_GROUP(task, task->bc, task->group_table, task->group_id, task->group);
 
     if( task->group )
     {

@@ -223,13 +223,13 @@ int web_pump_armed;
  * per link.
  *
  * What it steps is App_PumpAsync's between-frames pump, and that is the
- * frame contract's (app.h): the parallel queue drained to a standstill, the
+ * frame contract's (app_work.h): the load queue drained to a standstill, the
  * continuations that waited for it, the main queue's head -- a packet, a mount,
  * the boot -- unless it asked for a frame that has not been shown yet, which it
- * then waits for; then the deferred tasks whose own reads landed take their
- * step, as the frame's ledger allows (app_deferred_step_landed). Never the
+ * then waits for; then the later-queue tasks whose own reads landed take their
+ * step, as the frame's ledger allows (app_later_queue_step_landed). Never the
  * scripts' settle, which is the next turn's, never the packet
- * pump (no packet is popped here), never a deferred pump, never a frame
+ * pump (no packet is popped here), never a later-queue pump, never a frame
  * published: those are MainFrame_Step's.
  *
  * Returns 1 when it stepped anything, 0 when it was not armed.
@@ -257,7 +257,7 @@ static int web_hidden_restarts;
  * has no next frame: the browser never fires the callback it has already
  * registered. Measured (pf_web_run, 2026-11-19, headless Chrome, window
  * minimized): every runner's pass count stood still for the whole 40 s hide
- * -- no packet popped, no parallel or background step, nothing drained from
+ * -- no packet popped, no parallel or later-queue step, nothing drained from
  * the socket -- and on return the link watch dropped the session (its stall
  * detector then; the hidden time is now PlatformWindow_AsleepMs, and coming
  * back asks the server rather than dropping) and the client came back through
@@ -269,7 +269,7 @@ static int web_hidden_restarts;
  * is a new loop id, so the old callback returns at once if the tab comes back
  * before the timer) and schedules the timer's. From then on each frame runs
  * App_RunOnce whole -- the logic ticks and their packets on the main queue,
- * the parallel queue drained, the sliced work -- and is not drawn
+ * the load queue drained, the sliced work -- and is not drawn
  * (main_hidden_skip_draw). The browser clamps a hidden tab's timers (about
  * 1 Hz), which still outpaces the 600 ms server tick's needs, and the
  * between-frames pump keeps taking reads as they land. When the tab is shown
@@ -444,7 +444,7 @@ EMSCRIPTEN_KEEPALIVE char*
 torirs_telemetry_json(void)
 {
     struct MainHost* host = main_host;
-    return ToriRS_BootTelemetry_Json(&host->app.frame_runner, &host->app.packet_runner);
+    return ToriRS_BootTelemetry_Json(&host->app.load_queue, &host->app.main_queue);
 }
 
 /* Where the heap is: ToriMem's group tree, five levels deep, groups of 1 MB

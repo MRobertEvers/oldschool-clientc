@@ -1,16 +1,16 @@
 /*
  * A song's loader waits on the asset queue, and what it loads is decoded in the
- * background queue's time.
+ * later queue's time.
  *
  * task_dat2_music_load.c: the song, instrument and sample tasks run on the
- * provider's asset queue (the App's parallel queue, drained every frame) and
+ * provider's asset queue (the App's load queue, drained every frame) and
  * only wait there; the track's unpack and the sample decode -- milliseconds
- * of CPU each, which in wasm aborted a strict session at login as a parallel
- * task computing, and then was one 15-16 ms step of the background job -- are
+ * of CPU each, which in wasm aborted a strict session at login as a load-queue
+ * task computing, and then was one 15-16 ms step of the later-queue job -- are
  * sealed tasks, cut into bounded steps. Against a real cache this
  * checks:
  *
- *   - the unpack and the decode are on the background queue, never on the asset
+ *   - the unpack and the decode are on the later queue, never on the asset
  *     queue;
  *   - they stop when their slice is spent (several slices);
  *   - the song is installed only after the decode has ended, with every sample
@@ -30,7 +30,7 @@
  */
 
 #include "asyncio.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "platform/platform_worker_thread.h"
 #include "audio/torirs_music.h"
 #include "engine/cache_provider.h"
@@ -227,7 +227,7 @@ real_cost_now(void)
 }
 
 /* The limit the background runner names a unit over (G2): the same bound as
- * a background step, a fraction of this build's uncut unpack, so no verdict
+ * a later-queue step, a fraction of this build's uncut unpack, so no verdict
  * depends on the optimiser. main sets it before the timed runs. */
 static uint64_t g_unit_limit_us;
 
@@ -242,7 +242,7 @@ static uint64_t g_unit_limit_us;
  * when it is given, so each step of the decode is exactly ONE unit of its work
  * (guarantee 1: a task gets its step whatever the clock says, and stops at
  * its first slice check). The runners' own measurement then says how long the
- * longest unit is, and the longest step of the reads on the parallel queue
+ * longest unit is, and the longest step of the reads on the load queue
  * (the track and the patches, unpacked where they are read): what one frame
  * pays for either.
  */
@@ -268,7 +268,7 @@ run_song(
     struct TaskRunner background;
     struct ToriRS_MusicPlayer player;
     struct ToriPlatform_WorkerThread* worker;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     int requested = -1;
     enum ToriRS_MusicSource source = TORIRS_MUSIC_SOURCE_TRACK;
     int frames = 0;
@@ -277,7 +277,7 @@ run_song(
     int decode_on_asset_queue = 0;
     int steps = 0;
 
-    printf("TEST: %s song %d (%s clock, %s): reads on the asset queue, the decode on the background queue\n",
+    printf("TEST: %s song %d (%s clock, %s): reads on the asset queue, the decode on the later queue\n",
         cache_name, song_id, timed ? "real" : "fake", threads ? "worker thread allowed" : "inline");
     snprintf(path, sizeof(path), "%s/%s", root, cache_name);
     disk = RSCache_Dat2DiskNewFromDirectory(path);
@@ -293,18 +293,18 @@ run_song(
     assert(px);
     PlatformX_IO_InitDat2Disk(px, disk);
 
-    runner_init(&parallel, px, TASK_RUNNER_ROLE_PARALLEL);
-    runner_init(&background, px, TASK_RUNNER_ROLE_BACKGROUND);
-    /* The App's background queue is its deferred queue: what is on it is
+    runner_init(&parallel, px, TASK_RUNNER_ROLE_LOAD);
+    runner_init(&background, px, TASK_RUNNER_ROLE_LATER);
+    /* The App's later queue is its later queue: what is on it is
      * detached, and only a detached client may get the worker thread. */
-    ToriRS_TaskQueue_SetDeferred(background.queue);
+    ToriRS_TaskQueue_SetLater(background.queue);
     if( timed )
     {
         TaskRunner_SetClock(&parallel, real_now, NULL);
         TaskRunner_SetClock(&background, real_now, NULL);
         TaskProf_SetCostClock(&background, real_cost_now);
         TaskProf_SetUnitLimit(&background, g_unit_limit_us);
-        /* Measures every parallel step (longest_step_us) without naming
+        /* Measures every load-queue step (longest_step_us) without naming
          * any: nothing here is slower than this. */
         TaskProf_SetSlowTask(&parallel, UINT64_MAX / 2);
     }
@@ -318,8 +318,8 @@ run_song(
     ToriRS_TaskQueue_SetTriggers(background.queue, ToriRS_TaskQueue_Triggers(parallel.queue));
     worker = ToriPlatform_WorkerThread_New();
     ToriPlatform_WorkerThread_Start(worker);
-    coop = CoopBridge_New(background.queue, parallel.queue, worker);
-    CacheProvider_SetCoop(provider, coop);
+    task_workers = TaskWorkers_New(background.queue, parallel.queue, worker);
+    CacheProvider_SetTaskWorkers(provider, task_workers);
 
     ToriRS_Music_Init(&player);
     ToriRS_Music_Request(&player, song_id, TORIRS_MUSIC_SOURCE_TRACK, true, 0, 0);
@@ -327,11 +327,11 @@ run_song(
     CHECK(requested == song_id, "the request is for song %d", requested);
     ToriRS_TaskQueue_Add(parallel.queue, CreateTask_MusicLoad(provider, &player, song_id, (int)source));
 
-    /* Frames: the asset queue drained, then the background queue given a slice,
+    /* Frames: the asset queue drained, then the later queue given a slice,
      * as App_RunOnce does (the floor slice). */
     while( (parallel.queue->head || background.queue->head) && frames < 100000 )
     {
-        CoopBridge_Pump(coop, threads);
+        TaskWorkers_Pump(task_workers, threads);
         (void)TaskRunner_PumpToStandstill(&parallel, 1 << 20, &steps);
         if( parallel.queue->sealed )
             decode_on_asset_queue = 1;
@@ -356,7 +356,7 @@ run_song(
     CHECK(!parallel.queue->head && !background.queue->head, "work left after %d frames", frames);
     CHECK(!decode_on_asset_queue, "the unpack or the decode ran on the asset queue");
     CHECK(threads || decode_seen_frames > 1,
-        "the decode was on the background queue for %d frame(s), not sliced across several",
+        "the decode was on the later queue for %d frame(s), not sliced across several",
         decode_seen_frames);
     CHECK(installed_with == player.bank.sample_count, "the song was installed with %d of its %d samples", installed_with,
         player.bank.sample_count);
@@ -364,18 +364,18 @@ run_song(
     CHECK(player.song != NULL, "the installed song has no track");
     CHECK(player.bank.sample_count > 0, "no sample was decoded");
     bank_hash(&player.bank);
-    g_opens_thread = CoopBridge_Stats(coop).worker;
+    g_opens_thread = TaskWorkers_Stats(task_workers).worker;
     printf("   bank: %d sample(s), fnv1a %08x; tasks on the thread %d\n", g_bank_samples, g_bank_hash, g_opens_thread);
     CHECK(player.retained_count > 0, "the installed song holds no instrument");
-    printf("   %d frame(s); sealed work on the background queue across %d\n", frames, decode_seen_frames);
+    printf("   %d frame(s); sealed work on the later queue across %d\n", frames, decode_seen_frames);
     if( timed )
     {
-        printf("   longest background step %.3f ms (%s), longest unit %.3f ms (%s); longest read step on the "
-               "parallel queue %.3f ms (%s)\n",
+        printf("   longest later-queue step %.3f ms (%s), longest unit %.3f ms (%s); longest read step on the "
+               "load queue %.3f ms (%s)\n",
             (double)background.prof.longest_step_us / 1000.0, background.prof.longest_step_name,
             (double)background.prof.longest_unit_us / 1000.0, background.prof.longest_unit_name,
             (double)parallel.prof.longest_step_us / 1000.0, parallel.prof.longest_step_name);
-        CHECK(background.prof.unit_named_count == 0, "a background unit was over %.3f ms", (double)g_unit_limit_us / 1000.0);
+        CHECK(background.prof.unit_named_count == 0, "a later-queue unit was over %.3f ms", (double)g_unit_limit_us / 1000.0);
         if( out_longest_decode_us )
         {
             *out_longest_decode_us = background.prof.longest_step_us;
@@ -388,7 +388,7 @@ run_song(
     dat2_buildcache_free(bc);
     runner_free(&parallel);
     runner_free(&background);
-    CoopBridge_Free(coop);
+    TaskWorkers_Free(task_workers);
     ToriPlatform_WorkerThread_Free(worker);
     PlatformX_IO_Free(px);
     RSCache_Dat2DiskFree(disk);
@@ -462,7 +462,7 @@ main(
             (double)(whole_us / LONGEST_DECODE_STEP_DIVISOR) / 1000.0,
             (double)(whole_us / LONGEST_READ_STEP_DIVISOR) / 1000.0);
         CHECK(longest_decode < whole_us / LONGEST_DECODE_STEP_DIVISOR,
-            "a background step took %.3f ms (bound %.3f ms, the uncut unpack / %d)",
+            "a later-queue step took %.3f ms (bound %.3f ms, the uncut unpack / %d)",
             (double)longest_decode / 1000.0, (double)(whole_us / LONGEST_DECODE_STEP_DIVISOR) / 1000.0,
             LONGEST_DECODE_STEP_DIVISOR);
         CHECK(longest_read < whole_us / LONGEST_READ_STEP_DIVISOR,

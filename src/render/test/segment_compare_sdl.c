@@ -67,7 +67,7 @@
  *   TORIRS_SEGMENT_SCAN=N       how many model ids to sweep (default 4000).
  */
 
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
@@ -1441,7 +1441,7 @@ main(
     viewer.buildcache = dat1_buildcache_new();
     viewer.provider = dat1_buildcache_as_provider(viewer.buildcache);
     CacheProvider_SetAssetQueue(viewer.provider, viewer.runner.queue);
-    CacheProvider_SetCoop(viewer.provider, CoopBridge_New(viewer.runner.queue, viewer.runner.queue, NULL));
+    CacheProvider_SetTaskWorkers(viewer.provider, TaskWorkers_New(viewer.runner.queue, viewer.runner.queue, NULL));
     /* Every load goes through an assets table, as the client's does. */
     AssetCache_RegisterLoaders(Assets_New(ToriRS_TaskQueue_Triggers(viewer.runner.queue)), viewer.provider);
 
@@ -1463,8 +1463,8 @@ main(
     }
 
     viewer.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
-    CoopBridge_SetLibrary(
-        viewer.provider->coop,
+    TaskWorkers_SetLibrary(
+        viewer.provider->task_workers,
         CacheLibrary_NewClient(
             viewer.provider, viewer.runner.px, &viewer.scene, viewer.runner.queue));
     assert(viewer.scene);

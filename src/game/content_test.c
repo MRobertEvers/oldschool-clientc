@@ -584,8 +584,8 @@ static uint64_t quest_clock_step_ms(void)
  *
  * By default while the client has async work pending (App_AsyncPending): the
  * report of the frame-start pump, which does not see what the frame's packets
- * queue after it, nor what the main queue waits on, and the detached work on
- * the deferred queue that waits on work. At disk speed that is
+ * queue after it, nor what the main queue waits on, and the later work on
+ * the later queue that waits on work. At disk speed that is
  * nearly nothing; with slow reads (TORIRS_IO_DEFER_FRAMES) the server runs
  * ahead of the client's loads through it.
  *
@@ -597,13 +597,13 @@ static uint64_t quest_clock_step_ms(void)
  * when an asset lands.
  *
  * TORIRS_CONTENT_TEST_RACE=1, the RACE: held only for what the MAIN queue
- * holds, the one thing the frame contract (app.h) lets hold the game: the
+ * holds, the one thing the frame contract (app_work.h) lets hold the game: the
  * boot, a packet task waiting on work (a REBUILD's gather included;
  * App_MainQueueWaitsOnWork -- a READY one runs in the next logic cycle, so
  * holding the clock for it would hold it forever), and the client scripts'
  * latches. Not the whole settle gate: an open server tick is closed by the
  * server's fence, which a held clock never sends (a logout left one open and
- * held the clock for good). A parallel task waiting on
+ * held the clock for good). A load-queue task waiting on
  * its read does not hold it, so the server's next packets arrive while it
  * waits: the target despawns, the scene rebuilds, the interface closes, the
  * key is written again -- what a real client on a slow cache meets.
@@ -643,7 +643,7 @@ static int content_test_clock_held(struct App* app)
     int const mode = content_test_mode();
     if( mode == 2 )
         return RS_ClientPhase_Booting(&app->phase) || App_MainQueueWaitsOnWork(app) ||
-               app->packet_runner.frame_settle_pending;
+               app->main_queue.frame_settle_pending;
     if( mode == 1 )
         return App_AsyncPending(app) || App_ClientBusy(app);
     return App_AsyncPending(app);
@@ -821,7 +821,7 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
                 else
                 {
                     RS_CS2_PickOp(&app->host, idx, op);
-                    app->packet_runner.frame_settle_pending = 1;
+                    app->main_queue.frame_settle_pending = 1;
                     RedrawRequest_Raise(&app->redraw_request);
                     g_content_test.publish_pending = 1;
                 }
@@ -830,10 +830,10 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
             {
                 int idx = widget(app, name, -1);
                 if( idx < 0 ) error("resume widget missing");
-                else { RS_CS2_OutPush(&app->host.outbox, RS_CS2_OUT_RESUME_PAUSEBUTTON, &(int){ UITree_CompComponentId(app->tree, idx) }); app->packet_runner.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
+                else { RS_CS2_OutPush(&app->host.outbox, RS_CS2_OUT_RESUME_PAUSEBUTTON, &(int){ UITree_CompComponentId(app->tree, idx) }); app->main_queue.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
             }
             else if( !strcmp(g_content_test.command, "close") )
-            { RS_CS2_OutPush(&app->host.outbox, RS_CS2_OUT_CLOSE_MODAL, NULL); app->packet_runner.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
+            { RS_CS2_OutPush(&app->host.outbox, RS_CS2_OUT_CLOSE_MODAL, NULL); app->main_queue.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
             else if( !strncmp(g_content_test.command, "text ", 5) )
             {
                 const unsigned char* text=(const unsigned char*)g_content_test.command+5;
@@ -970,7 +970,7 @@ void ContentTest_End(struct App* app, struct NetTransport* transport)
     if( RS_CS2_TransmitsPending(&app->host) )
     {
         RS_CS2_PumpTransmits(&app->host);
-        app->packet_runner.frame_settle_pending = 1;
+        app->main_queue.frame_settle_pending = 1;
         RedrawRequest_Raise(&app->redraw_request);
         g_content_test.finishing = 0;
         return;

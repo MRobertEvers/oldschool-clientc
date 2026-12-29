@@ -1,5 +1,5 @@
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_sprite_decode.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_sprite_decode.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
@@ -47,10 +47,10 @@ struct Task_Dat2SpriteLoad
     struct pt pt;
     struct Dat2BuildCache* bc;
     int sprite_id;
-    struct CoopJob job;
+    struct SealedAnswer answer;
 };
 
-/* The sprite, decoded by a sealed task (coop/kinds/coop_sprite_decode.h). */
+/* The sprite, decoded by a sealed task (task/kinds/task_sprite_decode.h). */
 static enum ToriRS_TaskStep
 Task_Dat2SpriteLoad_Step(
     struct ToriRS_Task* task_base,
@@ -58,22 +58,22 @@ Task_Dat2SpriteLoad_Step(
 {
     struct Task_Dat2SpriteLoad* task = (struct Task_Dat2SpriteLoad*)task_base;
     struct CacheProvider* const provider = &task->bc->base;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
     PT_BEGIN(&task->pt);
-    CoopJob_StartNow(provider->coop, &task->task, &task->job, COOP_KIND_SPRITE_DECODE, (uint64_t)task->sprite_id + 1u,
-        CoopSpriteDecode_In(CacheProvider_Profile(provider), task->sprite_id));
-    COOP_AWAIT_PART(&task->pt, &task->job);
-    part = CoopJob_TakePart(&task->job);
+    TASK_AWAIT_TASK(task,
+        CreateTask_SealedNow(provider->task_workers, TASK_KIND_SPRITE_DECODE, (uint64_t)task->sprite_id + 1u,
+            TaskSpriteDecode_In(CacheProvider_Profile(provider), task->sprite_id), &task->answer));
+    part = task->answer.part;
     if( part )
     {
         /* Two loads of one sprite share the decode; the first added it. */
         if( !CacheProvider_SpriteHas(provider, task->sprite_id) )
-            CacheProvider_SpriteAdd(provider, task->sprite_id, CoopSpriteDecode_Open(part));
-        CoopParcel_Free(part);
+            CacheProvider_SpriteAdd(provider, task->sprite_id, TaskSpriteDecode_Open(part));
+        TaskParcel_Free(part);
         PT_EXIT(&task->pt);
     }
-    if( CoopJob_Status(&task->job) == COOP_NOT_RESIDENT )
+    if( task->answer.status == TASK_NOT_RESIDENT )
     {
         ToriRS_TaskNotResident(&task->task);
         PT_EXIT(&task->pt);
@@ -86,7 +86,6 @@ Task_Dat2SpriteLoad_Step(
 static void
 Task_Dat2SpriteLoad_Free(struct ToriRS_Task* task_base)
 {
-    CoopJob_End(&((struct Task_Dat2SpriteLoad*)task_base)->job);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
@@ -172,7 +171,7 @@ Task_Dat2SpriteLoadByName_Step(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_SPRITES) )
     {
-        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_SPRITES);
+        TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_SPRITES);
 
         table = StoreRead_TakeListing(&task->read);
         if( !table )
@@ -198,8 +197,7 @@ Task_Dat2SpriteLoadByName_Step(
 
     CacheProvider_SpriteNameMapPut(&task->bc->base, task->archive_name, task->sprite_id);
 
-    TASK_AWAITEX_IF(
-        &task->task, &task->pt, pass, CreateTask_Dat2SpriteLoad(&task->bc->base, task->sprite_id));
+    TASK_AWAIT_TASK_IF(task, CreateTask_Dat2SpriteLoad(&task->bc->base, task->sprite_id));
 
     PT_END(&task->pt);
 }

@@ -5,7 +5,7 @@
  * THE TASKS THAT CAN GO ON: what a runner chooses from, whatever else waits.
  *
  * A place (struct TaskReady) is a member of the task, of either kind: a queue's task
- * (asyncio.h) or a sealed one (coop/coop_loop.h). It has an age from when the task was
+ * (asyncio.h) or a sealed one (task/task_loop.h). It has an age from when the task was
  * given to the runner to when it ends, and is in a list while the task is ready: put in when it is given or woken, taken out when it waits or
  * ends. So nothing walks the ones that wait to find one that does not.
  *

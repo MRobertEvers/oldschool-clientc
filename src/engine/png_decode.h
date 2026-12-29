@@ -51,7 +51,7 @@ PngDecode_Argb(
 /*
  * The same decode in STEPS, for a PNG too big to decode between two looks at
  * a slice's clock (the world map's overview, a 389 KB file whose one-call
- * decode is 4.4-7 ms against the deferred queue's 4 ms unit limit).
+ * decode is 4.4-7 ms against the later queue's 4 ms unit limit).
  *
  *     PngDecode_StepsBegin(&steps, group, data, size, PNG_DECODE_ALPHA_OPAQUE);
  *     while( PngDecode_StepsRun(&steps, 256 * 1024) == PNG_DECODE_STEP_MORE )

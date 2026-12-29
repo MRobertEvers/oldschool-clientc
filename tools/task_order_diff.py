@@ -7,7 +7,7 @@ A trace is <run>.tsv or <run>.tsv.gz: turn, runner, result, name. Four answers a
 run, the strictest last:
 
     main    the tasks and scripts that ended on the main queue, in order
-    wants   the rows of the want table that ended, in order
+    landing the changes that landed or were dropped, in order
     loads   for each turn, which tasks ended on the other queues (in any order)
     steps   every line
 
@@ -34,7 +34,7 @@ def read(path, ignore):
 
 
 def views(path, ignore):
-    main, wants, steps = [], [], []
+    main, landing, steps = [], [], []
     loads = collections.defaultdict(collections.Counter)
     for row in read(path, ignore):
         turn, runner, result, name = row
@@ -43,13 +43,13 @@ def views(path, ignore):
             continue
         if runner == "main":
             main.append(row)
-        elif runner == "wants":
-            wants.append(row)
+        elif runner == "landing":
+            landing.append(row)
         else:
             loads[turn][name] += 1
     return {
         "main": main,
-        "wants": wants,
+        "landing": landing,
         "loads": sorted(((int(t), sorted(c.items())) for t, c in loads.items())),
         "steps": steps,
     }
@@ -85,13 +85,13 @@ def main():
     for name in sorted(a.keys() & b.keys()):
         va, vb = (views(p[name], tuple(args.ignore)) for p in (a, b))
         out = []
-        for view in ("main", "wants", "loads", "steps"):
+        for view in ("main", "landing", "loads", "steps"):
             same = va[view] == vb[view]
             out.append(f"{view} {'same' if same else 'DIFFERS'} ({len(va[view])})")
             if not same and (view != "steps" or args.exact):
                 bad.append(name)
         print(f"{name or args.a}: " + ", ".join(out))
-        for view in ("main", "wants", "loads", "steps"):
+        for view in ("main", "landing", "loads", "steps"):
             if va[view] != vb[view]:
                 i, x, y = first_difference(va[view], vb[view])
                 print(f"    {view} from {i}: {str(x)[:150]}\n    {' ' * len(view)}   and {str(y)[:150]}")

@@ -250,7 +250,7 @@ Task_Dat2IndexOpen_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->table_id);
+    TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, task->table_id);
 
     table = StoreRead_TakeListing(&task->read);
     if( !table )
@@ -340,7 +340,7 @@ Task_Dat2PrefetchWave_Step(
 
     ToriRS_IO_QueueCachePrefetch(
         pass->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     /* Progress counts what was ASKED: a group the cache does not hold never
      * lands, and a bar that waited for it would never reach the end. */
@@ -464,7 +464,7 @@ preload_fill_caption(struct Task_Dat2Preload* task)
                 &(task)->task, pass, TORIRS_RENDER_BOOT_BAR, (task)->fill_step->percent, (task)->caption); \
         else                                                                                       \
             ToriRS_TaskAskCount(&(task)->task, TORIRS_TASK_WAIT_JOIN, &(task)->pending, 1);        \
-        TASK_AWAIT_ASKED(&(task)->task, &(task)->pt);                                              \
+        TASK_AWAIT_ASKED(task);                                              \
     } while( 0 )
 
 static enum ToriRS_TaskStep
@@ -513,8 +513,8 @@ Task_Dat2Preload_Step(
                 &task->pending);
         else
         {
-            /* No frame queue to fan out on (a test harness): open inline. */
-            STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->table_id);
+            /* No load queue to fan out on (a test harness): open inline. */
+            TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, task->table_id);
             {
                 struct RSCache_ReferenceTable* table = StoreRead_TakeListing(&task->read);
                 if( !table )
@@ -539,20 +539,14 @@ Task_Dat2Preload_Step(
         {
             task->weight_shown = task->weight_done;
             compose_caption(task, task->index_step);
-            TASK_AWAIT_FRAME(
-                &task->task,
-                &task->pt,
-                pass,
-                TORIRS_RENDER_BOOT_BAR,
-                task->index_step->percent,
-                task->caption);
+            TASK_AWAIT_FRAME(task, TORIRS_RENDER_BOOT_BAR, task->index_step->percent, task->caption);
             continue;
         }
         if( task->pending <= 0 )
             break;
         /* Parked until one of the opens ends (any drop of the count): the
          * bar moves as each lands. */
-        TASK_AWAIT_COUNT_DROP(&task->task, &task->pt, TORIRS_TASK_WAIT_JOIN, &task->pending);
+        TASK_AWAIT_COUNT_DROP(task, TORIRS_TASK_WAIT_JOIN, &task->pending);
     }
     if( task->index_step )
     {

@@ -44,9 +44,7 @@ Task_Dat2StructLoad_Step(
     if( task->group_id < 0 )
         task->group_id = RSCACHE_DAT2_CONFIG_KIND_STRUCT;
 
-    DAT2_GROUP_AWAIT(
-        &task->task, &task->pt, pass, task->bc, RSCACHE_DAT2_TABLE_CONFIGS,
-        task->group_id, task->group);
+    TASK_AWAIT_GROUP(task, task->bc, RSCACHE_DAT2_TABLE_CONFIGS, task->group_id, task->group);
 
     if( !task->group )
     {

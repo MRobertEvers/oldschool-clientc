@@ -1,5 +1,5 @@
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_worldmap_region.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_worldmap_region.h"
 #include "telemetry/telemetry.h"
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
@@ -17,7 +17,7 @@
 
 /*
  * One map surface region's tiles (cache table 18), decoded by a sealed task
- * (coop/kinds/coop_worldmap_region.h). Nobody waits for one: the map draws its
+ * (task/kinds/task_worldmap_region.h). Nobody waits for one: the map draws its
  * background where a region has not come.
  *
  * A region either comes whole from a single compositemap record, or is stitched
@@ -77,8 +77,8 @@ struct Task_Dat2WorldMapGeographyLoad
     struct Dat2BuildCache* bc;
     int key;
     int source_count;
-    struct CoopWorldMapSource* sources;
-    struct CoopJob job;
+    struct TaskWorldMapSource* sources;
+    struct SealedAnswer answer;
 };
 
 /*
@@ -115,9 +115,9 @@ worldmap_read_failed(
 static void
 publish(
     struct Task_Dat2WorldMapGeographyLoad const* task,
-    struct CoopParcel const* part)
+    struct TaskParcel const* part)
 {
-    struct CoopWorldMapRegionOut const* const out = COOP_PARCEL_READ_ROOT(part, struct CoopWorldMapRegionOut);
+    struct TaskWorldMapRegionOut const* const out = TASK_PARCEL_READ_ROOT(part, struct TaskWorldMapRegionOut);
     bool failed = out->ground_missing >= 0 &&
                   worldmap_read_failed(task->bc, RSCACHE_DAT2_TABLE_WORLDMAP_GROUND, out->ground_missing);
 
@@ -129,7 +129,7 @@ publish(
     if( failed )
         TORIRS_ERR("worldmap geography: key 0x%08x read failed; not published\n", task->key);
     else if( !CacheProvider_WorldMapGeographyHas(&task->bc->base, task->key) )
-        CacheProvider_WorldMapGeographyAdd(&task->bc->base, task->key, CoopWorldMapRegion_Open(part));
+        CacheProvider_WorldMapGeographyAdd(&task->bc->base, task->key, TaskWorldMapRegion_Open(part));
 }
 
 static enum ToriRS_TaskStep
@@ -139,19 +139,18 @@ Task_Dat2WorldMapGeographyLoad_Step(
 {
     struct Task_Dat2WorldMapGeographyLoad* task =
         (struct Task_Dat2WorldMapGeographyLoad*)task_base;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
-    (void)pass;
     PT_BEGIN(&task->pt);
-    CoopJob_Start(task->bc->base.coop, &task->task, &task->job, COOP_KIND_WORLDMAP_REGION,
-        (uint64_t)(uint32_t)task->key + 1u,
-        CoopWorldMapRegion_In(CacheProvider_Profile(&task->bc->base), (task->key >> 24) & 0xFF, task->sources,
-            task->source_count));
-    COOP_AWAIT_PART(&task->pt, &task->job);
-    part = CoopJob_TakePart(&task->job);
+    TASK_AWAIT_TASK(task,
+        CreateTask_Sealed(task->bc->base.task_workers, TASK_KIND_WORLDMAP_REGION, (uint64_t)(uint32_t)task->key + 1u,
+            TaskWorldMapRegion_In(CacheProvider_Profile(&task->bc->base), (task->key >> 24) & 0xFF, task->sources,
+                task->source_count),
+            &task->answer));
+    part = task->answer.part;
     assert(part);
     publish(task, part);
-    CoopParcel_Free(part);
+    TaskParcel_Free(part);
     PT_END(&task->pt);
 }
 
@@ -161,7 +160,6 @@ Task_Dat2WorldMapGeographyLoad_Free(struct ToriRS_Task* task_base)
     struct Task_Dat2WorldMapGeographyLoad* task =
         (struct Task_Dat2WorldMapGeographyLoad*)task_base;
 
-    CoopJob_End(&task->job);
     ToriMem_Free(ToriMem_Assets(), task->sources);
     ToriMem_Free(ToriMem_Assets(), task);
 }
@@ -173,12 +171,12 @@ static struct ToriRS_TaskVTable Task_Dat2WorldMapGeographyLoad_VTable = {
 
 /* `source` as the task takes it. From OldSchool 238 on a record names no group,
  * and its file has no header. */
-static struct CoopWorldMapSource
+static struct TaskWorldMapSource
 source_in(
     struct ToriRS_WorldMapRegionSource const* source,
     int area_id)
 {
-    return (struct CoopWorldMapSource){ .group = worldmap_geography_group(source),
+    return (struct TaskWorldMapSource){ .group = worldmap_geography_group(source),
         .file = worldmap_geography_file(source, area_id),
         .headerless = source->group_id < 0,
         .kind = source->kind,

@@ -11,9 +11,9 @@
  */
 #include "platform/platform_worker_host.h"
 
-#include "coop/coop_carrier_platform.h"
-#include "coop/coop_clock.h"
-#include "coop/coop_wire.h"
+#include "task/workers/task_carrier_platform.h"
+#include "task/task_clock.h"
+#include "task/task_wire.h"
 #include "mem/torirs_mem.h"
 #include "perf/client_monitor.h"
 #include "platform/platform_worker.h"
@@ -30,10 +30,10 @@
 #endif
 
 /* THE REGISTERED SUBSYSTEMS, in turn order. */
-extern struct ToriPlatform_WorkerSubsystem const CoopWorker_Subsystem;
+extern struct ToriPlatform_WorkerSubsystem const TaskWorker_Subsystem;
 
 static struct ToriPlatform_WorkerSubsystem const* const k_subsystems[] = {
-    &CoopWorker_Subsystem,
+    &TaskWorker_Subsystem,
 };
 #define SUBSYSTEM_COUNT ((int)(sizeof(k_subsystems) / sizeof(k_subsystems[0])))
 
@@ -50,7 +50,7 @@ struct HostMonitor
     bool thread_ok;
     struct ToriPlatform_Thread thread;
     /* A STATS answer waiting for the twin's reply turn. */
-    struct CoopWire* answer;
+    struct TaskWire* answer;
 };
 #endif
 
@@ -79,7 +79,7 @@ struct ToriPlatform_WorkerHost
 };
 
 static struct ToriPlatform_WorkerSubsystem const* const k_routes[ROUTE_COUNT] = {
-    &CoopWorker_Subsystem,
+    &TaskWorker_Subsystem,
 #if TORIRS_CLIENT_MONITOR
     &k_monitor_route,
 #endif
@@ -106,19 +106,19 @@ twin_turn(
     uint64_t slice_us)
 {
     struct HostMonitor* const monitor = state;
-    uint64_t const t0_us = CoopClock_NowUs();
+    uint64_t const t0_us = TaskClock_NowUs();
     int const busy = k_subsystems[0]->turn(monitor->host->state[0], slice_us);
 
-    monitor->busy_us += CoopClock_NowUs() - t0_us;
+    monitor->busy_us += TaskClock_NowUs() - t0_us;
     return busy;
 }
 
 /* Its replies, after a STATS answer when one is waiting. */
-static struct CoopWire*
+static struct TaskWire*
 twin_take_reply(void* state)
 {
     struct HostMonitor* const monitor = state;
-    struct CoopWire* const answer = monitor->answer;
+    struct TaskWire* const answer = monitor->answer;
 
     monitor->answer = NULL;
     return answer ? answer : k_subsystems[0]->take_reply(monitor->host->state[0]);
@@ -126,7 +126,7 @@ twin_take_reply(void* state)
 
 static struct ToriPlatform_WorkerSubsystem const k_twin = {
     .name = "monitor:twin",
-    .channel = TORIPLATFORM_WORKER_CHANNEL_COOP,
+    .channel = TORIPLATFORM_WORKER_CHANNEL_TASKS,
     .turn = twin_turn,
     .take_reply = twin_take_reply,
 };
@@ -135,15 +135,15 @@ static struct ToriPlatform_WorkerSubsystem const* const k_monitored[SUBSYSTEM_CO
 };
 
 /* What the loop and its subsystems keep, read now: a STATS answer. */
-static struct CoopWire*
+static struct TaskWire*
 host_monitor_answer(struct ToriPlatform_WorkerHost* host)
 {
-    struct CoopWire* const wire = CoopWire_New((int)sizeof(struct ToriPlatform_WorkerMonitorStats));
-    struct ToriPlatform_WorkerMonitorStats* const stats = CoopWire_Payload(wire);
-    struct CoopWorkerCounts const coop =
-        CoopCarrierPlatform_WorkerCounts(host->state[host_subsystem_for(TORIPLATFORM_WORKER_CHANNEL_COOP)]);
+    struct TaskWire* const wire = TaskWire_New((int)sizeof(struct ToriPlatform_WorkerMonitorStats));
+    struct ToriPlatform_WorkerMonitorStats* const stats = TaskWire_Payload(wire);
+    struct TaskWorkerCounts const task_workers =
+        TaskCarrierPlatform_WorkerCounts(host->state[host_subsystem_for(TORIPLATFORM_WORKER_CHANNEL_TASKS)]);
 
-    stats->now_us = CoopClock_NowUs();
+    stats->now_us = TaskClock_NowUs();
     stats->busy_us = host->monitor.busy_us;
     if( host->monitor.thread_ok && ToriPlatform_ThreadCpuUs(&host->monitor.thread, &stats->cpu_us) )
         stats->cpu_known = 1;
@@ -153,9 +153,9 @@ host_monitor_answer(struct ToriPlatform_WorkerHost* host)
     stats->heap_size = (uint64_t)emscripten_get_heap_size();
     stats->heap_size_known = 1;
 #endif
-    stats->hosted = coop.tasks;
-    stats->store_reads = coop.reads;
-    stats->store_misses = coop.not_resident;
+    stats->hosted = task_workers.tasks;
+    stats->store_reads = task_workers.reads;
+    stats->store_misses = task_workers.not_resident;
     wire->what = TORIPLATFORM_WORKER_MONITOR_ANSWER;
     wire->channel = TORIPLATFORM_WORKER_CHANNEL_MONITOR;
     return wire;
@@ -165,13 +165,13 @@ host_monitor_answer(struct ToriPlatform_WorkerHost* host)
 static void
 host_monitor_message(
     void* state,
-    struct CoopWire* wire)
+    struct TaskWire* wire)
 {
     struct ToriPlatform_WorkerHost* const host = state;
     int const what = wire->what;
 
     assert(wire->channel == TORIPLATFORM_WORKER_CHANNEL_MONITOR);
-    CoopWire_Free(wire);
+    TaskWire_Free(wire);
     if( what == TORIPLATFORM_WORKER_MONITOR_ON )
     {
         /* The game thread says ON once per open and OFF once per close. */
@@ -186,7 +186,7 @@ host_monitor_message(
     {
         assert(host->turns == k_monitored);
         if( host->monitor.answer )
-            CoopWire_Free(host->monitor.answer);
+            TaskWire_Free(host->monitor.answer);
         host->monitor.answer = NULL;
         host->turns = k_subsystems;
         host->turn_state = host->state;
@@ -198,7 +198,7 @@ host_monitor_message(
          * went replaces it. */
         assert(host->turns == k_monitored);
         if( host->monitor.answer )
-            CoopWire_Free(host->monitor.answer);
+            TaskWire_Free(host->monitor.answer);
         host->monitor.answer = host_monitor_answer(host);
     }
 }
@@ -243,7 +243,7 @@ ToriPlatform_WorkerHost_Free(struct ToriPlatform_WorkerHost* host)
         return;
 #if TORIRS_CLIENT_MONITOR
     if( host->monitor.answer )
-        CoopWire_Free(host->monitor.answer);
+        TaskWire_Free(host->monitor.answer);
 #endif
     for( int i = SUBSYSTEM_COUNT - 1; i >= 0; i-- )
         k_subsystems[i]->stop(host->state[i]);
@@ -253,7 +253,7 @@ ToriPlatform_WorkerHost_Free(struct ToriPlatform_WorkerHost* host)
 void
 ToriPlatform_WorkerHost_Message(
     struct ToriPlatform_WorkerHost* host,
-    struct CoopWire* wire)
+    struct TaskWire* wire)
 {
     int at;
 
@@ -277,7 +277,7 @@ ToriPlatform_WorkerHost_Turn(struct ToriPlatform_WorkerHost* host)
     return busy;
 }
 
-struct CoopWire*
+struct TaskWire*
 ToriPlatform_WorkerHost_TakeReply(struct ToriPlatform_WorkerHost* host)
 {
     assert(host);
@@ -285,7 +285,7 @@ ToriPlatform_WorkerHost_TakeReply(struct ToriPlatform_WorkerHost* host)
      * the monitor's). */
     for( int i = 0; i < SUBSYSTEM_COUNT; i++ )
     {
-        struct CoopWire* wire = host->turns[i]->take_reply(host->turn_state[i]);
+        struct TaskWire* wire = host->turns[i]->take_reply(host->turn_state[i]);
 
         if( wire )
         {

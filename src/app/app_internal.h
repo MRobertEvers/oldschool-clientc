@@ -33,6 +33,7 @@
 #include "game/settle_gate.h"
 #include "engine/asset_requests.h"
 #include "app/app_tasks.h"
+#include "app/work/app_work_internal.h"
 #include "log/torirs_log.h"
 #include "torirs_env.h"
 #include "torirs_env_values.h"
@@ -276,7 +277,7 @@ enum
     APP_LOGIC_TICK_MS = 20,
     APP_MAX_CATCHUP_TICKS = 5,
     /*
-     * The frame queue's runaway tripwire. NOT a frame budget.
+     * The load queue's runaway tripwire. NOT a frame budget.
      *
      * The bound that used to live at the call site (512 booting, 32 otherwise,
      * from 8f3028ede under the note "a small budget keeps frame pacing")
@@ -625,17 +626,9 @@ App_CS2JitLookup(
     int script_id);
 
 /** Once per frame (App_RunOnce): queue the pack's write-behind store on the
- *  background queue when one is due. */
+ *  later queue when one is due. */
 void
 app_cs2jit_frame(struct App* app);
-
-/* ---- the worker thread (app/app_workers.c) ------------------------------ */
-
-/** App_Init, once there is a provider: the thread and its senders. */
-void
-app_workers_init(
-    struct App* app,
-    struct AppConfig const* cfg);
 
 /* ---- what this client behaves as (app/app_features.c) ------------------- */
 
@@ -862,7 +855,7 @@ app_tick_trace(void);
 
 /** What the settle gate (game/settle_gate.h) reads: the
  *  main queue's latch and its owed script settle, the server tick, the held scripts, the CS2 host's
- *  undrained requests, the packet queue and the world loader. */
+ *  undrained requests, the main queue and the world loader. */
 void
 app_settle_gate_input(
     struct App const* app,
@@ -1094,47 +1087,9 @@ app_settle_cs2_frame(struct App* app);
 struct ToriDraw_ModelHandle
 app_skybox_handle(struct App* app);
 
-/* The background queue's lifetime (app_world_job.c): made beside the packet
- * FIFO at init, with its clock; freed with the other
- * queues, a pending job cancelled first. */
-void
-app_background_runner_init(struct App* app);
-void
-app_background_runner_free(struct App* app);
-
-/* All that can be done of the deferred queue, with no worker and no ledger, and the
- * loads it asks for: App_WorldStreamFinish's makers. */
-void
-app_deferred_run_all(struct App* app);
-
-/* The frame's DEFERRED PASS (app_world_job.c app_slice_background):
- * ONE pump of the deferred queue up to `deadline_us`; when every task in it
- * is parked with time left, the parallel queue is pumped for the loads they
- * asked for and the same pump goes on while the slice lasts. */
-void
-app_deferred_floor_pass(
-    struct App* app,
-    uint64_t deadline_us);
-
-/* What the main queue waits for (app_waited.c): the hooks, once the queues and the
- * assets table are made. */
-void
-app_waited_init(struct App* app);
-
-/* After the drain: a background task that the main head waits for and that can go on is a
- * contract breach. */
-void
-app_waited_check(struct App const* app);
-
-/* At exit (App_Shutdown): run the detached work that is not a continuation
- * -- saves, writes, delivered reads -- with what it awaits, to its end; the
- * rest of the deferred queue is left to the teardown (app_continuation.c). */
-void
-App_TaskDetachedFinish(struct App* app);
-
 /* A local world load's job (app_world_load.c): the frame's poll, which
- * builds and finishes a load whose gather has ended on the background queue,
- * and its teardown (from app_background_runner_free, before the queue). */
+ * builds and finishes a load whose gather has ended on the later queue,
+ * and its teardown (from app_later_queue_free, before the queue). */
 void
 app_world_local_load_poll(struct App* app);
 void
@@ -1154,94 +1109,10 @@ app_world_local_load_commit(
     struct App* app,
     WorldStreamId region,
     WorldStreamId before);
-/* What is stepping a queue now (app_world_job.c): the script settle, the
- * logic ticks and the parallel pump name themselves for their span, and a
- * background pass entered inside one is a contract breach. Enter returns the
- * previous site; Leave restores it. */
-char const*
-App_QueueSiteEnter(char const* site);
-void
-App_QueueSiteLeave(char const* previous);
-/* The site stepping a queue now, or NULL outside every one. */
-char const*
-App_QueueSiteNow(void);
-/* The sliced work at the end of App_RunOnce, before the picture: the small
- * kinds, as the frame's ledger allows; in a frame-locked run
- * (App_FrameLocked) all of it, without limit (app_world_job.c). */
-void
-app_slice_early(struct App* app);
-/* The frame's ledger, made with the queues (app_background_runner_init). */
-void
-app_slice_init(struct App* app);
-/* One pump of the background queue: the ledger's, or up to `deadline_us` in a
- * frame-locked run (app_world_job.c). */
-void
-App_RunBackground(
-    struct App* app,
-    uint64_t deadline_us);
+/* The world stream's share of the sliced work (app/work/app_after_picture.c). */
+bool
+app_slice_world(struct App* app);
 
-/* A frame-locked run that slices its work: app/app_priced_run.c. The clock the sliced work is given time by. */
-uint64_t
-app_slice_clock_us(struct App const* app);
-
-/* After the ledger. */
-void
-app_priced_init(struct App* app);
-
-/* Is this frame's time counted? Then when it begins. */
-int
-app_priced_frame(struct App const* app);
-
-uint64_t
-app_priced_frame_open(struct App* app);
-
-void
-app_priced_report(struct App const* app);
-
-/* The frame budget's hold filter (Platform_IO_SetHoldFilter; app_frame.c):
- * 0 for a SEQUENCE load's read, which is never held. */
-int
-app_io_may_hold(
-    void* ud,
-    struct ToriRS_IOItem const* item);
-/* When a group of the cache is to be unpacked (CoopBridge_SetPatience; app_frame.c).
- * `ud` is the App. */
-int
-app_unpack_when(
-    void* ud,
-    struct ToriRS_Task const* task);
-/* The deadline a background pass of `slice_us` gets from now: the slice on
- * the background queue's clock, or, in a frame-locked run, a deadline that
- * never passes (app_world_job.c, APP_BACKGROUND_DEADLINE_NEVER). */
-uint64_t
-app_background_deadline(
-    struct App* app,
-    uint64_t slice_us);
-/* TORIRS_QUEUE_CONTRACT_TRACE's tally of floor pumps that had work
- * (app_frame.c, App_QueueContractTraceLine). */
-void
-app_contract_note_background_floor(void);
-/* TORIRS_TASKQ_STATS=<file> in a TASK_PROFILING build (app_frame.c): one row
- * per continuation as it is released, with the frame it was detached on and
- * the frame it ended on. Nothing in a build without the switch. */
-void
-app_taskq_stats_continuation(
-    struct App const* app,
-    struct RS_Continuation const* cont);
-/* TORIRS_TASKQ_STATS: one E row (`what` happened to a `name`, with a value),
- * stamped with the frame and the client cycle. Nothing without the switch. */
-void
-app_taskq_stats_event(
-    struct App const* app,
-    char const* what,
-    char const* name,
-    int value);
-/* Is a task left on the parallel queue waiting on WORK -- its read, a load,
- * a join, a trigger -- rather than only on game time? A task parked on a
- * CYCLE waits for the logic tick, not for loading, and is not pending work
- * for App_AsyncPending (app_frame.c). */
-int
-app_parallel_waits_on_work(struct App const* app);
 /* TORIRS_QUEUE_CONTRACT_TRACE: one App_RunOnce while a world job is
  * pending, and whether it committed a frame (app_world_job.c). */
 void
@@ -1401,10 +1272,6 @@ app_world_job_commit(
     struct App* app,
     WorldStreamId region,
     WorldStreamId before);
-
-/* All the sliced work there is, now (a frame-locked run). */
-void
-app_slice_all(struct App* app);
 
 void
 app_world_digest_tick(struct App* app);
@@ -1989,7 +1856,7 @@ void
 app_if_head_poll(struct App* app);
 
 /* Ask again for the heads the tree needs and that have no task: before the
- * frame's last parallel pump (app_frame.c), so the task a want adds is
+ * frame's last load-queue pump (app_load_queue.c), so the task a want adds is
  * drained into the frame it was asked in, never published ready. Once per
  * tree generation, as the bind (app_if_head_poll) re-applies. */
 void
@@ -3777,7 +3644,7 @@ app_emit_with_loading_box(struct App* app);
 
 /* The clock a blanked viewport's box and the held picture's limit are counted on: the
  * frames App_RunOnce has run, 20 ms each, when App_FrameLocked; the
- * background queue's clock otherwise. app_world_job.c. */
+ * later queue's clock otherwise. app_world_job.c. */
 uint64_t
 App_ViewportBlankClockUs(struct App* app);
 

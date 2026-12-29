@@ -36,7 +36,7 @@
 #include "platform/platform_audio_null.h"
 #include "platform/platform_x_io.h"
 #include "varp/varp_manager.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "platform/platform_worker_thread.h"
 #include "task_runner.h"
 #include "engine/asset_load_task.h"
@@ -404,14 +404,14 @@ static struct ToriDraw_Scene* g_scene = NULL;
 /* The harness's assets table: its SOUND loader queues the provider's load on
  * the harness runner, which `frame` drains. NULL with no cache. */
 static struct Assets* g_assets = NULL;
-/* The harness's background queue: a dat2 effect is rendered in its time
+/* The harness's later queue: a dat2 effect is rendered in its time
  * (task_dat2_sound_load.c). NULL with no cache. */
 static struct TaskRunner* g_compute = NULL;
 /* The harness's sealed tasks. NULL with no cache. */
-static struct CoopBridge* g_coop = NULL;
+static struct TaskWorkers* g_task_workers = NULL;
 
 /* Settle what the loads need, as a frame does: the asset queue drained, then
- * the background queue, until neither has work (a load joined on a render
+ * the later queue, until neither has work (a load joined on a render
  * resumes on the asset queue once the render ends). */
 static void
 drain_loads(struct TaskRunner* runner)
@@ -421,7 +421,7 @@ drain_loads(struct TaskRunner* runner)
     while( g_compute && (g_compute->queue->head || runner->queue->head) )
     {
         /* What the worker thread has made comes back here and nowhere else. */
-        CoopBridge_Pump(g_coop, 1);
+        TaskWorkers_Pump(g_task_workers, 1);
         TaskRunner_Drain(g_compute);
         TaskRunner_Drain(runner);
     }
@@ -779,7 +779,7 @@ struct harness
     struct RSCache_Dat2Disk* dat2_disk;
     /* Where the sound loaders start their sealed renders. */
     struct ToriPlatform_WorkerThread* worker;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
 };
 
 static void
@@ -801,7 +801,7 @@ harness_free(struct harness* harness)
     if( harness->pass )
         ToriRS_Pass_Free(harness->pass);
     /* After the queues: their loaders let their renders go. */
-    CoopBridge_Free(harness->coop);
+    TaskWorkers_Free(harness->task_workers);
     ToriPlatform_WorkerThread_Free(harness->worker);
     PlatformX_IO_Free(harness->px);
     if( harness->dat1_bc )
@@ -834,7 +834,7 @@ harness_sound_start(
     struct harness* harness = data;
     struct AssetLoadTask* task = AssetLoadTask_New(assets, key, harness_sound_resident, harness);
     return AssetLoadTask_Start(
-        task, CreateTask_SoundLoad(harness->provider, key.id), harness->task_queue);
+        task, CreateTask_SoundLoad(harness->provider, key.id), harness->provider);
 }
 
 static bool
@@ -908,7 +908,7 @@ harness_init(
     ToriRS_TaskQueue_SetTriggers(harness->compute.queue, ToriRS_TaskQueue_Triggers(harness->task_queue));
     harness->compute.pass = ToriRS_Pass_New();
     harness->compute.px = harness->px;
-    harness->compute.role = TASK_RUNNER_ROLE_BACKGROUND;
+    harness->compute.role = TASK_RUNNER_ROLE_LATER;
     harness->compute.parallel = 1;
     g_compute = &harness->compute;
 
@@ -916,13 +916,13 @@ harness_init(
     harness->runner.pass = harness->pass;
     harness->runner.px = harness->px;
     /* As the client's: a load waits for reads that are behind it here. */
-    harness->runner.role = TASK_RUNNER_ROLE_PARALLEL;
+    harness->runner.role = TASK_RUNNER_ROLE_LOAD;
     harness->runner.parallel = 1;
     harness->worker = ToriPlatform_WorkerThread_New();
     ToriPlatform_WorkerThread_Start(harness->worker);
-    harness->coop = CoopBridge_New(harness->compute.queue, harness->task_queue, harness->worker);
-    CacheProvider_SetCoop(harness->provider, harness->coop);
-    g_coop = harness->coop;
+    harness->task_workers = TaskWorkers_New(harness->compute.queue, harness->task_queue, harness->worker);
+    CacheProvider_SetTaskWorkers(harness->provider, harness->task_workers);
+    g_task_workers = harness->task_workers;
     {
         struct AssetLoader loader = { harness_sound_start, harness_sound_resident, harness };
         g_assets = Assets_New(ToriRS_TaskQueue_Triggers(harness->task_queue));

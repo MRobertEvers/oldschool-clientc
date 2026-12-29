@@ -90,7 +90,7 @@ Task_Dat2ModelFacts_Step(
 
     if( !task->provider->model_facts_name[0] )
     {
-        STORE_READ_LISTING(&task->task, &task->pt, pass, task->provider, &task->read, RSCACHE_DAT2_TABLE_MODELS);
+        TASK_AWAIT_STORE_LISTING(task, task->provider, &task->read, RSCACHE_DAT2_TABLE_MODELS);
         {
             struct RSCache_ReferenceTable* table = StoreRead_TakeListing(&task->read);
 
@@ -101,7 +101,7 @@ Task_Dat2ModelFacts_Step(
             RSCache_ReferenceTableFree(table);
         }
         ToriRS_IO_QueueDerivedRead(pass->door, &task->ask, task->provider->model_facts_name);
-        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+        TASK_AWAIT_READ(task, &task->ask);
         {
             struct ToriRS_IOItem* item = &task->ask.item;
             struct ModelFacts* kept = NULL;
@@ -128,7 +128,7 @@ Task_Dat2ModelFacts_Step(
     task->provider->model_facts_kept = task->kept->known_count;
     ToriRS_IO_QueueDerivedWrite(
         pass->door, &task->ask, task->provider->model_facts_name, task->kept, (int)task->kept->total_bytes);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
     ToriRS_IO_ClearItem(&task->ask.item);
 
     PT_END(&task->pt);

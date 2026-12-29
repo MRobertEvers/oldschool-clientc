@@ -118,22 +118,22 @@ app_cs2_enqueue_followups(struct App* app)
 }
 
 /* Run one CS2 visual transaction to a fixed point: drain the main queue
- * (App_DrainMain), pump the transmits, resolve the layout, post the
+ * (App_MainQueueDrain), pump the transmits, resolve the layout, post the
  * follow-ups, and again until a round posts nothing. Cooperative yields are
  * never frame boundaries: the drain crosses as many as needed. Anything but
- * IDLE -- the main queue's head waits on a read, or on parallel work that
+ * IDLE -- the main queue's head waits on a read, or on load-queue work that
  * cannot move now -- leaves the settle owed (frame_settle_pending) and the
  * main queue's latch set; App_RunOnce retains the previous emit list/frame
  * and resumes settlement on a later host turn.
  *
  * The scripts are tasks on the MAIN queue, and this is the packet side of
- * the frame contract (app.h): it withholds the frame until they settle. A
+ * the frame contract (app_work.h): it withholds the frame until they settle. A
  * script posted behind a packet runs after that packet, so the settle also
  * finishes whatever was posted ahead of its scripts; it pops no packet (the
- * pump's rules for that stay in app_net.c). The parallel queue is stepped
- * only while the main queue's head is parked on it (the drain). It never steps the background
+ * pump's rules for that stay in app_net.c). The load queue is stepped
+ * only while the main queue's head is parked on it (the drain). It never steps the later
  * queue (App_QueueSiteEnter).
- * `app->packet_runner.progressed` says whether any round ran anything. */
+ * `app->main_queue.progressed` says whether any round ran anything. */
 static enum TaskRunnerStat
 app_settle_cs2_frame_body(
     struct App* app,
@@ -155,13 +155,13 @@ app_settle_cs2_frame(struct App* app)
      * else on the main queue. */
     if( RS_ClientPhase_Booting(&app->phase) )
     {
-        app->packet_runner.progressed = 0;
+        app->main_queue.progressed = 0;
         return TASK_RUNNER_IDLE;
     }
     site = App_QueueSiteEnter("the script settle");
     stat = app_settle_cs2_frame_body(app, &moved);
     App_QueueSiteLeave(site);
-    app->packet_runner.progressed = moved;
+    app->main_queue.progressed = moved;
     return stat;
 }
 
@@ -194,9 +194,9 @@ app_settle_cs2_frame_body(
 {
     for( int round = 1;; round++ )
     {
-        enum TaskRunnerStat stat = App_DrainMain(app);
+        enum TaskRunnerStat stat = App_MainQueueDrain(app);
 
-        *moved |= app->packet_runner.progressed;
+        *moved |= app->main_queue.progressed;
         if( stat != TASK_RUNNER_IDLE )
             return stat;
         /* Resize listeners and transmit painters must observe the geometry
@@ -205,7 +205,7 @@ app_settle_cs2_frame_body(
         UITree_LayoutResolve(app->tree, 0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
         if( !app_cs2_enqueue_followups(app) )
         {
-            app->packet_runner.frame_settle_pending = 0;
+            app->main_queue.frame_settle_pending = 0;
             return TASK_RUNNER_IDLE;
         }
         if( round >= APP_SETTLE_ROUNDS_WARN )

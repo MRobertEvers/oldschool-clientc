@@ -529,7 +529,7 @@ app_accounts_save(struct App* app)
 {
     assert(app);
     if( RS_TitleAccounts_Path(&app->accounts) )
-        App_TaskDetachSave(app, CreateTask_AccountsSave(&app->accounts.device,
+        App_WorkLaterSave(app, CreateTask_AccountsSave(&app->accounts.device,
                                                      RS_TitleAccounts_Path(&app->accounts)));
 }
 
@@ -575,7 +575,7 @@ app_accounts_begin_signin(
                  RS_Title_FieldText(&app->title, RS_TITLE_FIELD_PASSWORD));
         RS_Title_SetFieldText(&app->title, RS_TITLE_FIELD_PASSWORD, NULL);
     }
-    App_TaskDetach(app, CreateTask_AccountSignIn(&app->accounts.signin));
+    App_WorkLater(app, CreateTask_AccountSignIn(&app->accounts.signin));
     RS_Title_SetMessages(&app->title, connecting, NULL, NULL);
     RS_ClientPhase_LoginSubmitted(&app->phase);
     app_title_state_changed(app);
@@ -1037,7 +1037,7 @@ app_login_refresh_jag_checksums(struct App* app)
     assert(app);
     if( !CacheMounts_JagCrcFromOnDemand(&app->cache_mounts) || !app->net || !app->net->rev )
         return;
-    if( PlatformXIO_Dat1OnDemandJagChecksumsRefresh(app->frame_runner.px, crc) == 0 )
+    if( PlatformXIO_Dat1OnDemandJagChecksumsRefresh(app->load_queue.px, crc) == 0 )
         GameProtoRev_SetJagChecksums(app->net->rev, crc);
 #else
     (void)app;
@@ -1062,10 +1062,10 @@ app_login_refresh_archive_crcs(struct App* app)
     assert(app);
     assert(app->net);
 #if defined(TORIRS_PLATFORM_WEB)
-    count = PlatformWeb_IO_ArchiveCrcs(app->frame_runner.px, crc, TORIRS_NET_ARCHIVE_CRC_MAX);
+    count = PlatformWeb_IO_ArchiveCrcs(app->load_queue.px, crc, TORIRS_NET_ARCHIVE_CRC_MAX);
 #else
-    if( PlatformX_IO_HasDat2Disk(app->frame_runner.px) )
-        count = PlatformX_IO_ArchiveCrcs(app->frame_runner.px, crc, TORIRS_NET_ARCHIVE_CRC_MAX);
+    if( PlatformX_IO_HasDat2Disk(app->load_queue.px) )
+        count = PlatformX_IO_ArchiveCrcs(app->load_queue.px, crc, TORIRS_NET_ARCHIVE_CRC_MAX);
 #endif
     ToriRS_Network_SetArchiveCrcs(app->net, crc, count);
 }
@@ -1224,7 +1224,7 @@ app_title_tick(struct App* app)
     /* The device's saved accounts, read once. The title is the plain front
      * menu until they land, then their cards (app_title_layout_accounts). */
     if( RS_TitleAccounts_TakeDeviceLoad(&app->accounts) )
-        App_TaskDetach(
+        App_WorkLater(
             app, CreateTask_AccountsLoad(&app->accounts.device,
                                     RS_TitleAccounts_Path(&app->accounts),
                                     RS_AccountsLoad_DoneFlag(&app->accounts.device_load)));
@@ -1237,7 +1237,7 @@ app_title_tick(struct App* app)
      * the device's own Play Now for any of them is dropped: linking revoked
      * its token. Waits for the device's file, which it edits. */
     if( RS_TitleAccounts_TakeSiteLoad(&app->accounts) )
-        App_TaskDetach(
+        App_WorkLater(
             app, CreateTask_SiteSessionLoad(&app->accounts.site,
                                        RS_AccountsLoad_DoneFlag(&app->accounts.site_load)));
     if( RS_AccountsLoad_TakeShow(&app->accounts.site_load) )

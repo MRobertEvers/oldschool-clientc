@@ -483,8 +483,8 @@ main(void)
         int const landed_on = (501 << 16) | 2;
 
         assert(app);
-        app->packet_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
+        app->main_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
         app->tree = UITree_New(2);
         UITree_InterfaceParentSet(app->tree, slot, 399, 1);
         App_IfEventsSet(app, list, 1, 200, 4);
@@ -523,7 +523,7 @@ main(void)
         TEST_EXEC_ASSERT(App_IfEventsGetAt(app, landed_on, 0) == 0,
                          "IF_MOVESUB must drop the arming of the group it lands on");
 
-        ToriRS_TaskQueue_Free(app->packet_runner.queue);
+        ToriRS_TaskQueue_Free(app->main_queue.queue);
         UITree_Free(app->tree);
         UIIfEventTable_Free(&app->if_events);
         free(app);
@@ -551,8 +551,8 @@ main(void)
         int const moved = (500 << 16) | 2;
 
         assert(app);
-        app->packet_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
+        app->main_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
         app->tree = UITree_New(2);
         UITree_InterfaceParentSet(app->tree, slot, 233, 0);
         App_IfHideSet(app, wc_icon, 0);
@@ -589,7 +589,7 @@ main(void)
         TEST_EXEC_ASSERT(UIIfIntStore_Get(&app->if_hides, moved, -1) == 1,
                          "IF_MOVESUB must keep the moved group's hides");
 
-        ToriRS_TaskQueue_Free(app->packet_runner.queue);
+        ToriRS_TaskQueue_Free(app->main_queue.queue);
         UITree_Free(app->tree);
         UIIfEventTable_Free(&app->if_events);
         UIIfIntStore_Free(&app->if_hides);
@@ -622,8 +622,8 @@ main(void)
         /* The drive ring a client with a plugin layer has (App_Init). */
         app->drive_events = calloc(1, sizeof(*app->drive_events));
         assert(app->drive_events);
-        app->packet_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
+        app->main_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
         app->tree = UITree_New(2);
         UITreeKeptMounts_Clear(&app->kept_mounts);
         UITreeKeptMounts_Add(&app->kept_mounts, chat_src, 162, 1);
@@ -648,7 +648,7 @@ main(void)
         TEST_EXEC_ASSERT(App_IfEventsGetAt(app, welcome, 0) == 0,
                          "IF_MOVESUB from an empty slot must close (disarm) its destination");
 
-        ToriRS_TaskQueue_Free(app->packet_runner.queue);
+        ToriRS_TaskQueue_Free(app->main_queue.queue);
         UITree_Free(app->tree);
         UIIfEventTable_Free(&app->if_events);
         free(app->drive_events);
@@ -675,8 +675,8 @@ main(void)
         /* The drive ring a client with a plugin layer has (App_Init). */
         app->drive_events = calloc(1, sizeof(*app->drive_events));
         assert(app->drive_events);
-        app->packet_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
+        app->main_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
         app->tree = UITree_New(2);
 
         /* toplevel_osm is up; the switch to toplevel_display. */
@@ -715,7 +715,7 @@ main(void)
         App_CloseSubInterface(app, hotkeys);
         TEST_EXEC_ASSERT(UITreeKeptMounts_Count(&app->kept_mounts) == 0, "IF_CLOSESUB must close a kept mount too");
 
-        ToriRS_TaskQueue_Free(app->packet_runner.queue);
+        ToriRS_TaskQueue_Free(app->main_queue.queue);
         UITree_Free(app->tree);
         UIIfEventTable_Free(&app->if_events);
         free(app->drive_events);
@@ -1904,20 +1904,21 @@ main(void)
         int carried;
 
         assert(app);
-        app->packet_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-        app->frame_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-        /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-         * background queue); this fixture pumps one queue by hand, so it is
+        app->main_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
+        app->load_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->load_queue.queue, &app->trigger_state);
+        /* App_WorkLater queues on the later queue (App_Init makes it the
+         * later queue); this fixture pumps one queue by hand, so it is
          * that queue too. */
-        app->background_runner.queue = app->frame_runner.queue;
-        ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
-        /* As App_Init: the main queue's awaited children go on the parallel queue. */
-        ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
+        app->later_queue.queue = app->load_queue.queue;
+        ToriRS_TaskQueue_SetLater(app->load_queue.queue);
+        /* As App_Init: the main queue's awaited children go on the load queue. */
+        ToriRS_TaskQueue_SetChildren(app->main_queue.queue, app->load_queue.queue);
         app->provider = exec_test_provider_new();
         App_AssetsInit(app);
         App_PendingInit(app);
+        app_landing_queue_init(app);
         /* A root view whose world is not built: nothing stands on any tile. */
         memset(&loc_world, 0, sizeof(loc_world));
         WorldviewRegistry_Init(&app->worldviews);
@@ -1926,7 +1927,7 @@ main(void)
 
         App_WorldLocChange(app, 12, 34, 0, 32744 /* loc */, 22 /* grounddecor */, 0);
         App_WorldSceneryAnim(app, 12, 34, 0, 22, 8068 /* seq */);
-        TEST_EXEC_ASSERT(app->packet_runner.queue->head == NULL, "nothing on the packet FIFO");
+        TEST_EXEC_ASSERT(app->main_queue.queue->head == NULL, "nothing on the main queue");
         TEST_EXEC_ASSERT(RS_Pending_Listed(app->pending) == 1, "the change is a continuation, the anim none");
         change = app_loc_change_pending(app, WORLDVIEW_ROOT, 12, 34, 0, 3);
         TEST_EXEC_ASSERT(
@@ -1950,7 +1951,7 @@ main(void)
         App_WorldLocChange(app, 12, 34, 0, 32743, 22, 0);
         TEST_EXEC_ASSERT(RS_Pending_Listed(app->pending) == 2, "the second change is made");
         newer = RS_CONTINUATION_OF(struct LocChangeContinuation, TestContinuations_Newest(app->pending));
-        TEST_EXEC_ASSERT(change->cont.cancelled, "and the first is cancelled");
+        TEST_EXEC_ASSERT(change->cont.task.cancelled, "and the first is cancelled");
         TEST_EXEC_ASSERT(
             app_loc_change_pending(app, WORLDVIEW_ROOT, 12, 34, 0, 3) == newer,
             "the newest change stands for the tile");
@@ -1977,7 +1978,7 @@ main(void)
         App_WorldLocChange(app, 12, 34, 0, 32742, 22, 0);
         newest = app_loc_change_pending(app, WORLDVIEW_ROOT, 12, 34, 0, 3);
         TEST_EXEC_ASSERT(newest != newer, "the third change is the pending spawn");
-        TEST_EXEC_ASSERT(newer->cont.cancelled, "the landed one is replaced");
+        TEST_EXEC_ASSERT(newer->cont.task.cancelled, "the landed one is replaced");
         App_WorldSceneryAnim(app, 12, 34, 0, 22, 8071);
         TEST_EXEC_ASSERT(newest->carry.unfound_seq == 8071, "nothing stood: an unfound carry");
         TEST_EXEC_ASSERT(newer->carry.take_seq == 8070, "the replaced change gets nothing");
@@ -2020,9 +2021,9 @@ main(void)
          * own now, with its World row made at the packet:
          * app/test/app_tasks_effects_test.c.) */
 
-        ToriRS_TaskQueue_Free(app->packet_runner.queue);
-        ToriRS_TaskQueue_Free(app->frame_runner.queue);
-        RS_Pending_FreeAll(app->pending);
+        ToriRS_TaskQueue_Free(app->main_queue.queue);
+        ToriRS_TaskQueue_Free(app->load_queue.queue);
+        app_landing_queue_free(app);
         TEST_EXEC_ASSERT(RS_Pending_Listed(app->pending) == 0, "freed where they stand, every change");
         App_PendingFree(app);
         App_AssetsFree(app);
@@ -2500,25 +2501,26 @@ main(void)
         provider->vtable = no_loads;
         CacheProvider_InitEngineCaches(provider);
         app->provider = provider;
-        app->packet_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-        app->frame_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-        /* The deferred queue, its own as in App_Init. */
-        app->background_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
-        ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
-        /* As App_Init: the main queue's awaited children go on the parallel queue. */
-        ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
+        app->main_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
+        app->load_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->load_queue.queue, &app->trigger_state);
+        /* The later queue, its own as in App_Init. */
+        app->later_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->later_queue.queue, &app->trigger_state);
+        ToriRS_TaskQueue_SetLater(app->later_queue.queue);
+        /* As App_Init: the main queue's awaited children go on the load queue. */
+        ToriRS_TaskQueue_SetChildren(app->main_queue.queue, app->load_queue.queue);
         app->assets = Assets_New(&app->trigger_state);
         App_PendingInit(app);
+        app_landing_queue_init(app);
         app->phase.app_state = APP_STATE_READY;
         app->tree = UITree_New(4);
         /* The host's tree is bound, as App init binds it (ba95a2734). */
         app->host.tree = app->tree;
         /* And what an open needs of it to put a group in the tree
          * (Task_GroupMount): the provider, the bridge, the assets table with
-         * an IF_GROUP loader, and the parallel queue the mount runs on. */
+         * an IF_GROUP loader, and the load queue the mount runs on. */
         {
             struct AssetLoader loader = { .start = exec_test_if_group_absent_start,
                                           .resident = exec_test_if_group_absent_resident,
@@ -2528,7 +2530,7 @@ main(void)
         app->host.provider = provider;
         CacheProvider_SetAssets(provider, app->assets);
         app->host.bridge = &app->bridge;
-        CacheProvider_SetAssetQueue(provider, app->frame_runner.queue);
+        CacheProvider_SetAssetQueue(provider, app->load_queue.queue);
         memset(&spec, 0, sizeof(spec));
         memset(&layer_behavior, 0, sizeof(layer_behavior));
         spec.behavior = &layer_behavior;
@@ -2543,17 +2545,17 @@ main(void)
         UITree_InterfaceParentSet(app->tree, slot, 500, 1);
 
         App_OpenSubInterface(app, slot, 777, 1);
-        /* The open waits on its group mount, which runs on the parallel
+        /* The open waits on its group mount, which runs on the load
          * queue: step both until both are empty. */
-        for( int turn = 0; turn < 16 && (app->packet_runner.queue->head || app->frame_runner.queue->head ||
-                                         app->background_runner.queue->head); turn++ )
+        for( int turn = 0; turn < 16 && (app->main_queue.queue->head || app->load_queue.queue->head ||
+                                         app->later_queue.queue->head); turn++ )
         {
-            (void)ToriRS_TaskQueue_Run(app->packet_runner.queue, pass);
-            (void)ToriRS_TaskQueue_Run(app->frame_runner.queue, pass);
-            (void)ToriRS_TaskQueue_Run(app->background_runner.queue, pass);
+            (void)ToriRS_TaskQueue_Run(app->main_queue.queue, pass);
+            (void)ToriRS_TaskQueue_Run(app->load_queue.queue, pass);
+            (void)ToriRS_TaskQueue_Run(app->later_queue.queue, pass);
         }
-        TEST_EXEC_ASSERT(!app->packet_runner.queue->head && !app->frame_runner.queue->head &&
-                             !app->background_runner.queue->head,
+        TEST_EXEC_ASSERT(!app->main_queue.queue->head && !app->load_queue.queue->head &&
+                             !app->later_queue.queue->head,
                          "the open and its group mount ended");
         for( uint32_t i = 0; i < app->drive_events->ring.count; i++ )
         {
@@ -2566,9 +2568,10 @@ main(void)
         TEST_EXEC_ASSERT(UITree_FindByComponentId(app->tree, old_root) < 0, "and unloaded");
         TEST_EXEC_ASSERT(UITree_InterfaceParentFind(app->tree, slot) < 0, "the slot records nothing");
 
-        ToriRS_TaskQueue_Free(app->packet_runner.queue);
-        ToriRS_TaskQueue_Free(app->frame_runner.queue);
-        ToriRS_TaskQueue_Free(app->background_runner.queue);
+        ToriRS_TaskQueue_Free(app->main_queue.queue);
+        ToriRS_TaskQueue_Free(app->load_queue.queue);
+        ToriRS_TaskQueue_Free(app->later_queue.queue);
+        app_landing_queue_free(app);
         App_PendingFree(app);
         Assets_Free(app->assets);
         UITree_Free(app->tree);
@@ -2605,19 +2608,20 @@ main(void)
         int rec;
 
         assert(app);
-        app->packet_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-        app->frame_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-        /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-         * background queue); this fixture pumps one queue by hand, so it is
+        app->main_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
+        app->load_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->load_queue.queue, &app->trigger_state);
+        /* App_WorkLater queues on the later queue (App_Init makes it the
+         * later queue); this fixture pumps one queue by hand, so it is
          * that queue too. */
-        app->background_runner.queue = app->frame_runner.queue;
-        ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
-        /* As App_Init: the main queue's awaited children go on the parallel queue. */
-        ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
+        app->later_queue.queue = app->load_queue.queue;
+        ToriRS_TaskQueue_SetLater(app->load_queue.queue);
+        /* As App_Init: the main queue's awaited children go on the load queue. */
+        ToriRS_TaskQueue_SetChildren(app->main_queue.queue, app->load_queue.queue);
         app->assets = Assets_New(&app->trigger_state);
         App_PendingInit(app);
+        app_landing_queue_init(app);
         app->phase.app_state = APP_STATE_READY;
         app->tree = UITree_New(8);
         /* As App_Init: a move tells the tree's on_sub_change hooks, through the host. */
@@ -2641,13 +2645,13 @@ main(void)
         UITree_InterfaceParentSet(app->tree, source, 500, 1);
 
         App_MoveSubInterface(app, source, dest);
-        TEST_EXEC_ASSERT(app->packet_runner.queue->head && !app->packet_runner.queue->head->next,
+        TEST_EXEC_ASSERT(app->main_queue.queue->head && !app->main_queue.queue->head->next,
                          "IF_MOVESUB queues one relink, not a close and an open");
         TEST_EXEC_ASSERT(App_SlotMountQueued(app, dest, 500, 1), "the destination's queued mount is the moved group");
         TEST_EXEC_ASSERT(!App_SlotMountQueued(app, source, 500, 1), "and the source is empty in wire order");
 
-        (void)ToriRS_TaskQueue_Run(app->packet_runner.queue, pass);
-        TEST_EXEC_ASSERT(app->packet_runner.queue->head == NULL, "the relink ran");
+        (void)ToriRS_TaskQueue_Run(app->main_queue.queue, pass);
+        TEST_EXEC_ASSERT(app->main_queue.queue->head == NULL, "the relink ran");
         TEST_EXEC_ASSERT(UITree_FindByComponentId(app->tree, moved_child) == child_idx,
                          "the moved group's nodes are kept, not unloaded and re-baked");
         TEST_EXEC_ASSERT(UITree_CompParent(app->tree, root_idx) == dest_idx,
@@ -2657,8 +2661,9 @@ main(void)
                          "the destination records the moved group");
         TEST_EXEC_ASSERT(UITree_InterfaceParentFind(app->tree, source) < 0, "the source records nothing");
 
-        ToriRS_TaskQueue_Free(app->packet_runner.queue);
-        ToriRS_TaskQueue_Free(app->frame_runner.queue);
+        ToriRS_TaskQueue_Free(app->main_queue.queue);
+        ToriRS_TaskQueue_Free(app->load_queue.queue);
+        app_landing_queue_free(app);
         App_PendingFree(app);
         Assets_Free(app->assets);
         UITree_Free(app->tree);
@@ -2682,8 +2687,8 @@ main(void)
         int queued = 0;
 
         assert(app);
-        app->packet_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
+        app->main_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
         app->tree = UITree_New(2);
         App_ServerStateBind(app, &app_state);
 
@@ -2695,11 +2700,11 @@ main(void)
         p._if_resync.mount_count = 1;
         p._if_resync.mounts = &mount;
         App_GameProto_Exec(app, &app_state, &p);
-        for( struct ToriRS_Task* t = app->packet_runner.queue->head; t; t = t->next )
+        for( struct ToriRS_Task* t = app->main_queue.queue->head; t; t = t->next )
             queued++;
         TEST_EXEC_ASSERT(queued == 1, "a restated mount already queued is not queued again");
 
-        ToriRS_TaskQueue_Free(app->packet_runner.queue);
+        ToriRS_TaskQueue_Free(app->main_queue.queue);
         UITree_Free(app->tree);
         UIIfEventTable_Free(&app->if_events);
         free(app);
@@ -2708,7 +2713,7 @@ main(void)
 
     /*
      * IF_SETPLAYERMODEL_*: the build is a continuation (it holds nothing on
-     * the packet queue), keyed on the widget and its close serial, and a
+     * the main queue), keyed on the widget and its close serial, and a
      * newer composition's build replaces an older one still loading.
      */
     {
@@ -2717,19 +2722,20 @@ main(void)
         struct RS_PendingKey key;
 
         assert(app);
-        app->packet_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-        app->frame_runner.queue = ToriRS_TaskQueue_New();
-        ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-        /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-         * background queue); this fixture pumps one queue by hand, so it is
+        app->main_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
+        app->load_queue.queue = ToriRS_TaskQueue_New();
+        ToriRS_TaskQueue_SetTriggers(app->load_queue.queue, &app->trigger_state);
+        /* App_WorkLater queues on the later queue (App_Init makes it the
+         * later queue); this fixture pumps one queue by hand, so it is
          * that queue too. */
-        app->background_runner.queue = app->frame_runner.queue;
-        ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
-        /* As App_Init: the main queue's awaited children go on the parallel queue. */
-        ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
+        app->later_queue.queue = app->load_queue.queue;
+        ToriRS_TaskQueue_SetLater(app->load_queue.queue);
+        /* As App_Init: the main queue's awaited children go on the load queue. */
+        ToriRS_TaskQueue_SetChildren(app->main_queue.queue, app->load_queue.queue);
         app->assets = Assets_New(&app->trigger_state);
         App_PendingInit(app);
+        app_landing_queue_init(app);
         model = UIIfModels_ClaimPlayerModel(
             &app->if_models, (84 << 16) | 4, UITREE_SCENE_IF_PLAYER_MODEL_BASE, 0);
         model->composition = ++app->if_models.composition_serial;
@@ -2737,15 +2743,16 @@ main(void)
         key = RS_PendingKey_Component((84 << 16) | 4, 0);
         TEST_EXEC_ASSERT(RS_Pending_Find(app->pending, APP_CONTINUATION_IF_PLAYER_MODEL_BUILD, key) != NULL,
                          "the build is a pending continuation");
-        TEST_EXEC_ASSERT(app->packet_runner.queue->head == NULL, "and nothing waits on the packet queue");
-        TEST_EXEC_ASSERT(app->frame_runner.queue->head == NULL, "nor on any other: it is no task");
+        TEST_EXEC_ASSERT(app->main_queue.queue->head == NULL, "and nothing waits on the main queue");
+        TEST_EXEC_ASSERT(app->load_queue.queue->head == NULL, "nor on any other: it is no task");
         model->composition = ++app->if_models.composition_serial;
         App_IfPlayerModelBuildContinuation(app, model);
         TEST_EXEC_ASSERT(RS_Pending_Count(app->pending, APP_CONTINUATION_IF_PLAYER_MODEL_BUILD) == 1,
                          "a newer composition's build replaces the older one");
 
-        ToriRS_TaskQueue_Free(app->frame_runner.queue);
-        ToriRS_TaskQueue_Free(app->packet_runner.queue);
+        ToriRS_TaskQueue_Free(app->load_queue.queue);
+        ToriRS_TaskQueue_Free(app->main_queue.queue);
+        app_landing_queue_free(app);
         App_PendingFree(app);
         Assets_Free(app->assets);
         UIIfModels_Free(&app->if_models);

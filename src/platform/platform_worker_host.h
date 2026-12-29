@@ -12,14 +12,14 @@
  * platform_worker_host.c) when the thread starts and stops them when it
  * ends; routes each block by its wire header's `channel` to its subsystem;
  * gives every subsystem a turn of one slice, in turn; and sends back their
- * replies with their channel. Registered now: the coop runtime's sealed tasks
- * (coop/coop_carrier_platform.c). What they hold is counted against the
+ * replies with their channel. Registered now: the sealed tasks
+ * (task/workers/task_carrier_platform.c). What they hold is counted against the
  * thread's cap (ToriMem_WorkerCap, 128 MB).
  */
 
 #include <stdint.h>
 
-struct CoopWire;
+struct TaskWire;
 struct ToriPlatform_WorkerHost;
 
 struct ToriPlatform_WorkerHost*
@@ -32,14 +32,14 @@ ToriPlatform_WorkerHost_Free(struct ToriPlatform_WorkerHost* host);
 void
 ToriPlatform_WorkerHost_Message(
     struct ToriPlatform_WorkerHost* host,
-    struct CoopWire* wire);
+    struct TaskWire* wire);
 
 /* One turn of every channel. 1 when something can still run. */
 int
 ToriPlatform_WorkerHost_Turn(struct ToriPlatform_WorkerHost* host);
 
 /* A block to send back (its `channel` set), the caller's, or NULL. */
-struct CoopWire*
+struct TaskWire*
 ToriPlatform_WorkerHost_TakeReply(struct ToriPlatform_WorkerHost* host);
 
 /*
@@ -62,7 +62,7 @@ enum
 };
 
 /* A STATS answer: what the loop and its subsystems keep, read when asked.
- * Clocks are the worker's own (CoopClock_NowUs), in microseconds. */
+ * Clocks are the worker's own (TaskClock_NowUs), in microseconds. */
 struct ToriPlatform_WorkerMonitorStats
 {
     /* The worker's clock now, and the time its turns took since MONITOR_ON. */

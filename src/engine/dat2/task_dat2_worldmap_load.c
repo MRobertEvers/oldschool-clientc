@@ -5,8 +5,8 @@
 #include "engine/store_read.h"
 #include "engine/torirs_types.h"
 #include "engine/torirs_worldmap_from_rscache.h"
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_worldmap_decode.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_worldmap_decode.h"
 
 #include "asyncio.h"
 
@@ -33,7 +33,7 @@
  *
  *   THE COMPOSITE, Task_Dat2WorldMapLoad (the assets table's
  *   ASSET_CONFIG_WORLDMAP): "compositemap" and "compositetexture", decoded
- *   by a sealed task (coop/kinds/coop_worldmap_decode.h) a file a part, because
+ *   by a sealed task (task/kinds/task_worldmap_decode.h) a file a part, because
  *   reading and decoding them is 10-13 ms on osrs243. The load fills the
  *   areas already on the provider IN PLACE in its last step (an area record
  *   never moves: struct ToriRS_WorldMapAreas). A provider with no areas yet (a
@@ -166,7 +166,7 @@ Task_Dat2WorldMapAreasLoad_Step(
 
     if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_WORLDMAP) )
     {
-        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_WORLDMAP);
+        TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, RSCACHE_DAT2_TABLE_WORLDMAP);
 
         table = StoreRead_TakeListing(&task->read);
         if( !table )
@@ -187,8 +187,8 @@ Task_Dat2WorldMapAreasLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->details,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP, details_archive_id));
+    TASK_AWAIT_STORE(
+        task, &task->bc->base, &task->details, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_WORLDMAP, details_archive_id));
     details = StoreRead_Dat2(&task->details);
     if( details )
         task_dat2_worldmap_areas_publish(task, details);
@@ -245,10 +245,10 @@ struct Task_Dat2WorldMapLoad
     struct ToriRS_Task task;
     struct pt pt;
     struct Dat2BuildCache* bc;
-    struct CoopJob job;
+    struct SealedAnswer answer;
     /* What has come. The parts of the surfaces are kept until the end; the
      * pictures are copied out as they come, a frame's work each. */
-    struct CoopParcel** surfaces;
+    struct TaskParcel** surfaces;
     int surface_count;
     struct WorldMapOverview* overviews;
     int overview_count;
@@ -257,10 +257,11 @@ struct Task_Dat2WorldMapLoad
 /* Takes `part`. */
 static void
 take_part(
-    struct Task_Dat2WorldMapLoad* task,
-    struct CoopParcel* part)
+    void* user,
+    struct TaskParcel* part)
 {
-    struct CoopWorldMapDecodeOut const* const out = COOP_PARCEL_READ_ROOT(part, struct CoopWorldMapDecodeOut);
+    struct Task_Dat2WorldMapLoad* const task = user;
+    struct TaskWorldMapDecodeOut const* const out = TASK_PARCEL_READ_ROOT(part, struct TaskWorldMapDecodeOut);
 
     /* The bar: 33 once the first archive has been read, 66 the second, as the
      * reference's loader steps when its groups arrive, and on file by file
@@ -288,10 +289,10 @@ take_part(
         if( out->width == 0 )
             TORIRS_ERR("worldmap: compositetexture %d: PNG decode failed\n", out->area_id);
         else
-            overview->argb = ToriMem_Memdup(ToriMem_Assets(), COOP_PARCEL_READ_AT(part, out->pixels, uint32_t),
+            overview->argb = ToriMem_Memdup(ToriMem_Assets(), TASK_PARCEL_READ_AT(part, out->pixels, uint32_t),
                 (size_t)out->width * (size_t)out->height * sizeof(uint32_t));
     }
-    CoopParcel_Free(part);
+    TaskParcel_Free(part);
 }
 
 /* The last step: fill the provider's areas in place, then say the map is
@@ -307,12 +308,12 @@ fill_areas(struct Task_Dat2WorldMapLoad* task)
         return;
     for( int i = 0; i < task->surface_count; i++ )
     {
-        struct CoopParcel const* const part = task->surfaces[i];
-        struct CoopWorldMapDecodeOut const* const out = COOP_PARCEL_READ_ROOT(part, struct CoopWorldMapDecodeOut);
+        struct TaskParcel const* const part = task->surfaces[i];
+        struct TaskWorldMapDecodeOut const* const out = TASK_PARCEL_READ_ROOT(part, struct TaskWorldMapDecodeOut);
         struct RSCache_WorldMapArea const surface = { .id = out->area_id,
-            .regions = (struct RSCache_WorldMapRegion*)COOP_PARCEL_READ_AT(part, out->regions, void),
+            .regions = (struct RSCache_WorldMapRegion*)TASK_PARCEL_READ_AT(part, out->regions, void),
             .region_count = out->region_count,
-            .icons = (struct RSCache_WorldMapIcon*)COOP_PARCEL_READ_AT(part, out->icons, void),
+            .icons = (struct RSCache_WorldMapIcon*)TASK_PARCEL_READ_AT(part, out->icons, void),
             .icon_count = out->icon_count };
 
         area = ToriRS_WorldMapAreasGet(areas, out->area_id);
@@ -340,13 +341,12 @@ Task_Dat2WorldMapLoad_Step(
 {
     struct Task_Dat2WorldMapLoad* task = (struct Task_Dat2WorldMapLoad*)task_base;
     struct RSCache_ReferenceTable* table = NULL;
-    struct CoopParcel* part;
 
     PT_BEGIN(&task->pt);
 
     /* The areas first, on a host that did not load them at boot. Their task
      * reads the reference table, so it is cached here afterwards. */
-    TASK_AWAITEX_IF(&task->task, &task->pt, pass, CreateTask_Dat2WorldMapAreasLoad(&task->bc->base));
+    TASK_AWAIT_TASK_IF(task, CreateTask_Dat2WorldMapAreasLoad(&task->bc->base));
     if( !CacheProvider_WorldMapAreasGet(&task->bc->base) )
         PT_EXIT(&task->pt);
     /* Another load filled them while this one waited. */
@@ -357,18 +357,12 @@ Task_Dat2WorldMapLoad_Step(
     assert(table);
     CacheProvider_WorldMapSetCompositePercent(&task->bc->base, 0);
 
-    CoopJob_Start(task->bc->base.coop, &task->task, &task->job, COOP_KIND_WORLDMAP_DECODE, 0,
-        CoopWorldMapDecode_In(CacheProvider_Profile(&task->bc->base),
-            task_dat2_worldmap_resolve_archive_id(table, "compositemap", 1),
-            task_dat2_worldmap_resolve_archive_id(table, "compositetexture", 2)));
-    for( ;; )
-    {
-        COOP_AWAIT_PART(&task->pt, &task->job);
-        part = CoopJob_TakePart(&task->job);
-        if( !part )
-            break;
-        take_part(task, part);
-    }
+    TASK_AWAIT_TASK(task,
+        CreateTask_SealedParts(task->bc->base.task_workers, TASK_KIND_WORLDMAP_DECODE, 0,
+            TaskWorldMapDecode_In(CacheProvider_Profile(&task->bc->base),
+                task_dat2_worldmap_resolve_archive_id(table, "compositemap", 1),
+                task_dat2_worldmap_resolve_archive_id(table, "compositetexture", 2)),
+            take_part, task, &task->answer));
     fill_areas(task);
 
     PT_END(&task->pt);
@@ -379,9 +373,8 @@ Task_Dat2WorldMapLoad_Free(struct ToriRS_Task* task_base)
 {
     struct Task_Dat2WorldMapLoad* const task = (struct Task_Dat2WorldMapLoad*)task_base;
 
-    CoopJob_End(&task->job);
     for( int i = 0; i < task->surface_count; i++ )
-        CoopParcel_Free(task->surfaces[i]);
+        TaskParcel_Free(task->surfaces[i]);
     ToriMem_Free(ToriMem_Assets(), task->surfaces);
     for( int i = 0; i < task->overview_count; i++ )
         ToriMem_Free(ToriMem_Assets(), task->overviews[i].argb);

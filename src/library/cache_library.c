@@ -33,10 +33,10 @@ CacheLibrary_Free(struct CacheLibrary* library)
         CacheLibraryWorker_Close(library);
     assert(!library->tasks);
     for( int i = 0; i < library->answer_count; i++ )
-        CoopParcel_Free(library->answers[i].msg.parcel);
+        TaskParcel_Free(library->answers[i].msg.parcel);
     ToriMem_Free(ToriMem_Assets(), library->answers);
     ToriMem_Free(ToriMem_Assets(), library->holders);
-    CoopPort_Clear(&library->needs);
+    TaskPort_Clear(&library->needs);
     ToriRS_TriggerOwner_End(&library->client, 0);
     ToriMem_Free(ToriMem_Assets(), library);
 }
@@ -46,7 +46,7 @@ CacheLibrary_Free(struct CacheLibrary* library)
 static void
 let_go(
     struct CacheLibrary* library,
-    struct CoopMsg const* msg)
+    struct TaskMsg const* msg)
 {
     for( int i = library->holder_count - 1; i >= 0; i-- )
     {
@@ -66,13 +66,13 @@ void
 CacheLibrary_Answer(
     struct CacheLibraryTask* self,
     struct CacheProvider* provider,
-    struct CoopParcel* have)
+    struct TaskParcel* have)
 {
     struct CacheLibrary* const library = self->library;
-    struct CoopMsg msg = self->msg;
+    struct TaskMsg msg = self->msg;
 
     assert(have);
-    msg.type = COOP_MSG_HAVE;
+    msg.type = TASK_MSG_HAVE;
     msg.parcel = have;
     /* The client answers a worker's library, which holds its own. */
     if( !library->provider || self->msg.loop == 0 )
@@ -107,20 +107,20 @@ CacheLibrary_Answer(
 void
 CacheLibrary_Take(
     struct CacheLibrary* library,
-    struct CoopMsg msg,
+    struct TaskMsg msg,
     int* join)
 {
     assert(library);
-    if( msg.type == COOP_MSG_LET_GO )
+    if( msg.type == TASK_MSG_LET_GO )
         let_go(library, &msg);
-    else if( msg.type == COOP_MSG_HAVE )
+    else if( msg.type == TASK_MSG_HAVE )
     {
         assert(!library->provider);
         CacheLibraryWorker_Told(library, msg);
     }
     else
     {
-        assert(msg.type == COOP_MSG_NEED);
+        assert(msg.type == TASK_MSG_NEED);
         assert(msg.parcel);
         if( library->provider )
             library->meet(library, msg, join);
@@ -132,7 +132,7 @@ CacheLibrary_Take(
 int
 CacheLibrary_NextHave(
     struct CacheLibrary* library,
-    struct CoopMsg* have,
+    struct TaskMsg* have,
     void** records)
 {
     assert(library);
@@ -153,11 +153,11 @@ CacheLibrary_NextHave(
 int
 CacheLibrary_NextNeed(
     struct CacheLibrary* library,
-    struct CoopMsg* need)
+    struct TaskMsg* need)
 {
     assert(library);
     assert(need);
-    return CoopPort_Take(&library->needs, need);
+    return TaskPort_Take(&library->needs, need);
 }
 
 /* ---- a need being met ----------------------------------------------------- */
@@ -167,7 +167,7 @@ CacheLibraryTask_Add(
     struct CacheLibrary* library,
     struct ToriRS_TaskQueue* queue,
     struct ToriRS_TaskVTable* vtable,
-    struct CoopMsg msg,
+    struct TaskMsg msg,
     int* join)
 {
     struct CacheLibraryTask* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
@@ -202,8 +202,8 @@ CacheLibraryTask_End(
     ToriMem_Free(ToriMem_Assets(), self->asked);
     ToriMem_Free(ToriMem_Assets(), self->outcomes);
     ToriMem_Free(ToriMem_Assets(), self->nowhere);
-    CoopParcel_Free(self->told);
-    CoopParcel_Free(self->msg.parcel);
+    TaskParcel_Free(self->told);
+    TaskParcel_Free(self->msg.parcel);
     if( self->prev )
         self->prev->next = self->next;
     else

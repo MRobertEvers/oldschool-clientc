@@ -192,7 +192,7 @@ rebuild_put_keys(struct Task_GameProtoExec* self)
             }
             for( int i = 0; i < n; i++ )
                 Platform_IO_MapKeyPut(
-                    self->app->frame_runner.px, kept[i * 2], kept[i * 2 + 1],
+                    self->app->load_queue.px, kept[i * 2], kept[i * 2 + 1],
                     &p->region_keys[i * 4]);
             return;
         }
@@ -206,7 +206,7 @@ rebuild_put_keys(struct Task_GameProtoExec* self)
     for( int i = 0; i < p->region_count; i++ )
     {
         Platform_IO_MapKeyPut(
-            self->app->frame_runner.px, self->chunks[i * 2], self->chunks[i * 2 + 1],
+            self->app->load_queue.px, self->chunks[i * 2], self->chunks[i * 2 + 1],
             &p->region_keys[i * 4]);
     }
 }
@@ -241,14 +241,14 @@ rebuild_expect_maps(struct Task_GameProtoExec* self)
     TORIRS_ERR("rebuild: a REBUILD_NORMAL with map checksums, and no jag-era cache source "
                "to fetch them into (the web client has none)\n");
 #else
-    if( !PlatformXIO_Dat1JagActive(app->frame_runner.px) )
+    if( !PlatformXIO_Dat1JagActive(app->load_queue.px) )
     {
         TORIRS_ERR("rebuild: a REBUILD_NORMAL with map checksums, and no jag-era cache source "
                    "to fetch them into ([cache:boot] source=jag)\n");
         return;
     }
     asks = PlatformXIO_Dat1JagMapExpect(
-        app->frame_runner.px, p->map_square_count, p->map_squares, p->map_crcs, kind, map_x,
+        app->load_queue.px, p->map_square_count, p->map_squares, p->map_crcs, kind, map_x,
         map_z, PROTO_OUT_MAP_FILES_MAX);
     if( torirs_env_net_debug() )
         TORIRS_LOG("rebuild: %d squares, %d map files to fetch\n", p->map_square_count, asks);
@@ -399,7 +399,7 @@ Task_GameProtoExec_Step(
             int force = self->packet.packet_type == PKT_NAME_REBUILD_REGION || forced;
 
             /* One rebuild at a time. A REBUILD that arrives while a
-             * background job is still pending -- possible once the pump
+             * later-queue job is still pending -- possible once the pump
              * executes the packets behind a REBUILD -- cancels it and starts
              * again: the cancelled job never swaps, so it never sends
              * MAP_BUILD_COMPLETE; only the rebuild that swaps does. One
@@ -444,11 +444,7 @@ Task_GameProtoExec_Step(
         if( !self->packet._map_rebuild.local_valid )
             PT_EXIT(&self->pt);
         while( App_WorldFirstWaits(app) )
-            TASK_AWAIT_TRIGGER(
-                &self->task,
-                &self->pt,
-                TORIRS_TASK_WAIT_TRIGGER,
-                App_ViewBuiltTrigger(app, WORLDVIEW_ROOT));
+            TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, App_ViewBuiltTrigger(app, WORLDVIEW_ROOT));
         if( self->epoch == app->esync.epoch )
             RS_EntityInfo_PlaceLocal(
                 app,
@@ -463,8 +459,8 @@ Task_GameProtoExec_Step(
     }
     else if( self->packet.packet_type == PKT_NAME_PLAYER_INFO && WorldLoadState_Active(&app->world_load) )
     {
-        PT_TASK_AWAITSELF_IF(CreateTask_ExecPlayerInfo(
-            app, self->packet._player_info.data, self->packet._player_info.length));
+        TASK_AWAIT_TASK_IF(
+            self, CreateTask_ExecPlayerInfo( app, self->packet._player_info.data, self->packet._player_info.length));
         /*
          * The plugin server tick on a lane without an end-of-tick packet.
          *
@@ -499,9 +495,9 @@ Task_GameProtoExec_Step(
               self->packet.packet_type == PKT_NAME_NPC_INFO_LARGE) &&
              WorldLoadState_Active(&app->world_load) )
     {
-        PT_TASK_AWAITSELF_IF(CreateTask_ExecNpcInfo(
-            app, self->packet._npc_info.data, self->packet._npc_info.length,
-            self->packet._npc_info.large));
+        TASK_AWAIT_TASK_IF(
+            self,
+            CreateTask_ExecNpcInfo( app, self->packet._npc_info.data, self->packet._npc_info.length, self->packet._npc_info.large));
     }
     else if( self->packet._control && self->packet._control->type == TORIRS_CONTROL_REPLAY_WORLD )
     {
@@ -509,7 +505,7 @@ Task_GameProtoExec_Step(
          * same task's REBUILD arm, awaited), zones, the player table and the
          * entities -- awaited, so the pre-roll's packets queued behind it
          * apply to the world it leaves. replay/replay_world_apply.c. */
-        PT_TASK_AWAITSELF_IF(replay_world_task(app, self->packet._control));
+        TASK_AWAIT_TASK_IF(self, replay_world_task(app, self->packet._control));
     }
     else
     {

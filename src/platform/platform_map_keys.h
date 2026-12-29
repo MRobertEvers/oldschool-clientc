@@ -8,7 +8,7 @@
  * (TORIRS_IOK_MAP_KEY, asyncio.h). Nothing above the queue holds a key: the
  * packet handler PUTS what a REBUILD carried (Platform_IO_MapKeyPut), the loc
  * read ASKS (ToriRS_IO_QueueMapKey) and unpacks what it read with the answer
- * (coop/bridge/coop_fetch.h).
+ * (task/workers/task_fetch.h).
  *
  * WHERE A KEY COMES FROM, and which wins. Two sources, kept apart per square:
  *   LOADED  the lane's own key file, `xteas.json` beside the cache (staged at

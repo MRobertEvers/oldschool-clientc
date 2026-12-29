@@ -94,7 +94,7 @@ struct ToriRS_TaskVTable;
 
 struct ToriRS_Task
 {
-    struct ToriRS_TaskVTable* vtable;
+    struct ToriRS_TaskVTable const* vtable;
     char name[32];
 
     /* The task's own lifetime group: an arena under the TASKS pool, made on
@@ -105,7 +105,7 @@ struct ToriRS_Task
 
     /* The wait the yield that just happened asked for (task_trigger.h): set
      * by the park macros below, cleared on every resume, and carried up from
-     * an awaited child (TASK_AWAITEX): the runner never sees a child, so the
+     * an awaited child (TASK_AWAIT_TASK): the runner never sees a child, so the
      * task the runner sees is the one parked. The queue makes the wait
      * (ToriRS_TaskQueue_RunTask -> ToriRS_TaskPark). */
     struct ToriRS_ParkRequest park_req;
@@ -121,7 +121,7 @@ struct ToriRS_Task
     struct ToriRS_Task* park_next;
     /* How its last wait ended (enum ToriRS_TaskWake). Not cleared on resume:
      * the macro that parked reads it after the yield, and an awaiting parent
-     * hands it down to the child that asked (TASK_AWAITEX). */
+     * hands it down to the child that asked (TASK_AWAIT_TASK). */
     int woke;
     /* What its last wait was for (enum ToriRS_TaskWait), from the wake to its next
      * step: a task woken by the answer to a read is one TaskRunner_StepLanded runs. */
@@ -159,7 +159,7 @@ struct ToriRS_Task
      * A task queued as a SIBLING on another task's behalf (Task_Spawn)
      * carries a pointer to that task's outstanding count, and the queue
      * decrements it when this task ends -- however it ends. That is what lets
-     * the parent wait for "every load I queued has finished" (PT_TASK_JOIN)
+     * the parent wait for "every load I queued has finished" (TASK_AWAIT_TASKS)
      * rather than for "every record I asked for is resident", which a record
      * the cache cannot serve never satisfies.
      *
@@ -181,7 +181,7 @@ struct ToriRS_Task
     /*
      * The queue this task was added to (ToriRS_TaskQueue_Add), for as long as
      * it lives: unlinking it frees it, so the pointer is never stale while
-     * the task can be read. NULL for a child run inline (TASK_AWAITEX), which
+     * the task can be read. NULL for a child run inline (TASK_AWAIT_TASK), which
      * is on no queue: its queue is its inline parent's (Task_QueueOf).
      */
     struct ToriRS_TaskQueue* queue;
@@ -198,14 +198,21 @@ struct ToriRS_Task
      * one added another way. */
     uint64_t number;
 
-    /* A detached SAVE (App_TaskDetachSave): its owner finishes it at exit
-     * (App_TaskDetachedFinish) rather than dropping it with the queue. */
+    /* ToriRS_TaskCancel: every wait of it has ended, and the body, which looks after
+     * each, goes no further. */
+    uint8_t cancelled;
+    /* What it goes on with when it is woken (ToriRS_ReadyRow of the kind), so that the
+     * unit is asked for before its turn: a landing's. 0: it says so itself. */
+    uint8_t wakes_as;
+
+    /* A later SAVE (App_WorkLaterSave): its owner finishes it at exit
+     * (App_WorkLaterSavesFinish) rather than dropping it with the queue. */
     uint8_t finish_at_exit;
 
     struct ToriRS_Task* next;
     struct ToriRS_Task* prev;
 
-    /* The child this task is running inline (TASK_AWAITEX: the one in its
+    /* The child this task is running inline (TASK_AWAIT_TASK: the one in its
      * pt's `user`), from the await that made it to the step it ends in. No
      * queue holds such a child, so a task freed mid-await -- a queue freed
      * whole at client exit, the task parked on the child's behalf -- frees it
@@ -236,14 +243,18 @@ struct ToriRS_Slice
     void* now_ud;
     /** 0: this pass has no limit. */
     uint64_t deadline_us;
+    /** CLOSED: a pass in which tasks only begin (TaskRunner_RunNew). No unit fits, and
+     *  every wait waits, also for what is here: for this, which fires when a pass may
+     *  land something again. NULL: it is open. */
+    struct ToriRS_Trigger* closed;
     /** The deadline has been seen to pass; sticky for the rest of the pass. */
     int spent;
     /**
-     * This pass's queue is the one that is time-sliced: the background
+     * This pass's queue is the one that is time-sliced: the later
      * queue (or a runner with no role, a test's). Set by the runner for the
      * pass it gives a deadline (TaskRunner_StepUntil), and by nothing else.
      *
-     * Only the background queue is given a slice (the frame contract, app.h).
+     * Only the later queue is given a slice (the frame contract, app_work.h).
      * On any other every unit fits.
      */
     int sliced;
@@ -272,7 +283,7 @@ static inline int
 ToriRS_SliceLimited(struct ToriRS_Slice const* slice)
 {
     assert(slice != NULL);
-    return slice->deadline_us != 0 && slice->sliced;
+    return slice->closed || (slice->deadline_us != 0 && slice->sliced);
 }
 
 /** Is there no time left for anything? */
@@ -281,6 +292,8 @@ ToriRS_SliceOver(struct ToriRS_Slice* slice)
 {
     if( !ToriRS_SliceLimited(slice) )
         return 0;
+    if( slice->closed )
+        return 1;
     if( slice->ledger )
         return Ledger_Over(slice->ledger);
     if( !slice->spent )
@@ -369,7 +382,7 @@ struct ToriRS_TaskQueue
     int count;
     /* Those of them that are not parked, in rows by the unit they go on with. */
     struct TaskReadyList ready;
-    /* The sealed tasks that are ready on this thread (coop/coop_loop.h), in the same rows
+    /* The sealed tasks that are ready on this thread (task/task_loop.h), in the same rows
      * and of the same count of ages: they are on no queue, and have their turns among the
      * tasks of this one. NULL: it has none. */
     struct TaskReadyList* sealed;
@@ -385,19 +398,19 @@ struct ToriRS_TaskQueue
     /*
      * Where the children a task on this queue AWAITS go (Task_Spawn): set
      * once by the queue's owner (ToriRS_TaskQueue_SetChildren), NULL for "on
-     * this queue itself". The client's main queue names the parallel queue,
+     * this queue itself". The client's main queue names the load queue,
      * because its head runs alone and its children must run beside it; the
-     * parallel and background queues keep theirs (app.c, App_Init).
+     * load and later queues keep theirs (app/work/app_work_init.c).
      */
     struct ToriRS_TaskQueue* children;
     /*
-     * The DEFERRED queue: a task on it is DETACHED -- nothing on the main
-     * queue awaits it, and it is given time rather than drained. Set once by
-     * the queue's owner (ToriRS_TaskQueue_SetDeferred; the client's
-     * background queue, App_Init). A main-queue task never waits for a
-     * trigger one owns (Task_Detached, task_runner.h).
+     * The LATER queue: nothing on the main
+     * queue awaits a task on it, and it is given time rather than drained. Set once by
+     * the queue's owner (ToriRS_TaskQueue_SetLater; the client's
+     * later queue, App_Init). A main-queue task never waits for a
+     * trigger one owns (Task_OnLaterQueue, task_runner.h).
      */
-    int deferred;
+    int later;
     /* Nobody may keep the head of it waiting: what it waits for is marked
      * (task_trigger.h, WAITED FOR). The main queue. */
     int waited_for;
@@ -439,7 +452,7 @@ ToriRS_TaskQueue_Ready(
     assert(task);
     assert(!task->parked);
     row = task->unit.amount > 0 && task->unit.kind != LEDGER_NO_KIND ? ToriRS_ReadyRow(task->unit.kind) : 0;
-    if( queue->deferred && ToriRS_TaskWaited(task) )
+    if( queue->later && ToriRS_TaskWaited(task) )
         row = TASK_READY_WAITED;
     if( task->ready.listed && task->ready.row == row )
         return;
@@ -659,26 +672,110 @@ ToriRS_TaskAskFrame(
 }
 
 /*
- * Wait for what was just asked for (ToriRS_TaskAsk*): what every await below is
- * made of, and what a wait that is on one thing or another is written with. A
- * suspension point.
+ * Must the task wait still? Asks for what it waits for, if so. A cancelled one waits for
+ * nothing, and in a closed pass each waits, also for what is here.
  */
-#define TASK_AWAIT_ASKED(task, pt)                                                                 \
+static inline int
+task_waits_closed(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass const* pass)
+{
+    if( !pass->slice.closed )
+        return 0;
+    ToriRS_TaskAskTrigger(task, TORIRS_TASK_WAIT_TRIGGER, pass->slice.closed);
+    return 1;
+}
+
+static inline int
+ToriRS_TaskWaitsCount(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass const* pass,
+    int kind,
+    int* count)
+{
+    if( task->cancelled )
+        return 0;
+    if( *count == 0 )
+        return task_waits_closed(task, pass);
+    ToriRS_TaskAskCount(task, kind, count, 0);
+    return 1;
+}
+
+static inline int
+ToriRS_TaskWaitsCycle(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass const* pass,
+    struct ToriRS_Clock* clock,
+    uint32_t due)
+{
+    if( task->cancelled )
+        return 0;
+    if( ToriRS_CycleReached(clock->now, due) )
+        return task_waits_closed(task, pass);
+    ToriRS_TaskAskCycle(task, TORIRS_TASK_WAIT_CYCLE, clock, due);
+    return 1;
+}
+
+/*
+ * THE WORDS FOR WAITING. A task waits with TASK_AWAIT_<what>(self, ...), where
+ * `self` is its own struct, whose members `task` and `pt` they use:
+ *
+ *   TASK_AWAIT_READ         the answer to a read it asked for
+ *   TASK_AWAIT_STORE        an archive (engine/store_read.h); _GROUP, a dat2 config
+ *                           group (engine/dat2/dat2_group_await.h)
+ *   TASK_AWAIT_TASK         a task it starts now; _IF, one that may be nothing (NULL).
+ *                           Sealed work is one (task/workers/task_workers.h)
+ *   TASK_AWAIT_TASKS        those it started with Task_Spawn, all of them
+ *   TASK_AWAIT_ASSETS       the loads the assets table counts for it
+ *   TASK_AWAIT_TRIGGER      something another has promised
+ *   TASK_AWAIT_CYCLE        a client cycle
+ *   TASK_AWAIT_FRAME        a frame that is shown
+ *   TASK_YIELD_BEFORE       room for its next unit of work
+ *
+ *   TASK_AWAIT_LANDING      a pass that may land something: what a continuation begins
+ *                           with that may have nothing to wait for
+ *                           (game/rs_continuation.h has TASK_AWAIT_ASSET beside it)
+ *
+ * A task that is cancelled (ToriRS_TaskCancel) waits no more: the body looks at
+ * `task.cancelled` after a wait, where it can be.
+ *
+ * EACH IS A SUSPENSION POINT: control leaves the function there and comes back
+ * later, and "later" is an unbounded amount of client activity: entities spawn
+ * and despawn, and both world-pool indices and scene element ids are RECYCLED
+ * across it. Anything DERIVED from those before the await -- a resolved pool
+ * index, an element id, a pointer into a pool -- may name a different entity
+ * afterwards while still looking perfectly valid, because the task struct
+ * faithfully preserved the integer. That is the trap: hoisting state into
+ * `self->` is what makes a protothread work, and it is also what makes a stale
+ * index indistinguishable from a fresh one.
+ *
+ * Hold the STABLE identity across an await (a server slot or pid) and re-derive
+ * after it; never the derived index. That exact mistake shipped: an npc retype
+ * cached its target's pool index and element id before three of these and
+ * applied them after, so calling a slow-loading familiar re-placed whatever
+ * creature had inherited those indices in the meantime.
+ *
+ * They use `pass` too, the step's own argument.
+ */
+
+/* Wait for what was just asked for (ToriRS_TaskAsk*): what every one is made of,
+ * and what a wait that is on one thing or another is written with. */
+#define TASK_AWAIT_ASKED(self)                                                                     \
     do                                                                                             \
     {                                                                                              \
-        assert((task)->park_req.on != TORIRS_PARK_NONE);                                           \
-        PT_WAIT(pt);                                                                               \
+        assert((self)->task.park_req.on != TORIRS_PARK_NONE);                                      \
+        PT_WAIT(&(self)->pt);                                                                      \
     } while( 0 )
 
 /*
  * Wait for the answer to `ask`, just asked for at the door (ToriRS_IO_Queue*). The
  * answer is in `(ask)->item` afterwards. A suspension point.
  */
-#define TASK_AWAIT_READ(task, pt, ask)                                                             \
+#define TASK_AWAIT_READ(self, ask)                                                                 \
     do                                                                                             \
     {                                                                                              \
-        ToriRS_TaskAskTrigger((task), TORIRS_TASK_WAIT_READ, &(ask)->landed);                      \
-        TASK_AWAIT_ASKED(task, pt);                                                                \
+        ToriRS_TaskAskTrigger(&(self)->task, TORIRS_TASK_WAIT_READ, &(ask)->landed);               \
+        TASK_AWAIT_ASKED(self);                                                                    \
     } while( 0 )
 
 /*
@@ -687,15 +784,15 @@ ToriRS_TaskAskFrame(
  * re-checks what it was waiting for -- a trigger "wait if one is coming" is
  *
  *     while( !done() && ToriRS_Trigger_Primed(t) )
- *         TASK_AWAIT_TRIGGER(task, pt, TORIRS_TASK_WAIT_TRIGGER, t);
+ *         TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, t);
  *
  * A suspension point.
  */
-#define TASK_AWAIT_TRIGGER(task, pt, kind, trigger)                                                \
+#define TASK_AWAIT_TRIGGER(self, kind, trigger)                                                    \
     do                                                                                             \
     {                                                                                              \
-        ToriRS_TaskAskTrigger((task), (kind), (trigger));                                          \
-        TASK_AWAIT_ASKED(task, pt);                                                                \
+        ToriRS_TaskAskTrigger(&(self)->task, (kind), (trigger));                                   \
+        TASK_AWAIT_ASKED(self);                                                                    \
     } while( 0 )
 
 /*
@@ -704,14 +801,11 @@ ToriRS_TaskAskFrame(
  * ready (ToriRS_CountDropped); nothing re-tests it in between. `kind` is
  * TORIRS_TASK_WAIT_JOIN or _ASSET. A suspension point.
  */
-#define TASK_AWAIT_COUNT(task, pt, kind, count_ptr)                                                \
+#define TASK_AWAIT_COUNT(self, kind, count_ptr)                                                    \
     do                                                                                             \
     {                                                                                              \
-        while( *(count_ptr) > 0 )                                                                  \
-        {                                                                                          \
-            ToriRS_TaskAskCount((task), (kind), (count_ptr), 0);                                   \
-            TASK_AWAIT_ASKED(task, pt);                                                            \
-        }                                                                                          \
+        while( ToriRS_TaskWaitsCount(&(self)->task, pass, (kind), (count_ptr)) )                   \
+            TASK_AWAIT_ASKED(self);                                                                \
     } while( 0 )
 
 /*
@@ -719,13 +813,13 @@ ToriRS_TaskAskFrame(
  * for a task that shows progress as each one lands. Returns at once on 0. A
  * suspension point.
  */
-#define TASK_AWAIT_COUNT_DROP(task, pt, kind, count_ptr)                                           \
+#define TASK_AWAIT_COUNT_DROP(self, kind, count_ptr)                                               \
     do                                                                                             \
     {                                                                                              \
         if( *(count_ptr) > 0 )                                                                     \
         {                                                                                          \
-            ToriRS_TaskAskCount((task), (kind), (count_ptr), 1);                                   \
-            TASK_AWAIT_ASKED(task, pt);                                                            \
+            ToriRS_TaskAskCount(&(self)->task, (kind), (count_ptr), 1);                            \
+            TASK_AWAIT_ASKED(self);                                                                \
         }                                                                                          \
     } while( 0 )
 
@@ -734,23 +828,40 @@ ToriRS_TaskAskFrame(
  * advancing it to `due` makes the task ready. Returns at once when the clock
  * is there already. A suspension point.
  */
-#define TASK_AWAIT_CYCLE(task, pt, clock, due)                                                     \
+#define TASK_AWAIT_CYCLE(self, clock, due)                                                         \
     do                                                                                             \
     {                                                                                              \
-        while( !ToriRS_CycleReached((clock)->now, (due)) )                                         \
-        {                                                                                          \
-            ToriRS_TaskAskCycle((task), TORIRS_TASK_WAIT_CYCLE, (clock), (due));                    \
-            TASK_AWAIT_ASKED(task, pt);                                                            \
-        }                                                                                          \
+        while( ToriRS_TaskWaitsCycle(&(self)->task, pass, (clock), (due)) )                        \
+            TASK_AWAIT_ASKED(self);                                                                \
     } while( 0 )
 
-/* Wait until `count` (the int a fan-out counts its siblings on) is 0: a JOIN.
- * PT_TASK_JOIN's shape for a task whose struct is not named `self`. */
-#define TASK_AWAIT_JOIN(task, pt, count) TASK_AWAIT_COUNT(task, pt, TORIRS_TASK_WAIT_JOIN, &(count))
+/*
+ * Wait for a pass that may land something (ToriRS_Slice::closed): at once in any but a
+ * closed one. A suspension point.
+ */
+#define TASK_AWAIT_LANDING(self)                                                                   \
+    do                                                                                             \
+    {                                                                                              \
+        while( !(self)->task.cancelled && task_waits_closed(&(self)->task, pass) )                 \
+            TASK_AWAIT_ASKED(self);                                                                \
+    } while( 0 )
+
+/*
+ * Wait until every task counted on `count` (an int of the waiting task, filled by
+ * Task_Spawn) has ended.
+ *
+ * They run on the queue Task_Spawn chose -- for a task on the main or
+ * the load queue, the load queue, where the runner puts all their
+ * reads on the wire together -- and the parent PARKS on
+ * the count (TASK_AWAIT_COUNT): it is not stepped until the last one's
+ * end takes the count to zero. Unlike a residency wait it needs no budget: a
+ * task always ends, so the count always reaches zero.
+ */
+#define TASK_AWAIT_TASKS(self, count) TASK_AWAIT_COUNT(self, TORIRS_TASK_WAIT_JOIN, &(count))
 
 /* Wait until `count` (a join the assets table counts loads on, Assets_Await)
  * is 0: an ASSET wait. */
-#define TASK_AWAIT_ASSETS(task, pt, count) TASK_AWAIT_COUNT(task, pt, TORIRS_TASK_WAIT_ASSET, &(count))
+#define TASK_AWAIT_ASSETS(self, count) TASK_AWAIT_COUNT(self, TORIRS_TASK_WAIT_ASSET, &(count))
 
 /*
  * Wait until a frame was shown, and say what is to be on it.
@@ -764,11 +875,11 @@ ToriRS_TaskAskFrame(
  * the boot (app_boot.c) runs there for exactly this reason. A suspension
  * point.
  */
-#define TASK_AWAIT_FRAME(task, pt, pass_, intent_, percent_, caption_)                               \
+#define TASK_AWAIT_FRAME(self, intent_, percent_, caption_)                                        \
     do                                                                                             \
     {                                                                                              \
-        ToriRS_TaskAskFrame((task), (pass_), (intent_), (percent_), (caption_));                     \
-        TASK_AWAIT_ASKED(task, pt);                                                                \
+        ToriRS_TaskAskFrame(&(self)->task, pass, (intent_), (percent_), (caption_));               \
+        TASK_AWAIT_ASKED(self);                                                                    \
     } while( 0 )
 
 /*
@@ -782,32 +893,32 @@ ToriRS_TaskAskFrame(
  * straight on, so the same task awaited inline on a drained queue runs through.
  * A suspension point.
  */
-#define TASK_YIELD_BEFORE(task, pt, pass_, kind_, amount_)                                           \
+#define TASK_YIELD_BEFORE(self, kind_, amount_)                                                    \
     do                                                                                             \
     {                                                                                              \
-        if( ToriRS_SliceLimited(&(pass_)->slice) )                                                   \
+        if( ToriRS_SliceLimited(&pass->slice) )                                                    \
         {                                                                                          \
-            (task)->unit.kind = (kind_);                                                           \
-            (task)->unit.amount = (amount_);                                                       \
-            assert((task)->unit.amount > 0);                                                       \
-            PT_YIELD(pt);                                                                          \
+            (self)->task.unit.kind = (kind_);                                                      \
+            (self)->task.unit.amount = (amount_);                                                  \
+            assert((self)->task.unit.amount > 0);                                                  \
+            PT_YIELD(&(self)->pt);                                                                 \
         }                                                                                          \
     } while( 0 )
 
 /* The same before a small unit of no kind of its own. */
-#define TASK_YIELD_IF_SPENT(task, pt, pass_) TASK_YIELD_BEFORE(task, pt, pass_, LEDGER_SMALL, 1)
+#define TASK_YIELD_IF_SPENT(self) TASK_YIELD_BEFORE(self, LEDGER_SMALL, 1)
 
 /*
  * Give way until the next pump: the task has asked for its units itself, each of
  * its own kind, and none that it has fits. What comes next is not asked for. A
  * suspension point.
  */
-#define TASK_YIELD_PUMP(task, pt)                                                                  \
+#define TASK_YIELD_PUMP(self)                                                                      \
     do                                                                                             \
     {                                                                                              \
-        (task)->unit.kind = LEDGER_NO_KIND;                                                        \
-        (task)->unit.amount = 1;                                                                   \
-        PT_YIELD(pt);                                                                              \
+        (self)->task.unit.kind = LEDGER_NO_KIND;                                                   \
+        (self)->task.unit.amount = 1;                                                              \
+        PT_YIELD(&(self)->pt);                                                                     \
     } while( 0 )
 
 static inline struct ToriRS_Pass*
@@ -942,7 +1053,7 @@ ToriRS_TaskQueue_Children(struct ToriRS_TaskQueue* queue)
 
 /**
  * The queue `task` runs on: its own (ToriRS_Task::queue), or for a child run
- * inline (TASK_AWAITEX) the queue of the queued task at the top of its
+ * inline (TASK_AWAIT_TASK) the queue of the queued task at the top of its
  * inline chain. NULL for a task that is on no queue and run inline by none
  * (one a caller runs by hand).
  */
@@ -955,13 +1066,13 @@ Task_QueueOf(struct ToriRS_Task const* task)
     return task->queue;
 }
 
-/** Mark `queue` as the deferred queue (ToriRS_TaskQueue::deferred). Set
+/** Mark `queue` as the later queue (ToriRS_TaskQueue::later). Set
  *  once, by the queue's owner. */
 static inline void
-ToriRS_TaskQueue_SetDeferred(struct ToriRS_TaskQueue* queue)
+ToriRS_TaskQueue_SetLater(struct ToriRS_TaskQueue* queue)
 {
     assert(queue != NULL);
-    queue->deferred = 1;
+    queue->later = 1;
 }
 
 /** Mark `queue` as the one that nobody may keep waiting (ToriRS_TaskQueue::waited_for):
@@ -974,17 +1085,17 @@ ToriRS_TaskQueue_SetWaitedFor(struct ToriRS_TaskQueue* queue)
 }
 
 /**
- * Is `task` running DETACHED: on the deferred queue, or run inline by a task
+ * Is `task` running on the later queue, or run inline by a task
  * that is? A task on no queue (run by hand) is not.
  */
 static inline int
-Task_Detached(struct ToriRS_Task const* task)
+Task_OnLaterQueue(struct ToriRS_Task const* task)
 {
     struct ToriRS_TaskQueue const* queue;
 
     assert(task != NULL);
     queue = Task_QueueOf(task);
-    return queue && queue->deferred;
+    return queue && queue->later;
 }
 
 /** Where a child `parent` awaits goes: the children queue of the queue
@@ -1021,10 +1132,10 @@ task_queue_add_counted(
 
 /**
  * AWAIT SEVERAL: start `child` beside `parent`, counted on `join` (an int in
- * `parent`), for a PT_TASK_JOIN on it. The child goes where the children of
+ * `parent`), for a TASK_AWAIT_TASKS on it. The child goes where the children of
  * the parent's queue go (Task_ChildQueue): a task on the main queue puts it
- * on the parallel queue, one on the parallel queue on the parallel queue, one
- * on the background queue on the background queue. No call site names a
+ * on the load queue, one on the load queue on the load queue, one
+ * on the later queue on the later queue. No call site names a
  * queue. `child` records `parent` (ToriRS_Task::join_parent).
  *
  * `child` may be NULL: every CreateTask_*Load returns NULL for a record that
@@ -1049,8 +1160,8 @@ Task_Spawn(
 }
 
 /**
- * Task_Spawn onto a queue the CALLER names: a DETACHED HEAVY HALF on the
- * deferred queue, time-sliced, of a task on the parallel queue, which is pumped
+ * Task_Spawn onto a queue the CALLER names: a HEAVY HALF on the
+ * later queue, time-sliced, of a task on the load queue, which is pumped
  * without a clock and joins it. A main-queue task waiting on such a load has the half
  * run at once (task_trigger.h, WAITED FOR). Anything else spawns with
  * Task_Spawn, where its parent is.
@@ -1292,138 +1403,76 @@ ToriRS_TaskQueue_Free(struct ToriRS_TaskQueue* queue)
 
 /**
  * Drive a heap-allocated child Task to completion from a parent protothread.
- * child_expr is evaluated once and stored in (pt)->user across yields.
+ * child_expr is evaluated once and stored in the parent's pt.user across yields.
  *
  * The runner sees the parent alone: what the child waits on, the unit it names and
  * its answer are carried up below and are the parent's; and so, when it has ended,
  * is what it found not resident.
  */
-#define TASK_AWAITEX(task, pt, ctx, child_expr)                                                    \
+#define TASK_AWAIT_TASK(self, child_expr)                                                          \
     do                                                                                             \
     {                                                                                              \
-        (pt)->lc = __LINE__;                                                                       \
-        if( !(pt)->user )                                                                          \
-            (pt)->user = (child_expr);                                                             \
-        (task)->inline_child = (pt)->user;                                                         \
-        (task)->inline_child->inline_parent = (task);                                              \
+        (self)->pt.lc = __LINE__;                                                                  \
+        if( !(self)->pt.user )                                                                     \
+            (self)->pt.user = (child_expr);                                                        \
+        (self)->task.inline_child = (self)->pt.user;                                               \
+        (self)->task.inline_child->inline_parent = &(self)->task;                                  \
         __attribute__((fallthrough));                                                              \
     case __LINE__:                                                                                 \
     {                                                                                              \
-        struct ToriRS_Task* _child = (pt)->user;                                                   \
+        struct ToriRS_Task* _child = (self)->pt.user;                                              \
         enum ToriRS_TaskStep _child_step;                                                          \
-        _child->woke = (task)->woke;                                                               \
-        _child_step = task_step(_child, ctx);                                                      \
+        _child->woke = (self)->task.woke;                                                          \
+        _child_step = task_step(_child, pass);                                                     \
         if( _child_step != TORIRS_STEP_DONE )                                                      \
         {                                                                                          \
-            (task)->park_req = _child->park_req;                                                   \
-            (task)->unit = _child->unit;                                                           \
+            (self)->task.park_req = _child->park_req;                                              \
+            (self)->task.unit = _child->unit;                                                      \
             return _child_step;                                                                    \
         }                                                                                          \
         _child->completed = 1;                                                                     \
-        (task)->not_resident += _child->not_resident;                                              \
-        (task)->inline_child = NULL;                                                               \
+        (self)->task.not_resident += _child->not_resident;                                         \
+        (self)->task.inline_child = NULL;                                                          \
         task_free(_child);                                                                         \
-        (pt)->user = NULL;                                                                         \
+        (self)->pt.user = NULL;                                                                    \
     }                                                                                              \
     } while( 0 )
 
 /**
- * Like TASK_AWAITEX, but skip when child_expr evaluates to NULL
+ * Like TASK_AWAIT_TASK, but skip when child_expr evaluates to NULL
  * (CreateTask_*Load returns NULL when already cached).
  */
-#define TASK_AWAITEX_IF(task, pt, ctx, expr)                                                       \
+#define TASK_AWAIT_TASK_IF(self, expr)                                                             \
     do                                                                                             \
     {                                                                                              \
-        (pt)->lc = __LINE__;                                                                       \
-        if( !(pt)->user )                                                                          \
-            (pt)->user = (expr);                                                                   \
-        (task)->inline_child = (pt)->user;                                                         \
-        if( (task)->inline_child )                                                                 \
-            (task)->inline_child->inline_parent = (task);                                          \
+        (self)->pt.lc = __LINE__;                                                                  \
+        if( !(self)->pt.user )                                                                     \
+            (self)->pt.user = (expr);                                                              \
+        (self)->task.inline_child = (self)->pt.user;                                               \
+        if( (self)->task.inline_child )                                                            \
+            (self)->task.inline_child->inline_parent = &(self)->task;                              \
         __attribute__((fallthrough));                                                              \
     case __LINE__:                                                                                 \
     {                                                                                              \
-        struct ToriRS_Task* _child = (pt)->user;                                                   \
+        struct ToriRS_Task* _child = (self)->pt.user;                                              \
         if( _child )                                                                               \
         {                                                                                          \
             enum ToriRS_TaskStep _child_step;                                                      \
-            _child->woke = (task)->woke;                                                           \
-            _child_step = task_step(_child, ctx);                                                  \
+            _child->woke = (self)->task.woke;                                                      \
+            _child_step = task_step(_child, pass);                                                 \
             if( _child_step != TORIRS_STEP_DONE )                                                  \
             {                                                                                      \
-                (task)->park_req = _child->park_req;                                               \
-                (task)->unit = _child->unit;                                                       \
+                (self)->task.park_req = _child->park_req;                                          \
+                (self)->task.unit = _child->unit;                                                  \
                 return _child_step;                                                                \
             }                                                                                      \
             _child->completed = 1;                                                                 \
-            (task)->not_resident += _child->not_resident;                                          \
-            (task)->inline_child = NULL;                                                           \
+            (self)->task.not_resident += _child->not_resident;                                     \
+            (self)->task.inline_child = NULL;                                                      \
             task_free(_child);                                                                     \
         }                                                                                          \
-        (pt)->user = NULL;                                                                         \
+        (self)->pt.user = NULL;                                                                    \
     }                                                                                              \
     } while( 0 )
-
-/**
- * PT_ prefix, matching PT_BEGIN/PT_INIT/PT_END: these SUSPEND the protothread.
- *
- * The prefix is the point. Control leaves this function here and comes back
- * later, and "later" is an unbounded amount of client activity: entities spawn
- * and despawn, and both world-pool indices and scene element ids are RECYCLED
- * across it. Anything DERIVED from those before the await -- a resolved pool
- * index, an element id, a pointer into a pool -- may name a different entity
- * afterwards while still looking perfectly valid, because the task struct
- * faithfully preserved the integer. That is the trap: hoisting state into
- * `self->` is what makes a protothread work, and it is also what makes a stale
- * index indistinguishable from a fresh one.
- *
- * Hold the STABLE identity across an await (a server slot or pid) and re-derive
- * after it; never the derived index. That exact mistake shipped: an npc retype
- * cached its target's pool index and element id before three of these and
- * applied them after, so calling a slow-loading familiar re-placed whatever
- * creature had inherited those indices in the meantime.
- */
-#define PT_TASK_AWAITSELF(expr) TASK_AWAITEX(&(self->task), &(self->pt), pass, expr)
-
-/** Wait for the answer to an ask of `self` (TASK_AWAIT_READ). A suspension point. */
-#define PT_TASK_AWAIT_READ(ask) TASK_AWAIT_READ(&(self)->task, &(self)->pt, (ask))
-
-/** A frame showing `intent` at `percent` saying `caption`, then carry on
- *  (TASK_AWAIT_FRAME). A suspension point. */
-#define PT_TASK_AWAIT_FRAME(intent_, percent_, caption_)                                           \
-    TASK_AWAIT_FRAME(&(self->task), &(self->pt), pass, (intent_), (percent_), (caption_))
-
-/** What comes next is `amount` of `kind` (TASK_YIELD_BEFORE). A suspension
- *  point. */
-#define PT_TASK_YIELD_IF_SPENT() TASK_YIELD_IF_SPENT(&(self->task), &(self->pt), pass)
-#define PT_TASK_YIELD_BEFORE(kind_, amount_)                                                       \
-    TASK_YIELD_BEFORE(&(self->task), &(self->pt), pass, kind_, amount_)
-
-/**
- * Like PT_TASK_AWAITSELF, but skip when child_expr evaluates to NULL
- * (CreateTask_*Load returns NULL when already cached). Still a suspension
- * point whenever the expression is non-NULL -- see above.
- */
-#define PT_TASK_AWAITSELF_IF(expr) TASK_AWAITEX_IF(&(self->task), &(self->pt), pass, expr)
-
-/**
- * Wait until every sibling counted by `join_field` (an int on `self`, filled
- * by Task_Spawn) has ended.
- *
- * The siblings run on the queue Task_Spawn chose -- for a task on the main or
- * the parallel queue, the parallel queue, where the runner puts all their
- * reads on the wire together -- and the parent PARKS on
- * the count (TASK_AWAIT_COUNT): it is not stepped until the last sibling's
- * end takes the count to zero. Unlike a residency wait it needs no budget: a
- * task always ends, so the count always reaches zero.
- *
- * A PT_ suspension point; see PT_TASK_AWAITSELF for what that costs you.
- */
-#define PT_TASK_JOIN(join_field) TASK_AWAIT_JOIN(&(self)->task, &(self)->pt, (self)->join_field)
-
-/** Wait on `trigger` once (TASK_AWAIT_TRIGGER, kind TRIGGER). A suspension
- *  point. */
-#define PT_TASK_AWAIT_TRIGGER(trigger)                                                             \
-    TASK_AWAIT_TRIGGER(&(self)->task, &(self)->pt, TORIRS_TASK_WAIT_TRIGGER, (trigger))
 
 #endif

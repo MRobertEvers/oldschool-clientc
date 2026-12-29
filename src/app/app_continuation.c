@@ -1,7 +1,7 @@
 /*
  * The client's half of a continuation (app/app_continuation.h): the want table
  * on struct App, when it is asked and landed, and the checks a body makes. And
- * the deferred queue: where a detached task goes, and what finishes one in place.
+ * the later queue: where a later task goes, and what finishes one in place.
  *
  * One translation unit of the App layer. Everything here may read and write
  * `struct App`; what crosses to another unit of the layer is declared in
@@ -43,13 +43,13 @@ App_PendingTrace(
     if( !TaskRunner_ContractTrace() || !app->pending )
         return;
     st = RS_Pending_Stats(app->pending);
-    if( app->frame_runner.queue )
-        for( task = app->frame_runner.queue->head; task; task = task->next )
+    if( app->load_queue.queue )
+        for( task = app->load_queue.queue->head; task; task = task->next )
             queued++;
     /* One line: what is still listed and queued here, and the races the
      * index has seen so far (rs_pending.h, RS_PendingStats). */
     TORI_TELEM_LINE(QUEUE_CONTRACT,
-        "queue_contract: trace pending %s: listed %d (%d not cancelled), parallel queue %d; cancelled: "
+        "queue_contract: trace pending %s: listed %d (%d not cancelled), load queue %d; cancelled: "
         "all %u scene %u view %u entity %u group %u kind %u key %u, exited %u; turn waits %u\n",
         where,
         RS_Pending_Listed(app->pending),
@@ -115,8 +115,6 @@ void
 App_PendingFree(struct App* app)
 {
     assert(app);
-    if( app->pending )
-        RS_Pending_FreeAll(app->pending);
     RS_Pending_Free(app->pending);
     app->pending = NULL;
     /* The queues are gone, and every task parked on these left them as it
@@ -206,7 +204,7 @@ App_ContinuationCycle(struct App const* app)
 }
 
 void
-App_ContinuationStart(
+App_WorkWhenHere(
     struct App* app,
     struct RS_Continuation* cont,
     struct RS_ContinuationDef const* def,
@@ -224,161 +222,17 @@ App_ContinuationStart(
         if( world )
             scene_serial = world->load_seq;
     }
-    RS_Continuation_Start(app->pending, cont, def, kind, key, view, scene_serial, App_ContinuationCycle(app));
+    RS_Continuation_Start(
+        app->pending,
+        app->landing_queue.queue,
+        cont,
+        def,
+        kind,
+        key,
+        view,
+        scene_serial,
+        App_ContinuationCycle(app));
     cont->prof_listed_frame = (uint32_t)FrameClockSerial_RunOnce(&app->frame_clock.serial);
-}
-
-/* The loads the rows asked for, to a standstill. 0: there were none. */
-static int
-pump_loads(struct App* app)
-{
-    int steps = 0;
-    int moved = 0;
-
-    if( !TaskRunner_HasReady(&app->frame_runner) )
-        return 0;
-    (void)app_pump_parallel(app, RS_ClientPhase_Booting(&app->phase), &steps, &moved);
-    return 1;
-}
-
-void
-App_ContinuationsAsk(struct App* app)
-{
-    assert(app);
-    assert(app->pending);
-    if( RS_Pending_Ask(app->pending) > 0 )
-        (void)pump_loads(app);
-}
-
-static void
-land(
-    struct App* app,
-    struct Ledger* ledger)
-{
-    assert(app->pending);
-    for( int rounds = 0; RS_Pending_Listed(app->pending) > 0; rounds++ )
-    {
-        int const moved = RS_Pending_Land(app->pending, ledger);
-
-        if( !pump_loads(app) && !moved )
-            break;
-        /* A runaway backstop, as the parallel pump's: never a bound real work
-         * reaches. */
-        if( rounds > APP_ASYNC_STEP_LIMIT )
-        {
-            TaskRunner_ContractBreach("a landing ran past APP_ASYNC_STEP_LIMIT rounds");
-            abort();
-        }
-    }
-}
-
-void
-App_ContinuationsLand(struct App* app)
-{
-    assert(app);
-    land(app, App_SlicesWork(app) ? &app->ledger : NULL);
-}
-
-void
-App_ContinuationsLandAll(struct App* app)
-{
-    assert(app);
-    land(app, NULL);
-}
-
-void
-App_TaskDetachSave(
-    struct App* app,
-    struct ToriRS_Task* task)
-{
-    assert(app);
-    assert(task);
-    task->finish_at_exit = 1;
-    App_TaskDetach(app, task);
-}
-
-void
-App_TaskDetach(
-    struct App* app,
-    struct ToriRS_Task* task)
-{
-    assert(app);
-    assert(task);
-    assert(app->background_runner.queue);
-    assert(app->background_runner.queue->deferred);
-    /* THE ONE PLACE a detached task is queued: the DEFERRED queue (the
-     * background queue). Nothing awaits it, so nothing holds a frame for it:
-     * the queue's one slice a frame, after the draw, steps every ready task
-     * at least once and goes round again while the slice lasts. What it
-     * awaits by Task_Spawn or inline goes with it; what it asks the assets
-     * table for does not -- those are table loads on the parallel queue,
-     * always pumped, and it simply waits on them. It never changes queue. */
-    ToriRS_TaskQueue_Add(app->background_runner.queue, task);
-}
-
-/* The root of `task`'s tree: up its parent links (join_parent: the task
- * awaiting it; inline_parent: the task running it inline) to the queued task
- * nothing on the queue awaits. */
-static struct ToriRS_Task const*
-app_tree_root(struct ToriRS_Task const* task)
-{
-    assert(task);
-    for( int hops = 0; hops < 256; hops++ )
-    {
-        if( task->join_parent )
-            task = task->join_parent;
-        else if( task->inline_parent )
-            task = task->inline_parent;
-        else
-            break;
-    }
-    return task;
-}
-
-/* Is `task` in the tree of a detached SAVE (App_TaskDetachSave marked its
- * root: ToriRS_Task::finish_at_exit)? */
-static int
-app_detached_work_has(
-    void* ud,
-    struct ToriRS_Task const* task)
-{
-    (void)ud;
-    return app_tree_root(task)->finish_at_exit;
-}
-
-static int
-app_detached_work_count(struct App const* app)
-{
-    int n = 0;
-
-    for( struct ToriRS_Task const* t = app->background_runner.queue->head; t; t = t->next )
-        if( app_detached_work_has(NULL, t) )
-            n++;
-    return n;
-}
-
-void
-App_TaskDetachedFinish(struct App* app)
-{
-    int left = 0;
-
-    assert(app);
-    assert(app->background_runner.queue);
-    /* At exit: the detached SAVES (App_TaskDetachSave) are run to their end
-     * here, with no limit -- before the deferred queue every detached task
-     * ran to a standstill in the frame that queued it, and a save queued in
-     * the last frame must still reach the disk. Nothing else: reads,
-     * continuations, launches and the world job are left to the teardown,
-     * and the parallel queue is not pumped (a save waits on its own write,
-     * not on a table load). */
-    left = app_detached_work_count(app);
-    if( left > 0 )
-        (void)TaskRunner_RunTree(&app->background_runner, app_detached_work_has, NULL, &left);
-    /* It stopped with both queues still: whatever is left waits on what
-     * nothing here can answer. */
-    left = app_detached_work_count(app);
-    if( left > 0 )
-        TORIRS_LOG("app: %d detached task(s) unfinished at exit\n", left);
 }
 
 void
@@ -436,7 +290,7 @@ App_ViewRebuildKey(
 /*
  * TORIRS_QUEUE_CONTRACT_TRACE: one line when a rebuild primes its view's
  * built trigger and one when it ends, naming the owner and, at the end, every
- * task parked on the trigger then -- the run-time evidence that a parallel
+ * task parked on the trigger then -- the run-time evidence that a load-queue
  * task reaching its apply during the rebuild waits on the trigger, and is
  * woken by the commit rather than polled.
  */

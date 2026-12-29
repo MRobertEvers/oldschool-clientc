@@ -15,7 +15,7 @@
  *   make -C src test-skeletal-load [SKELETAL_NTH=1]
  */
 #include "asyncio.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "datatypes/dat2_animaya.h"
 #include "datatypes/dat2_config_sequence.h"
 #include "datatypes/dat2_framemap.h"
@@ -160,7 +160,7 @@ struct Fixture
     struct TaskRunner background;
     struct ToriRS_TriggerState triggers;
     struct ToriPlatform_WorkerThread* worker;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     int threads;
 };
 
@@ -207,12 +207,12 @@ fixture_open(
     RSCache_Dat2DiskSetProfile(f->disk, &f->profile);
     f->px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(f->px, f->disk);
-    runner_init(&f->parallel, f->px, TASK_RUNNER_ROLE_PARALLEL);
-    runner_init(&f->background, f->px, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&f->parallel, f->px, TASK_RUNNER_ROLE_LOAD);
+    runner_init(&f->background, f->px, TASK_RUNNER_ROLE_LATER);
     ToriRS_TriggerState_Init(&f->triggers);
     ToriRS_TaskQueue_SetTriggers(f->parallel.queue, &f->triggers);
     ToriRS_TaskQueue_SetTriggers(f->background.queue, &f->triggers);
-    ToriRS_TaskQueue_SetDeferred(f->background.queue);
+    ToriRS_TaskQueue_SetLater(f->background.queue);
     f->bc = dat2_buildcache_new();
     f->provider = dat2_buildcache_as_provider(f->bc);
     CacheProvider_SetProfile(f->provider, &f->profile);
@@ -222,8 +222,8 @@ fixture_open(
     f->threads = threads;
     f->worker = ToriPlatform_WorkerThread_New();
     ToriPlatform_WorkerThread_Start(f->worker);
-    f->coop = CoopBridge_New(f->background.queue, f->parallel.queue, f->worker);
-    CacheProvider_SetCoop(f->provider, f->coop);
+    f->task_workers = TaskWorkers_New(f->background.queue, f->parallel.queue, f->worker);
+    CacheProvider_SetTaskWorkers(f->provider, f->task_workers);
     f->scene = ToriDraw_SceneNew(TORIDRAW_SCENE_FULL, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
 }
 
@@ -236,7 +236,7 @@ fixture_close(struct Fixture* f)
     runner_free(&f->background);
     dat2_buildcache_free(f->bc);
     Assets_Free(f->assets);
-    CoopBridge_Free(f->coop);
+    TaskWorkers_Free(f->task_workers);
     ToriPlatform_WorkerThread_Free(f->worker);
     PlatformX_IO_Free(f->px);
     RSCache_Dat2DiskFree(f->disk);
@@ -252,7 +252,7 @@ run_out(struct Fixture* f)
 
     while( (f->parallel.queue->head || f->background.queue->head) && turns < 1000000 )
     {
-        CoopBridge_Pump(f->coop, f->threads);
+        TaskWorkers_Pump(f->task_workers, f->threads);
         (void)TaskRunner_PumpToStandstill(&f->parallel, 1 << 20, &steps);
         (void)TaskRunner_RunUntil(&f->background, cpu_now(NULL));
         if( f->threads )
@@ -365,8 +365,8 @@ test_loads(
     }
     printf("%s: %d sequences, %.1f turns each, the longest step %d us; %d sealed tasks here, %d on the worker\n",
         threads ? "with the worker" : "on this thread", loaded, (double)turns / (loaded ? loaded : 1), (int)longest,
-        CoopBridge_Stats(f.coop).here, CoopBridge_Stats(f.coop).worker);
-    CHECK((CoopBridge_Stats(f.coop).worker > 0) == threads, "the worker was used as it may be");
+        TaskWorkers_Stats(f.task_workers).here, TaskWorkers_Stats(f.task_workers).worker);
+    CHECK((TaskWorkers_Stats(f.task_workers).worker > 0) == threads, "the worker was used as it may be");
     fixture_close(&f);
 }
 

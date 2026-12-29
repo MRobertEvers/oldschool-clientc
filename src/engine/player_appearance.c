@@ -125,12 +125,12 @@ Task_PlayerAppearanceLoad_Step(
      * is the end of the table. The table is ONE load (ASSET_CONFIG_IDK_TABLE:
      * the group is one archive, decoded whole), awaited once. Awaiting each
      * kit in turn made a chain of loads as long as the table -- 307 links on
-     * rev 242, each a pump of the parallel queue and a step of this task --
-     * and on the deferred queue each link was an idle round of the frame's
-     * deferred pass, past the bound those rounds are held to. */
+     * rev 242, each a pump of the load queue and a step of this task --
+     * and on the later queue each link was an idle round of the frame's
+     * later-queue pass, past the bound those rounds are held to. */
     (void)Assets_Await(
         self->assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK_TABLE), &self->pending);
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    TASK_AWAIT_ASSETS(self, self->pending);
     for( self->scan_i = 0; self->scan_i < PLAYER_IDK_SCAN_MAX; self->scan_i++ )
     {
         if( !CacheProvider_IdkHas(self->provider, self->scan_i) )
@@ -165,7 +165,7 @@ Task_PlayerAppearanceLoad_Step(
                     self->assets, AssetKey_Make(ASSET_KIND_MODEL, model_id, 0), &self->pending);
         }
     }
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    TASK_AWAIT_ASSETS(self, self->pending);
 
     PT_END(&self->pt);
 }

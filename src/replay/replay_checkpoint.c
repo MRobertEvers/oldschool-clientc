@@ -157,19 +157,19 @@ ckpt_now_ms(void)
 /* --- the moment ----------------------------------------------------------- */
 
 /*
- * A DETACHED task still pending on the deferred queue: a continuation or a
- * file save -- what was on the parallel queue before detached work moved to
- * the deferred queue, and what a checkpoint would cut in half. Every task on
- * the deferred queue that is counted on nothing: a job's root is counted on
+ * A LATER task still pending on the later queue: a continuation or a
+ * file save -- what was on the load queue before later work moved to
+ * the later queue, and what a checkpoint would cut in half. Every task on
+ * the later queue that is counted on nothing: a job's root is counted on
  * its job, the job's work and a loader's decode half on their parents, while
- * a detached task is counted on nothing (its own children are found through
+ * a later task is counted on nothing (its own children are found through
  * it). NULL when there is none.
  */
 static struct ToriRS_Task const*
 replay_checkpoint_detached_pending(struct App const* app)
 {
     assert(app);
-    for( struct ToriRS_Task const* t = app->background_runner.queue->head; t; t = t->next )
+    for( struct ToriRS_Task const* t = app->later_queue.queue->head; t; t = t->next )
         if( !t->join )
             return t;
     return NULL;
@@ -186,23 +186,23 @@ ReplayCheckpoint_CanTake(
     assert(app->pending);
     if( !app->tree || !RS_ClientPhase_Ready(&app->phase) )
         reason = "an interface tree is being built";
-    else if( app->packet_runner.queue->head )
+    else if( app->main_queue.queue->head )
         reason = "a packet or interface mount is executing";
-    else if( app->frame_runner.queue->head )
+    else if( app->load_queue.queue->head )
     {
         static char runner_why[96];
 
         snprintf(runner_why, sizeof(runner_why), "a task is pending on the asset runner (%.32s)",
-                 app->frame_runner.queue->head->name);
+                 app->load_queue.queue->head->name);
         reason = runner_why;
     }
-    else if( ToriRS_TaskQueue_SealedReady(app->background_runner.queue) )
+    else if( ToriRS_TaskQueue_SealedReady(app->later_queue.queue) )
         reason = "a sealed task has work to do";
     else if( replay_checkpoint_detached_pending(app) )
     {
         static char deferred_why[96];
 
-        snprintf(deferred_why, sizeof(deferred_why), "a detached task is pending on the deferred queue (%.32s)",
+        snprintf(deferred_why, sizeof(deferred_why), "a later task is pending on the later queue (%.32s)",
                  replay_checkpoint_detached_pending(app)->name);
         reason = deferred_why;
     }
@@ -214,7 +214,7 @@ ReplayCheckpoint_CanTake(
                  RS_Pending_Next(app->pending, NULL)->def->name);
         reason = row_why;
     }
-    else if( app->packet_runner.frame_settle_pending || TaskRunner_HadWork(&app->packet_runner) )
+    else if( app->main_queue.frame_settle_pending || TaskRunner_HadWork(&app->main_queue) )
         reason = "the frame's clientscript transaction has not settled";
     else if( RS_ServerTick_IsOpen(&app->server_tick) )
         reason = "a server tick is half applied";

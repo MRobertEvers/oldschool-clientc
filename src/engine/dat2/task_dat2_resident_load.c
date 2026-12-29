@@ -12,7 +12,7 @@
  *
  * Per table: its reference table (opened here when the profile's preload did
  * not), then waves of RESIDENT_WAVE groups, all in flight at once (siblings
- * on the parallel queue): each a PREFETCH of the wave's ids, so a lane whose
+ * on the load queue): each a PREFETCH of the wave's ids, so a lane whose
  * groups live on a server (the browser; a desktop with a JS5 backing) has
  * them in its executor's store, then a GATHER of the same range, which hands
  * the raw containers over. On a desktop reading its own disk the PREFETCH is answered
@@ -83,11 +83,11 @@ Task_Dat2ResidentWave_Step(
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueCachePrefetch(pass->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
     ToriRS_IO_ClearItem(&task->ask.item);
 
     ToriRS_IO_QueueCacheGather(pass->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, first, last - first + 1);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
     {
         struct ToriRS_IOItem* item = &task->ask.item;
         if( item->error_code == 0 && item->data )
@@ -374,7 +374,7 @@ Task_Dat2ResidentLoad_Step(
         task->table_id = k_resident_tables[task->at];
         if( dat2_buildcache_reference_table_has(task->bc, task->table_id) )
             continue;
-        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->table_id);
+        TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, task->table_id);
         {
             struct RSCache_ReferenceTable* table = StoreRead_TakeListing(&task->read);
             if( table && !dat2_buildcache_reference_table_has(task->bc, task->table_id) )
@@ -389,7 +389,7 @@ Task_Dat2ResidentLoad_Step(
     if( task->keep_name[0] )
     {
         ToriRS_IO_QueueDerivedRead(pass->door, &task->ask, task->keep_name);
-        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+        TASK_AWAIT_READ(task, &task->ask);
         {
             struct ToriRS_IOItem* item = &task->ask.item;
             if( item->error_code == 0 && item->data )
@@ -428,7 +428,7 @@ Task_Dat2ResidentLoad_Step(
                 &task->join);
         }
     }
-    TASK_AWAIT_JOIN(&task->task, &task->pt, task->join);
+    TASK_AWAIT_TASKS(task, task->join);
 
     for( task->at = 0; task->at < RESIDENT_TABLE_COUNT; task->at++ )
     {
@@ -456,7 +456,7 @@ Task_Dat2ResidentLoad_Step(
         if( task->keep_blob )
         {
             ToriRS_IO_QueueDerivedWrite(pass->door, &task->ask, task->keep_name, task->keep_blob, blob_size);
-            TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+            TASK_AWAIT_READ(task, &task->ask);
             ToriRS_IO_ClearItem(&task->ask.item);
             ToriMem_Free(ToriMem_Assets(), task->keep_blob);
             task->keep_blob = NULL;
@@ -518,9 +518,8 @@ Dat2Resident_Refresh(
     assert(group < bc->resident_refresh_count);
     id = &bc->resident_refresh_ids[group];
     *id = group;
-    ToriRS_TaskQueue_Add(
-        CacheProvider_AssetLoadQueue(provider),
-        CreateTask_Dat2ResidentWave(resident, (enum RSCache_Dat2Table)table_id, id, 1));
+    CacheProvider_StartLoad(
+        provider, CreateTask_Dat2ResidentWave(resident, (enum RSCache_Dat2Table)table_id, id, 1));
 }
 
 struct ToriRS_Task*

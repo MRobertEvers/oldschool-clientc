@@ -77,9 +77,9 @@ SHARED_HANDLES = {
     "tree",
     "host",
     "provider",
-    "frame_runner",
-    "packet_runner",
-    "background_runner",
+    "load_queue",
+    "main_queue",
+    "later_queue",
     "net",
     "bridge",
     "need_redraw",
@@ -404,13 +404,13 @@ def translation_units(root):
     largest single block of App is actually read.
     """
     units = [os.path.join(root, "app.c")]
-    layer = os.path.join(root, "app")
-    if os.path.isdir(layer):
-        units += sorted(
-            os.path.join(layer, name)
-            for name in os.listdir(layer)
-            if name.endswith(".c")
-        )
+    for layer in (os.path.join(root, "app"), os.path.join(root, "app", "work")):
+        if os.path.isdir(layer):
+            units += sorted(
+                os.path.join(layer, name)
+                for name in os.listdir(layer)
+                if name.endswith(".c")
+            )
     for extra in ("plugin/torirs_plugin_bridge.u.c", "plugin/torirs_plugin_panel.u.c"):
         path = os.path.join(root, extra)
         if os.path.exists(path):
@@ -605,6 +605,7 @@ def find_reach_ins(root):
             # and include app/app_internal.h, which nothing outside the layer may.
             if os.path.normpath(directory) in (
                 os.path.normpath(os.path.join(root, "app")),
+                os.path.normpath(os.path.join(root, "app", "work")),
                 os.path.normpath(os.path.join(root, "app", "test")),
             ):
                 continue

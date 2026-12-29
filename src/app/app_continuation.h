@@ -8,7 +8,7 @@
  *
  * THE TABLE is app->pending. A row is made while a packet, a tick or a script
  * runs. When that turn is over it asks the assets table for what it needs
- * (App_ContinuationsAsk): those are loads on the parallel queue. BETWEEN TWO
+ * (App_ContinuationsAsk): those are loads on the load queue. BETWEEN TWO
  * TURNS, never inside one, every row whose loads are here lands, oldest first
  * (App_ContinuationsLand). That is one place in the game's order and three
  * moments of a frame: when the turn is over, after the picture, and before the
@@ -17,14 +17,15 @@
  *
  * One, in its family's unit (app/app_tasks.h lists them):
  *
- *     static int
- *     XContinuation_Step(struct RS_Continuation* row)
+ *     static enum ToriRS_TaskStep
+ *     XContinuation_Step(struct ToriRS_Task* task, struct ToriRS_Pass* pass)
  *     {
- *         struct XContinuation* self = RS_CONTINUATION_OF(struct XContinuation, row);
+ *         struct XContinuation* self = RS_CONTINUATION_OF(struct XContinuation, task);
+ *         struct RS_Continuation* const row = &self->cont;
  *         struct App* app = self->app;
  *
  *         PT_BEGIN(&self->cont.pt);
- *         PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model, 0));
+ *         TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model, 0));
  *         if( RS_Continuation_Cancelled(&self->cont) )
  *             PT_EXIT(&self->cont.pt);
  *         struct World* world = App_ContinuationWorld(app, &self->cont, "x");
@@ -35,16 +36,16 @@
  *     }
  *
  *     static void
- *     XContinuation_Free(struct RS_Continuation* row)
+ *     XContinuation_Free(struct ToriRS_Task* task)
  *     {
- *         struct XContinuation* self = RS_CONTINUATION_OF(struct XContinuation, row);
+ *         struct XContinuation* self = RS_CONTINUATION_OF(struct XContinuation, task);
  *         App_ContinuationRelease(self->app, &self->cont);
  *         ToriMem_Free(ToriMem_Process(), self);
  *     }
  *
  *     // App_XContinuation, what the packet handler calls
  *     RS_Pending_CancelKey(app->pending, APP_CONTINUATION_X, key);   // when newest wins
- *     App_ContinuationStart(app, &task->cont, &k_XContinuation, APP_CONTINUATION_X, key, view);
+ *     App_WorkWhenHere(app, &task->cont, &k_XContinuation, APP_CONTINUATION_X, key, view);
  *
  * App layer only, included through app/app_internal.h.
  */
@@ -79,33 +80,6 @@ App_PendingFree(struct App* app);
 uint32_t
 App_ContinuationCycle(struct App const* app);
 
-/**
- * Put `cont` in app->pending as `kind` for `key`, to do what `def` says, with
- * `view` (-1: none) and that view's scene serial (its World.load_seq now; 0 when
- * the view has no world), arriving on this cycle. It returns at once.
- */
-void
-App_ContinuationStart(
-    struct App* app,
-    struct RS_Continuation* cont,
-    struct RS_ContinuationDef const* def,
-    int kind,
-    struct RS_PendingKey key,
-    int view);
-
-/** The turn is over: the rows it made ask for what they need. */
-void
-App_ContinuationsAsk(struct App* app);
-
-/** What is ready lands, as far as the frame's ledger lets it; the loads a step
- *  asked for are run, and what they readied goes on. Between turns only. */
-void
-App_ContinuationsLand(struct App* app);
-
-/** The same with no limit: for a caller that has no frames. */
-void
-App_ContinuationsLandAll(struct App* app);
-
 /** The one call a continuation's free makes (RS_Continuation_Release on the
  *  client's index and assets table). */
 void
@@ -121,7 +95,7 @@ App_ContinuationRelease(
  */
 /* TORIRS_QUEUE_CONTRACT_TRACE: say that the task `name` applies while a
  * rebuild is gathering (App_WorldJobPending) -- the race the
- * background queue makes possible, kept visible in a run's log -- onto scene
+ * later queue makes possible, kept visible in a run's log -- onto scene
  * element `element_id` (-1: none to follow). The job's commit then says
  * whether each such element still stands with its model
  * (App_ContinuationTraceGatherCommitted). */
@@ -153,7 +127,7 @@ App_ContinuationLate(
 /* A client cycle is 20 ms (the logic tick, 50 a second). */
 #define APP_CONTINUATION_CYCLE_MS 20u
 
-/** The logic cycle's clock: what PT_APP_CONTINUATION_AWAIT_CYCLE waits for. */
+/** The logic cycle's clock: what TASK_AWAIT_CYCLE waits for. */
 struct ToriRS_Clock*
 App_CycleClock(struct App* app);
 
@@ -161,9 +135,6 @@ App_CycleClock(struct App* app);
  *  App_ContinuationCycle, waking every task due by now. */
 void
 App_CycleClockTick(struct App* app);
-
-/** Not before logic cycle `due`. */
-#define PT_APP_CONTINUATION_AWAIT_CYCLE(app, due) PT_CONTINUATION_AWAIT_CYCLE(App_CycleClock(app), (due))
 
 /** The cycles a pause of `ms` takes, at least one: what a wait that was
  *  stated in milliseconds (an assets back-off) waits as a client cycle. */
@@ -209,10 +180,5 @@ App_ViewReleased(
  *  phase is BOOTING. */
 struct ToriRS_Trigger*
 App_BootBuilt(struct App* app);
-
-/** PT_CONTINUATION_AWAIT_REBUILD on the row's own view. `built`: the view has a
- *  built scene, or is gone. */
-#define PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT(app, built)                                         \
-    PT_CONTINUATION_AWAIT_REBUILD(App_ViewBuiltTrigger((app), self->cont.view), (built))
 
 #endif /* SRC_APP_APP_CONTINUATION_H */

@@ -3,7 +3,7 @@
 
 /*
  * A WORLD FOR A PROGRAM WITH NO CLIENT: a test, a viewer, a benchmark. The window an
- * ask says, made by the sealed tasks that make the client's (coop/kinds/coop_world.h)
+ * ask says, made by the sealed tasks that make the client's (task/kinds/task_world.h)
  * and read by its readers (world_wire_parts.h), the region and then every zone. What
  * the client has the world stream decide -- when, and what first -- is nothing here:
  * all of it is wanted at once, by one task.

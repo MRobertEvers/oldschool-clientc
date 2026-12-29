@@ -67,7 +67,7 @@ main_rsprox_replay_digest_frame(struct MainHost* host, int seeking)
         host->rsprox_replay.digest.settle = 0;
     }
     /* Settled: the tick's scripts have run and nothing is parked. */
-    if( !App_FrameSettled(&host->app) || TaskRunner_HadWork(&host->app.packet_runner) )
+    if( !App_FrameSettled(&host->app) || TaskRunner_HadWork(&host->app.main_queue) )
     {
         host->rsprox_replay.digest.settle = 0;
         return;
@@ -254,7 +254,7 @@ MainReplay_Frame(struct MainHost* host)
      * App_WorldSettled, not WorldLoadState_Inflight: a background world job sets
      * no load in flight while it gathers and stages, and the packet pump pops
      * nothing until it commits (app_world_job.c). */
-    NetTransport_ReplayClientBusy(host->sock, !App_WorldSettled(&host->app) || TaskRunner_HadWork(&host->app.packet_runner));
+    NetTransport_ReplayClientBusy(host->sock, !App_WorldSettled(&host->app) || TaskRunner_HadWork(&host->app.main_queue));
     /* Session checkpoints: take one at a clean boundary, restore one for a
      * seek (replay/replay_checkpoint_play.h). */
     ReplayCheckpointPlay_Frame(&host->app, host->sock);

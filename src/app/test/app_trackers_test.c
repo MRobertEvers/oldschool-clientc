@@ -22,7 +22,7 @@
  *     does not hold.
  *   - The scan's wait does not grow with the table: the table is one load
  *     (ASSET_CONFIG_IDK_TABLE), not one awaited load per kit. A chain as long
- *     as the table was a round of the frame's deferred pass per kit, past
+ *     as the table was a round of the frame's later-queue pass per kit, past
  *     the bound those rounds are held to (the bank under delayed reads).
  *   - The world map renderer (game/rs_worldmap_render.c) wants a region's
  *     tiles (ASSET_KIND_WORLDMAP_GEOGRAPHY), its floors (CONFIG UNDERLAY /
@@ -136,18 +136,19 @@ fixture_init(struct Fixture* fx)
     fx->app.provider = &fx->provider;
     VarPManager_Init(&fx->app.varps);
     (void)VarPManager_SetVarpTypes(&fx->app.varps, &varp_type, 1);
-    fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(fx->app.frame_runner.queue, &fx->app.trigger_state);
-    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-     * background queue); this fixture pumps one queue by hand, so it is
+    fx->app.load_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app.load_queue.queue, &fx->app.trigger_state);
+    /* App_WorkLater queues on the later queue (App_Init makes it the
+     * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
-    fx->app.background_runner.queue = fx->app.frame_runner.queue;
-    ToriRS_TaskQueue_SetDeferred(fx->app.frame_runner.queue);
+    fx->app.later_queue.queue = fx->app.load_queue.queue;
+    ToriRS_TaskQueue_SetLater(fx->app.load_queue.queue);
     fx->app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(fx->app.scene);
     UITreeSceneBridge_Init(&fx->app.bridge, fx->app.scene, &fx->provider);
     App_AssetsInit(&fx->app);
     App_PendingInit(&fx->app);
+    app_landing_queue_init(&fx->app);
     for( size_t i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++ )
         App_AssetsSetLoader(&fx->app, kinds[i], fake_start, fake_resident);
     fx->pass = ToriRS_Pass_New();
@@ -156,9 +157,10 @@ fixture_init(struct Fixture* fx)
 static void
 fixture_free(struct Fixture* fx)
 {
-    TEST_ASSERT(fx->app.frame_runner.queue->head == NULL, "every task ended");
+    TEST_ASSERT(fx->app.load_queue.queue->head == NULL, "every task ended");
     TEST_ASSERT(RS_Pending_Listed(fx->app.pending) == 0, "and unlisted itself");
-    ToriRS_TaskQueue_Free(fx->app.frame_runner.queue);
+    ToriRS_TaskQueue_Free(fx->app.load_queue.queue);
+    app_landing_queue_free(&fx->app);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
     ToriRS_Pass_Free(fx->pass);
@@ -168,7 +170,7 @@ fixture_free(struct Fixture* fx)
     CacheProvider_FreeEngineCaches(&fx->provider);
 }
 
-/* Step the parallel queue until nothing more can progress, as a frame does. */
+/* Step the load queue until nothing more can progress, as a frame does. */
 static void
 pump(struct Fixture* fx)
 {
@@ -176,13 +178,13 @@ pump(struct Fixture* fx)
     {
         struct ToriRS_Task* task;
 
-        TestContinuations_BetweenTurns(fx->app.pending);
-        task = fx->app.frame_runner.queue->head;
+        TestContinuations_BetweenTurns(&fx->app.landing_queue);
+        task = fx->app.load_queue.queue->head;
         while( task )
         {
             struct ToriRS_Task* next = task->next;
             if( !task->parked )
-                (void)ToriRS_TaskQueue_RunTask(fx->app.frame_runner.queue, fx->pass, task);
+                (void)ToriRS_TaskQueue_RunTask(fx->app.load_queue.queue, fx->pass, task);
             task = next;
         }
     }
@@ -192,7 +194,7 @@ static int
 queued(struct Fixture const* fx)
 {
     int n = RS_Pending_Listed(fx->app.pending);
-    for( struct ToriRS_Task* t = fx->app.frame_runner.queue->head; t; t = t->next )
+    for( struct ToriRS_Task* t = fx->app.load_queue.queue->head; t; t = t->next )
         n++;
     return n;
 }
@@ -299,11 +301,11 @@ test_kit_scan_reads_through_the_table(void)
 
     printf("TEST: two default kit scans read each kit and model once\n");
     fixture_init(&fx);
-    fx.provider.asset_queue = fx.app.frame_runner.queue;
+    fx.provider.asset_queue = fx.app.load_queue.queue;
     a = CreateTask_PlayerAppearanceLoad(&fx.provider);
     b = CreateTask_PlayerAppearanceLoad(&fx.provider);
-    ToriRS_TaskQueue_Add(fx.app.frame_runner.queue, a);
-    ToriRS_TaskQueue_Add(fx.app.frame_runner.queue, b);
+    ToriRS_TaskQueue_Add(fx.app.load_queue.queue, a);
+    ToriRS_TaskQueue_Add(fx.app.load_queue.queue, b);
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK_TABLE) == 1, "the table is read once for two scans");
     TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK) == 0, "and no kit on its own");
@@ -325,7 +327,7 @@ test_kit_scan_reads_through_the_table(void)
 /* The kit scan against a table of KIT_TABLE_SIZE kits, answered as the cache
  * would answer each load it asks for: a round is a pump of the queue, then
  * every load that pump asked for answered. How many rounds the scan takes is
- * how many idle rounds of the frame's deferred pass it costs when it runs
+ * how many idle rounds of the frame's later-queue pass it costs when it runs
  * there (ScriptPackModelsContinuation's player preview: the bank), and
  * those are bounded (TaskRunner_RunUntil). */
 #define KIT_TABLE_SIZE 300
@@ -364,8 +366,8 @@ test_kit_scan_rounds_do_not_grow_with_the_table(void)
 
     printf("TEST: the kit scan's wait does not grow with the kit table\n");
     fixture_init(&fx);
-    fx.provider.asset_queue = fx.app.frame_runner.queue;
-    ToriRS_TaskQueue_Add(fx.app.frame_runner.queue, CreateTask_PlayerAppearanceLoad(&fx.provider));
+    fx.provider.asset_queue = fx.app.load_queue.queue;
+    ToriRS_TaskQueue_Add(fx.app.load_queue.queue, CreateTask_PlayerAppearanceLoad(&fx.provider));
     pump(&fx);
     while( queued(&fx) > 0 && rounds < 2 * KIT_TABLE_SIZE )
     {
@@ -397,8 +399,8 @@ test_npc_resolve_reads_through_the_table(void)
     fixture_init(&fx);
     a = CreateTask_NpcMultiResolve(&fx.app, 300, &out_a);
     b = CreateTask_NpcMultiResolve(&fx.app, 300, &out_b);
-    ToriRS_TaskQueue_Add(fx.app.frame_runner.queue, a);
-    ToriRS_TaskQueue_Add(fx.app.frame_runner.queue, b);
+    ToriRS_TaskQueue_Add(fx.app.load_queue.queue, a);
+    ToriRS_TaskQueue_Add(fx.app.load_queue.queue, b);
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 300, ASSET_CONFIG_NPC) == 1, "one config load for both");
     TEST_ASSERT(queued(&fx) == 2, "both wait for it");

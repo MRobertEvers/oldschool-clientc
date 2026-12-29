@@ -12,7 +12,7 @@
  *     the packets                  what came since, not left to the next tick
  *     the settle
  *
- * A head parked on the main queue -- on a read, or on parallel work that cannot
+ * A head parked on the main queue -- on a read, or on load-queue work that cannot
  * move yet -- does not stop the turn, whatever kind of task it is: the ticks run
  * under it with their hooks held back, and the gate at the end withholds the
  * frame, so no input runs against a tree that is half changed.
@@ -199,10 +199,10 @@ app_turn_settle(
     struct App* app,
     char const* mark)
 {
-    if( !app->packet_runner.frame_settle_pending )
+    if( !app->main_queue.frame_settle_pending )
         return;
     if( app_frame_settle_and_layout(app, mark) != TASK_RUNNER_IDLE )
-        assert(TaskRunner_HadWork(&app->packet_runner));
+        assert(TaskRunner_HadWork(&app->main_queue));
     else if( mark )
         app_rebuild_mark(app, "tick_layout");
 }
@@ -215,10 +215,10 @@ app_turn_settle(
 static void
 app_turn_finish_last(struct App* app)
 {
-    if( !app->packet_runner.frame_settle_pending )
+    if( !app->main_queue.frame_settle_pending )
         return;
     app_turn_settle(app, NULL);
-    if( !app->packet_runner.frame_settle_pending )
+    if( !app->main_queue.frame_settle_pending )
         UITreeRefresh_Raise(&app->tree_refresh);
 }
 
@@ -228,7 +228,7 @@ static void
 app_turn_tick(struct App* app)
 {
     /* The packets' turn as far as the queues go: nothing in it steps the
-     * background queue. */
+     * later queue. */
     char const* const site = App_QueueSiteEnter("a logic tick");
     int open;
 
@@ -262,7 +262,7 @@ app_turn_ticks(
      * and a frame-locked world tick off this count. */
     GameClock_NoteCyclesRun(app->game_clock, ticks);
     /*
-     * The parallel queue, drained after this frame's ticks (the frame
+     * The load queue, drained after this frame's ticks (the frame
      * contract's pump guarantee): the pump at the top of the frame ran before
      * them, and what a tick left able to run (a loader whose read was answered,
      * a continuation a packet added with its asset resident) would wait for the
@@ -273,7 +273,7 @@ app_turn_ticks(
         int steps = 0;
         int moved = 0;
 
-        (void)app_pump_parallel(app, 0, &steps, &moved);
+        (void)app_load_queue_pump(app, 0, &steps, &moved);
     }
     /* The movers interpolate the same elapsed time the tick accumulator was
      * just given -- already clamped, and measured off the same clock. They read

@@ -1,6 +1,7 @@
 #ifndef CACHE_PROVIDER_H
 #define CACHE_PROVIDER_H
 
+#include "asyncio.h"
 #include "task_trigger.h"
 #include "torirs_types.h"
 #include "engine/cache_provider_obj_index.h"
@@ -28,7 +29,7 @@ struct RSCache_Dat2ConfigDbTable;
 struct RSCache_WorldMapGeography;
 struct CS2JitCache;
 struct ToriRS_WorldMapRegionSource;
-struct CoopBridge;
+struct TaskWorkers;
 
 /* What a readiness check found missing (CacheProvider_SetMissSink). */
 enum CacheProviderMissKind
@@ -45,7 +46,7 @@ struct CacheProvider;
 
 /*
  * THE AUDIO LOADS, supplied by the provider's OWNER (CacheProvider_SetAudioLoads),
- * not named by the provider's vtable: they await sealed tasks (`coop`), and a
+ * not named by the provider's vtable: they await sealed tasks (`task_workers`), and a
  * provider that named them could not be built where there is no runtime to
  * start one -- in a worker program, whose provider is a second instance of
  * this one.
@@ -348,9 +349,8 @@ struct CacheProvider
 
     /**
      * Where the ASSETS TABLE's loads go: every loader's `start` queues its
-     * load task on the queue CacheProvider_AssetLoadQueue returns, which is
-     * this -- the one place the table's queue is chosen. Today the parallel
-     * frame queue (App's `frame_runner`), whoever asked.
+     * load task here (CacheProvider_StartLoad): the client's load queue,
+     * whoever asked.
      *
      * Nothing else reads it to queue work: a loader's own siblings (an
      * interface's sprites, a texture's layers, a song's patches) go where the
@@ -370,8 +370,8 @@ struct CacheProvider
     struct Assets* assets;
 
     /** Where the loaders start sealed tasks, their decodes and their reads, and
-     *  await them (coop/bridge/coop_bridge.h). Borrowed; NULL until named. */
-    struct CoopBridge* coop;
+     *  await them (task/workers/task_workers.h). Borrowed; NULL until named. */
+    struct TaskWorkers* task_workers;
 
     /**
      * Told of every archive a CACHE_INVALIDATE evicts (CacheProvider_SetArchiveInvalidateHook):
@@ -535,18 +535,25 @@ CacheProvider_SetAssetQueue(
     struct CacheProvider* provider,
     struct ToriRS_TaskQueue* queue);
 
-/** THE ONE PLACE the assets table chooses the queue a load goes on: every
- *  loader's `start` (asset_cache_loaders.c, app_assets.c, the reference
- *  table's, the entity composites') queues its task here. Asserts one was
- *  named (CacheProvider_SetAssetQueue). */
-struct ToriRS_TaskQueue*
-CacheProvider_AssetLoadQueue(struct CacheProvider* provider);
-
-/** Name where loaders start sealed tasks. See `coop`. */
-void
-CacheProvider_SetCoop(
+/** THE ONE PLACE a load is started: every loader's `start`
+ *  (asset_cache_loaders.c, app_assets.c, the reference table's, the entity
+ *  composites') gives its task here, and it goes on the queue that was named
+ *  (CacheProvider_SetAssetQueue; asserts that one was). */
+static inline void
+CacheProvider_StartLoad(
     struct CacheProvider* provider,
-    struct CoopBridge* coop);
+    struct ToriRS_Task* task)
+{
+    assert(provider);
+    assert(provider->asset_queue);
+    ToriRS_TaskQueue_Add(provider->asset_queue, task);
+}
+
+/** Name where loaders start sealed tasks. See `task_workers`. */
+void
+CacheProvider_SetTaskWorkers(
+    struct CacheProvider* provider,
+    struct TaskWorkers* task_workers);
 
 /** Record which cache this provider reads. Call once, before any load task runs. */
 void

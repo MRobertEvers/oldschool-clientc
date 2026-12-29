@@ -639,8 +639,8 @@ mergeInto(LibraryManager.library, {
 
     /*
      * Read one group: the CACHE kind's work. A dat2 group is answered as it is
-     * stored, with what its table lists of it (the client unpacks it: coop/kinds/
-     * coop_archive_unpack.h); a dat1 archive decompressed.
+     * stored, with what its table lists of it (the client unpacks it: task/kinds/
+     * task_archive_unpack.h); a dat1 archive decompressed.
      */
     cacheRead: async function (inst, req) {
       /* A live reload (invalidate) bumps the table's generation. Bytes or a
@@ -1089,7 +1089,7 @@ mergeInto(LibraryManager.library, {
 
         /* Read again across a live reload until a read lands on one side of it
          * (cacheRead keeps nothing it read across one). One read a group at a time
-         * is the store's to see to (coop/coop_store.h). */
+         * is the store's to see to (task/task_store.h). */
         for (;;) {
           const result = await this.cacheRead(inst, req);
           if (result !== this.STALE) { return result; }

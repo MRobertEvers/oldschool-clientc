@@ -46,7 +46,7 @@ Task_Dat2RefTableLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->table_id);
+    TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, task->table_id);
 
     table = StoreRead_TakeListing(&task->read);
     if( table )
@@ -103,7 +103,7 @@ ref_table_start(
     task->bc = bc;
     task->table_id = key.id;
     PT_INIT(&task->pt);
-    ToriRS_TaskQueue_Add(CacheProvider_AssetLoadQueue(&bc->base), &task->task);
+    CacheProvider_StartLoad(&bc->base, &task->task);
     return ASSET_START_LOADING;
 }
 

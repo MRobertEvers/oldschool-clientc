@@ -27,7 +27,7 @@
  */
 #include "platform/platform_worker.h"
 
-#include "coop/coop_wire.h"
+#include "task/task_wire.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_worker_host.h"
 #include "platform/platform_worker_share.h"
@@ -75,7 +75,7 @@ native_worker_heap_bytes(void)
 
 struct WireList
 {
-    struct CoopWire** items;
+    struct TaskWire** items;
     int count;
     int cap;
 };
@@ -106,7 +106,7 @@ struct Platform_Worker
 static void
 list_push(
     struct WireList* list,
-    struct CoopWire* wire)
+    struct TaskWire* wire)
 {
     if( list->count == list->cap )
     {
@@ -121,7 +121,7 @@ static void
 list_free_all(struct WireList* list)
 {
     for( int i = 0; i < list->count; i++ )
-        CoopWire_Free(list->items[i]);
+        TaskWire_Free(list->items[i]);
     ToriMem_Free(ToriMem_Net(), list->items);
     memset(list, 0, sizeof(*list));
 }
@@ -203,7 +203,7 @@ worker_main(void* arg)
     ToriMem_CapEnterThread(NULL);
     for( ;; )
     {
-        struct CoopWire* reply;
+        struct TaskWire* reply;
         int idle;
 
         EnterCriticalSection(&worker->lock);
@@ -260,7 +260,7 @@ worker_main(void* arg)
         while( (reply = ToriPlatform_WorkerHost_TakeReply(host)) )
         {
             if( worker->killed )
-                CoopWire_Free(reply);
+                TaskWire_Free(reply);
             else
                 list_push(&worker->out, reply);
         }
@@ -315,7 +315,7 @@ Platform_Worker_Start(size_t heap_bytes)
 void
 Platform_Worker_Post(
     struct Platform_Worker* worker,
-    struct CoopWire* wire,
+    struct TaskWire* wire,
     int size)
 {
     assert(worker);
@@ -327,7 +327,7 @@ Platform_Worker_Post(
     {
         /* A dead worker reads nothing. */
         LeaveCriticalSection(&worker->lock);
-        CoopWire_Free(wire);
+        TaskWire_Free(wire);
         return;
     }
     list_push(&worker->in, wire);
@@ -335,10 +335,10 @@ Platform_Worker_Post(
     SetEvent(worker->wake);
 }
 
-struct CoopWire*
+struct TaskWire*
 Platform_Worker_Take(struct Platform_Worker* worker)
 {
-    struct CoopWire* wire = NULL;
+    struct TaskWire* wire = NULL;
 
     assert(worker);
     EnterCriticalSection(&worker->lock);

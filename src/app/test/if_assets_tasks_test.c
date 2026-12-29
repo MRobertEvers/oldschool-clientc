@@ -1,7 +1,7 @@
 /*
  * The interface-assets family's continuations (app/app_tasks_if_assets.c):
  * an interface head (IF_SETMODEL, IF_SETOBJECT, IF_SETNPCHEAD) and an
- * inventory slot's icon, each one task on the parallel queue, on a stack App
+ * inventory slot's icon, each one task on the load queue, on a stack App
  * whose assets table has fake loaders the test answers by hand.
  *
  * Pins:
@@ -136,18 +136,19 @@ fixture_init(struct Fixture* fx)
     fx->app.provider = &fx->provider;
     VarPManager_Init(&fx->app.varps);
     (void)VarPManager_SetVarpTypes(&fx->app.varps, &varp_type, 1);
-    fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(fx->app.frame_runner.queue, &fx->app.trigger_state);
-    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-     * background queue); this fixture pumps one queue by hand, so it is
+    fx->app.load_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app.load_queue.queue, &fx->app.trigger_state);
+    /* App_WorkLater queues on the later queue (App_Init makes it the
+     * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
-    fx->app.background_runner.queue = fx->app.frame_runner.queue;
-    ToriRS_TaskQueue_SetDeferred(fx->app.frame_runner.queue);
+    fx->app.later_queue.queue = fx->app.load_queue.queue;
+    ToriRS_TaskQueue_SetLater(fx->app.load_queue.queue);
     fx->app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(fx->app.scene);
     UITreeSceneBridge_Init(&fx->app.bridge, fx->app.scene, &fx->provider);
     App_AssetsInit(&fx->app);
     App_PendingInit(&fx->app);
+    app_landing_queue_init(&fx->app);
     for( size_t i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++ )
         App_AssetsSetLoader(&fx->app, kinds[i], fake_start, fake_resident);
     InvManager_Init(&fx->app.invs);
@@ -157,9 +158,10 @@ fixture_init(struct Fixture* fx)
 static void
 fixture_free(struct Fixture* fx)
 {
-    TEST_ASSERT(fx->app.frame_runner.queue->head == NULL, "every task ended");
+    TEST_ASSERT(fx->app.load_queue.queue->head == NULL, "every task ended");
     TEST_ASSERT(RS_Pending_Listed(fx->app.pending) == 0, "and unlisted itself");
-    ToriRS_TaskQueue_Free(fx->app.frame_runner.queue);
+    ToriRS_TaskQueue_Free(fx->app.load_queue.queue);
+    app_landing_queue_free(&fx->app);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
     ToriRS_Pass_Free(fx->pass);
@@ -171,7 +173,7 @@ fixture_free(struct Fixture* fx)
     CacheProvider_FreeEngineCaches(&fx->provider);
 }
 
-/* Step the parallel queue until nothing more can progress, as a frame does. */
+/* Step the load queue until nothing more can progress, as a frame does. */
 static void
 pump(struct Fixture* fx)
 {
@@ -179,14 +181,14 @@ pump(struct Fixture* fx)
     {
         struct ToriRS_Task* task;
 
-        TestContinuations_BetweenTurns(fx->app.pending);
-        task = fx->app.frame_runner.queue->head;
+        TestContinuations_BetweenTurns(&fx->app.landing_queue);
+        task = fx->app.load_queue.queue->head;
         while( task )
         {
             struct ToriRS_Task* next = task->next;
             /* A parked task is not run: only what it parked on readies it. */
             if( !task->parked )
-                (void)ToriRS_TaskQueue_RunTask(fx->app.frame_runner.queue, fx->pass, task);
+                (void)ToriRS_TaskQueue_RunTask(fx->app.load_queue.queue, fx->pass, task);
             task = next;
         }
     }
@@ -196,7 +198,7 @@ static int
 queued(struct Fixture const* fx)
 {
     int n = RS_Pending_Listed(fx->app.pending);
-    for( struct ToriRS_Task* t = fx->app.frame_runner.queue->head; t; t = t->next )
+    for( struct ToriRS_Task* t = fx->app.load_queue.queue->head; t; t = t->next )
         n++;
     return n;
 }
@@ -404,7 +406,7 @@ test_icons_wanted_on_change(void)
     TEST_ASSERT(App_InvIconsPending(&fx.app) == 1, "a load that did not come is not given up");
     TEST_ASSERT(loads_of(ASSET_KIND_OBJ_MODEL, 2000, 1) == 1, "and is not asked for at once");
     /* The pause (500 ms) is waited as client cycles of 20 ms: a named
-     * cycle wait, PT_CONTINUATION_AWAIT_CYCLE. 400 ms in, not yet. */
+     * cycle wait, TASK_AWAIT_CYCLE. 400 ms in, not yet. */
     fx.app.host.client.now_ms = 1400;
     for( int i = 0; i < 20; i++ )
         FrameClockSerial_NoteLogicCycle(&fx.app.frame_clock.serial);
@@ -1291,10 +1293,10 @@ test_active_head_follows_its_npc(void)
 }
 
 /*
- * The heads' bind (app_if_head_poll) runs AFTER the frame's last parallel
+ * The heads' bind (app_if_head_poll) runs AFTER the frame's last load-queue
  * pump, just before the publish; a task it added there was ready at the
  * publish, and the strict contract aborted ("the game frame published a frame
- * over a ready continuation IfModel: the parallel queue was not pumped to a
+ * over a ready continuation IfModel: the load queue was not pumped to a
  * standstill", dragon on the test client with reads 16 frames slow and the
  * race clock: Oziach's head task cancelled with its dialogue, the head asked
  * for again by the bind). The want is raised before the last pump
@@ -1548,7 +1550,7 @@ test_custom_heads_are_released(void)
 }
 
 /* An inventory slot whose every part is resident is baked by the packet that
- * changed it, with no task: a task would bake it only in the deferred pass,
+ * changed it, with no task: a task would bake it only in the later-queue pass,
  * after the frame is drawn. One whose parts are missing gets its task, and
  * the load is asked for as the task is made, not when it first runs. */
 static void

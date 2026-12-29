@@ -55,8 +55,11 @@ Task_Dat2HealthbarLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_HEALTHBAR));
+    TASK_AWAIT_STORE(
+        task,
+        &task->bc->base,
+        &task->read,
+        TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_HEALTHBAR));
     archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
     {
@@ -151,7 +154,7 @@ Task_Dat2HealthbarLoad_Step(
                 &task->pending);
         }
     }
-    TASK_AWAIT_JOIN(&task->task, &task->pt, task->pending);
+    TASK_AWAIT_TASKS(task, task->pending);
 
     PT_END(&task->pt);
 }

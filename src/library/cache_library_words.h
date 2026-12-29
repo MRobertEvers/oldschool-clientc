@@ -3,13 +3,13 @@
 
 /*
  * What a sealed task says to its loop's library, and what it is answered
- * (coop/coop_sealed.h, RECORDS): plain parcels, no address in them.
+ * (task/task_sealed.h, RECORDS): plain parcels, no address in them.
  *
  * Includes: the parcel, the wire profile, libc.
  */
 
-#include "coop/coop_parcel.h"
-#include "coop/kinds/coop_profile.h"
+#include "task/task_parcel.h"
+#include "task/kinds/task_cache_profile.h"
 
 #include <stdint.h>
 
@@ -22,7 +22,7 @@
  * has it open. */
 struct CacheLibraryCache
 {
-    struct CoopProfile profile;
+    struct TaskCacheProfile profile;
     /* The persisted store: a label in the browser. */
     char dir[1024];
 };
@@ -58,7 +58,7 @@ struct CacheLibraryNeed
     int32_t templates[CACHE_LIBRARY_TEMPLATES];
     /* Records. */
     int32_t record_count;
-    CoopOffset records;
+    TaskOffset records;
 };
 
 /* What only the client can say of a texture or a sequence: it draws them, and
@@ -100,19 +100,19 @@ struct CacheLibrarySaid
 struct CacheLibraryHave
 {
     int32_t texture_count;
-    CoopOffset textures;
+    TaskOffset textures;
     int32_t sequence_count;
-    CoopOffset sequences;
+    TaskOffset sequences;
     /* With a window: of the materials, those that are not for a model drawn in SD: int32_t. */
     int32_t hd_count;
-    CoopOffset hd;
+    TaskOffset hd;
     /* A window's locs, what they may turn into with them: int32_t. */
     int32_t loc_count;
-    CoopOffset locs;
+    TaskOffset locs;
     int32_t model_count;
     /* The client's, to a worker's library: struct CacheLibrarySaid. */
     int32_t said_count;
-    CoopOffset said;
+    TaskOffset said;
     /* Records a worker's store has not got, or has and could not read, that the
      * client has and could not put there: what is built without them is not what
      * the client would build. And the kind of the first (engine/asset_requests.h).

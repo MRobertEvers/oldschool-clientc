@@ -243,7 +243,7 @@ void ToriRS_Pacer_NoteFrame(struct ToriRS_Pacer* pacer, uint64_t now_us, uint64_
 
 /*
  * What a native frame loop does between one App_RunOnce and the next
- * (main/main_frame.c MainFrame_Step): the loop's half of the frame contract (app.h,
+ * (main/main_frame.c MainFrame_Step): the loop's half of the frame contract (app_work.h,
  * beside the runners). Every lane that runs the shared loop -- macos, linux,
  * win32, win64, android -- decides here; the browser has no wait of its own
  * (its pacing is the event loop's).
@@ -258,7 +258,7 @@ void ToriRS_Pacer_NoteFrame(struct ToriRS_Pacer* pacer, uint64_t now_us, uint64_
  *   NAP    work is queued that only WAITS -- a read the platform has not
  *          answered, a join on one, another queue's state -- or the main
  *          queue's head waits on a read (a packet). Nothing can move
- *          it but the answer, so going straight on would spin the parallel
+ *          it but the answer, so going straight on would spin the load
  *          queue against reads still on the wire; sleeping out the whole wait
  *          would leave a landed answer untaken until the next frame. The
  *          sliced work is given what is left, then the wait is slept in

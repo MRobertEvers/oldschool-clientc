@@ -6,8 +6,8 @@
 #include "engine/torirs_sound_from_rscache.h"
 
 #include "asyncio.h"
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_sound_render.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_sound_render.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -39,25 +39,25 @@ struct Task_Dat1SoundLoad
     struct pt pt;
     struct Dat1BuildCache* bc;
     int sound_id;
-    struct CoopJob job;
+    struct SealedAnswer answer;
 };
 
 static void
 install_render(
     struct Task_Dat1SoundLoad* task,
-    struct CoopParcel* part)
+    struct TaskParcel* part)
 {
-    struct CoopSoundRenderOut const* const out = COOP_PARCEL_READ_ROOT(part, struct CoopSoundRenderOut);
+    struct TaskSoundRenderOut const* const out = TASK_PARCEL_READ_ROOT(part, struct TaskSoundRenderOut);
     struct ToriRS_Sound* sound;
 
-    if( out->result == COOP_SOUND_NOT_DECODED )
+    if( out->result == TASK_SOUND_NOT_DECODED )
         TORIRS_LOG("dat1 sound: effect %d did not decode\n", task->sound_id);
-    if( out->result == COOP_SOUND_NO_TONE && ToriTelemetry_DebugEnv("TORIRS_AUDIO_DEBUG") )
+    if( out->result == TASK_SOUND_NO_TONE && ToriTelemetry_DebugEnv("TORIRS_AUDIO_DEBUG") )
         TORIRS_LOG("dat1 sound: effect %d has no audible tone\n", task->sound_id);
     /* Another load may have put it there meanwhile. */
     if( CacheProvider_SoundHas(&task->bc->base, task->sound_id) )
     {
-        CoopParcel_Free(part);
+        TaskParcel_Free(part);
         return;
     }
     sound = ToriRS_SoundFromRenderPart(task->sound_id, part);
@@ -82,8 +82,7 @@ Task_Dat1SoundLoad_Step(
 
     if( !dat1_buildcache_get_sound_bank(task->bc) )
     {
-        TASK_AWAITEX_IF(
-            &task->task, &task->pt, pass, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_SOUND_EFFECTS));
+        TASK_AWAIT_TASK_IF(task, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_SOUND_EFFECTS));
         if( !task->bc->sounds_jagfile )
             PT_EXIT(&task->pt);
     }
@@ -101,12 +100,12 @@ Task_Dat1SoundLoad_Step(
 
     /* Before the render: the trim moves the tone starts, which size it. */
     queue_delay = RSCache_SoundEffectTrim(bank->effects[task->sound_id]);
-    CoopJob_Start(task->bc->base.coop, &task->task, &task->job, COOP_KIND_SOUND_RENDER,
-        CoopSoundRender_Share(task->sound_id),
-        CoopSoundRender_InTrimmed(
-            CacheProvider_Profile(&task->bc->base), bank->effects[task->sound_id], queue_delay));
-    COOP_AWAIT_PART(&task->pt, &task->job);
-    install_render(task, CoopJob_TakePart(&task->job));
+    TASK_AWAIT_TASK(task,
+        CreateTask_Sealed(task->bc->base.task_workers, TASK_KIND_SOUND_RENDER, TaskSoundRender_Share(task->sound_id),
+            TaskSoundRender_InTrimmed(
+                CacheProvider_Profile(&task->bc->base), bank->effects[task->sound_id], queue_delay),
+            &task->answer));
+    install_render(task, task->answer.part);
 
     PT_END(&task->pt);
 }
@@ -114,7 +113,6 @@ Task_Dat1SoundLoad_Step(
 static void
 Task_Dat1SoundLoad_Free(struct ToriRS_Task* task_base)
 {
-    CoopJob_End(&((struct Task_Dat1SoundLoad*)task_base)->job);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

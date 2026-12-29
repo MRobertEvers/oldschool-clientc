@@ -2046,7 +2046,7 @@ app_buttond_post(
     task->app = app;
     task->drop = *drop;
     PT_INIT(&task->pt);
-    TaskRunner_Post(&app->packet_runner, &task->task);
+    App_WorkBeforePicture(app, &task->task);
 }
 
 /* A press has become a real drag once it clears the deadzone and the dead

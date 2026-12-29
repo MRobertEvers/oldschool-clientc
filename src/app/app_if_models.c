@@ -31,7 +31,7 @@ enum AppIfPlayerModelOp
 };
 
 /* A player-model op whose config is not resident yet: it waits for it on
- * the packet queue (the composition needs it, and the next op on the widget
+ * the main queue (the composition needs it, and the next op on the widget
  * starts from this one's), then composes. Nothing else of the op waits there. */
 struct Task_AppIfPlayerModel
 {
@@ -322,7 +322,7 @@ app_if_player_model_find_kit(
  * composition, so a build of an older composition never replaces a newer
  * one, and the widget keeps its last built model until the new one is
  * built. Before, the whole op -- its config, every wear model -- held the
- * packet queue, and a composition whose parts did not all load was not
+ * main queue, and a composition whose parts did not all load was not
  * committed at all.
  */
 static void
@@ -412,7 +412,7 @@ Task_AppIfPlayerModel_Step(
 
     /* BODYTYPE scans the complete idk table; OBJ needs its wearpos triplet.
      * Both are REQUIRED: the composition is what the next op starts from, so
-     * this waits on the packet queue, in wire order. The idk CONFIGS only:
+     * this waits on the main queue, in wire order. The idk CONFIGS only:
      * the default appearance's kit models (what CreateTask_PlayerAppearanceLoad
      * also fetched) are not what BODYTYPE draws, and what it draws is the
      * build's (IfPlayerModelBuildContinuation, a continuation). The
@@ -422,13 +422,13 @@ Task_AppIfPlayerModel_Step(
     {
         (void)Assets_Await(
             app->assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK_TABLE), &self->join);
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+        TASK_AWAIT_ASSETS(self, self->join);
     }
     else
     {
         (void)Assets_Await(
             app->assets, AssetKey_Make(ASSET_KIND_CONFIG, self->arg0, ASSET_CONFIG_OBJ), &self->join);
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+        TASK_AWAIT_ASSETS(self, self->join);
     }
     app_if_player_model_compose(app, self->op, self->component_id, self->arg0, self->arg1);
 
@@ -452,7 +452,7 @@ static struct ToriRS_TaskVTable Task_AppIfPlayerModel_VTable = {
 };
 
 /* Compose now when the op's config is here (SELF and BASECOLOUR need none);
- * otherwise wait for it on the packet queue first. */
+ * otherwise wait for it on the main queue first. */
 static void
 app_if_player_model_op(
     struct App* app,
@@ -486,7 +486,7 @@ app_if_player_model_op(
     task->arg0 = arg0;
     task->arg1 = arg1;
     PT_INIT(&task->pt);
-    TaskRunner_Post(&app->packet_runner, &task->task);
+    App_WorkBeforePicture(app, &task->task);
 }
 
 /* The CS2 host's model continuation hooks (RS_CS2Host.widget_model_continuation

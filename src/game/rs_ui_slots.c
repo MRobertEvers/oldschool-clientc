@@ -247,7 +247,7 @@ RS_UISlots_TabGiven(struct App* app, int tabno)
 }
 
 /* Wrapper protothread: run the mount, then relayout + CS1 re-request over
- * the new subtree. Enqueued on the app's serial packet queue so a mount a
+ * the new subtree. Enqueued on the app's serial main queue so a mount a
  * packet triggers completes before the next packet is popped (and UI-driven
  * mounts serialize with packet exec the same way). */
 struct Task_SlotMountRefresh
@@ -307,11 +307,9 @@ Task_SlotMountRefresh_Step(
             self->iface_id);
         PT_EXIT(&self->pt);
     }
-    PT_TASK_AWAITSELF_IF(CreateTask_SlotMount(
-        self->app,
-        &self->app->builder,
-        slot_owner_now(self->app, self->owner_tab, self->owner_tag),
-        self->iface_id));
+    TASK_AWAIT_TASK_IF(
+        self,
+        CreateTask_SlotMount( self->app, &self->app->builder, slot_owner_now(self->app, self->owner_tab, self->owner_tag), self->iface_id));
     App_RefreshAfterTreeMutation(self->app);
     PT_END(&self->pt);
 }
@@ -327,7 +325,7 @@ static struct ToriRS_TaskVTable Task_SlotMountRefresh_VTable = {
     .free = Task_SlotMountRefresh_Free,
 };
 
-/* Queue a mount for one slot region on the serial packet queue. Never
+/* Queue a mount for one slot region on the serial main queue. Never
  * blocks; the frame pump drives it. */
 static void
 slot_mount(
@@ -370,7 +368,7 @@ slot_mount(
     }
     task->iface_id = iface_id;
     PT_INIT(&task->pt);
-    TaskRunner_Post(&app->packet_runner, &task->task);
+    App_WorkBeforePicture(app, &task->task);
 }
 
 void

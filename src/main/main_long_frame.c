@@ -27,7 +27,7 @@
  * one's `dropped`. A stall (LONG_FRAME_STALL_US) is sent whatever the rate
  * and the cap say, up to LONG_FRAME_STALL_CAP of them.
  *
- * A WORLD REBUILD'S WINDOW (the background job's frames from its start to
+ * A WORLD REBUILD'S WINDOW (the later-queue job's frames from its start to
  * its present, and LONG_FRAME_RB_AFTER after): every frame whose own work is
  * over a 60 Hz frame (LONG_FRAME_RB_OVER_US, 16.7 ms) is sent, on a budget of
  * its own (LONG_FRAME_RB_SENT a window, LONG_FRAME_RB_SESSION a session),
@@ -41,7 +41,7 @@
 #include "main/main_internal.h"
 
 #include "core/trspk_bake.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "engine/asset_requests.h"
 #include "mem/torirs_mem.h"
 #include "perf/long_frame.h"
@@ -400,7 +400,7 @@ main_rebuild_summary(
 {
     struct MainRebuildWindow const* rb = &lf->rb;
     struct AppWorldJob const* job = &host->app.world_job;
-    struct CoopBridgeStats const sealed = CoopBridge_Stats(host->app.coop);
+    struct TaskWorkersStats const sealed = TaskWorkers_Stats(host->app.task_workers);
     char line[1000];
     char const* end = job->ended == APP_WORLD_JOB_COMMITTED   ? "committed"
                       : job->ended == APP_WORLD_JOB_CANCELLED ? "cancelled"
@@ -472,8 +472,8 @@ main_rebuild_window_frame(
             memset(rb, 0, sizeof(*rb));
             rb->open = 1;
             rb->start_us = lf->start_us;
-            rb->again_start = CoopBridge_Stats(host->app.coop).run_again;
-            rb->lacked_start = CoopBridge_Stats(host->app.coop).lacked;
+            rb->again_start = TaskWorkers_Stats(host->app.task_workers).run_again;
+            rb->lacked_start = TaskWorkers_Stats(host->app.task_workers).lacked;
             main_rebuild_sample(&rb->heap_start, &rb->gpu_start);
             rb->heap_peak = rb->heap_start;
             rb->gpu_peak = rb->gpu_start;

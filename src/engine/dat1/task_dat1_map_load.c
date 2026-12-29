@@ -44,9 +44,11 @@ Task_Dat1MapTerrainLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-        CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1_TERRAIN, RSCACHE_DAT1_DISK_TABLE_MAPS,
-            RSCache_MapSquareId(task->map_x, task->map_z)));
+    TASK_AWAIT_STORE(
+        task,
+        &task->bc->base,
+        &task->read,
+        TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1_TERRAIN, RSCACHE_DAT1_DISK_TABLE_MAPS, RSCache_MapSquareId(task->map_x, task->map_z)));
     data = StoreRead_Dat1(&task->read, &size);
     /* Dat1 terrain stores overlay/underlay ids in one byte; the dat2 format
      * widened them to two. Raw: the client's square derives its own resolved
@@ -88,9 +90,11 @@ Task_Dat1MapSceneryLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-        CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1_SCENERY, RSCACHE_DAT1_DISK_TABLE_MAPS,
-            RSCache_MapSquareId(task->map_x, task->map_z)));
+    TASK_AWAIT_STORE(
+        task,
+        &task->bc->base,
+        &task->read,
+        TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1_SCENERY, RSCACHE_DAT1_DISK_TABLE_MAPS, RSCache_MapSquareId(task->map_x, task->map_z)));
     data = StoreRead_Dat1(&task->read, &size);
     if( data )
         rscache_locs = RSCache_MapLocsNewDecode(data, size);

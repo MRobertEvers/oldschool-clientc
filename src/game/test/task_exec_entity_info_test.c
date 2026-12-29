@@ -419,7 +419,7 @@ test_player_info_count_zero_despawns_others(void)
 
 /*
  * An ANIM naming a sequence the scene already holds must put NOTHING on the
- * frame queue.
+ * load queue.
  *
  * The loader answers a resident record with NULL -- that is its contract, and
  * the second and every later ANIM for one seq gets it. Passing that NULL to
@@ -459,15 +459,15 @@ test_npc_info_resident_sequence_queues_nothing(void)
     /* The continuations an npc's removal cancels are found here. */
     app.pending = RS_Pending_New();
     app.provider = &provider;
-    app.frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app.frame_runner.queue, &app.trigger_state);
-    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-     * background queue); this fixture pumps one queue by hand, so it is
+    app.load_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app.load_queue.queue, &app.trigger_state);
+    /* App_WorkLater queues on the later queue (App_Init makes it the
+     * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
-    app.background_runner.queue = app.frame_runner.queue;
-    ToriRS_TaskQueue_SetDeferred(app.frame_runner.queue);
-    /* As App_Init: the cache's loads go on the parallel queue. */
-    CacheProvider_SetAssetQueue(&provider, app.frame_runner.queue);
+    app.later_queue.queue = app.load_queue.queue;
+    ToriRS_TaskQueue_SetLater(app.load_queue.queue);
+    /* As App_Init: the cache's loads go on the load queue. */
+    CacheProvider_SetAssetQueue(&provider, app.load_queue.queue);
     /* The sequence is wanted through the assets table, which asks the scene
      * whether it is registered before it asks the loader. */
     app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
@@ -487,7 +487,7 @@ test_npc_info_resident_sequence_queues_nothing(void)
     TEST_ASSERT(g_seq_load_requests == 1, "the ANIM asked the provider for its sequence");
     TEST_ASSERT(g_seq_load_last_id == 60, "it asked for the sequence the wire named");
     TEST_ASSERT(
-        app.frame_runner.queue->head == NULL,
+        app.load_queue.queue->head == NULL,
         "a loader that answered \"already resident\" put nothing on the queue");
 
     npc = World_EntityPoolGet(&app.world->entities.npc, 0);
@@ -496,7 +496,7 @@ test_npc_info_resident_sequence_queues_nothing(void)
         npc && npc->animation.primary.anim_id == 60,
         "the animation is on the npc whether or not anything had to be loaded");
 
-    ToriRS_TaskQueue_Free(app.frame_runner.queue);
+    ToriRS_TaskQueue_Free(app.load_queue.queue);
     App_AssetsFree(&app);
     ToriDraw_SceneFree(app.scene);
     RS_Pending_Free(app.pending);
@@ -630,18 +630,19 @@ test_multinpc_interface_head_loads_selected_child(void)
         VarPManager_SetVarpTypes(&app.varps, &varp_type, 1),
         "chathead fixture varps initialized");
     app.provider = &provider;
-    /* The parallel queue: the head's task (IfModelContinuation) runs there, listed
+    /* The load queue: the head's task (IfModelContinuation) runs there, listed
      * in the pending index. */
-    app.frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app.frame_runner.queue, &app.trigger_state);
-    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-     * background queue); this fixture pumps one queue by hand, so it is
+    app.load_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app.load_queue.queue, &app.trigger_state);
+    /* App_WorkLater queues on the later queue (App_Init makes it the
+     * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
-    app.background_runner.queue = app.frame_runner.queue;
-    ToriRS_TaskQueue_SetDeferred(app.frame_runner.queue);
-    CacheProvider_SetAssetQueue(&provider, app.frame_runner.queue);
+    app.later_queue.queue = app.load_queue.queue;
+    ToriRS_TaskQueue_SetLater(app.load_queue.queue);
+    CacheProvider_SetAssetQueue(&provider, app.load_queue.queue);
     App_AssetsInit(&app);
     App_PendingInit(&app);
+    app_landing_queue_init(&app);
     pass = ToriRS_Pass_New();
     app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     TEST_ASSERT(app.scene != NULL, "chathead fixture scene initialized");
@@ -664,8 +665,8 @@ test_multinpc_interface_head_loads_selected_child(void)
     App_SetInterfaceNpcHead(&app, 0x12340056, 100);
     for( int turn = 0; turn < 8; turn++ )
     {
-        TestContinuations_BetweenTurns(app.pending);
-        (void)ToriRS_TaskQueue_Run(app.frame_runner.queue, pass);
+        TestContinuations_BetweenTurns(&app.landing_queue);
+        (void)ToriRS_TaskQueue_Run(app.load_queue.queue, pass);
     }
     TEST_ASSERT(RS_Pending_Listed(app.pending) == 0, "multiNpc chathead load completes");
     /* Both configs are resident, and the resolve reads each rung through
@@ -684,14 +685,15 @@ test_multinpc_interface_head_loads_selected_child(void)
     UITreeSceneBridge_Free(&app.bridge);
     ToriDraw_SceneFree(app.scene);
     ToriRS_Pass_Free(pass);
-    ToriRS_TaskQueue_Free(app.frame_runner.queue);
+    ToriRS_TaskQueue_Free(app.load_queue.queue);
+    app_landing_queue_free(&app);
     App_PendingFree(&app);
     VarPManager_Free(&app.varps);
     CacheProvider_FreeEngineCaches(&provider);
 }
 
 /* ------------------------------------------------------------------------
- * Entities exist at once; bodies wait on the parallel queue (packet model,
+ * Entities exist at once; bodies wait on the load queue (packet model,
  * step "entities"; FAULTS E1-E11).
  * ------------------------------------------------------------------------ */
 
@@ -763,24 +765,26 @@ fixture_init(struct EntityFixture* fx)
     fx->app.provider = &fx->provider;
     fx->app.world = World_TestMakeReady(104);
     RS_EntitySync_Init(&fx->app.esync);
-    fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(fx->app.frame_runner.queue, &fx->app.trigger_state);
-    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-     * background queue); this fixture pumps one queue by hand, so it is
+    fx->app.load_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app.load_queue.queue, &fx->app.trigger_state);
+    /* App_WorkLater queues on the later queue (App_Init makes it the
+     * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
-    fx->app.background_runner.queue = fx->app.frame_runner.queue;
-    ToriRS_TaskQueue_SetDeferred(fx->app.frame_runner.queue);
-    CacheProvider_SetAssetQueue(&fx->provider, fx->app.frame_runner.queue);
+    fx->app.later_queue.queue = fx->app.load_queue.queue;
+    ToriRS_TaskQueue_SetLater(fx->app.load_queue.queue);
+    CacheProvider_SetAssetQueue(&fx->provider, fx->app.load_queue.queue);
     fx->app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     App_AssetsInit(&fx->app);
     App_PendingInit(&fx->app);
+    app_landing_queue_init(&fx->app);
 }
 
 static void
 fixture_free(struct EntityFixture* fx)
 {
     /* The queue first: every continuation unlists itself as it is freed. */
-    ToriRS_TaskQueue_Free(fx->app.frame_runner.queue);
+    ToriRS_TaskQueue_Free(fx->app.load_queue.queue);
+    app_landing_queue_free(&fx->app);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
     ToriDraw_SceneFree(fx->app.scene);
@@ -863,7 +867,7 @@ npc_in_slot(
 static void
 test_npc_cold_body_exists_and_waits_on_the_parallel_queue(void)
 {
-    printf("TEST: an npc with a cold body exists at once and its body waits on the parallel queue\n");
+    printf("TEST: an npc with a cold body exists at once and its body waits on the load queue\n");
 
     struct EntityFixture fx;
     RsprotInfoOp ops[3];
@@ -890,8 +894,8 @@ test_npc_cold_body_exists_and_waits_on_the_parallel_queue(void)
     TEST_ASSERT(npc && App_EntityNpcBodyPending(&fx.app, npc), "a body task is pending for it");
     TEST_ASSERT(
         RS_Pending_Count(fx.app.pending, RS_PENDING_KINDS_ENTITIES_FIRST) == 1,
-        "one body task, on the parallel queue");
-    TEST_ASSERT(fx.app.packet_runner.queue == NULL, "nothing was put on the packet queue");
+        "one body task, on the load queue");
+    TEST_ASSERT(fx.app.main_queue.queue == NULL, "nothing was put on the main queue");
     TEST_ASSERT(drive_count(&fx.app, RS_EVENT_NPC_SPAWN, &a, &b) == 1, "one npc_spawn");
     TEST_ASSERT(a == 7, "npc_spawn names the server slot, not the pool index (E10)");
     TEST_ASSERT(b == 500, "npc_spawn names the type");
@@ -993,7 +997,7 @@ test_npc_unknown_type_still_exists(void)
 /*
  * A session that ends under a waiting NPC_INFO.
  *
- * NPC_INFO waits on the packet queue for the npc configs its records name.
+ * NPC_INFO waits on the main queue for the npc configs its records name.
  * Its records are positions in the lists the server and this client rebuild
  * in lockstep, so they mean something only against the lists they were sent
  * against. A session end (App_NetSessionReset: logout, a lost link, a world
@@ -2066,7 +2070,7 @@ test_only_npc_removals_are_npc_despawns(void)
 }
 
 /* (c) + E6: several varps that one npc's multinpc depends on make one retype,
- * applied at once without the packet queue, keeping the server's overrides. */
+ * applied at once without the main queue, keeping the server's overrides. */
 static void
 test_varp_retype_coalesces_and_keeps_overrides(void)
 {
@@ -2110,7 +2114,7 @@ test_varp_retype_coalesces_and_keeps_overrides(void)
     TEST_ASSERT(npc->npc_id == 603, "applied as the rung both writes select");
     TEST_ASSERT(drive_count(&fx.app, RS_EVENT_NPC_RETYPE, NULL, NULL) == 1, "one retype for two varps");
     TEST_ASSERT(strcmp(npc->labels->name, "Renamed") == 0, "the server's NAME_CHANGE survived the retype");
-    TEST_ASSERT(fx.app.packet_runner.queue == NULL, "nothing waited on the packet queue");
+    TEST_ASSERT(fx.app.main_queue.queue == NULL, "nothing waited on the main queue");
     TEST_ASSERT(fx.app.world->npc_retype_wanted == 0, "nothing left wanted");
 
     fixture_free(&fx);

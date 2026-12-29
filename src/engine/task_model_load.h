@@ -4,7 +4,7 @@
 struct CacheProvider;
 struct ToriRS_Task;
 
-/** Load `model_id` into `provider`, whose sealed tasks (`coop`) decode it. NULL:
+/** Load `model_id` into `provider`, whose sealed tasks (`task_workers`) decode it. NULL:
  *  it is there. */
 struct ToriRS_Task*
 CreateTask_SealedModelLoad(

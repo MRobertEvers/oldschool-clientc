@@ -20,7 +20,7 @@
  *   - one task per cell; a rewrite cancels the older one (newest wins);
  *   - none released in the tick it was asked in (a named cycle wait on the
  *     release's tick), and while they wait for it they are not pending work
- *     (app_parallel_waits_on_work, App_AsyncPending); at most twelve a tick,
+ *     (app_load_queue_waits_on_work, App_AsyncPending); at most twelve a tick,
  *     the rest in their places in line;
  *   - a cell whose parts are still missing asks again after its back-off.
  *
@@ -174,17 +174,17 @@ arrive(
     Assets_Finished(g_fx.app->assets, AssetKey_Make(kind, id, variant), ok);
 }
 
-/* Step the parallel queue until nothing more moves, as the frame does. */
+/* Step the load queue until nothing more moves, as the frame does. */
 static void
 pump(void)
 {
-    struct ToriRS_TaskQueue* queue = g_fx.app->frame_runner.queue;
+    struct ToriRS_TaskQueue* queue = g_fx.app->load_queue.queue;
 
     for( int pass = 0; pass < 8; pass++ )
     {
         struct ToriRS_Task* task;
 
-        TestContinuations_BetweenTurns(g_fx.app->pending);
+        TestContinuations_BetweenTurns(&g_fx.app->landing_queue);
         task = queue->head;
         while( task )
         {
@@ -233,18 +233,19 @@ fixture_init(void)
     loader.data = app;
     Assets_SetLoader(app->assets, ASSET_KIND_OBJ_MODEL, &loader);
     Assets_SetLoader(app->assets, ASSET_KIND_MODEL, &loader);
-    App_PendingInit(app);
     /* An empty main queue, as App_Init has one: what the frame reads of it
      * (App_ClientBusy) must find a queue. */
-    app->packet_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-    app->frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-     * background queue); this fixture pumps one queue by hand, so it is
+    app->main_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
+    app->load_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->load_queue.queue, &app->trigger_state);
+    /* App_WorkLater queues on the later queue (App_Init makes it the
+     * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
-    app->background_runner.queue = app->frame_runner.queue;
-    ToriRS_TaskQueue_SetDeferred(app->frame_runner.queue);
+    app->later_queue.queue = app->load_queue.queue;
+    ToriRS_TaskQueue_SetLater(app->load_queue.queue);
+    App_PendingInit(app);
+    app_landing_queue_init(app);
     g_fx.pass = ToriRS_Pass_New();
 
     g_fx.world = World_New();
@@ -263,9 +264,10 @@ fixture_free(void)
     struct App* app = g_fx.app;
 
     Assets_Close(app->assets);
-    ToriRS_TaskQueue_Free(app->frame_runner.queue);
-    ToriRS_TaskQueue_Free(app->packet_runner.queue);
+    ToriRS_TaskQueue_Free(app->load_queue.queue);
+    ToriRS_TaskQueue_Free(app->main_queue.queue);
     ToriRS_Pass_Free(g_fx.pass);
+    app_landing_queue_free(app);
     App_PendingFree(app);
     Assets_Free(app->assets);
     app_tasks_ground_free(app);
@@ -303,7 +305,7 @@ test_cold_add_lands_when_the_model_arrives(void)
     CHECK(idx >= 0, "the row exists at packet time");
     CHECK(row(idx)->element_id < 0, "without an element");
     CHECK(app_ground_stack_pending(g_fx.app, g_fx.world, idx), "a task waits for its model");
-    CHECK(queued() == 1, "on the parallel queue");
+    CHECK(queued() == 1, "on the load queue");
     pump();
     CHECK(starts_of(ASSET_KIND_OBJ_MODEL, 100, 1) == 1, "its obj model loads once the queue is stepped");
     CHECK(row(idx)->element_id < 0, "nothing applies before the read is answered");
@@ -504,7 +506,7 @@ test_a_rebuild_in_progress_is_waited_out(void)
 #define ICON_GROUP 0x0123
 #define ICON_CELLS 20
 
-/* One frame of one logic tick, as the deferred pass after it sees it: a new
+/* One frame of one logic tick, as the later-queue pass after it sees it: a new
  * App_RunOnce, then the tick (app_tasks_ground_tick). The release counts its
  * places per tick of the frame that ran them. */
 static void
@@ -584,7 +586,7 @@ test_widget_icons_released_twelve_a_tick(void)
      * App_AsyncPending must not report them (the content test's clock is
      * held while it does, and the quest driver's first command moved a tick). */
     CHECK(queued() == ICON_CELLS, "every cell is in the table");
-    CHECK(!app_parallel_waits_on_work(g_fx.app), "a cell waiting for a cycle is not pending work");
+    CHECK(!app_load_queue_waits_on_work(g_fx.app), "a cell waiting for a cycle is not pending work");
     /* Nor is it work the client finishes without the clock: the content
      * test's oracle hold (App_ClientBusy) must step the clock for it, or the
      * release tick it waits for never comes. */
@@ -627,7 +629,7 @@ test_widget_icon_missing_parts_ask_again_after_backoff(void)
     CHECK(starts == 1, "not asked again at once");
     CHECK(app_widget_icons_pending(g_fx.app) == 1, "never given up while the cell wants it");
     /* The pause (500 ms) is waited as ticks of 20 ms (a named cycle wait,
-     * PT_CONTINUATION_AWAIT_CYCLE on the release's tick): 24 are not enough. */
+     * TASK_AWAIT_CYCLE on the release's tick): 24 are not enough. */
     for( int i = 0; i < 24; i++ )
     {
         g_fx.app->host.client.now_ms += 20;
@@ -679,7 +681,7 @@ test_widget_icon_asked_again_in_its_pause_is_due_at_once(void)
 }
 
 /* A frame that ran several ticks (a slow device catching up, a seek) is
- * followed by ONE deferred pass: it releases each tick's twelve, not twelve
+ * followed by ONE later-queue pass: it releases each tick's twelve, not twelve
  * for the frame. And what a pass leaves untaken is not banked: the next
  * frame's first tick starts the count again. */
 static void

@@ -38,8 +38,11 @@ Task_Dat2UnderlayLoad_Step(
      * load entirely instead of re-decompressing it per id. */
     if( !dat2_buildcache_underlay_get(task->bc, task->underlay_id) )
     {
-        STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-            CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_UNDERLAY));
+        TASK_AWAIT_STORE(
+            task,
+            &task->bc->base,
+            &task->read,
+            TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_UNDERLAY));
         archive = StoreRead_KeepDat2(&task->read);
         if( !archive )
         {

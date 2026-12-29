@@ -11,7 +11,7 @@
  * written whether or not anything can be shown. Both clients run it.
  *
  * What only the real client does with a packet -- CS2 transmits and hooks,
- * redraws, queued mounts, client scripts, audio, the scene, and the parallel
+ * redraws, queued mounts, client scripts, audio, the scene, and the load-queue
  * tasks for what must not hold the packet pump -- is the App layer's,
  * App_GameProto_Exec (app/app_gameproto_exec.h). This file names no App: it is
  * what the unit tests of game state drive, and the tree-only arms the App

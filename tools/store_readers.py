@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Who reads the cache around the store (make -C src check-store-readers).
 
-The store (src/coop/coop_store.h) is the one asker for the cache's bytes: a
-sealed task names a key, and coop/bridge/coop_fetch.c reads it. A task that
+The store (src/task/task_store.h) is the one asker for the cache's bytes: a
+sealed task names a key, and task/workers/task_fetch.c reads it. A task that
 still puts a cache read in its own IO item is a row below, with why. A file
 that reads and has no row fails, and so does a row whose file no longer reads.
 
@@ -18,7 +18,7 @@ GATHER = "many archives in one answer, at boot, for a table that stays"
 TABLE = "puts what a table lists in the platform's own store, and takes no bytes"
 # What the listed files read, and why it is not the store that reads it.
 ROWS = {
-    "coop/bridge/coop_fetch.c": "the store's reads",
+    "task/workers/task_fetch.c": "the store's reads",
     "engine/dat2/task_dat2_cfgstore_gather.c": GATHER,
     "engine/dat2/task_dat2_resident_load.c": GATHER,
     "engine/dat2/task_dat2_preload.c": "boot: puts groups in the platform's own store and takes no bytes",

@@ -26,22 +26,22 @@ ToriRS_SoundFromRSCache(
     int sound_id,
     struct RSCache_SoundEffect* effect);
 
-struct CoopParcel;
+struct TaskParcel;
 
-/** The sound that a part of a sound render carries (coop/kinds/
- *  coop_sound_render.h). Takes `part`: the samples stay in it. NULL: nothing to
+/** The sound that a part of a sound render carries (task/kinds/
+ *  task_sound_render.h). Takes `part`: the samples stay in it. NULL: nothing to
  *  hear. */
 struct ToriRS_Sound*
 ToriRS_SoundFromRenderPart(
     int sound_id,
-    struct CoopParcel* part);
+    struct TaskParcel* part);
 
-/** The sound that a part of a sample decode carries (coop/kinds/
- *  coop_sample_decode.h): as ToriRS_SoundFromRSCacheSample's. Takes `part`. NULL for a sample with no samples or rate. */
+/** The sound that a part of a sample decode carries (task/kinds/
+ *  task_sample_decode.h): as ToriRS_SoundFromRSCacheSample's. Takes `part`. NULL for a sample with no samples or rate. */
 struct ToriRS_Sound*
 ToriRS_SoundFromSamplePart(
     int sound_id,
-    struct CoopParcel* part);
+    struct TaskParcel* part);
 
 /**
  * ToriRS_SoundFromRSCache's last half, for a render made in steps: the sound

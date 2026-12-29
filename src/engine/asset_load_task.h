@@ -2,8 +2,8 @@
 #define SRC_ENGINE_ASSET_LOAD_TASK_H
 
 /*
- * The task a loader of the assets table queues (on the queue the table
- * chooses, CacheProvider_AssetLoadQueue: today the parallel queue): it runs
+ * The task a loader of the assets table queues (CacheProvider_StartLoad: the
+ * load queue): it runs
  * the cache's own load task (the child) to its end and reports the end to the
  * table, landed when `resident` says the asset is here.
  *
@@ -11,7 +11,7 @@
  *
  *     struct AssetLoadTask* task = AssetLoadTask_New(assets, key, resident, data);
  *     return AssetLoadTask_Start(task, CreateTask_SoundLoad(provider, key.id),
- *         CacheProvider_AssetLoadQueue(provider));
+ *         provider);
  *
  * `args` is storage the child may read by pointer for as long as it runs (an
  * obj model load reads its obj and count arrays that way). A task freed
@@ -22,6 +22,8 @@
 
 #include "asyncio.h"
 #include "engine/asset_requests.h"
+
+struct CacheProvider;
 
 struct AssetLoadTask
 {
@@ -54,8 +56,7 @@ AssetLoadTask_New(
     void* data);
 
 /**
- * Queue `task` on `queue` (CacheProvider_AssetLoadQueue's answer) to run
- * `child`. A NULL child (the cache makes no
+ * Start `task` (CacheProvider_StartLoad) to run `child`. A NULL child (the cache makes no
  * task for a record it holds) frees `task` and answers HERE when `resident`
  * says so, FAILED otherwise.
  */
@@ -63,7 +64,7 @@ enum AssetStart
 AssetLoadTask_Start(
     struct AssetLoadTask* task,
     struct ToriRS_Task* child,
-    struct ToriRS_TaskQueue* queue);
+    struct CacheProvider* provider);
 
 /**
  * Mark as waited for (task_trigger.h) every task that lowers `count`: those counted on

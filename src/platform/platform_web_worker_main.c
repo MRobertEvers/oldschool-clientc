@@ -1,8 +1,8 @@
 /*
  * The worker module's entry (torirs_worker_module.js / .wasm): the
  * platform's worker loop (platform/platform_worker_host.h) in the platform's
- * Web Worker, driven by torirs_worker.js -- the coop runtime's subsystem
- * (coop/coop_carrier_platform.h) registered on it. This module links the kinds
+ * Web Worker, driven by torirs_worker.js -- the sealed tasks' subsystem
+ * (task/workers/task_carrier_platform.h) registered on it. This module links the kinds
  * of sealed task, the cache format, the world builder and the loading path, and
  * nothing of the App, the network or a renderer: a kind that named one would
  * not link here.
@@ -12,8 +12,8 @@
  * Assets, loaders, load tasks, the dat2 provider -- linked from the page's
  * objects (makefile WEB_WORKER_ARCHIVE).
  */
-#include "coop/coop_wire.h"
-#include "coop/kinds/coop_kinds.h"
+#include "task/task_wire.h"
+#include "task/kinds/task_kinds.h"
 #include "mem/torimem_rscache.h"
 #include "mem/torimem_toridraw.h"
 #include "mem/torirs_mem_libs.h"
@@ -62,13 +62,13 @@ worker_start(uint32_t cap_bytes)
      * WEB_MINIMAP_BLACK.md). A native worker is a thread of the client's
      * process and reads the tables the client made. */
     ToriDraw_Init();
-    Coop_KindsPrepare();
+    TaskKinds_Prepare();
     s_host = ToriPlatform_WorkerHost_New();
 }
 
-/* A wire block that arrived (CoopWire_NewUninit'd by the script). Taken. */
+/* A wire block that arrived (TaskWire_NewUninit'd by the script). Taken. */
 EMSCRIPTEN_KEEPALIVE void
-worker_message(struct CoopWire* wire)
+worker_message(struct TaskWire* wire)
 {
     assert(s_host);
     ToriPlatform_WorkerHost_Message(s_host, wire);
@@ -83,7 +83,7 @@ worker_turn(void)
 }
 
 /* A reply to post, or 0; the script copies it out and frees it. */
-EMSCRIPTEN_KEEPALIVE struct CoopWire*
+EMSCRIPTEN_KEEPALIVE struct TaskWire*
 worker_take_reply(void)
 {
     assert(s_host);
@@ -92,10 +92,10 @@ worker_take_reply(void)
 
 /* A wire block's bytes in all, header included. */
 EMSCRIPTEN_KEEPALIVE int
-worker_wire_total(struct CoopWire const* wire)
+worker_wire_total(struct TaskWire const* wire)
 {
     assert(wire);
-    return CoopWire_TotalSize(wire);
+    return TaskWire_TotalSize(wire);
 }
 
 /* The most this module has held, and what it holds now (ToriMem_WorkerCap). */

@@ -9,7 +9,7 @@
  * serial.
  *
  * Each here has the one shape (game/rs_continuation.h, app/app_continuation.h):
- * a row of the want table (app->pending) with its own data, copied from the
+ * a task of the landing queue with its own data, copied from the
  * packet, whose step reads top to bottom -- await, cancelled?, still wanted?,
  * apply -- with its policies as `if`s in that body. Its kinds come from
  * RS_PENDING_KINDS_EFFECTS_FIRST .. RS_PENDING_KINDS_EFFECTS_LAST
@@ -360,10 +360,13 @@ app_effects_projectile_dress(
     RedrawRequest_Raise(&app->redraw_request);
 }
 
-static int
-ProjectileBodyContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+ProjectileBodyContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct ProjectileBodyContinuation* self = RS_CONTINUATION_OF(struct ProjectileBodyContinuation, row);
+    struct ProjectileBodyContinuation* self = RS_CONTINUATION_OF(struct ProjectileBodyContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
@@ -371,10 +374,9 @@ ProjectileBodyContinuation_Step(struct RS_Continuation* row)
     /* 1. The graphic: its type, model and sequence (a model-only one: the
      *    model, then the sequence). */
     if( self->spotanim_id >= 0 )
-        PT_CONTINUATION_AWAIT_ASSET(
-            app->assets, AssetKey_Make(ASSET_KIND_SPOTANIM, self->spotanim_id, 0));
+        TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_SPOTANIM, self->spotanim_id, 0));
     else
-        PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
+        TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->model_id, 0));
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
     /* Failed or abandoned: the projectile flies its course unseen. */
@@ -388,7 +390,7 @@ ProjectileBodyContinuation_Step(struct RS_Continuation* row)
     {
         /* Bound at launch whether or not it came: a model with no frames is
          * drawn still. */
-        PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
+        TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
     }
@@ -402,10 +404,10 @@ ProjectileBodyContinuation_Step(struct RS_Continuation* row)
         /* Through the assets table, as a client script's own wait is
          * (ASSET_CONFIG_SCRIPT): one read however many shots and scripts ask,
          * and a cancel ends the wait instead of riding the read out. */
-        PT_CONTINUATION_AWAIT_ASSET(
+        TASK_AWAIT_ASSET(
+            row,
             app->assets,
-            AssetKey_Make(
-                ASSET_KIND_CONFIG, self->curve_scripts[self->curve_script_cursor], ASSET_CONFIG_SCRIPT));
+            AssetKey_Make( ASSET_KIND_CONFIG, self->curve_scripts[self->curve_script_cursor], ASSET_CONFIG_SCRIPT));
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
         {
@@ -483,9 +485,9 @@ ProjectileBodyContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-ProjectileBodyContinuation_Free(struct RS_Continuation* row)
+ProjectileBodyContinuation_Free(struct ToriRS_Task* task)
 {
-    struct ProjectileBodyContinuation* self = RS_CONTINUATION_OF(struct ProjectileBodyContinuation, row);
+    struct ProjectileBodyContinuation* self = RS_CONTINUATION_OF(struct ProjectileBodyContinuation, task);
 
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
@@ -493,8 +495,7 @@ ProjectileBodyContinuation_Free(struct RS_Continuation* row)
 
 static struct RS_ContinuationDef const k_ProjectileBodyContinuation = {
     .name = "ProjectileBodyContinuation",
-    .step = ProjectileBodyContinuation_Step,
-    .free = ProjectileBodyContinuation_Free,
+    .vtable = { .step = ProjectileBodyContinuation_Step, .free = ProjectileBodyContinuation_Free },
 };
 
 static struct ProjectileBodyContinuation*
@@ -529,7 +530,7 @@ app_projectile_body_continuation(
 {
     assert(app);
     assert(task);
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app,
         &task->cont,
         &k_ProjectileBodyContinuation,
@@ -669,16 +670,19 @@ app_effects_map_anim_dress(
     RedrawRequest_Raise(&app->redraw_request);
 }
 
-static int
-MapAnimBodyContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+MapAnimBodyContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct MapAnimBodyContinuation* self = RS_CONTINUATION_OF(struct MapAnimBodyContinuation, row);
+    struct MapAnimBodyContinuation* self = RS_CONTINUATION_OF(struct MapAnimBodyContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
 
     /* 1. The graphic: its type, model and sequence. */
-    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SPOTANIM, self->spotanim_id, 0));
+    TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_SPOTANIM, self->spotanim_id, 0));
 
     /* 2. Cancelled (a logout): it will never get a body. */
     if( RS_Continuation_Cancelled(&self->cont) )
@@ -733,9 +737,9 @@ MapAnimBodyContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-MapAnimBodyContinuation_Free(struct RS_Continuation* row)
+MapAnimBodyContinuation_Free(struct ToriRS_Task* task)
 {
-    struct MapAnimBodyContinuation* self = RS_CONTINUATION_OF(struct MapAnimBodyContinuation, row);
+    struct MapAnimBodyContinuation* self = RS_CONTINUATION_OF(struct MapAnimBodyContinuation, task);
 
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
@@ -743,8 +747,7 @@ MapAnimBodyContinuation_Free(struct RS_Continuation* row)
 
 static struct RS_ContinuationDef const k_MapAnimBodyContinuation = {
     .name = "MapAnimBodyContinuation",
-    .step = MapAnimBodyContinuation_Step,
-    .free = MapAnimBodyContinuation_Free,
+    .vtable = { .step = MapAnimBodyContinuation_Step, .free = MapAnimBodyContinuation_Free },
 };
 
 /* ---- the packet half ----------------------------------------------------- */
@@ -752,7 +755,7 @@ static struct RS_ContinuationDef const k_MapAnimBodyContinuation = {
 /*
  * A body whose assets are all resident when its packet arrives is put on
  * at once, by the packet, with no task: a task would dress it only in the
- * deferred pass after this frame is drawn, a frame late (and a short flight
+ * later-queue pass after this frame is drawn, a frame late (and a short flight
  * could be over by then and never be drawn at all). The task's own checks
  * hold here by construction -- the row was just made in `world`, so it is
  * there, its key is new (no earlier task can be pending for it), and the
@@ -902,7 +905,7 @@ App_WorldSpotanimSpawn(
     task->idx = idx;
     task->serial = s->serial;
     task->spotanim_id = spotanim_id;
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app,
         &task->cont,
         &k_MapAnimBodyContinuation,

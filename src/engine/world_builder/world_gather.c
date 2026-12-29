@@ -336,7 +336,7 @@ WorldGatherOut_Reset(struct WorldGatherOut* out)
     }
 }
 
-#define PT_WORLD_GATHER_WAIT() TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending)
+#define PT_WORLD_GATHER_WAIT() TASK_AWAIT_ASSETS(self, self->pending)
 
 /*
  * Pull every varbit/varp morph target into `locs`.
@@ -464,7 +464,7 @@ Task_WorldGather_Step(
     struct CacheProvider* p = self->provider;
 
     /* Every read this task wants is a sibling's, so its own slot goes unused;
-     * `io` is asked only whether the slice is over (PT_TASK_YIELD_BEFORE). */
+     * `io` is asked only whether the slice is over (TASK_YIELD_BEFORE). */
     (void)pass;
 
     PT_BEGIN(&self->pt);
@@ -482,7 +482,7 @@ Task_WorldGather_Step(
      * and the chain says so.
      */
     while( ToriRS_Trigger_Primed(CacheProvider_MapsReprime(p)) )
-        TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_ASSET, CacheProvider_MapsReprime(p));
+        TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_ASSET, CacheProvider_MapsReprime(p));
 
     /*
      * 0. Reclaim before preloading, not after: all that is read below adds to the
@@ -547,7 +547,7 @@ Task_WorldGather_Step(
     /* The scan walks every tile of every square: the one stretch of this task
      * long enough to be worth stopping for on a queue that is given time. On
      * a drained queue this never yields. */
-    PT_TASK_YIELD_BEFORE(LEDGER_SCAN, (uint32_t)(self->square_count > 0 ? self->square_count : 1));
+    TASK_YIELD_BEFORE(self, LEDGER_SCAN, (uint32_t)(self->square_count > 0 ? self->square_count : 1));
     world_gather_scan_squares(self);
     world_gather_ask(self, &self->underlays, ASSET_KIND_CONFIG, ASSET_CONFIG_UNDERLAY);
     world_gather_ask(self, &self->overlays, ASSET_KIND_CONFIG, ASSET_CONFIG_FLOTYPE);
@@ -623,7 +623,7 @@ Task_WorldGather_Step(
     world_gather_note_outcomes(self);
     /* The face-texture walk below reads every face of every model just
      * landed. */
-    PT_TASK_YIELD_BEFORE(LEDGER_FACES, (uint32_t)(self->models.count > 0 ? self->models.count : 1));
+    TASK_YIELD_BEFORE(self, LEDGER_FACES, (uint32_t)(self->models.count > 0 ? self->models.count : 1));
 
     /* 4c. Textures referenced by the loaded loc models (face texture ids) and
      * by loc retextures — preload so scenery is textured at rebuild (v1

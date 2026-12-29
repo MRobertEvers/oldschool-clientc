@@ -26,7 +26,7 @@
 #include "app/app_internal.h"
 #include "engine/world_builder/world_builder.h"
 #include "app/app_gameproto_exec.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "torirs_env.h"
 
 #include "inv/inv_manager.h"
@@ -220,7 +220,7 @@ exec_trigger_on_dialog_abort(struct AppGameProtoCtx const* ctx)
      * method9509 -> Statics.method6590, runScript at once): after every
      * RUNCLIENTSCRIPT the tick sent before it, before every packet after it.
      * So the held scripts go first and the listeners follow them on THIS
-     * pipeline, where the next packet waits for both; on the parallel queue
+     * pipeline, where the next packet waits for both; on the load queue
      * they ran whenever it was next stepped, behind later packets (U9). */
     App_FlushPendingClientScripts(app);
     UITREE_SCAN_METER(ctx->tree);
@@ -2138,7 +2138,7 @@ exec_control_cache_invalidate(
         evicted += done == CACHE_PROVIDER_INVALIDATE_EVICTED;
         deferred += done == CACHE_PROVIDER_INVALIDATE_DEFERRED;
     }
-    CoopBridge_CacheChanged(ctx->app->coop);
+    TaskWorkers_CacheChanged(ctx->app->task_workers);
     WorldBuilder_SharedModelsForget();
     /* The REBUILD the server owes after a square, loc-record or floor reload
      * names the zone the client already holds, and the same-zone early-out

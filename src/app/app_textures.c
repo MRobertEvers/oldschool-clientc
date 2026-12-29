@@ -65,17 +65,20 @@ struct TexturePublishContinuation
     int id;
 };
 
-static int
-TexturePublishContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+TexturePublishContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct TexturePublishContinuation* self = RS_CONTINUATION_OF(struct TexturePublishContinuation, row);
+    struct TexturePublishContinuation* self = RS_CONTINUATION_OF(struct TexturePublishContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
     int id = self->id;
 
     PT_BEGIN(&self->cont.pt);
 
     /* 1. Wait for it. */
-    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_TEXTURE, id, 0));
+    TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_TEXTURE, id, 0));
 
     /* 2. Cancelled (a logout). */
     if( RS_Continuation_Cancelled(&self->cont) )
@@ -110,17 +113,16 @@ TexturePublishContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-TexturePublishContinuation_Free(struct RS_Continuation* row)
+TexturePublishContinuation_Free(struct ToriRS_Task* task)
 {
-    struct TexturePublishContinuation* self = RS_CONTINUATION_OF(struct TexturePublishContinuation, row);
+    struct TexturePublishContinuation* self = RS_CONTINUATION_OF(struct TexturePublishContinuation, task);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
 static struct RS_ContinuationDef const k_TexturePublishContinuation = {
     .name = "TexturePublishContinuation",
-    .step = TexturePublishContinuation_Step,
-    .free = TexturePublishContinuation_Free,
+    .vtable = { .step = TexturePublishContinuation_Step, .free = TexturePublishContinuation_Free },
 };
 
 static void
@@ -133,7 +135,7 @@ app_texture_publish_continuation(
     assert(task);
     task->app = app;
     task->id = id;
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app, &task->cont, &k_TexturePublishContinuation, APP_CONTINUATION_TEXTURE_PUBLISH, RS_PendingKey_Id(id, 0), -1);
 }
 

@@ -8,18 +8,18 @@
  *     turn <tab> runner <tab> result <tab> name
  *
  * turn      the client cycle the game's logic had reached
- * runner    main | parallel | background, or wants (game/rs_pending.h), or sealed:
- *           a unit of a sealed task on this thread (coop/bridge/coop_bridge.h)
+ * runner    main | load | later | landing, or sealed:
+ *           a unit of a sealed task on this thread (task/workers/task_workers.h)
  * result    done; the wait it ended in (read | trigger | count | cycle);
- *           yield, spent or render; error. Of a row of the want table: done,
- *           wait, or dropped (it was cancelled). Of a sealed unit: more, wait,
+ *           yield, spent or render; error; dropped (it was
+ *           cancelled). Of a sealed unit: more, wait,
  *           done, error, or spent (the ledger refused it)
  * name      the task's; a client script's is CS2Call:<id>, a sealed task's
  *           Sealed:<kind>
  *
  * It holds no address, no clock's reading and no number that counts tasks, so
  * two builds' files of one frame-locked session can be compared line by line
- * (tools/task_order_diff.py). A task run inline (PT_TASK_AWAITSELF) is part of
+ * (tools/task_order_diff.py). A task run inline (TASK_AWAIT_TASK) is part of
  * its parent's step.
  */
 

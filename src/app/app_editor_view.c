@@ -730,7 +730,7 @@ EditorView_AppSpawnModule(
             port);
         length = EditorView_SpawnBody(url, group, &pose, module, body, (int)sizeof(body));
         assert(length > 0);
-        App_TaskDetach(app, CreateTask_PluginLaunch("view", body, length, ++app_mapeditor_state(app)->view.spawn_serial, view_spawn_delivered, NULL));
+        App_WorkLater(app, CreateTask_PluginLaunch("view", body, length, ++app_mapeditor_state(app)->view.spawn_serial, view_spawn_delivered, NULL));
         return 1;
     }
 #endif

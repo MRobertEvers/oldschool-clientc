@@ -144,7 +144,7 @@ Long_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     {
         self->clock->now_us += self->chunk_us;
         self->done++;
-        PT_TASK_YIELD_IF_SPENT();
+        TASK_YIELD_IF_SPENT(self);
     }
     PT_END(&self->pt);
 }
@@ -224,10 +224,10 @@ Gather_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     for( int i = 0; i < self->fanout; i++ )
         ToriRS_TaskQueue_AddParallelPoolSubTask(
             self->queue, new_loader(self->clock, &self->landed), &self->pending);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     /* The collect step between stages: long enough to stop for. */
     self->clock->now_us += 300;
-    PT_TASK_YIELD_IF_SPENT();
+    TASK_YIELD_IF_SPENT(self);
     *self->finished = self->landed;
     PT_END(&self->pt);
 }
@@ -283,7 +283,7 @@ test_every_task_gets_a_turn_whatever_the_slice(void)
      * step of any of them. Before the guarantee the head ran and the walk
      * stopped: the five behind it waited, pump after pump. */
     runner_init(&runner, &px, &clock);
-    runner.role = TASK_RUNNER_ROLE_BACKGROUND;
+    runner.role = TASK_RUNNER_ROLE_LATER;
     for( int i = 0; i < 6; i++ )
     {
         longs[i] = new_long(&clock, 1000, 7);
@@ -306,7 +306,7 @@ test_every_task_gets_a_turn_whatever_the_slice(void)
     /* A longer slice: the pump goes on until every task is done or the slice
      * is up. 10 bursts of 1 ms in 30 ms: all done, IDLE. */
     runner_init(&runner, &px, &clock);
-    runner.role = TASK_RUNNER_ROLE_BACKGROUND;
+    runner.role = TASK_RUNNER_ROLE_LATER;
     for( int i = 0; i < 10; i++ )
         ToriRS_TaskQueue_Add(runner.queue, new_burst(&clock, 1000, &ran));
     TEST_CHECK(TaskRunner_RunUntil(&runner, clock.now_us + 30000) == TASK_RUNNER_IDLE);
@@ -348,7 +348,7 @@ test_yield_if_spent_is_not_rerun_within_the_slice(void)
     int slices = 0;
 
     runner_init(&runner, &px, &clock);
-    runner.role = TASK_RUNNER_ROLE_BACKGROUND;
+    runner.role = TASK_RUNNER_ROLE_LATER;
     task = new_long(&clock, 1000, 7);
     ToriRS_TaskQueue_Add(runner.queue, &task->task);
     /* A task behind it: the long one's SPENT stop does not end the walk --
@@ -396,7 +396,7 @@ test_a_drained_pass_never_reads_the_clock(void)
     int ran = 0;
 
     /* The same task on a queue given a clock but stepped plainly, as the
-     * packet queue and the frame queue are (and on one with no clock at all). */
+     * main queue and the load queue are (and on one with no clock at all). */
     runner_init(&runner, &px, &clock);
     task = new_long(&clock, 1000, 7);
     ToriRS_TaskQueue_Add(runner.queue, &task->task);
@@ -509,13 +509,13 @@ Reader_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     ToriRS_IO_QueueFileRead(pass->door, &self->ask, "x");
     if( self->asked )
         (*self->asked)++;
-    PT_TASK_AWAIT_READ(&self->ask);
+    TASK_AWAIT_READ(self, &self->ask);
     ToriRS_IO_ClearItem(&self->ask.item);
     /* A second read, issued as the first lands: what a chain does. */
     ToriRS_IO_QueueFileRead(pass->door, &self->ask, "y");
     if( self->asked )
         (*self->asked)++;
-    PT_TASK_AWAIT_READ(&self->ask);
+    TASK_AWAIT_READ(self, &self->ask);
     ToriRS_IO_ClearItem(&self->ask.item);
     (*self->landed)++;
     PT_END(&self->pt);
@@ -549,7 +549,7 @@ test_a_sliced_pass_caps_the_batch_it_queues(void)
     }
     /* The first pass of a pump gives every task its turn, cap or not: all
      * 300 readers queue their read. */
-    runner.role = TASK_RUNNER_ROLE_BACKGROUND;
+    runner.role = TASK_RUNNER_ROLE_LATER;
     TaskRunner_PumpBegin(&runner);
     stat = TaskRunner_StepUntil(&runner, clock.now_us + 2000);
     TEST_CHECK(stat == TASK_RUNNER_PROGRESSED);

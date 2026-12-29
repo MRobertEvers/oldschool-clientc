@@ -7,24 +7,17 @@
  * A packet handler whose work waits on an asset that is only drawn or heard
  * does not hold the packets for it. It makes one CONTINUATION, a row of this
  * table: a kind, the key of its target, and its own copy of what the packet
- * said. A row is not a task. It has a step (game/rs_continuation.h has the
- * shape) that this table runs, and only here:
- *
- *   RS_Pending_Ask   when the turn it was made in is over: the row asks for
- *                    what it needs, and goes no further;
- *   RS_Pending_Land  between two turns: every row whose wait is over goes on, in
- *                    the order the rows were made.
- *
- * So nothing lands while packets, ticks or scripts are half done.
- *
- * Rows are found by what they are for:
+ * said. It is a task of the landing queue (game/rs_continuation.h has the shape,
+ * task_runner.h the queue): it asks for what it needs when the turn it was made in is
+ * over, and lands between two turns, so nothing lands while packets, ticks or scripts
+ * are half done. This table does not run it. It finds it, by what it is for:
  *
  *   - is one of this kind pending for this key? (tests, later packets);
  *   - cancel the one for this key (a newer packet replaces an older one);
  *   - cancel every one of a scope (a rebuild's scene, a torn-down view, a
  *     removed entity, a closed interface, a logout's everything).
  *
- * A cancelled row is stepped once more, at the next landing: it sees the flag,
+ * A cancelled row has one turn more, at the next landing: it sees the flag,
  * ends, and is freed. Until then it is listed, but no query below counts it.
  *
  * A KEY IS NEVER A POINTER. Between the packet and the asset, an entity, a
@@ -35,6 +28,7 @@
  * App-free. The client's half is app/app_continuation.h.
  */
 
+#include "asyncio.h"
 #include "engine/asset_requests.h"
 #include <3rd/minipt.h>
 
@@ -81,7 +75,7 @@ enum RS_PendingKindRange
     RS_PENDING_KINDS_SCRIPTS_FIRST = 224,
     RS_PENDING_KINDS_SCRIPTS_LAST = 255,
     /* The scene's own work, listed so a continuation can wait on it by
-     * name (rs_continuation.h, PT_CONTINUATION_AWAIT_REBUILD). */
+     * name (rs_continuation.h, TASK_AWAIT_REBUILD). */
     RS_PENDING_KINDS_WORLD_FIRST = 256,
     RS_PENDING_KINDS_WORLD_LAST = 287,
     /* The App's own asset tasks that belong to no packet family
@@ -226,9 +220,7 @@ RS_PendingKey_Equal(
 
 /* ---- a row --------------------------------------------------------------- */
 
-struct Ledger;
 struct RS_Continuation;
-struct ToriRS_TaskQueue;
 
 /* RS_Continuation::prof_cancel_cause: a cancel by key (newest wins), or by a
  * scope (RS_PENDING_PROF_CANCEL_SCOPE + the scope's kind). */
@@ -239,15 +231,6 @@ enum
     RS_PENDING_PROF_CANCEL_SCOPE = 2,
 };
 
-enum RS_ContinuationBlock
-{
-    RS_CONTINUATION_NOT_BLOCKED = 0,
-    /* For its turn, or for a rebuild that is under way. */
-    RS_CONTINUATION_BLOCKED_ON_WORK,
-    /* For a scene the server has not sent. */
-    RS_CONTINUATION_BLOCKED_OUTSIDE,
-};
-
 /* What a continuation does. */
 struct RS_ContinuationDef
 {
@@ -256,34 +239,22 @@ struct RS_ContinuationDef
     /* What one landing of it is to the frame's ledger (enum LedgerKindId); 0:
      * a small thing. */
     int unit;
-    /* A protothread on the row's `pt`. */
-    int (*step)(struct RS_Continuation* row);
-    /* Frees it, however it ended; it calls RS_Continuation_Release. */
-    void (*free)(struct RS_Continuation* row);
+    /* A task's step, and its free, which calls RS_Continuation_Release however it
+     * ended. */
+    struct ToriRS_TaskVTable vtable;
 };
 
 struct RS_Continuation
 {
+    /* First, so that the task is the row (RS_CONTINUATION_OF). `task.cancelled`: a
+     * cancel; the row ends at its next check. */
+    struct ToriRS_Task task;
+    struct pt pt;
     /* What it is for: a kind from its family's range and the key of its
      * target. */
     uint16_t kind;
-    /* Set by a cancel; the row ends at its next check. */
-    uint8_t cancelled;
     /* Listed in a table (between its start and its free). */
     uint8_t listed;
-    /* Not stepped yet: the next RS_Pending_Ask's. */
-    uint8_t fresh;
-    /* Being stepped by RS_Pending_Ask: its first wait does not end, also when
-     * everything is here, so that it lands where the others do. */
-    uint8_t asking;
-    /* enum RS_ContinuationBlock: its last step ended waiting for something no
-     * count tells of, and every landing looks again. */
-    uint8_t blocked;
-    /* It waits for a cycle: `due` on `clock`. */
-    uint8_t timed;
-    /* Parked on its view's rebuild in the current wait for it
-     * (PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT): what the wake's trace line keys on. */
-    uint8_t rebuild_parked;
     struct RS_PendingKey key;
     /* The view it belongs to (-1: none, an interface's or a song's) and that
      * view's scene serial when it was made (World.load_seq; 0 with no view,
@@ -295,7 +266,7 @@ struct RS_Continuation
     uint32_t arrived_cycle;
     /* Listing order: unique and increasing for the index's life (compared as
      * a signed difference, so it holds across the wrap). Two tasks for one
-     * key apply in this order (RS_Pending_EarlierPending). */
+     * key apply in this order (RS_Pending_Earlier). */
     uint32_t order;
     /* The frame it was detached on (App_RunOnce's count): TORIRS_TASKQ_STATS,
      * a TASK_PROFILING build's measurement of how many frames it took to
@@ -306,21 +277,15 @@ struct RS_Continuation
      * RS_Continuation_ProfApplied). Read by nothing else. */
     uint8_t prof_cancel_cause;
     uint8_t prof_applied;
-    /* It waited for an asset at least once (RS_CONTINUATION_WAIT_COUNT):
-     * what it awaited was not all resident when it first asked. */
-    uint8_t prof_waited;
     uint32_t prof_applied_cycle;
     /* The asset wait: the join count Assets_AwaitOutcome counts on, and how
      * the last awaited attempt ended. */
     int join;
     enum AssetOutcome outcome;
-    /* `join` counts a task on this queue, not a load. */
-    struct ToriRS_TaskQueue* joined_queue;
-    struct ToriRS_Clock const* clock;
-    uint32_t due;
-    /* NULL for a header listed by hand (a rebuild's): nothing steps it. */
+    /* The tasks it started and waits for (Task_Spawn). */
+    int spawned;
+    /* NULL for a header listed by hand (a rebuild's), which is no task. */
     struct RS_ContinuationDef const* def;
-    struct pt pt;
 
     /* The index's links: every listed header, and its key's bucket. */
     struct RS_Continuation* prev;
@@ -337,19 +302,10 @@ struct RS_Pending;
 struct RS_Pending*
 RS_Pending_New(void);
 
-/** NULL is accepted. Every continuation has been freed (RS_Pending_FreeAll), and
+/** NULL is accepted. Every continuation has been freed, with its queue, and
  *  every header listed by hand unlisted. */
 void
 RS_Pending_Free(struct RS_Pending* index);
-
-struct TaskOrder;
-
-/** TORIRS_TASK_ORDER (task_order.h; a TASK_PROFILING build's): where the rows'
- *  steps are written, NULL: nowhere. */
-void
-RS_Pending_ProfSetOrder(
-    struct RS_Pending* index,
-    struct TaskOrder const* order);
 
 /**
  * List `task` (a header not listed anywhere) as a pending `kind` (> 0, below
@@ -390,12 +346,12 @@ RS_Pending_CancelKey(
     struct RS_PendingKey key);
 
 /**
- * Is a task of `task`'s kind for its key, listed before it and not cancelled,
- * still pending? A task whose work must apply after an earlier one's for the
- * same key waits while this is true (PT_CONTINUATION_AWAIT_TURN).
+ * One of `task`'s kind for its key, listed before it and not cancelled; NULL when there
+ * is none. A task whose work must apply after an earlier one's for the same key waits
+ * for its end while there is one (TASK_AWAIT_TURN).
  */
-bool
-RS_Pending_EarlierPending(
+struct RS_Continuation*
+RS_Pending_Earlier(
     struct RS_Pending const* index,
     struct RS_Continuation const* task);
 
@@ -481,42 +437,6 @@ RS_Pending_Cancel(
     struct RS_Pending* index,
     struct RS_PendingScope scope);
 
-/* ---- the steps ----------------------------------------------------------- */
-
-/** Every row not stepped yet asks for what it needs. Returns how many. */
-int
-RS_Pending_Ask(struct RS_Pending* index);
-
-/**
- * One pass in the order the rows were made, the ones made in the pass at its
- * end: every row whose wait is over is stepped, and freed if it ended. Returns
- * how many moved; again while that is not 0 takes every row as far as it can go
- * without another load. `ledger` is asked before each step but a row's first
- * (that asks for its loads); a row it has no room for keeps its place, and those
- * behind it go on. NULL: there is no limit.
- */
-int
-RS_Pending_Land(
-    struct RS_Pending* index,
-    struct Ledger* ledger);
-
-/** The same for the rows of `kind` in `view` alone, with no limit. */
-int
-RS_Pending_LandKind(
-    struct RS_Pending* index,
-    int kind,
-    int view);
-
-/** Is there one that the client will move by itself: it waits for a load, a task,
- *  its turn, a rebuild that is under way, or the next landing? Not one that waits
- *  for a cycle or for the server. */
-bool
-RS_Pending_Working(struct RS_Pending const* index);
-
-/** Free every continuation where it stands. Not from inside a step. */
-void
-RS_Pending_FreeAll(struct RS_Pending* index);
-
 /** The continuations, oldest first: the one after `row`, NULL for the first.
  *  Headers listed by hand and cancelled rows are left out. */
 struct RS_Continuation*
@@ -565,7 +485,7 @@ struct RS_PendingStats
 struct RS_PendingStats
 RS_Pending_Stats(struct RS_Pending const* index);
 
-/** A row waits for its turn behind an earlier one (RS_Continuation_TurnPending). */
+/** A row waits for its turn behind an earlier one (TASK_AWAIT_TURN). */
 void
 RS_Pending_NoteTurnWait(struct RS_Pending* index);
 

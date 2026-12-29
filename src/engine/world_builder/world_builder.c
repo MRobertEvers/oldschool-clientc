@@ -2537,7 +2537,7 @@ void
 WorldBuilder_PrepareStatics(void)
 {
     /* Every switch a build reads from the environment, read here, on the game
-     * thread, before a worker thread builds (coop/kinds/coop_world.c): a
+     * thread, before a worker thread builds (task/kinds/task_world.c): a
      * worker never calls getenv, which races a setenv on another thread. */
     (void)wb_timing_on();
     (void)wb_timing_units_on();

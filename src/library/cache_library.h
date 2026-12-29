@@ -13,12 +13,12 @@
  *                  the store has not got it asks the client for, once for all
  *                  of it, and reads when the client has stored it.
  *
- * It is messages in and out (coop/coop_port.h): NEED and LET_GO come from the
+ * It is messages in and out (task/task_port.h): NEED and LET_GO come from the
  * loop, HAVE goes to it; a worker's sends NEED on to the client and takes its
  * HAVE. The records a task was given are not trimmed until it lets them go.
  */
 
-#include "coop/coop_port.h"
+#include "task/task_port.h"
 #include "library/cache_library_words.h"
 #include "platform/platform_io.h"
 
@@ -54,7 +54,7 @@ CacheLibrary_Free(struct CacheLibrary* library);
 void
 CacheLibrary_Take(
     struct CacheLibrary* library,
-    struct CoopMsg msg,
+    struct TaskMsg msg,
     int* join);
 
 /* 1: `*have` answers a NEED, for `have->loop`, and `*records` is where its
@@ -62,7 +62,7 @@ CacheLibrary_Take(
 int
 CacheLibrary_NextHave(
     struct CacheLibrary* library,
-    struct CoopMsg* have,
+    struct TaskMsg* have,
     void** records);
 
 /* The client's: tasks that wait for the store to have written what a worker is to
@@ -74,7 +74,7 @@ CacheLibrary_LookAtStore(struct CacheLibrary* library);
 int
 CacheLibrary_NextNeed(
     struct CacheLibrary* library,
-    struct CoopMsg* need);
+    struct TaskMsg* need);
 
 /* A worker's: run its loads until `deadline_us` (0: until none can run). 1:
  * something can run now. */

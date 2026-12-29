@@ -25,7 +25,7 @@ MainSim_HarnessDrain(void* user)
 {
     struct App* app = (struct App*)user;
     assert(app);
-    (void)App_DrainMain(app);
+    (void)App_MainQueueDrain(app);
 }
 
 
@@ -408,7 +408,7 @@ MainSim_BeforeInput(struct MainHost* host)
             BootPumpStats_BootFrames(&host->app.pump_stats),
             BootPumpStats_BootSteps(&host->app.pump_stats),
             BootPumpStats_BootFramesCapped(&host->app.pump_stats));
-        ToriRS_BootTelemetry_Report(stderr, &host->app.frame_runner, &host->app.packet_runner);
+        ToriRS_BootTelemetry_Report(stderr, &host->app.load_queue, &host->app.main_queue);
     }
     /* The whole startup, once the world is in: the title's report above ends
      * before login, and the marks after it (login, world load) are what a
@@ -417,7 +417,7 @@ MainSim_BeforeInput(struct MainHost* host)
     {
         host->harness.world_reported = 1;
         TORIRS_ERR("boot: world ready\n");
-        ToriRS_BootTelemetry_Report(stderr, &host->app.frame_runner, &host->app.packet_runner);
+        ToriRS_BootTelemetry_Report(stderr, &host->app.load_queue, &host->app.main_queue);
     }
     if( host->harness.boot_stats && host->harness.frame_count == host->harness.max_frames - 1 )
         TORIRS_ERR(

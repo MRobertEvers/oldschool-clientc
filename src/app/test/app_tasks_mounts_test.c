@@ -4,8 +4,8 @@
  * plugin's loose head wait for only to DRAW is a continuation, on a stack
  * App whose assets table has fake loaders the test answers by hand.
  *
- * Pins, for each conversion: the task is on the parallel queue and listed in
- * the pending index, nothing waits on the packet queue while its model is
+ * Pins, for each conversion: the task is on the load queue and listed in
+ * the pending index, nothing waits on the main queue while its model is
  * out (a later packet applies at once), and the close of what it was for --
  * the interface group, the old-format slot, the root, a logout -- cancels it.
  *
@@ -19,9 +19,9 @@
  *     App_MountsTreeCleared (the next root) cancels them.
  *   - A model that arrives binds; a node replaced while it loaded binds
  *     nothing.
- *   - IF_SETPLAYERMODEL_BODYTYPE waits on the packet queue for the idk
+ *   - IF_SETPLAYERMODEL_BODYTYPE waits on the main queue for the idk
  *     table (one load), never the default appearance's kit models.
- *   - A plugin object's spawn is a continuation, not a packet-queue one.
+ *   - A plugin object's spawn is a continuation, not a main-queue one.
  *   - app_if_model_loose_continuation: a head with no component is a continuation keyed
  *     on what it loads, added once while on its way, asked again after it
  *     came with nothing.
@@ -139,22 +139,23 @@ fixture_init(struct Fixture* fx)
     fx->app.provider = &fx->provider;
     VarPManager_Init(&fx->app.varps);
     (void)VarPManager_SetVarpTypes(&fx->app.varps, &varp_type, 1);
-    fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(fx->app.frame_runner.queue, &fx->app.trigger_state);
-    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-     * background queue); this fixture pumps one queue by hand, so it is
+    fx->app.load_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app.load_queue.queue, &fx->app.trigger_state);
+    /* App_WorkLater queues on the later queue (App_Init makes it the
+     * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
-    fx->app.background_runner.queue = fx->app.frame_runner.queue;
-    ToriRS_TaskQueue_SetDeferred(fx->app.frame_runner.queue);
-    fx->app.packet_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(fx->app.packet_runner.queue, &fx->app.trigger_state);
-    /* As App_Init: the main queue's awaited children go on the parallel queue. */
-    ToriRS_TaskQueue_SetChildren(fx->app.packet_runner.queue, fx->app.frame_runner.queue);
+    fx->app.later_queue.queue = fx->app.load_queue.queue;
+    ToriRS_TaskQueue_SetLater(fx->app.load_queue.queue);
+    fx->app.main_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app.main_queue.queue, &fx->app.trigger_state);
+    /* As App_Init: the main queue's awaited children go on the load queue. */
+    ToriRS_TaskQueue_SetChildren(fx->app.main_queue.queue, fx->app.load_queue.queue);
     fx->app.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(fx->app.scene);
     UITreeSceneBridge_Init(&fx->app.bridge, fx->app.scene, &fx->provider);
     App_AssetsInit(&fx->app);
     App_PendingInit(&fx->app);
+    app_landing_queue_init(&fx->app);
     for( size_t i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++ )
         App_AssetsSetLoader(&fx->app, kinds[i], fake_start, fake_resident);
     InvManager_Init(&fx->app.invs);
@@ -166,10 +167,11 @@ fixture_init(struct Fixture* fx)
 static void
 fixture_free(struct Fixture* fx)
 {
-    TEST_ASSERT(fx->app.frame_runner.queue->head == NULL, "every continuation ended");
+    TEST_ASSERT(fx->app.load_queue.queue->head == NULL, "every continuation ended");
     TEST_ASSERT(RS_Pending_Listed(fx->app.pending) == 0, "and unlisted itself");
-    ToriRS_TaskQueue_Free(fx->app.frame_runner.queue);
-    ToriRS_TaskQueue_Free(fx->app.packet_runner.queue);
+    ToriRS_TaskQueue_Free(fx->app.load_queue.queue);
+    ToriRS_TaskQueue_Free(fx->app.main_queue.queue);
+    app_landing_queue_free(&fx->app);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
     ToriRS_Pass_Free(fx->pass);
@@ -211,8 +213,8 @@ pump(struct Fixture* fx)
 {
     for( int turn = 0; turn < 8; turn++ )
     {
-        TestContinuations_BetweenTurns(fx->app.pending);
-        pump_queue(fx, fx->app.frame_runner.queue);
+        TestContinuations_BetweenTurns(&fx->app.landing_queue);
+        pump_queue(fx, fx->app.load_queue.queue);
     }
 }
 
@@ -313,7 +315,7 @@ later_packet_applies(
         idx >= 0 && UITree_CompRsText(fx->app.tree, idx)->text &&
             strcmp(UITree_CompRsText(fx->app.tree, idx)->text, "later") == 0,
         "a later packet applies while the model is out");
-    TEST_ASSERT(fx->app.packet_runner.queue->head == NULL, "and nothing waits on the packet queue");
+    TEST_ASSERT(fx->app.main_queue.queue->head == NULL, "and nothing waits on the main queue");
 }
 
 static struct RS_PendingKey
@@ -474,7 +476,7 @@ test_bodytype_waits_for_configs_only(void)
 {
     struct Fixture fx;
 
-    printf("TEST: BODYTYPE waits on the packet queue for the idk table, not kit models\n");
+    printf("TEST: BODYTYPE waits on the main queue for the idk table, not kit models\n");
     fixture_init(&fx);
     for( int id = 0; id < 2; id++ )
     {
@@ -484,14 +486,14 @@ test_bodytype_waits_for_configs_only(void)
         CacheProvider_IdkAdd(&fx.provider, id, idk);
     }
     App_SetInterfacePlayerModelBodyType(&fx.app, (84 << 16) | 4, 1);
-    TEST_ASSERT(queued(fx.app.packet_runner.queue) == 1, "the op waits on the packet queue (required)");
-    pump_queue(&fx, fx.app.packet_runner.queue);
+    TEST_ASSERT(queued(fx.app.main_queue.queue) == 1, "the op waits on the main queue (required)");
+    pump_queue(&fx, fx.app.main_queue.queue);
     TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK_TABLE) == 1, "for the idk table, one load");
     TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 2, ASSET_CONFIG_IDK) == 0, "not its kits one at a time");
     TEST_ASSERT(loads_of_kind(ASSET_KIND_MODEL) == 0, "and for no model");
     Assets_Finished(fx.app.assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_IDK_TABLE), true);
-    pump_queue(&fx, fx.app.packet_runner.queue);
-    TEST_ASSERT(queued(fx.app.packet_runner.queue) == 0, "the end of the table ends the wait");
+    pump_queue(&fx, fx.app.main_queue.queue);
+    TEST_ASSERT(queued(fx.app.main_queue.queue) == 0, "the end of the table ends the wait");
     TEST_ASSERT(loads_of_kind(ASSET_KIND_MODEL) == 0, "still no kit model");
     fixture_free(&fx);
 }
@@ -515,8 +517,8 @@ test_plugin_object_spawn(void)
     app_spawn_continuation(&fx.app, task);
     TEST_ASSERT(RS_Pending_Find(fx.app.pending, APP_CONTINUATION_SPAWN_PLUGIN_OBJECT, RS_PendingKey_Id(7, 0)) != NULL,
                 "listed under its handle");
-    TEST_ASSERT(fx.app.packet_runner.queue->head == NULL, "not on the packet queue");
-    TEST_ASSERT(queued(fx.app.frame_runner.queue) == 0, "nor on any other");
+    TEST_ASSERT(fx.app.main_queue.queue->head == NULL, "not on the main queue");
+    TEST_ASSERT(queued(fx.app.load_queue.queue) == 0, "nor on any other");
     /* A logout cancels it. */
     (void)RS_Pending_Cancel(fx.app.pending, RS_PendingScope_All());
     pump(&fx);
@@ -536,7 +538,7 @@ test_loose_head(void)
     fixture_init(&fx);
     app_if_model_loose_continuation(&fx.app, UI_IFHEAD_MODEL, -1, 120);
     TEST_ASSERT(App_IfModelLoosePending(&fx.app, UI_IFHEAD_MODEL, 120), "keyed on what it loads");
-    TEST_ASSERT(fx.app.packet_runner.queue->head == NULL, "not on the packet queue");
+    TEST_ASSERT(fx.app.main_queue.queue->head == NULL, "not on the main queue");
     app_if_model_loose_continuation(&fx.app, UI_IFHEAD_MODEL, -1, 120);
     TEST_ASSERT(RS_Pending_Listed(fx.app.pending) == 1, "asked again while on its way: one row");
     app_if_model_loose_continuation(&fx.app, UI_IFHEAD_OBJ, -1, 120);

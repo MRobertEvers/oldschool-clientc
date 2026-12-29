@@ -32,7 +32,7 @@
  *   make -C src test-loc-seq-bind
  */
 
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "asyncio.h"
 #include "engine/asset_requests.h"
 #include "engine/asset_cache_loaders.h"
@@ -192,8 +192,8 @@ main(
     struct PlatformX_IO* px = PlatformX_IO_New();
 
     CacheProvider_SetAssetQueue(provider, queue);
-    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
-    CacheProvider_SetCoop(provider, coop);
+    struct TaskWorkers* const task_workers = TaskWorkers_New(queue, queue, NULL);
+    CacheProvider_SetTaskWorkers(provider, task_workers);
     struct WorldAsk ask;
     struct WorldWhole whole = { 0 };
     CacheProvider_SetProfile(provider, &profile);
@@ -207,7 +207,7 @@ main(
     ToriDraw_Init();
     struct ToriDraw_Scene* scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
     struct CacheLibrary* const library = CacheLibrary_NewClient(provider, px, &scene, queue);
-    CoopBridge_SetLibrary(coop, library);
+    TaskWorkers_SetLibrary(task_workers, library);
     struct World* world = World_New();
     struct VarPManager varp;
     VarPManager_Init(&varp);
@@ -288,7 +288,7 @@ main(
     RSCache_Dat2DiskFree(disk);
     Assets_Close(assets);
     ToriRS_TaskQueue_Free(queue);
-    CoopBridge_Free(coop);
+    TaskWorkers_Free(task_workers);
     ToriRS_Pass_Free(pass);
     Assets_Free(assets);
     dat2_buildcache_free(bc);

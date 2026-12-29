@@ -185,7 +185,7 @@ struct ToriRS_Network
     void* seed_user;
 
     /* Where LostCity 225's map files go (PKT_NAME_DATA_LAND / _LOC and their
-     * _DONE): handed over as they arrive, never queued -- the packet queue is
+     * _DONE): handed over as they arrive, never queued -- the main queue is
      * waiting on them. NULL drops them. */
     ToriRS_Network_MapDataSink map_data_sink;
     void* map_data_user;
@@ -312,7 +312,7 @@ ToriRS_Network_SetSeedFn(
 
 /**
  * Hand LostCity 225's map files (DATA_LAND / DATA_LOC chunks and their
- * _DONE) to `sink` as they are decoded, instead of the packet queue. The
+ * _DONE) to `sink` as they are decoded, instead of the main queue. The
  * packets behind a 225 REBUILD_NORMAL wait on these files, so a queued copy
  * would wait on itself. The sink borrows the packet; the network frees it.
  */

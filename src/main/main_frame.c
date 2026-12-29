@@ -227,11 +227,11 @@ frame_services(struct MainHost* host, struct MainFrame* f)
     assert(host);
 #if !defined(TORIRS_PLATFORM_WEB)
     if( host->executor_cfg.js5_enabled &&
-        PlatformXIO_Js5Pump(host->app.frame_runner.px, PlatformWindow_Ticks64()) < 0 ) /* wall-clock: the JS5 pump's deadline */
+        PlatformXIO_Js5Pump(host->app.load_queue.px, PlatformWindow_Ticks64()) < 0 ) /* wall-clock: the JS5 pump's deadline */
     {
         TORIRS_ERR(
             "torirs: JS5 cache producer stopped (error=%d)\n",
-            (int)PlatformXIO_Js5LastError(host->app.frame_runner.px));
+            (int)PlatformXIO_Js5LastError(host->app.load_queue.px));
         return 0;
     }
 #endif
@@ -260,7 +260,7 @@ frame_run_app(struct MainHost* host, struct MainFrame* f)
     assert(host);
     /* When the screen is next allowed to be redrawn.
      *
-     * Only consulted while the frame queue has work and the loop is
+     * Only consulted while the load queue has work and the loop is
      * therefore not sleeping: without it, a loop spinning to drain IO would
      * present every iteration and spend on redraws exactly the time the spin
      * exists to give back. The present-skip that reads it is not native-only,
@@ -291,7 +291,7 @@ frame_run_app(struct MainHost* host, struct MainFrame* f)
     }
 
     /*
-     * While the frame queue has work, this loop stops waiting out the
+     * While the load queue has work, this loop stops waiting out the
      * frame cap (see the pacing block at the end) and iterates as fast as
      * the work allows. The SCREEN must not follow it there -- redrawing
      * every iteration would spend on presents exactly the time the spin

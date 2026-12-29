@@ -71,24 +71,24 @@ Task_Dat2LocLoad_Step(
                          : RSCACHE_DAT2_CONFIG_KIND_LOCS;
     /*
      * The group, split a step at a time with the slice asked in between. In a
-     * world build this task runs on the time-sliced background queue, and the
+     * world build this task runs on the time-sliced later queue, and the
      * loc group (56,000 members) split in one call was one 5.7 ms unit under
-     * UBSan ('background task Dat2LocLoad ran 5.71 ms between two slice
+     * UBSan ('later-queue task Dat2LocLoad ran 5.71 ms between two slice
      * checks'). One split per group is in flight, and every load waiting for
      * the group steps the same one (dat2_group_cache.h). On a queue with no
      * slice the ask never stops it and the split ends in this step.
      *
-     * Not DAT2_GROUP_AWAIT: its read and this loop's slice check are two
+     * Not TASK_AWAIT_GROUP: its read and this loop's slice check are two
      * suspension points, and a macro puts both on one __LINE__.
      */
     task->group = Dat2GroupCache_Get(task->bc->group_cache, task->group_table, task->group_id);
     while( !task->group )
     {
-        TASK_YIELD_BEFORE(&task->task, &task->pt, pass, LEDGER_CONFIG, 1);
+        TASK_YIELD_BEFORE(task, LEDGER_CONFIG, 1);
         if( !Dat2GroupCache_Splitting(task->bc->group_cache, task->group_table, task->group_id) )
         {
-            STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-                CoopArchiveBytes_Key(task->group_table, task->group_id));
+            TASK_AWAIT_STORE(
+                task, &task->bc->base, &task->read, TaskArchiveBytes_Key(task->group_table, task->group_id));
             {
                 struct RSCache_Dat2DiskArchive* archive = StoreRead_KeepDat2(&task->read);
 

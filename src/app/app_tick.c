@@ -16,7 +16,7 @@
  * The song the player asks for, as a continuation that awaits it. The
  * loader (ASSET_KIND_MUSIC, engine/dat2/task_dat2_music_load.c) reads the
  * track, its instruments and their samples on this queue, decodes them on the
- * background queue, and installs the song into the player at its end, with
+ * later queue, and installs the song into the player at its end, with
  * every sample ready -- so a song starts only when it can be played whole.
  * The player refuses that install if a newer request came meanwhile
  * (ToriRS_Music_Installed).
@@ -55,17 +55,19 @@ app_music_install_key(void)
     return RS_PendingKey_Id(0, 0);
 }
 
-static int
-MusicInstallContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+MusicInstallContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct MusicInstallContinuation* self = RS_CONTINUATION_OF(struct MusicInstallContinuation, row);
+    struct MusicInstallContinuation* self = RS_CONTINUATION_OF(struct MusicInstallContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
 
     /* 1. Wait for the song: read, decoded, and installed by its loader. */
-    PT_CONTINUATION_AWAIT_ASSET(
-        app->assets, AssetKey_Make(ASSET_KIND_MUSIC, self->song_id, (int)self->source));
+    TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_MUSIC, self->song_id, (int)self->source));
 
     /* 2. A newer song replaced it, or a logout. */
     if( RS_Continuation_Cancelled(&self->cont) )
@@ -80,17 +82,16 @@ MusicInstallContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-MusicInstallContinuation_Free(struct RS_Continuation* row)
+MusicInstallContinuation_Free(struct ToriRS_Task* task)
 {
-    struct MusicInstallContinuation* self = RS_CONTINUATION_OF(struct MusicInstallContinuation, row);
+    struct MusicInstallContinuation* self = RS_CONTINUATION_OF(struct MusicInstallContinuation, task);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
 }
 
 static struct RS_ContinuationDef const k_MusicInstallContinuation = {
     .name = "MusicInstallContinuation",
-    .step = MusicInstallContinuation_Step,
-    .free = MusicInstallContinuation_Free,
+    .vtable = { .step = MusicInstallContinuation_Step, .free = MusicInstallContinuation_Free },
 };
 
 /* The player holds a request for `song_id` from `source`: unless a task is
@@ -121,7 +122,7 @@ app_music_install_continuation(
     task->app = app;
     task->song_id = song_id;
     task->source = source;
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app, &task->cont, &k_MusicInstallContinuation, APP_CONTINUATION_MUSIC_INSTALL, app_music_install_key(), -1);
 }
 
@@ -187,7 +188,7 @@ app_tick_note_main_queue(struct App const* app)
 
     if( !TaskRunner_ContractTrace() )
         return;
-    for( struct ToriRS_Task const* t = app->packet_runner.queue->head; t; t = t->next )
+    for( struct ToriRS_Task const* t = app->main_queue.queue->head; t; t = t->next )
         n++;
     if( n > s_main_queue_longest )
         s_main_queue_longest = n;
@@ -216,17 +217,17 @@ App_SavePending(struct App* app)
     assert(app);
     if( RS_Prefs_File(&app->prefs) &&
         RS_SaveDebounce_Take(&app->prefs.save, RS_Prefs_CaptureFromHost(&app->prefs, &app->host)) )
-        App_TaskDetachSave(app, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
+        App_WorkLaterSave(app, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
     if( app->plugins && PluginBootConfig_PrefsPath(&app->plugin_boot) &&
         RS_SaveDebounce_Take(&app->plugin_boot.prefs_save, PluginHost_ConfigDirty(app->plugins)) )
     {
         PluginHost_ConfigClearDirty(app->plugins);
-        App_TaskDetachSave(
+        App_WorkLaterSave(
             app, CreateTask_PluginSave(app->plugins, PluginBootConfig_PrefsPath(&app->plugin_boot)));
     }
     /* A slice that is already over: every ready task is stepped once, which is
      * what hands these writes to the platform. */
-    App_RunBackground(app, 0);
+    App_LaterQueueRun(app, 0);
 }
 
 /*
@@ -241,7 +242,7 @@ app_tick_clock(struct App* app)
 
     FrameClockSerial_NoteLogicCycle(&app->frame_clock.serial);
     /* The one place the cycle clock moves: every task parked until this
-     * cycle is made ready (PT_APP_CONTINUATION_AWAIT_CYCLE). */
+     * cycle is made ready (TASK_AWAIT_CYCLE). */
     App_CycleClockTick(app);
 
     /*
@@ -928,7 +929,7 @@ app_tick_hooks(struct App* app)
         {
             /* Queued, not written here: the write is the platform's, and this
              * is the middle of a frame. */
-            App_TaskDetachSave(
+            App_WorkLaterSave(
                 app, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
             RS_SaveDebounce_Clear(&app->prefs.save);
         }
@@ -950,7 +951,7 @@ app_tick_hooks(struct App* app)
                      FrameClockSerial_LogicCycle(&app->frame_clock.serial),
                      APP_PREFS_SAVE_SETTLE_TICKS) )
         {
-            App_TaskDetachSave(
+            App_WorkLaterSave(
                 app, CreateTask_PluginSave(app->plugins, PluginBootConfig_PrefsPath(&app->plugin_boot)));
             RS_SaveDebounce_Clear(&app->plugin_boot.prefs_save);
         }

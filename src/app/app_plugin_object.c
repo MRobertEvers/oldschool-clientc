@@ -76,7 +76,7 @@ app_plugin_object_sync(
             return;
         /* One task per object per attempt. Without the latch a plugin polling
          * an object whose model is still loading would queue a task every
-         * frame, and the packet queue is serial. */
+         * frame, and the main queue is serial. */
         obj->load_pending = 1;
         struct SpawnContinuation* task = app_spawn_continuation_new(app, APP_SPAWN_PLUGIN_OBJECT, 0, 0, 0);
         task->plugin_object = handle;

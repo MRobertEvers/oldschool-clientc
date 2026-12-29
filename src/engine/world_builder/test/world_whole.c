@@ -1,8 +1,8 @@
 #include "engine/world_builder/test/world_whole.h"
 
 #include "asyncio.h"
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_world.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_world.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/world_builder/world_builder.h"
@@ -25,56 +25,57 @@ struct Task_WorldWhole
     struct WorldWhole* whole;
     struct WorldAsk ask;
     uint64_t window;
-    struct CoopJob region_job;
-    struct CoopParcel* region;
+    struct SealedAnswer region_answer;
+    struct TaskParcel* region;
     struct WorldRegionReader reader;
     int pending;
-    struct CoopJob jobs[AT_ONCE];
+    /* The zones being made, and how many a place of this waits for: 1 or 0. */
+    struct SealedAnswer zones[AT_ONCE];
+    int making[AT_ONCE];
     /* The next place to begin, and to read. */
     int next;
     int read;
 };
 
-static struct CoopParcel*
+static struct TaskParcel*
 in_parcel(
     void const* in,
     size_t size)
 {
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, size);
-    struct CoopParcel* const parcel = CoopParcel_New(&layout);
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, size);
+    struct TaskParcel* const parcel = TaskParcel_New(&layout);
 
-    CoopParcel_Write(parcel, at, in, size);
+    TaskParcel_Write(parcel, at, in, size);
     return parcel;
 }
 
-static void
-region_start(struct Task_WorldWhole* self)
+static struct ToriRS_Task*
+region_create(struct Task_WorldWhole* self)
 {
     static uint64_t windows;
     /* No worker, so nobody asks where the store is. */
-    struct CacheLibraryCache const cache = { .profile = CoopProfile_Of(
+    struct CacheLibraryCache const cache = { .profile = TaskCacheProfile_Of(
                                                  CacheProvider_Profile(self->provider)) };
-    struct CoopWorldRegionIn in;
+    struct TaskWorldRegionIn in;
 
-    self->window = COOP_KEY_SHELF | (uint64_t)1 << 40 | ++windows;
+    self->window = TASK_KEY_SHELF | (uint64_t)1 << 40 | ++windows;
     in.window = self->window;
-    CoopBridge_Shelve(self->provider->coop, self->window, WorldAsk_Parcel(&self->ask, &cache));
-    CoopJob_Start(
-        self->provider->coop,
-        &self->task,
-        &self->region_job,
-        COOP_KIND_WORLD_REGION,
+    TaskWorkers_Shelve(self->provider->task_workers, self->window, WorldAsk_Parcel(&self->ask, &cache));
+    return CreateTask_Sealed(
+        self->provider->task_workers,
+        TASK_KIND_WORLD_REGION,
         0,
-        in_parcel(&in, sizeof(in)));
+        in_parcel(&in, sizeof(in)),
+        &self->region_answer);
 }
 
 static void
 region_locs(struct Task_WorldWhole* self)
 {
-    struct CoopWorldRegionOut const* const head =
-        COOP_PARCEL_READ_ROOT(self->region, struct CoopWorldRegionOut);
-    int32_t const* const locs = COOP_PARCEL_READ_AT(self->region, head->locs, int32_t);
+    struct TaskWorldRegionOut const* const head =
+        TASK_PARCEL_READ_ROOT(self->region, struct TaskWorldRegionOut);
+    int32_t const* const locs = TASK_PARCEL_READ_AT(self->region, head->locs, int32_t);
 
     self->whole->failed = head->failed;
     for( int i = 0; i < head->loc_count; i++ )
@@ -88,8 +89,8 @@ region_locs(struct Task_WorldWhole* self)
 static void
 region_read(struct Task_WorldWhole* self)
 {
-    struct CoopWorldRegionOut const* const head =
-        COOP_PARCEL_READ_ROOT(self->region, struct CoopWorldRegionOut);
+    struct TaskWorldRegionOut const* const head =
+        TASK_PARCEL_READ_ROOT(self->region, struct TaskWorldRegionOut);
     struct ToriDraw_Scene* const scene = self->builder->scene;
     struct World* const world = World_New();
     struct WorldBuilder* const staged =
@@ -102,7 +103,7 @@ region_read(struct Task_WorldWhole* self)
     WorldAsk_Rules(&self->ask, staged);
     WorldRegionReader_Begin(
         &self->reader,
-        COOP_PARCEL_READ_AT(self->region, head->bytes, void),
+        TASK_PARCEL_READ_AT(self->region, head->bytes, void),
         (size_t)head->size);
     places = (size_t)self->reader.side * (size_t)self->reader.side;
     none = ToriMem_Calloc(ToriMem_Scene(), places, sizeof(*none));
@@ -112,7 +113,7 @@ region_read(struct Task_WorldWhole* self)
     WorldBuilder_ReconcileElements(self->builder);
     WorldBuilder_Free(staged);
     World_Free(world);
-    CoopParcel_Free(self->region);
+    TaskParcel_Free(self->region);
     self->region = NULL;
     /* What stood there before. */
     WorldWhole_Clear(self->whole, scene);
@@ -129,41 +130,41 @@ zones_start(struct Task_WorldWhole* self)
 
     for( ; self->next < places && self->next < self->read + AT_ONCE; self->next++ )
     {
-        struct CoopWorldZoneIn const in = { .window = self->window, .zone = self->next };
+        struct TaskWorldZoneIn const in = { .window = self->window, .zone = self->next };
 
         if( self->reader.zone_first[self->next] < self->reader.zone_first[self->next + 1] )
-            CoopJob_Start(
-                self->provider->coop,
+            Task_Spawn(
                 &self->task,
-                &self->jobs[self->next % AT_ONCE],
-                COOP_KIND_WORLD_ZONE,
-                0,
-                in_parcel(&in, sizeof(in)));
+                CreateTask_Sealed(
+                    self->provider->task_workers,
+                    TASK_KIND_WORLD_ZONE,
+                    0,
+                    in_parcel(&in, sizeof(in)),
+                    &self->zones[self->next % AT_ONCE]),
+                &self->making[self->next % AT_ONCE]);
     }
 }
 
 static void
 zone_read(struct Task_WorldWhole* self)
 {
-    struct CoopJob* const job = &self->jobs[self->read % AT_ONCE];
+    struct SealedAnswer* const made = &self->zones[self->read % AT_ONCE];
     struct ToriDraw_Scene* const scene = self->builder->scene;
     ToriDraw_ZoneId const zone = self->reader.zones[self->read];
-    struct CoopParcel* part;
-    struct CoopWorldZoneOut const* head;
+    struct TaskParcel* const part = made->part;
+    struct TaskWorldZoneOut const* head;
     struct WorldZoneReader reader;
 
-    if( job->bridge )
+    if( part )
     {
-        part = CoopJob_TakePart(job);
-        assert(part);
-        head = COOP_PARCEL_READ_ROOT(part, struct CoopWorldZoneOut);
+        made->part = NULL;
+        head = TASK_PARCEL_READ_ROOT(part, struct TaskWorldZoneOut);
         WorldZoneReader_Begin(
-            &reader, COOP_PARCEL_READ_AT(part, head->bytes, void), (size_t)head->size);
+            &reader, TASK_PARCEL_READ_AT(part, head->bytes, void), (size_t)head->size);
         if( reader.head.models > 0 )
             (void)WorldZoneReader_Read(&reader, self->builder, &self->reader, SIZE_MAX);
         WorldZoneReader_End(&reader);
-        CoopParcel_Free(part);
-        CoopJob_End(job);
+        TaskParcel_Free(part);
     }
     if( zone != TORIDRAW_ZONE_ID_NONE )
     {
@@ -179,21 +180,17 @@ Task_WorldWhole_Step(
 {
     struct Task_WorldWhole* const self = (struct Task_WorldWhole*)task;
 
-    (void)pass;
     PT_BEGIN(&self->pt);
-    region_start(self);
-    COOP_AWAIT_PART(&self->pt, &self->region_job);
-    self->region = CoopJob_TakePart(&self->region_job);
-    CoopJob_End(&self->region_job);
+    TASK_AWAIT_TASK(self, region_create(self));
+    self->region = self->region_answer.part;
     assert(self->region);
     region_locs(self);
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    TASK_AWAIT_ASSETS(self, self->pending);
     region_read(self);
     for( self->read = 0; self->read < self->reader.side * self->reader.side; self->read++ )
     {
         zones_start(self);
-        if( self->jobs[self->read % AT_ONCE].bridge )
-            COOP_AWAIT_PART(&self->pt, &self->jobs[self->read % AT_ONCE]);
+        TASK_AWAIT_TASKS(self, self->making[self->read % AT_ONCE]);
         zone_read(self);
     }
     PT_END(&self->pt);
@@ -206,12 +203,11 @@ Task_WorldWhole_Free(struct ToriRS_Task* task)
 
     if( self->pending > 0 )
         Assets_Unjoin(self->provider->assets, &self->pending);
-    CoopJob_End(&self->region_job);
     for( int i = 0; i < AT_ONCE; i++ )
-        CoopJob_End(&self->jobs[i]);
+        TaskParcel_Free(self->zones[i].part);
     if( self->window )
-        CoopBridge_Unshelve(self->provider->coop, self->window);
-    CoopParcel_Free(self->region);
+        TaskWorkers_Unshelve(self->provider->task_workers, self->window);
+    TaskParcel_Free(self->region);
     WorldRegionReader_End(&self->reader);
     WorldAsk_Clear(&self->ask);
     ToriMem_Free(ToriMem_Scene(), self);
@@ -233,7 +229,7 @@ CreateTask_WorldWhole(
 
     assert(self);
     assert(provider);
-    assert(provider->coop);
+    assert(provider->task_workers);
     assert(provider->assets);
     assert(builder);
     assert(whole);

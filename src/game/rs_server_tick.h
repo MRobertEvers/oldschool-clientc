@@ -4,7 +4,7 @@
 /*
  * Whether the server tick being applied is complete, and how many have been.
  *
- * A server tick's packets arrive over several reads, so the packet queue runs
+ * A server tick's packets arrive over several reads, so the main queue runs
  * dry inside a tick as often as at its end. On a revision that sends
  * SERVER_TICK_END that packet is the only boundary used: once one has been
  * seen, the first packet of a tick that may change the UI OPENS the tick, and

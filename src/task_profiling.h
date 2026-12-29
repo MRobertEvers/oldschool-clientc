@@ -9,25 +9,25 @@
  * decision (task_runner_profiling.h has the code):
  *   - TORIRS_TASK_SLOW_MS=<n>: `task_slow: <task> <ms>` for every task on
  *     any queue whose single run took at least n ms.
- *   - the parallel queue's compute check: `queue_contract: parallel task <t>
+ *   - the load queue's compute check: `queue_contract: load-queue task <t>
  *     computed <ms> in one step ...` once per task name when one step costs
  *     more than the lane's threshold (4 ms; TORIRS_QUEUE_CONTRACT_COMPUTE_MS),
  *     aborting under TORIRS_QUEUE_CONTRACT_STRICT=1.
- *   - the background queue's longest step: what
- *     TORIRS_QUEUE_CONTRACT_TRACE prints as `trace background longest step`
+ *   - the later queue's longest step: what
+ *     TORIRS_QUEUE_CONTRACT_TRACE prints as `trace later longest step`
  *     and the contract trace line reports, and what the load-split tests
  *     bound.
- *   - the background queue's unit meter: the longest work between two asks
- *     of "is the slice over?" (`trace background longest unit`), and
- *     `queue_contract: background task <t> ran <ms> between two slice
+ *   - the later queue's unit meter: the longest work between two asks
+ *     of "is the slice over?" (`trace later longest unit`), and
+ *     `queue_contract: later-queue task <t> ran <ms> between two slice
  *     checks` over the unit limit (TORIRS_QUEUE_CONTRACT_UNIT_MS).
  *   - TORIRS_TASK_ORDER=<file>: a line for each step, in the order they ran
  *     (task_order.h).
  *
  * WHAT IT REPLACES. TaskRunner_Step read the clock around every task it ran
- * on the parallel and the background queue -- the wall clock twice and the
+ * on the load and the later queue -- the wall clock twice and the
  * cost clock twice -- in every build, because the compute check's threshold
- * is set on every lane and the background queue was always measured. In the
+ * is set on every lane and the later queue was always measured. In the
  * browser each read is a call out to performance.now(): 0.27 ms of an
  * 8.3 ms bank-open frame on the NUC (Chrome sampler, 2026-11-25), 3% of it.
  *
@@ -78,7 +78,7 @@ struct TaskRunnerProf
     /* TORIRS_TASK_SLOW_MS: name every task whose single run took at least
      * this long (0: off). Needs the queue's clock (TaskRunner_SetClock). */
     uint64_t slow_task_us;
-    /** A parallel task whose one step COST at least this much processor
+    /** A load-queue task whose one step COST at least this much processor
      *  time is computing, not waiting: named once per name per session (0:
      *  off). Read on `cost_now_us` when the runner has one (the stepping
      *  thread's CPU clock, TaskProf_SetCostClock), else on the queue's
@@ -90,16 +90,16 @@ struct TaskRunnerProf
      *  threshold measures. */
     int compute_check_off;
     /** The longest single step run on this queue so far, and whose: on the
-     *  background queue the unit by which a slice can be overrun. */
+     *  later queue the unit by which a slice can be overrun. */
     uint64_t longest_step_us;
     char longest_step_name[32];
     char compute_named[16][32];
     int compute_named_count;
-    /** The background queue's unit limit: the most processor time a task
+    /** The later queue's unit limit: the most processor time a task
      *  may spend between two units it names
      *  (TASK_YIELD_BEFORE), which is the most a sliced pass can overrun
      *  its deadline by. A unit over it is named once per name, and aborts
-     *  under TORIRS_QUEUE_CONTRACT_STRICT, as the parallel compute check
+     *  under TORIRS_QUEUE_CONTRACT_STRICT, as the load-queue compute check
      *  does. Read on `cost_now_us` (TaskProf_SetCostClock: a runner
      *  without one is not metered), on sliced passes only; 0: off.
      *  TORIRS_QUEUE_CONTRACT_UNIT_MS overrides it (0: off). */
@@ -109,7 +109,7 @@ struct TaskRunnerProf
     char longest_unit_name[32];
     char unit_named[16][32];
     int unit_named_count;
-    /** TORIRS_TASKQ_STATS (app_frame.c): the reads this queue's passes handed
+    /** TORIRS_TASKQ_STATS (app_work_checks.c): the reads this queue's passes handed
      *  the platform since the App last read them, and the most one pass
      *  handed it. Measurement only. */
     uint64_t reads_sent;

@@ -38,7 +38,7 @@
 #include "editor/editor_ui.h"
 #include "editor/panels/edpanel_common.h"
 #include "editor/panels/edpanel_ops.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
@@ -3019,7 +3019,7 @@ main(
     h.bc = dat2_buildcache_new();
     h.provider = dat2_buildcache_as_provider(h.bc);
     CacheProvider_SetAssetQueue(h.provider, h.queue);
-    CacheProvider_SetCoop(h.provider, CoopBridge_New(h.queue, h.queue, NULL));
+    CacheProvider_SetTaskWorkers(h.provider, TaskWorkers_New(h.queue, h.queue, NULL));
     h.assets = Assets_New(ToriRS_TaskQueue_Triggers(h.queue));
     assert(h.assets);
     Dat2BuildCache_AttachAssets(h.bc, h.assets);
@@ -3041,7 +3041,7 @@ main(
     PlatformX_IO_InitDat2Disk(h.px, h.disk);
     ToriDraw_Init();
     h.library = CacheLibrary_NewClient(h.provider, h.px, &h.no_scene, h.queue);
-    CoopBridge_SetLibrary(h.provider->coop, h.library);
+    TaskWorkers_SetLibrary(h.provider->task_workers, h.library);
 
     for( int q = 0; q < SQUARE_COUNT; q++ )
     {

@@ -636,7 +636,7 @@ tick_effect_queue(
         /*
          * Its last tick. If the clip's record is here and only our render of
          * it is left -- a render the frames had no time for (a late frame
-         * pays up to five cycles to one background floor) -- the owner of
+         * pays up to five cycles to one later-queue floor) -- the owner of
          * the deadline finishes it now: the reference's clip is read and
          * rendered synchronously, so it is resident by this tick, and losing
          * the effect to our own scheduling is not its rule. A clip whose read

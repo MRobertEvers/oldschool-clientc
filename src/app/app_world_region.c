@@ -1,6 +1,6 @@
 /*
  * THE REGIONS: everything the game reads of a window -- heights, collision, what
- * stands where -- made by a sealed task (coop/kinds/coop_world.h), read into a
+ * stands where -- made by a sealed task (task/kinds/task_world.h), read into a
  * World beside the one in use, and made the world. A region is there for as long
  * as a zone is made of it or its World is the one in use, so there may be a few;
  * what is done of which, and when, is the world stream's to say
@@ -21,7 +21,7 @@
 #include "app/app_internal.h"
 #include "app/app_world_region.h"
 #include "app/app_world_stream.h"
-#include "coop/kinds/coop_world.h"
+#include "task/kinds/task_world.h"
 #include "engine/world_builder/world_builder.h"
 #include "engine/world_builder/world_wire_parts.h"
 #include "mem/torirs_mem.h"
@@ -167,7 +167,7 @@ struct CacheLibraryCache
 app_world_region_cache(struct App const* app)
 {
     struct RSCache_Dat2Disk const* const disk = CacheMounts_Dat2Disk(&app->cache_mounts);
-    struct CacheLibraryCache cache = { .profile = CoopProfile_Of(
+    struct CacheLibraryCache cache = { .profile = TaskCacheProfile_Of(
                                            CacheProvider_Profile(app->provider)) };
 
     if( disk && disk->directory )
@@ -184,8 +184,8 @@ app_world_region_window(
     {
         struct CacheLibraryCache const cache = app_world_region_cache(s->app);
 
-        region->window = COOP_KEY_SHELF | ++s->app->world_streams.windows;
-        CoopBridge_Shelve(s->app->coop, region->window, WorldAsk_Parcel(&region->ask, &cache));
+        region->window = TASK_KEY_SHELF | ++s->app->world_streams.windows;
+        TaskWorkers_Shelve(s->app->task_workers, region->window, WorldAsk_Parcel(&region->ask, &cache));
     }
     return region->window;
 }
@@ -196,7 +196,7 @@ region_unshelve(
     struct AppWorldRegion* region)
 {
     if( region->window )
-        CoopBridge_Unshelve(s->app->coop, region->window);
+        TaskWorkers_Unshelve(s->app->task_workers, region->window);
     region->window = 0;
 }
 
@@ -283,22 +283,22 @@ struct Task_WorldRegion
     struct pt pt;
     struct AppWorldStream* s;
     struct AppWorldRegion* region;
-    struct CoopJob job;
+    struct SealedAnswer answer;
     int pending;
     int next_loc;
 };
 
-static struct CoopWorldRegionOut const*
+static struct TaskWorldRegionOut const*
 region_head(struct AppWorldRegion const* region)
 {
-    return COOP_PARCEL_READ_ROOT(region->part, struct CoopWorldRegionOut);
+    return TASK_PARCEL_READ_ROOT(region->part, struct TaskWorldRegionOut);
 }
 
 /* What the region says of itself, for the commit's lines. */
 static void
 region_report(struct AppWorldRegion* region)
 {
-    struct CoopWorldRegionOut const* const head = region_head(region);
+    struct TaskWorldRegionOut const* const head = region_head(region);
 
     region->t_made_ms = WorldBuilder_TimingNowMs();
     region->build_units = head->units;
@@ -313,29 +313,29 @@ region_report(struct AppWorldRegion* region)
             head->failed);
 }
 
-static void
-region_start(struct Task_WorldRegion* self)
+static struct ToriRS_Task*
+region_create(struct Task_WorldRegion* self)
 {
-    struct CoopWorldRegionIn const in = {
+    struct TaskWorldRegionIn const in = {
         app_world_region_window(self->s, region_maker(self->region)) };
-    struct CoopLayout layout = { 0 };
-    CoopOffset const at = CoopLayout_Add(&layout, sizeof(in));
-    struct CoopParcel* const parcel = CoopParcel_New(&layout);
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(in));
+    struct TaskParcel* const parcel = TaskParcel_New(&layout);
 
     self->region->t_make_ms = WorldBuilder_TimingNowMs();
-    CoopParcel_Write(parcel, at, &in, sizeof(in));
-    CoopJob_Start(self->s->app->coop, &self->task, &self->job, COOP_KIND_WORLD_REGION, 0, parcel);
+    TaskParcel_Write(parcel, at, &in, sizeof(in));
+    return CreateTask_Sealed(self->s->app->task_workers, TASK_KIND_WORLD_REGION, 0, parcel, &self->answer);
 }
 
 /* The next few of the locs that are not here asked for; false once all of them
- * are. Their loads run on the parallel queue, which asks the ledger for nothing:
+ * are. Their loads run on the load queue, which asks the ledger for nothing:
  * a whole window's in one go was 3-6 ms of one frame. */
 static bool
 region_locs(struct Task_WorldRegion* self)
 {
     struct AppWorldRegion const* const region = region_maker(self->region);
     int32_t const* const locs =
-        COOP_PARCEL_READ_AT(region->part, region_head(region)->locs, int32_t);
+        TASK_PARCEL_READ_AT(region->part, region_head(region)->locs, int32_t);
 
     while( self->next_loc < region_head(region)->loc_count && self->pending < REGION_LOCS_AT_ONCE )
         (void)Assets_Await(
@@ -381,14 +381,14 @@ region_made(
     struct AppWorldRegion* region)
 {
     struct AppWorldRegion* const maker = region_maker(region);
-    struct CoopWorldRegionOut const* const head = region_head(maker);
+    struct TaskWorldRegionOut const* const head = region_head(maker);
     int const places = region->at.side * region->at.side;
     uint8_t* const same = ToriMem_Calloc(ToriMem_Scene(), (size_t)places, 1);
 
     assert(same);
     region->task = NULL;
     WorldRegionReader_Begin(
-        &maker->reader, COOP_PARCEL_READ_AT(maker->part, head->bytes, void), (size_t)head->size);
+        &maker->reader, TASK_PARCEL_READ_AT(maker->part, head->bytes, void), (size_t)head->size);
     assert(maker->reader.side == maker->at.side);
     if( region->patch )
         for( int i = 0; i < places; i++ )
@@ -413,17 +413,16 @@ Task_WorldRegion_Step(
     struct Task_WorldRegion* const self = (struct Task_WorldRegion*)task;
 
     PT_BEGIN(&self->pt);
-    region_start(self);
-    COOP_AWAIT_PART(&self->pt, &self->job);
-    region_maker(self->region)->part = CoopJob_TakePart(&self->job);
+    TASK_AWAIT_TASK(self, region_create(self));
+    region_maker(self->region)->part = self->answer.part;
     /* Whatever the window, there is a region of it. */
     assert(region_maker(self->region)->part);
     region_report(region_maker(self->region));
     /* The game's own of what stands in it: their menus, their sounds. */
     while( region_locs(self) )
     {
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
-        TASK_YIELD_IF_SPENT(&self->task, &self->pt, pass);
+        TASK_AWAIT_ASSETS(self, self->pending);
+        TASK_YIELD_IF_SPENT(self);
     }
     region_made(self->s, self->region);
     PT_END(&self->pt);
@@ -436,7 +435,6 @@ Task_WorldRegion_Free(struct ToriRS_Task* task)
 
     if( self->pending > 0 )
         Assets_Unjoin(self->s->app->provider->assets, &self->pending);
-    CoopJob_End(&self->job);
     ToriMem_Free(ToriMem_Scene(), self);
 }
 
@@ -468,7 +466,7 @@ app_world_region_make(
     }
     WorldAsk_Move(&region_maker(region)->ask, &s->ask);
     region->task = &self->task;
-    ToriRS_TaskQueue_Add(s->app->background_runner.queue, region->task);
+    App_WorkLater(s->app, region->task);
 }
 
 /* ---- read ----------------------------------------------------------------- */
@@ -588,7 +586,7 @@ app_world_region_land(
     if( to < region->units )
         return;
     /* What is kept of it is which element is which. */
-    CoopParcel_Free(region->part);
+    TaskParcel_Free(region->part);
     region->part = NULL;
 }
 
@@ -735,7 +733,7 @@ app_world_region_cancel(
 
     /* What makes it stops at its next unit. */
     if( region->task )
-        ToriRS_TaskQueue_Remove(s->app->background_runner.queue, region->task);
+        ToriRS_TaskQueue_Remove(s->app->later_queue.queue, region->task);
     region->task = NULL;
     app_world_region_free(s, id, 0, 1, 1);
 }
@@ -819,7 +817,7 @@ region_free_rest(
             app_world_stream_builder(s));
     WorldBuilder_Free(region->builder);
     World_Free(region->world);
-    CoopParcel_Free(region->part);
+    TaskParcel_Free(region->part);
     App_WorldMapAheadFree(&region->map);
     region_unshelve(s, region);
     WorldAsk_Clear(&region->ask);

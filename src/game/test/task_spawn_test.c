@@ -5,10 +5,10 @@
  * Pins:
  *
  *   1. The queue rule. A task on a queue whose children queue is named
- *      (the client's main queue names the parallel queue) puts its children
+ *      (the client's main queue names the load queue) puts its children
  *      there; a task on any other queue keeps them on its own (parallel ->
  *      parallel, background -> background). No call site names a queue.
- *   2. A child run INLINE (PT_TASK_AWAITSELF) is on no queue: its children go
+ *   2. A child run INLINE (TASK_AWAIT_TASK) is on no queue: its children go
  *      where the queued task at the top of its inline chain would put them,
  *      and record the inline child as their parent.
  *   3. Every task knows its queue (ToriRS_Task::queue, set by Add), and every
@@ -123,7 +123,7 @@ Parent_Step(
     PT_BEGIN(&self->pt);
     if( self->inline_ )
     {
-        PT_TASK_AWAITSELF(new_parent("inline", 0));
+        TASK_AWAIT_TASK(self, new_parent("inline", 0));
         self->joined = 1;
         PT_EXIT(&self->pt);
     }
@@ -132,7 +132,7 @@ Parent_Step(
     self->spawned += Task_Spawn(&self->task, self->children[0], &self->pending);
     self->spawned += Task_Spawn(&self->task, NULL, &self->pending);
     self->spawned += Task_Spawn(&self->task, self->children[1], &self->pending);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     self->joined = 1;
     PT_END(&self->pt);
 }
@@ -185,8 +185,8 @@ queues_init(struct Queues* q)
     runner_init(&q->parallel, &q->px, 1);
     runner_init(&q->background, &q->px, 1);
     q->main.role = TASK_RUNNER_ROLE_MAIN;
-    q->parallel.role = TASK_RUNNER_ROLE_PARALLEL;
-    q->background.role = TASK_RUNNER_ROLE_BACKGROUND;
+    q->parallel.role = TASK_RUNNER_ROLE_LOAD;
+    q->background.role = TASK_RUNNER_ROLE_LATER;
     ToriRS_TaskQueue_SetTriggers(q->main.queue, &q->triggers);
     ToriRS_TaskQueue_SetTriggers(q->parallel.queue, &q->triggers);
     ToriRS_TaskQueue_SetTriggers(q->background.queue, &q->triggers);
@@ -366,7 +366,7 @@ test_print_tree(void)
             saw_outer = 1;
         if( strstr(line, "tree   inline [inline]") )
             saw_inline = 1;
-        if( strstr(line, "tree     leaf") && strstr(line, "[parallel]") )
+        if( strstr(line, "tree     leaf") && strstr(line, "[load]") )
             saw_leaf++;
     }
     TEST_CHECK(lines == 4);

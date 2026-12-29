@@ -196,12 +196,12 @@ def print_telemetry(t) -> None:
               f"queued={idb['queued']} errors={idb['errors']} ===")
 
 
-BACKGROUND_RE = re.compile(r"queue_contract: trace background longest (step|unit) ([\d.]+) ms \(([^)]*)\)")
-UNIT_BREACH_RE = re.compile(r"queue_contract: background task (\S+) ran ([\d.]+) ms between two slice checks")
+BACKGROUND_RE = re.compile(r"queue_contract: trace later longest (step|unit) ([\d.]+) ms \(([^)]*)\)")
+UNIT_BREACH_RE = re.compile(r"queue_contract: later-queue task (\S+) ran ([\d.]+) ms between two slice checks")
 
 
 def background_longest(text: str):
-    """The background queue's longest STEP and longest UNIT out of a client log
+    """The later queue's longest STEP and longest UNIT out of a client log
     run with TORIRS_QUEUE_CONTRACT_TRACE=1, and every unit-limit breach.
 
     A step runs until its slice is over (the floor's 2 ms, or the loop's whole
@@ -223,12 +223,12 @@ def background_longest(text: str):
 def print_background(text: str) -> None:
     b = background_longest(text)
     if b["step"] is None and b["unit"] is None:
-        print("=== background queue: no trace lines (add &env=TORIRS_QUEUE_CONTRACT_TRACE=1, "
+        print("=== later queue: no trace lines (add &env=TORIRS_QUEUE_CONTRACT_TRACE=1, "
               "on a client built with TASK_PROFILING=1) ===")
         return
     step = "%.2f ms (%s)" % b["step"] if b["step"] else "-"
     unit = "%.2f ms (%s)" % b["unit"] if b["unit"] else "-"
-    print(f"=== background queue: longest step {step}, longest unit {unit}; "
+    print(f"=== later queue: longest step {step}, longest unit {unit}; "
           f"{len(b['breaches'])} unit-limit breach(es) ===")
     for name, ms in b["breaches"]:
         print(f"  over the limit: {name} {ms:.2f} ms")

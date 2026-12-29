@@ -10,7 +10,7 @@
  * from: the config groups CfgStore_ConfigGroups names and every group of
  * table 21, each a PREFETCH (so a lane whose groups live on a server has them
  * in its executor's store) then a GATHER that hands the raw containers over,
- * all on the wire at once (siblings on the parallel queue), as the resident
+ * all on the wire at once (siblings on the load queue), as the resident
  * fill does (task_dat2_resident_load.c).
  *
  * The config groups are gathered with `keep` (ToriRS_IO_QueueCacheGatherKeep):
@@ -105,14 +105,14 @@ Task_Dat2CfgStoreWave_Step(
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueCachePrefetch(pass->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, task->ids, task->count);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
     ToriRS_IO_ClearItem(&task->ask.item);
 
     if( task->keep )
         ToriRS_IO_QueueCacheGatherKeep(pass->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, first, last - first + 1);
     else
         ToriRS_IO_QueueCacheGather(pass->door, &task->ask, 0, task->table_id, TORIRS_IO_CACHE_DAT2, first, last - first + 1);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
     {
         struct ToriRS_IOItem* item = &task->ask.item;
         /* A dead transport is the one failure the queue reports; the store
@@ -265,7 +265,7 @@ Task_Dat2CfgStoreGather_Step(
         task->table_id = k_cfgstore_tables[task->at];
         if( dat2_buildcache_reference_table_has(task->bc, task->table_id) )
             continue;
-        STORE_READ_LISTING(&task->task, &task->pt, pass, &task->bc->base, &task->read, task->table_id);
+        TASK_AWAIT_STORE_LISTING(task, &task->bc->base, &task->read, task->table_id);
         {
             struct RSCache_ReferenceTable* table = StoreRead_TakeListing(&task->read);
             if( table && !dat2_buildcache_reference_table_has(task->bc, task->table_id) )
@@ -327,7 +327,7 @@ Task_Dat2CfgStoreGather_Step(
                 &task->join);
         }
     }
-    TASK_AWAIT_JOIN(&task->task, &task->pt, task->join);
+    TASK_AWAIT_TASKS(task, task->join);
 
     /* Filed in wave order: the config groups in CfgStore_ConfigGroups'
      * order, then the db index ascending. */

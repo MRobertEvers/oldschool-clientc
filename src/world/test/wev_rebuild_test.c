@@ -30,7 +30,7 @@
  *
  *   make -C src test-wev-rebuild    (runs from src/, cache at ../cache.osrs239)
  */
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "library/cache_library.h"
 #include "app.h"
 #include "app/app_continuation.h"
@@ -818,8 +818,8 @@ test_raft_deck_rebuild(char const* cache_dir)
      * loads on this one queue; the reference tables a map load awaits are
      * that table's too, attached as App_AssetsInit attaches them. */
     CacheProvider_SetAssetQueue(provider, queue);
-    struct CoopBridge* const coop = CoopBridge_New(queue, queue, NULL);
-    CacheProvider_SetCoop(provider, coop);
+    struct TaskWorkers* const task_workers = TaskWorkers_New(queue, queue, NULL);
+    CacheProvider_SetTaskWorkers(provider, task_workers);
     assets = Assets_New(ToriRS_TaskQueue_Triggers(queue));
     Dat2BuildCache_AttachAssets(bc, assets);
     AssetCache_RegisterLoaders(assets, provider);
@@ -845,7 +845,7 @@ test_raft_deck_rebuild(char const* cache_dir)
     ToriDraw_Init();
     scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
     struct CacheLibrary* const library = CacheLibrary_NewClient(provider, px, &scene, queue);
-    CoopBridge_SetLibrary(coop, library);
+    TaskWorkers_SetLibrary(task_workers, library);
     VarPManager_Init(&varp);
 
     /* Two worlds, ONE scene — the C2 ownership shape: the root and the boat
@@ -1105,7 +1105,7 @@ test_raft_deck_rebuild(char const* cache_dir)
     RSCache_Dat2DiskFree(disk);
     Assets_Close(assets);
     ToriRS_TaskQueue_Free(queue);
-    CoopBridge_Free(coop);
+    TaskWorkers_Free(task_workers);
     CacheLibrary_Free(library);
     ToriRS_Pass_Free(pass);
     Assets_Free(assets);

@@ -1,5 +1,5 @@
 /*
- * The frame contract's queue half (app.h, beside the three runners), held by
+ * The frame contract's queue half (app/work/app_work.h), held by
  * the runner itself (task_runner.h) and checked here with no App.
  *
  * Pins:
@@ -7,35 +7,34 @@
  *   1. RESULTS BY QUEUE. A task that asks for a frame (RENDER) on the main
  *      queue ends that queue's pass with its request carried and the task
  *      behind it not run, and the frame stays owed until the owner says one
- *      was shown; on the parallel or the background queue the same request
- *      trips the runner's assert. SPENT anywhere but the background queue
+ *      was shown; on the load or the later queue the same request
+ *      trips the runner's assert. SPENT anywhere but the later queue
  *      trips it too.
- *   1b. ONLY THE BACKGROUND QUEUE IS SLICED. A task that asks whether the
- *      slice is over is told no on the main queue and runs on. Only the background queue's task stops. A
- *      deadline handed to the main or the parallel queue trips the check.
- *   2. THE PARALLEL PUMP DRAINS. One pump (TaskRunner_PumpToStandstill)
+ *   1b. ONLY THE LATER QUEUE IS SLICED. A task that asks whether the
+ *      slice is over is told no on the main queue and runs on. Only the later queue's task stops. A
+ *      deadline handed to the main or the load queue trips the check.
+ *   2. THE LOAD-QUEUE PUMP DRAINS. One pump (TaskRunner_PumpToStandstill)
  *      never returns while a task that is neither done nor parked (on its
  *      read, a trigger, a count, a cycle) remains -- however many plain
  *      yields that takes -- and ends with exactly the tasks that wait. A
  *      pump ended before that is caught (TaskRunner_PumpEnd asserts).
- *   3. NO TASK IS LEFT WITHOUT ITS TURN. A background pump that leaves a
+ *   3. NO TASK IS LEFT WITHOUT ITS TURN. A later-queue pump that leaves a
  *      task that could run unstepped is caught.
  *   5. THE WAITS. The set of things a task may wait on besides its read is
  *      closed (task_trigger.h has the kinds): an asset, many assets, a join on
- *      tasks it fanned out, a trigger, and, on the background queue, a client
+ *      tasks it fanned out, a trigger, and, on the later queue, a client
  *      cycle. Each PARKS the task with its kind recorded (a pump ends on it
  *      without a breach) and the task is not stepped again until what it parked
  *      on wakes it: the count reaching 0, the trigger firing or being
  *      abandoned, the clock reaching its cycle. The trigger layer's own pins
  *      (prime, fire, abandon, loops) are game/test/task_trigger_test.c; a
- *      continuation is no task and waits in the want table
- *      (game/test/rs_continuation_test.c).
- *   4. WHO STEPS THE BACKGROUND QUEUE. A background pass entered from inside
+ *      landing queue's are game/test/rs_continuation_test.c.
+ *   4. WHO STEPS THE LATER QUEUE. A later-queue pass entered from inside
  *      the script settle, or from inside a task of another queue, trips the
  *      check; the job owner's finish (owner = 1) from the packet pump does
  *      not, and neither does a pass from the frame body.
  *   5. THE BETWEEN-FRAMES PUMP. Across a pump made between frames (the
- *      browser's torirs_web_io_pump), a pass of the background queue trips
+ *      browser's torirs_web_io_pump), a pass of the later queue trips
  *      the check. The passes are the runner's own counter, read before and
  *      after a real pass.
  *
@@ -165,7 +164,7 @@ Stuck_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     struct Stuck* self = (struct Stuck*)base;
     PT_BEGIN(&self->pt);
     ToriRS_IO_QueueFileRead(pass->door, &self->ask, "never");
-    PT_TASK_AWAIT_READ(&self->ask);
+    TASK_AWAIT_READ(self, &self->ask);
     PT_END(&self->pt);
 }
 
@@ -206,7 +205,7 @@ Joiner_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     (void)pass;
     PT_BEGIN(&self->pt);
     ToriRS_TaskQueue_AddParallelPoolSubTask(self->queue, new_stuck(), &self->pending);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     PT_END(&self->pt);
 }
 
@@ -237,7 +236,7 @@ Asker_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     struct Asker* self = (struct Asker*)base;
     (void)pass;
     PT_BEGIN(&self->pt);
-    PT_TASK_AWAIT_FRAME(TORIRS_RENDER_BOOT_BAR, 37, "asking");
+    TASK_AWAIT_FRAME(self, TORIRS_RENDER_BOOT_BAR, 37, "asking");
     PT_END(&self->pt);
 }
 
@@ -270,7 +269,7 @@ Slicer_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     for( ;; )
     {
         self->clock->now_us += 1000;
-        PT_TASK_YIELD_IF_SPENT();
+        TASK_YIELD_IF_SPENT(self);
     }
     PT_END(&self->pt);
 }
@@ -298,7 +297,7 @@ Units_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     {
         self->clock->now_us += 1000;
         self->done++;
-        PT_TASK_YIELD_IF_SPENT();
+        TASK_YIELD_IF_SPENT(self);
     }
     (*self->ended)++;
     PT_END(&self->pt);
@@ -444,7 +443,7 @@ render_on_parallel(void)
     struct PlatformX_IO px = { 0 };
     int steps = 0;
 
-    runner_init(&runner, &px, NULL, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, NULL, TASK_RUNNER_ROLE_LOAD);
     ToriRS_TaskQueue_Add(runner.queue, new_asker());
     (void)TaskRunner_PumpToStandstill(&runner, 100, &steps);
 }
@@ -456,7 +455,7 @@ render_on_background(void)
     struct PlatformX_IO px = { 0 };
     struct FakeClock clock = { 0 };
 
-    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_LATER);
     ToriRS_TaskQueue_Add(runner.queue, new_asker());
     (void)TaskRunner_RunUntil(&runner, clock.now_us + 2000);
 }
@@ -468,9 +467,9 @@ spent_on_parallel(void)
     struct PlatformX_IO px = { 0 };
     struct FakeClock clock = { 0 };
 
-    /* A parallel queue given a deadline is itself the breach the contract
+    /* A load queue given a deadline is itself the breach the contract
      * forbids (TaskRunner_StepUntil), before any task could ask it. */
-    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_LOAD);
     ToriRS_TaskQueue_Add(runner.queue, new_slicer(&clock));
     (void)TaskRunner_StepUntil(&runner, clock.now_us + 1);
 }
@@ -501,7 +500,7 @@ HandSpent_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     struct HandSpent* self = (struct HandSpent*)base;
     (void)pass;
     PT_BEGIN(&self->pt);
-    TASK_YIELD_PUMP(&self->task, &self->pt);
+    TASK_YIELD_PUMP(self);
     PT_END(&self->pt);
 }
 
@@ -526,8 +525,8 @@ spent_on_main(void)
 static void
 test_render_and_spent_elsewhere_trip_the_assert(void)
 {
-    printf("TEST: RENDER on the parallel or background queue, SPENT on the main queue, a deadline on the "
-           "parallel queue, assert\n");
+    printf("TEST: RENDER on the load or later queue, SPENT on the main queue, a deadline on the "
+           "load queue, assert\n");
     CHECK(dies_by_abort(render_on_parallel));
     CHECK(dies_by_abort(render_on_background));
     CHECK(dies_by_abort(spent_on_parallel));
@@ -535,7 +534,7 @@ test_render_and_spent_elsewhere_trip_the_assert(void)
     CHECK(dies_by_abort(spent_on_main));
 }
 
-/* --- 1b. only the background queue is sliced ------------------------------------ */
+/* --- 1b. only the later queue is sliced ------------------------------------ */
 
 static void
 test_only_the_background_queue_is_sliced(void)
@@ -548,7 +547,7 @@ test_only_the_background_queue_is_sliced(void)
     int ended = 0;
     int steps = 0;
 
-    printf("TEST: a slice check answers \"not over\" on every queue but the background queue\n");
+    printf("TEST: a slice check answers \"not over\" on every queue but the later queue\n");
 
     /* The check itself: a deadline long past, asked off a sliced queue. */
     slice.now_us = fake_now;
@@ -583,23 +582,23 @@ test_only_the_background_queue_is_sliced(void)
     CHECK(TaskRunner_HeadNumber(&runner) == UINT64_MAX);
     runner_free(&runner);
 
-    /* The parallel queue: drained, no deadline, and the same task runs to
+    /* The load queue: drained, no deadline, and the same task runs to
      * its end in one pump. */
     clock.now_us = 0;
     ended = 0;
-    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_LOAD);
     ToriRS_TaskQueue_Add(runner.queue, &new_units(&clock, 6, &ended)->task);
     CHECK(TaskRunner_PumpToStandstill(&runner, 100, &steps) == TASK_RUNNER_IDLE);
     CHECK(ended == 1);
     CHECK(steps == 1);
     runner_free(&runner);
 
-    /* The background queue: the same task, a 2.5 ms slice. Its turn's first
+    /* The later queue: the same task, a 2.5 ms slice. Its turn's first
      * ask is the grace; it stops at the third unit, SPENT, and is resumed by
      * the next slice, not before. */
     clock.now_us = 0;
     ended = 0;
-    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_LATER);
     units = new_units(&clock, 6, &ended);
     ToriRS_TaskQueue_Add(runner.queue, &units->task);
     CHECK(TaskRunner_RunUntil(&runner, clock.now_us + 2500) == TASK_RUNNER_SPENT);
@@ -611,7 +610,7 @@ test_only_the_background_queue_is_sliced(void)
     runner_free(&runner);
 }
 
-/* --- 2. the parallel pump drains ------------------------------------------------ */
+/* --- 2. the load-queue pump drains ------------------------------------------------ */
 
 static void
 test_one_pump_drains_the_parallel_queue(void)
@@ -623,8 +622,8 @@ test_one_pump_drains_the_parallel_queue(void)
     int left = 0;
     enum TaskRunnerStat stat;
 
-    printf("TEST: one pump drains the parallel queue to a standstill\n");
-    runner_init(&runner, &px, NULL, TASK_RUNNER_ROLE_PARALLEL);
+    printf("TEST: one pump drains the load queue to a standstill\n");
+    runner_init(&runner, &px, NULL, TASK_RUNNER_ROLE_LOAD);
     /* A stuck read at the head must not stop the tasks behind it; a join on
      * it blocks for good; the yielders need 1, 7 and 40 more passes. */
     ToriRS_TaskQueue_Add(runner.queue, new_stuck());
@@ -659,7 +658,7 @@ parallel_pump_ended_early(void)
     struct PlatformX_IO px = { 0 };
     int ended = 0;
 
-    runner_init(&runner, &px, NULL, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, NULL, TASK_RUNNER_ROLE_LOAD);
     ToriRS_TaskQueue_Add(runner.queue, new_yielder(5, &ended));
     TaskRunner_PumpBegin(&runner);
     (void)TaskRunner_Step(&runner);
@@ -670,7 +669,7 @@ parallel_pump_ended_early(void)
 static void
 test_a_pump_ended_early_is_caught(void)
 {
-    printf("TEST: a parallel pump that returns with a runnable task trips the check\n");
+    printf("TEST: a load-queue pump that returns with a runnable task trips the check\n");
     CHECK(dies_by_abort(parallel_pump_ended_early));
 }
 
@@ -684,7 +683,7 @@ background_task_left_unstepped(void)
     struct FakeClock clock = { 0 };
     int ended = 0;
 
-    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_LATER);
     TaskRunner_PumpBegin(&runner);
     ToriRS_TaskQueue_Add(runner.queue, new_yielder(5, &ended));
     /* No pass ran: the yielder never had its turn. */
@@ -699,9 +698,9 @@ test_a_task_without_its_turn_is_caught(void)
     struct FakeClock clock = { 0 };
     int ended = 0;
 
-    printf("TEST: a background pump leaves no runnable task without its turn\n");
+    printf("TEST: a later-queue pump leaves no runnable task without its turn\n");
     /* The real pump with an expired slice: every task stepped, no breach. */
-    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_LATER);
     for( int i = 0; i < 4; i++ )
         ToriRS_TaskQueue_Add(runner.queue, new_slicer(&clock));
     ToriRS_TaskQueue_Add(runner.queue, new_yielder(3, &ended));
@@ -714,7 +713,7 @@ test_a_task_without_its_turn_is_caught(void)
     CHECK(dies_by_abort(background_task_left_unstepped));
 }
 
-/* --- 4. who steps the background queue ------------------------------------------ */
+/* --- 4. who steps the later queue ------------------------------------------ */
 
 static struct TaskRunner g_main;
 static struct TaskRunner g_parallel;
@@ -723,34 +722,34 @@ static struct TaskRunner g_background;
 static void
 background_from_the_settle(void)
 {
-    TaskRunner_CheckBackgroundEntry(&g_main, &g_parallel, &g_background, "the script settle", 0);
+    TaskRunner_CheckLaterQueueEntry(&g_main, &g_parallel, &g_background, "the script settle", 0);
 }
 
 static void
 background_from_a_parallel_task(void)
 {
     g_parallel.stepping = 1;
-    TaskRunner_CheckBackgroundEntry(&g_main, &g_parallel, &g_background, NULL, 0);
+    TaskRunner_CheckLaterQueueEntry(&g_main, &g_parallel, &g_background, NULL, 0);
 }
 
 static void
 owner_from_a_parallel_task(void)
 {
     g_parallel.stepping = 1;
-    TaskRunner_CheckBackgroundEntry(&g_main, &g_parallel, &g_background, "the packet pump", 1);
+    TaskRunner_CheckLaterQueueEntry(&g_main, &g_parallel, &g_background, "the packet pump", 1);
 }
 
 static void
 test_who_steps_the_background_queue(void)
 {
-    printf("TEST: the background queue is never stepped from a settle or a task of another queue\n");
+    printf("TEST: the later queue is never stepped from a settle or a task of another queue\n");
     memset(&g_main, 0, sizeof(g_main));
     memset(&g_parallel, 0, sizeof(g_parallel));
     memset(&g_background, 0, sizeof(g_background));
     /* The frame body, and the owner finishing its job from the packet pump:
      * both allowed. */
-    TaskRunner_CheckBackgroundEntry(&g_main, &g_parallel, &g_background, NULL, 0);
-    TaskRunner_CheckBackgroundEntry(&g_main, &g_parallel, &g_background, "the packet pump", 1);
+    TaskRunner_CheckLaterQueueEntry(&g_main, &g_parallel, &g_background, NULL, 0);
+    TaskRunner_CheckLaterQueueEntry(&g_main, &g_parallel, &g_background, "the packet pump", 1);
     CHECK(dies_by_abort(background_from_the_settle));
     CHECK(dies_by_abort(background_from_a_parallel_task));
     CHECK(dies_by_abort(owner_from_a_parallel_task));
@@ -832,7 +831,7 @@ CycleSibling_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     struct CycleSibling* self = (struct CycleSibling*)base;
     (void)pass;
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_CYCLE(&self->task, &self->pt, &self->fx->clock, self->due);
+    TASK_AWAIT_CYCLE(self, &self->fx->clock, self->due);
     PT_END(&self->pt);
 }
 
@@ -850,14 +849,14 @@ Waiter_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     if( self->mode == W_ASSET )
     {
         (void)Assets_AwaitOutcome(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 7, 0), &self->join, &self->asset);
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+        TASK_AWAIT_ASSETS(self, self->join);
         CHECK(self->asset == ASSET_OUTCOME_LANDED);
     }
     else if( self->mode == W_ASSETS )
     {
         (void)Assets_Await(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 8, 0), &self->join);
         (void)Assets_Await(fx->assets, AssetKey_Make(ASSET_KIND_MODEL, 9, 0), &self->join);
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+        TASK_AWAIT_ASSETS(self, self->join);
     }
     else if( self->mode == W_JOIN )
     {
@@ -869,13 +868,13 @@ Waiter_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
         sib->due = self->due;
         PT_INIT(&sib->pt);
         Task_Spawn(&self->task, &sib->task, &self->join);
-        PT_TASK_JOIN(join);
+        TASK_AWAIT_TASKS(self, self->join);
     }
     else if( self->mode == W_TRIGGER )
         while( ToriRS_Trigger_Primed(&fx->trigger) )
-            PT_TASK_AWAIT_TRIGGER(&fx->trigger);
+            TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, &fx->trigger);
     else
-        TASK_AWAIT_CYCLE(&self->task, &self->pt, &fx->clock, self->due);
+        TASK_AWAIT_CYCLE(self, &fx->clock, self->due);
     *self->resumed = 1;
     PT_END(&self->pt);
 }
@@ -905,8 +904,8 @@ named_fx_init(struct NamedFx* fx)
     struct AssetLoader loader;
 
     memset(fx, 0, sizeof(*fx));
-    /* Only deferred work may wait on a client cycle (task_runner.h). */
-    runner_init(&fx->runner, &fx->px, NULL, TASK_RUNNER_ROLE_BACKGROUND);
+    /* Only later-queue work may wait on a client cycle (task_runner.h). */
+    runner_init(&fx->runner, &fx->px, NULL, TASK_RUNNER_ROLE_LATER);
     fx->assets = Assets_New(ToriRS_TaskQueue_Triggers(fx->runner.queue));
     loader.start = named_fake_start;
     loader.resident = named_fake_resident;
@@ -1000,6 +999,8 @@ test_named_waits(void)
     }
 }
 
+static struct FakeClock g_burn_wall;
+
 static void
 between_frames_stepped_background(void)
 {
@@ -1014,7 +1015,7 @@ test_the_between_frames_pump(void)
     int ended = 0;
     long before;
 
-    printf("TEST: the between-frames pump never steps the background queue\n");
+    printf("TEST: the between-frames pump steps the later queue only for what the main queue waits for\n");
     /* The count the App reads is the runner's own: one pass is one. */
     runner_init(&runner, &px, NULL, TASK_RUNNER_ROLE_MAIN);
     ToriRS_TaskQueue_Add(runner.queue, new_yielder(0, &ended));
@@ -1028,17 +1029,28 @@ test_the_between_frames_pump(void)
     CHECK(runner.telemetry.by_task_count == 0);
     CHECK(runner.telemetry.pump_passes == 0 && runner.telemetry.batches == 0);
     runner_free(&runner);
-    TaskRunner_CheckBetweenFramesExit(0);
+    /* Of the later queue: what the main queue waits for may run there
+     * (game/test/task_deferred_test.c has one that is), any other may not. */
+    runner_init(&runner, &px, &g_burn_wall, TASK_RUNNER_ROLE_LATER);
+    ended = 0;
+    ToriRS_TaskQueue_Add(runner.queue, new_yielder(0, &ended));
+    before = TaskRunner_PassesUnasked(&runner);
+    CHECK(!TaskRunner_RunWaited(&runner));
+    CHECK(runner.passes > 0 && ended == 0);
+    TaskRunner_CheckBetweenFramesExit(TaskRunner_PassesUnasked(&runner) - before);
+    (void)TaskRunner_Step(&runner);
+    CHECK(ended == 1);
+    CHECK(TaskRunner_PassesUnasked(&runner) - before == 1);
+    runner_free(&runner);
     CHECK(dies_by_abort(between_frames_stepped_background));
 }
 
 /* --- the compute check reads a step's COST, not its wall time ----------------
  *
- * A parallel step that took long on the wall clock but cost little processor
+ * A load-queue step that took long on the wall clock but cost little processor
  * time (it waited for a core on a loaded machine) is not computing; one that
  * cost more than the threshold is, whatever the wall clock says. Without a
  * cost clock the check falls back to the wall time. */
-static struct FakeClock g_burn_wall;
 static uint64_t g_burn_cost_us;
 
 static uint64_t
@@ -1091,7 +1103,7 @@ test_the_compute_check_reads_the_cost_clock(void)
     struct TaskRunner runner;
     struct PlatformX_IO px = { 0 };
 
-    runner_init(&runner, &px, &g_burn_wall, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, &g_burn_wall, TASK_RUNNER_ROLE_LOAD);
     TaskProf_SetComputeStep(&runner, 4000);
     TaskProf_SetCostClock(&runner, burn_cost_now);
     /* 12 ms on the wall, 1 ms of processor: a loaded machine, not work. */
@@ -1108,28 +1120,12 @@ test_the_compute_check_reads_the_cost_clock(void)
     runner_free(&runner);
 
     /* No cost clock: the wall time is the cost. */
-    runner_init(&runner, &px, &g_burn_wall, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&runner, &px, &g_burn_wall, TASK_RUNNER_ROLE_LOAD);
     TaskProf_SetComputeStep(&runner, 4000);
     burn_once(&runner, "WallOnly", 12000, 1000);
     CHECK(runner.prof.compute_named_count == 1);
     runner_free(&runner);
 }
-
-/* A row of the want table that ends at its first step. */
-static int
-order_row_step(struct RS_Continuation* row)
-{
-    (void)row;
-    return PT_ENDED;
-}
-
-static void
-order_row_free(struct RS_Continuation* row)
-{
-    (void)row;
-}
-
-static struct RS_ContinuationDef const k_order_row = { "OrderContinuation", LEDGER_SMALL, order_row_step, order_row_free };
 
 /* TORIRS_TASK_ORDER (task_order.h): a line a step, in the order they ran. */
 static void
@@ -1138,32 +1134,28 @@ test_the_order_is_written(void)
     struct TaskRunner main_queue;
     struct TaskRunner parallel;
     struct PlatformX_IO px = { 0 };
-    struct RS_Pending* wants = RS_Pending_New();
-    struct RS_Continuation row = { 0 };
+    struct TaskRunner landing;
     uint64_t turn = 7;
     struct TaskOrder order = { .file = tmpfile(), .turn = &turn };
     char text[512] = { 0 };
 
     assert(order.file);
     runner_init(&main_queue, &px, &g_burn_wall, TASK_RUNNER_ROLE_MAIN);
-    runner_init(&parallel, &px, &g_burn_wall, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&parallel, &px, &g_burn_wall, TASK_RUNNER_ROLE_LOAD);
     main_queue.prof.order = &order;
     parallel.prof.order = &order;
-    RS_Pending_ProfSetOrder(wants, &order);
+    runner_init(&landing, &px, &g_burn_wall, TASK_RUNNER_ROLE_LANDING);
+    landing.prof.order = &order;
     burn_once(&parallel, "Load:x", 1, 1);
     turn = 8;
     burn_once(&main_queue, "Packet", 1, 1);
-    RS_Pending_List(wants, &row, 1, RS_PendingKey_Id(1, 0), -1, 0, 0);
-    row.def = &k_order_row;
-    row.fresh = 1;
-    (void)RS_Pending_Land(wants, NULL);
+    burn_once(&landing, "Change", 1, 1);
     rewind(order.file);
     (void)fread(text, 1, sizeof(text) - 1, order.file);
     CHECK(
-        strcmp(text, "7\tparallel\tdone\tLoad:x\n8\tmain\tdone\tPacket\n8\twants\tdone\tOrderContinuation\n") == 0);
+        strcmp(text, "7\tload\tdone\tLoad:x\n8\tmain\tdone\tPacket\n8\tlanding\tdone\tChange\n") == 0);
     fclose(order.file);
-    RS_Pending_Unlist(wants, &row);
-    RS_Pending_Free(wants);
+    runner_free(&landing);
     runner_free(&main_queue);
     runner_free(&parallel);
 }
@@ -1192,7 +1184,7 @@ test_no_clock_is_read_without_task_profiling(void)
     struct PlatformX_IO px = { 0 };
 
     printf("TEST: without TASK_PROFILING a pass with no deadline reads no clock, on any queue\n");
-    for( int role = TASK_RUNNER_ROLE_MAIN; role <= TASK_RUNNER_ROLE_BACKGROUND; role++ )
+    for( int role = TASK_RUNNER_ROLE_MAIN; role <= TASK_RUNNER_ROLE_LATER; role++ )
     {
         runner_init(&runner, &px, NULL, role);
         TaskRunner_SetClock(&runner, counted_wall, &g_burn_wall);
@@ -1212,7 +1204,7 @@ test_no_clock_is_read_without_task_profiling(void)
 }
 #endif
 
-/* --- a frame is published over a parallel queue at a standstill -------------
+/* --- a frame is published over a load queue at a standstill -------------
  *
  * The check at the publish (TaskRunner_CheckPublishedAtStandstill): a task a
  * pump stepped and left ready trips it; a task parked on its read, or one
@@ -1232,7 +1224,7 @@ test_a_frame_is_published_at_a_standstill(void)
     struct PlatformX_IO px = { 0 };
     int ended = 0;
 
-    runner_init(&g_publish_runner, &px, NULL, TASK_RUNNER_ROLE_PARALLEL);
+    runner_init(&g_publish_runner, &px, NULL, TASK_RUNNER_ROLE_LOAD);
     /* Parked on a read that never lands, and one never stepped: neither is
      * work a pump left behind. */
     ToriRS_TaskQueue_Add(g_publish_runner.queue, new_stuck());
@@ -1257,14 +1249,14 @@ test_a_frame_is_published_at_a_standstill(void)
     runner_free(&g_publish_runner);
 }
 
-/* --- G2: a background unit over its limit is named ----------------------------
+/* --- G2: a later-queue unit over its limit is named ----------------------------
  *
- * A background step runs until its slice is over, so its LENGTH is the slice's;
+ * A later-queue step runs until its slice is over, so its LENGTH is the slice's;
  * what can overrun a slice is the work a task does between two asks of "is the
- * slice over?" -- a unit. The runner meters units on the background queue's
+ * slice over?" -- a unit. The runner meters units on the later queue's
  * sliced passes, on its cost clock, and names a task whose unit is over the
  * limit (TaskRunnerProf::unit_limit_us, TORIRS_QUEUE_CONTRACT_UNIT_MS), once per
- * name, aborting under strict as the parallel compute check does. */
+ * name, aborting under strict as the load-queue compute check does. */
 #if TASK_PROFILING
 static uint64_t g_unit_cost_us;
 static struct FakeClock g_unit_wall;
@@ -1294,13 +1286,13 @@ Lumpy_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     PT_BEGIN(&self->pt);
     g_unit_cost_us += self->lead_us;
     g_unit_wall.now_us += self->lead_us;
-    PT_TASK_YIELD_IF_SPENT();
+    TASK_YIELD_IF_SPENT(self);
     while( self->done < self->units )
     {
         g_unit_cost_us += self->unit_us;
         g_unit_wall.now_us += self->unit_us;
         self->done++;
-        PT_TASK_YIELD_IF_SPENT();
+        TASK_YIELD_IF_SPENT(self);
     }
     PT_END(&self->pt);
 }
@@ -1329,7 +1321,7 @@ floor_slices(struct TaskRunner* runner)
         (void)TaskRunner_RunUntil(runner, g_unit_wall.now_us + 2000);
 }
 
-/* In a child, its stderr kept in `path`: the env limit, a background queue on
+/* In a child, its stderr kept in `path`: the env limit, a later queue on
  * the cost clock, one task whose first unit is 6 ms. */
 static void
 lump_in_a_child(char const* path)
@@ -1339,7 +1331,7 @@ lump_in_a_child(char const* path)
 
     (void)!freopen(path, "w", stderr);
     setenv("TORIRS_QUEUE_CONTRACT_UNIT_MS", "4", 1);
-    runner_init(&runner, &px, &g_unit_wall, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&runner, &px, &g_unit_wall, TASK_RUNNER_ROLE_LATER);
     TaskProf_SetCostClock(&runner, unit_cost_now);
     add_lumpy(&runner, "Lump", 6000, 500, 4);
     floor_slices(&runner);
@@ -1358,7 +1350,7 @@ test_a_background_unit_over_its_limit_is_named(void)
     pid_t pid;
     int status = 0;
 
-    printf("TEST: a background task whose work between two slice checks is over the limit is named (G2)\n");
+    printf("TEST: a later-queue task whose work between two slice checks is over the limit is named (G2)\n");
     fd = mkstemp(path);
     assert(fd >= 0);
     close(fd);
@@ -1378,9 +1370,9 @@ test_a_background_unit_over_its_limit_is_named(void)
     buf[got] = '\0';
     fclose(f);
     unlink(path);
-    if( !strstr(buf, "queue_contract: background task Lump ran 6.00 ms") )
-        fprintf(stderr, "FAIL: a 6 ms background unit against a 4 ms limit printed no breach; stderr was: %s\n", buf);
-    CHECK(strstr(buf, "queue_contract: background task Lump ran 6.00 ms") != NULL);
+    if( !strstr(buf, "queue_contract: later-queue task Lump ran 6.00 ms") )
+        fprintf(stderr, "FAIL: a 6 ms later-queue unit against a 4 ms limit printed no breach; stderr was: %s\n", buf);
+    CHECK(strstr(buf, "queue_contract: later-queue task Lump ran 6.00 ms") != NULL);
 }
 
 static void
@@ -1389,8 +1381,8 @@ test_background_units_are_metered(void)
     struct TaskRunner runner;
     struct PlatformX_IO px = { 0 };
 
-    printf("TEST: background units are metered on the cost clock, on sliced passes only (G2)\n");
-    runner_init(&runner, &px, &g_unit_wall, TASK_RUNNER_ROLE_BACKGROUND);
+    printf("TEST: later-queue units are metered on the cost clock, on sliced passes only (G2)\n");
+    runner_init(&runner, &px, &g_unit_wall, TASK_RUNNER_ROLE_LATER);
     TaskProf_SetCostClock(&runner, unit_cost_now);
     TaskProf_SetUnitLimit(&runner, 4000);
     /* Twelve 1 ms units: steps of a whole slice each, units of 1 ms, no breach. */
@@ -1415,7 +1407,7 @@ test_background_units_are_metered(void)
 
     /* An owner running a job to its end (no deadline) is not metered: no
      * slice bounds that pass. */
-    runner_init(&runner, &px, &g_unit_wall, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&runner, &px, &g_unit_wall, TASK_RUNNER_ROLE_LATER);
     TaskProf_SetCostClock(&runner, unit_cost_now);
     TaskProf_SetUnitLimit(&runner, 4000);
     add_lumpy(&runner, "Promoted", 9000, 9000, 2);
@@ -1424,8 +1416,8 @@ test_background_units_are_metered(void)
     CHECK(runner.prof.unit_named_count == 0);
     runner_free(&runner);
 
-    /* The parallel queue is not sliced: its own check is the compute one. */
-    runner_init(&runner, &px, &g_unit_wall, TASK_RUNNER_ROLE_PARALLEL);
+    /* The load queue is not sliced: its own check is the compute one. */
+    runner_init(&runner, &px, &g_unit_wall, TASK_RUNNER_ROLE_LOAD);
     TaskProf_SetCostClock(&runner, unit_cost_now);
     TaskProf_SetUnitLimit(&runner, 4000);
     add_lumpy(&runner, "Parallel", 9000, 0, 0);
@@ -1454,7 +1446,7 @@ Asked_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
     PT_BEGIN(&self->pt);
     for( ; self->units > 0; self->units-- )
     {
-        PT_TASK_YIELD_BEFORE(self->kind, 1);
+        TASK_YIELD_BEFORE(self, self->kind, 1);
         self->clock->now_us += self->unit_us;
         (*self->done)++;
     }
@@ -1498,7 +1490,7 @@ test_a_pump_that_is_the_ledgers(void)
     uint64_t longest = 0;
 
     printf("TEST: a pump that is the frame ledger's\n");
-    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_LATER);
     Ledger_Init(&ledger, fake_now, &clock);
     ledger.kind[LEDGER_BUILD].us_per_amount = 30000.0f;
     add_asked(&runner, &clock, LEDGER_BUILD, 30000, 1, &large);
@@ -1547,7 +1539,7 @@ test_a_refusal_is_the_kinds(void)
     int other = 0;
 
     printf("TEST: a refusal is the kind's\n");
-    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&runner, &px, &clock, TASK_RUNNER_ROLE_LATER);
     Ledger_Init(&ledger, fake_now, &clock);
     ledger.kind[LEDGER_BUILD].us_per_amount = 30000.0f;
     ledger.kind[LEDGER_LAND].us_per_amount = 100.0f;

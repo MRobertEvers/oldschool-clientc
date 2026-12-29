@@ -44,8 +44,7 @@ Task_Dat1VarpLoad_Step(
 
     PT_BEGIN(&task->pt);
 
-    TASK_AWAITEX_IF(
-        &task->task, &task->pt, pass, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
+    TASK_AWAIT_TASK_IF(task, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_CONFIGS));
     config_jagfile = dat1_buildcache_get_config_jagfile(task->bc);
     if( !config_jagfile )
     {

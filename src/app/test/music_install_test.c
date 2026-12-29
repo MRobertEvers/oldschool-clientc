@@ -1,6 +1,6 @@
 /*
  * The music install as a continuation that awaits (app/app_tick.c,
- * MusicInstallContinuation), on an App with the parallel queue, the assets table,
+ * MusicInstallContinuation), on an App with the load queue, the assets table,
  * the pending index and a fake ASSET_KIND_MUSIC loader:
  *
  *   - a request the player holds is one task and one load, however many ticks
@@ -94,15 +94,16 @@ fixture_init(struct Fixture* fx)
     fx->provider.vtable = &fx->vtable;
     CacheProvider_InitEngineCaches(&fx->provider);
     fx->app.provider = &fx->provider;
-    fx->app.frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(fx->app.frame_runner.queue, &fx->app.trigger_state);
-    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-     * background queue); this fixture pumps one queue by hand, so it is
+    fx->app.load_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app.load_queue.queue, &fx->app.trigger_state);
+    /* App_WorkLater queues on the later queue (App_Init makes it the
+     * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
-    fx->app.background_runner.queue = fx->app.frame_runner.queue;
-    ToriRS_TaskQueue_SetDeferred(fx->app.frame_runner.queue);
+    fx->app.later_queue.queue = fx->app.load_queue.queue;
+    ToriRS_TaskQueue_SetLater(fx->app.load_queue.queue);
     App_AssetsInit(&fx->app);
     App_PendingInit(&fx->app);
+    app_landing_queue_init(&fx->app);
     /* No residency: every song reaches its loader (as asset_resident_leaf). */
     App_AssetsSetLoader(&fx->app, ASSET_KIND_MUSIC, fake_music_start, NULL);
     RS_Audio_Init(&fx->app.audio);
@@ -113,10 +114,11 @@ fixture_init(struct Fixture* fx)
 static void
 fixture_free(struct Fixture* fx)
 {
-    TEST_ASSERT(fx->app.frame_runner.queue->head == NULL, "every task ended");
+    TEST_ASSERT(fx->app.load_queue.queue->head == NULL, "every task ended");
     TEST_ASSERT(RS_Pending_Listed(fx->app.pending) == 0, "and unlisted itself");
     TEST_ASSERT(Assets_JoinCount(fx->app.assets, ASSET_KIND_COUNT) == 0, "and counts on nothing");
-    ToriRS_TaskQueue_Free(fx->app.frame_runner.queue);
+    ToriRS_TaskQueue_Free(fx->app.load_queue.queue);
+    app_landing_queue_free(&fx->app);
     App_PendingFree(&fx->app);
     App_AssetsFree(&fx->app);
     ToriRS_Pass_Free(fx->pass);
@@ -124,7 +126,7 @@ fixture_free(struct Fixture* fx)
     CacheProvider_FreeEngineCaches(&fx->provider);
 }
 
-/* Step the parallel queue until nothing more can progress, as a frame does. */
+/* Step the load queue until nothing more can progress, as a frame does. */
 static void
 pump(struct Fixture* fx)
 {
@@ -132,14 +134,14 @@ pump(struct Fixture* fx)
     {
         struct ToriRS_Task* task;
 
-        TestContinuations_BetweenTurns(fx->app.pending);
-        task = fx->app.frame_runner.queue->head;
+        TestContinuations_BetweenTurns(&fx->app.landing_queue);
+        task = fx->app.load_queue.queue->head;
         while( task )
         {
             struct ToriRS_Task* next = task->next;
             /* A parked task is not run: only what it parked on readies it. */
             if( !task->parked )
-                (void)ToriRS_TaskQueue_RunTask(fx->app.frame_runner.queue, fx->pass, task);
+                (void)ToriRS_TaskQueue_RunTask(fx->app.load_queue.queue, fx->pass, task);
             task = next;
         }
     }
@@ -149,7 +151,7 @@ static int
 queued(struct Fixture const* fx)
 {
     int n = RS_Pending_Listed(fx->app.pending);
-    for( struct ToriRS_Task* t = fx->app.frame_runner.queue->head; t; t = t->next )
+    for( struct ToriRS_Task* t = fx->app.load_queue.queue->head; t; t = t->next )
         n++;
     return n;
 }

@@ -64,7 +64,7 @@ Task_Dat2WevConfigLoad_Step(
             task->bc->assets,
             AssetKey_Make(ASSET_KIND_REF_TABLE, RSCACHE_DAT2_TABLE_CONFIGS, 0),
             &task->ref_join);
-        TASK_AWAIT_ASSETS(&task->task, &task->pt, task->ref_join);
+        TASK_AWAIT_ASSETS(task, task->ref_join);
         if( !dat2_buildcache_reference_table_has(task->bc, RSCACHE_DAT2_TABLE_CONFIGS) &&
             Assets_State(
                 task->bc->assets,
@@ -80,8 +80,11 @@ Task_Dat2WevConfigLoad_Step(
             RSCACHE_DAT2_CONFIG_KIND_WORLDENTITY) )
         PT_EXIT(&task->pt);
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_WORLDENTITY));
+    TASK_AWAIT_STORE(
+        task,
+        &task->bc->base,
+        &task->read,
+        TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_WORLDENTITY));
     archive = StoreRead_KeepDat2(&task->read);
     if( !archive )
     {

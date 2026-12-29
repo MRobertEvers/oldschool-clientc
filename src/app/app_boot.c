@@ -22,7 +22,7 @@
 
 /* IF_OPENSUB wrapper: mount a cache interface pack under a component slot of an
  * already-open root, then relayout + re-request CS1 over the new subtree. Runs
- * on the serial packet queue so a mount a packet triggers completes before the
+ * on the serial main queue so a mount a packet triggers completes before the
  * next packet is popped (packet order holds), mirroring rs_ui_slots' slot mount.
  * type -1 means close (unmount via CreateTask_InterfaceOpenSub with iface<=0). */
 struct Task_OpenSubRefresh
@@ -326,8 +326,8 @@ app_async_polls(struct App* app)
 void
 App_BootWait(struct App* app)
 {
-    /* Headless harnesses/tests only: step the three queues until the boot
-     * task (on the main queue), every load it queued on the parallel queue
+    /* Headless harnesses/tests only: step the queues until the boot
+     * task (on the main queue), every load it queued on the load queue
      * (world, anims, textures) and the work it detached settle. IO still runs exclusively inside the
      * platform pump; the interactive loop never calls this — it renders the
      * loading state instead, and a frame asked for here counts as shown. */
@@ -336,30 +336,30 @@ App_BootWait(struct App* app)
     assert(app);
     while( guard-- > 0 )
     {
-        enum TaskRunnerStat parallel_stat;
+        enum TaskRunnerStat load_stat;
         enum TaskRunnerStat main_stat;
-        enum TaskRunnerStat deferred_stat = TASK_RUNNER_IDLE;
+        enum TaskRunnerStat later_stat = TASK_RUNNER_IDLE;
         BootPumpStats_NoteBootSteps(&app->pump_stats, 2);
-        parallel_stat = TaskRunner_Step(&app->frame_runner);
-        main_stat = App_MainStep(app);
-        TaskRunner_RenderShown(&app->packet_runner);
-        /* The deferred queue: a local world load gathers there and is built
+        load_stat = TaskRunner_Step(&app->load_queue);
+        main_stat = App_MainQueueStep(app);
+        TaskRunner_RenderShown(&app->main_queue);
+        /* The later queue: a local world load gathers there and is built
          * where the frame would build it (app_world_local_load_poll), and the
-         * boot's detached work (continuations, saves) runs there. With no
+         * boot's later work (continuations, saves) runs there. With no
          * frame loop here, this drain gives it its time, and the boot is not
          * settled while any of it can still run: only a queue whose every
          * task is parked (on a trigger, a cycle or another queue) is done. */
-        if( !ToriRS_TaskQueue_Empty(app->background_runner.queue) )
-            deferred_stat = TaskRunner_RunUntil(&app->background_runner, 0);
+        if( !ToriRS_TaskQueue_Empty(app->later_queue.queue) )
+            later_stat = TaskRunner_RunUntil(&app->later_queue, 0);
         App_ContinuationsAsk(app);
         App_ContinuationsLandAll(app);
         app_world_local_load_poll(app);
         app_title_swap_if_pending(app);
         if( RS_ClientPhase_Ready(&app->phase) )
             app_async_polls(app);
-        if( parallel_stat == TASK_RUNNER_IDLE && main_stat == TASK_RUNNER_IDLE &&
-            (deferred_stat == TASK_RUNNER_IDLE || deferred_stat == TASK_RUNNER_WAITING) &&
-            !RS_Pending_Working(app->pending) && RS_ClientPhase_Ready(&app->phase) &&
+        if( load_stat == TASK_RUNNER_IDLE && main_stat == TASK_RUNNER_IDLE &&
+            (later_stat == TASK_RUNNER_IDLE || later_stat == TASK_RUNNER_WAITING) &&
+            !App_LandingWaitsOnWork(app) && RS_ClientPhase_Ready(&app->phase) &&
             !UITreeRefresh_Pending(&app->tree_refresh) &&
             !WorldLoadState_Inflight(&app->world_load) )
             break;
@@ -411,7 +411,7 @@ App_BootBarPercent(struct App const* app)
     struct ToriRS_FrameAsk const* asked;
 
     assert(app);
-    asked = TaskRunner_FrameAsked(&app->packet_runner);
+    asked = TaskRunner_FrameAsked(&app->main_queue);
     /* A request that states no position (-1) leaves the bar where the boot
      * state has it, as app_render.c draws it. */
     if( asked->intent == TORIRS_RENDER_BOOT_BAR && asked->percent >= 0 )
@@ -439,7 +439,7 @@ App_BootBarCaption(
      * knows which stage it is at says so, and this obeys. A task which never
      * asks gets the standing sentence rather than silence.
      */
-    asked = TaskRunner_FrameAsked(&app->packet_runner);
+    asked = TaskRunner_FrameAsked(&app->main_queue);
     if( asked->intent == TORIRS_RENDER_BOOT_BAR && asked->caption[0] )
         caption = asked->caption;
     else
@@ -624,7 +624,7 @@ app_boot_cfgstore_adopt(
     return 1;
 }
 
-/* The preload, handed to the await once (TASK_AWAITEX evaluates it only
+/* The preload, handed to the await once (TASK_AWAIT_TASK evaluates it only
  * while no child is held). */
 static struct ToriRS_Task*
 app_boot_take_preload(struct Task_AppBoot* self)
@@ -695,15 +695,15 @@ Task_AppBoot_Step(
 
     /* The profile's loading screen runs to its end first; see app_open_tree.
      * Inline, so its requests for a frame are this task's, on the main queue;
-     * the reads it fans out still overlap on the parallel queue. */
-    PT_TASK_AWAITSELF_IF(app_boot_take_preload(self));
+     * the reads it fans out still overlap on the load queue. */
+    TASK_AWAIT_TASK_IF(self, app_boot_take_preload(self));
 
     /* The clientscripts and the interfaces, whole and resident, before
      * anything can run a script: a client script never waits for one
      * (engine/dat2/task_dat2_resident_load.c). Once per process; dat1 has no
      * clientscripts, and its interfaces list is its own preload's. */
     if( app->cfg.cache_kind != APP_CACHE_DAT1 )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat2ResidentLoad(app->provider));
+        TASK_AWAIT_TASK_IF(self, CreateTask_Dat2ResidentLoad(app->provider));
 
     /*
      * The CS2 config store, before anything can run a script: every value a
@@ -723,12 +723,12 @@ Task_AppBoot_Step(
      */
     if( app->cfg.cache_kind != APP_CACHE_DAT1 && !CacheProvider_HasCfgStore(app->provider) )
     {
-        PT_TASK_AWAITSELF(CreateTask_Dat2CfgStoreGather(app->provider, &self->cfgstore_containers));
+        TASK_AWAIT_TASK(self, CreateTask_Dat2CfgStoreGather(app->provider, &self->cfgstore_containers));
         /* The block an earlier boot built from these same containers. */
         if( app_boot_cfgstore_cache_name(self) )
         {
             ToriRS_IO_QueueDerivedRead(pass->door, &self->ask, self->cfgstore_cache_name);
-            PT_TASK_AWAIT_READ(&self->ask);
+            TASK_AWAIT_READ(self, &self->ask);
             {
                 struct ToriRS_IOItem* item = &self->ask.item;
                 if( item->error_code == 0 && item->data )
@@ -743,20 +743,18 @@ Task_AppBoot_Step(
          * thread builds the store; the frame is what sends them there. (Awaited
          * below, at "Loading config".) */
         if( app_login_warm_wanted(app) && !App_FrameLocked(app) && app_login_warm_ask(self) > 0 )
-            PT_TASK_AWAIT_FRAME(
-                TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
+            TASK_AWAIT_FRAME(self, TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
         ToriRS_BootTelemetry_Mark("cfgstore:build");
         self->cfgstore_staged =
             CfgStore_StagedNew(&self->cfgstore_containers, CacheProvider_Profile(app->provider));
-        self->cfgstore_slice_t0 = TaskRunner_Now(&app->background_runner);
+        self->cfgstore_slice_t0 = TaskRunner_Now(&app->later_queue);
         while( !CfgStore_StagedStep(self->cfgstore_staged) )
         {
             if( !App_FrameLocked(app) &&
-                TaskRunner_Now(&app->background_runner) - self->cfgstore_slice_t0 >= APP_BOOT_CFGSTORE_SLICE_US )
+                TaskRunner_Now(&app->later_queue) - self->cfgstore_slice_t0 >= APP_BOOT_CFGSTORE_SLICE_US )
             {
-                PT_TASK_AWAIT_FRAME(
-                    TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
-                self->cfgstore_slice_t0 = TaskRunner_Now(&app->background_runner);
+                TASK_AWAIT_FRAME(self, TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
+                self->cfgstore_slice_t0 = TaskRunner_Now(&app->later_queue);
             }
         }
         app_boot_cfgstore_finish(self);
@@ -767,7 +765,7 @@ Task_AppBoot_Step(
         {
             struct CfgStore const* built = CacheProvider_CfgStore(app->provider);
             ToriRS_IO_QueueDerivedWrite(pass->door, &self->ask, self->cfgstore_cache_name, (void*)built, (int)built->total_bytes);
-            PT_TASK_AWAIT_READ(&self->ask);
+            TASK_AWAIT_READ(self, &self->ask);
             ToriRS_IO_ClearItem(&self->ask.item);
             self->cfgstore_cache_name[0] = '\0';
         }
@@ -786,8 +784,7 @@ Task_AppBoot_Step(
     /* Let the frame loop draw the bar where it now stands before the
      * next stretch of work begins. Without this the whole boot settles
      * inside one frame and the bar only ever appears at 100. */
-    PT_TASK_AWAIT_FRAME(
-        TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
+    TASK_AWAIT_FRAME(self, TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
 
     /*
      * Varbit types, before anything that can run a script.
@@ -838,9 +835,9 @@ Task_AppBoot_Step(
      * overwrite what the server said with a boot-time default.
      */
     if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind == APP_CACHE_DAT1 )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat1VarpLoad(app->provider, &app->varps));
+        TASK_AWAIT_TASK_IF(self, CreateTask_Dat1VarpLoad(app->provider, &app->varps));
     else if( !RS_BootState_ConfigReady(&app->boot) )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat2VarpLoad(app->provider, &app->varps));
+        TASK_AWAIT_TASK_IF(self, CreateTask_Dat2VarpLoad(app->provider, &app->varps));
 
     /*
      * The clientscript index's reference table.
@@ -856,41 +853,41 @@ Task_AppBoot_Step(
      * else, and the boot is their index (app->triggers.boot_built). Not the
      * assets table's. */
     if( !RS_BootState_ConfigReady(&app->boot) )
-        PT_TASK_AWAITSELF_IF(CreateTask_ClientScriptTableLoad(app->provider));
+        TASK_AWAIT_TASK_IF(self, CreateTask_ClientScriptTableLoad(app->provider));
 
     if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind == APP_CACHE_DAT1 )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat1VarbitLoad(app->provider, &app->varps));
+        TASK_AWAIT_TASK_IF(self, CreateTask_Dat1VarbitLoad(app->provider, &app->varps));
     else if( !RS_BootState_ConfigReady(&app->boot) )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat2VarbitLoad(app->provider, &app->varps));
+        TASK_AWAIT_TASK_IF(self, CreateTask_Dat2VarbitLoad(app->provider, &app->varps));
 
     /* Hitsplat types. dat1 has no such config group — it keeps the splat
      * graphics in a "hitmarks" sprite archive, which the static-sprite path
      * binds — so this is a dat2-only load and an absent group is not an error. */
     if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind != APP_CACHE_DAT1 )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat2HitsplatLoad(app->provider, &app->overheads.hitsplats));
+        TASK_AWAIT_TASK_IF(self, CreateTask_Dat2HitsplatLoad(app->provider, &app->overheads.hitsplats));
 
     /* WorldEntityConfig types (sailing boats, config group 72). dat2 only and
      * OldSchool 239+ within that; an absent group leaves the table empty,
      * which is the pre-sailing world rather than an error. */
     if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind != APP_CACHE_DAT1 )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat2WevConfigLoad(app->provider, &app->hulls.configs));
+        TASK_AWAIT_TASK_IF(self, CreateTask_Dat2WevConfigLoad(app->provider, &app->hulls.configs));
 
     /* VarClanTypes (clan profile vars, config group 47): the type each VARCLAN
      * value is decoded as. dat2 only; an absent group leaves the table empty. */
     if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind != APP_CACHE_DAT1 )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat2VarClanTypeLoad(app->provider));
+        TASK_AWAIT_TASK_IF(self, CreateTask_Dat2VarClanTypeLoad(app->provider));
 
     /* Group configs (config group 75): the variables of each GROUP_FULL
      * record. dat2 only, once per boot, the same shape as VarClanTypes. */
     if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind != APP_CACHE_DAT1 )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat2GroupTypeLoad(app->provider));
+        TASK_AWAIT_TASK_IF(self, CreateTask_Dat2GroupTypeLoad(app->provider));
 
     /* Healthbar types. dat2 only for the same reason as hitsplats -- dat1 has
      * no such config group, and the table's defaults are the reference's own
      * constructor, so an absent group draws exactly what the hardcoded 30-wide
      * bar used to. */
     if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind != APP_CACHE_DAT1 )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat2HealthbarLoad(app->provider, &app->overheads.healthbars));
+        TASK_AWAIT_TASK_IF(self, CreateTask_Dat2HealthbarLoad(app->provider, &app->overheads.healthbars));
 
     /*
      * Ambient soundscapes. dat2 only, and OldSchool 231+ within that -- an
@@ -900,7 +897,7 @@ Task_AppBoot_Step(
      * reading, not a failure to load.
      */
     if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind != APP_CACHE_DAT1 )
-        PT_TASK_AWAITSELF_IF(CreateTask_Dat2SoundscapeLoad(app->provider, &app->sound.soundscapes));
+        TASK_AWAIT_TASK_IF(self, CreateTask_Dat2SoundscapeLoad(app->provider, &app->sound.soundscapes));
     RS_Audio_SetSoundscapes(&app->audio, &app->sound.soundscapes);
 
     /*
@@ -923,10 +920,10 @@ Task_AppBoot_Step(
      */
     if( !RS_BootState_ConfigReady(&app->boot) && app->cfg.cache_kind != APP_CACHE_DAT1 )
     {
-        PT_TASK_AWAITSELF_IF(CreateTask_WorldMapAreasLoad(app->provider));
+        TASK_AWAIT_TASK_IF(self, CreateTask_WorldMapAreasLoad(app->provider));
         (void)Assets_Await(
             app->assets, AssetKey_Make(ASSET_KIND_CONFIG, 0, ASSET_CONFIG_WORLDMAP), &self->join);
-        TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+        TASK_AWAIT_ASSETS(self, self->join);
     }
 
     /*
@@ -945,7 +942,7 @@ Task_AppBoot_Step(
         RS_Prefs_Defaults(&app->prefs);
     }
     if( !RS_BootState_ConfigReady(&app->boot) && RS_Prefs_File(&app->prefs) )
-        PT_TASK_AWAITSELF_IF(CreateTask_PrefsLoad(&app->prefs, RS_Prefs_File(&app->prefs)));
+        TASK_AWAIT_TASK_IF(self, CreateTask_PrefsLoad(&app->prefs, RS_Prefs_File(&app->prefs)));
     if( !RS_BootState_ConfigReady(&app->boot) )
         RS_Prefs_ApplyToHost(&app->prefs, &app->host);
     /* The telemetry master as the player left it (the Client Settings
@@ -1022,11 +1019,9 @@ Task_AppBoot_Step(
      * does not exist.
      */
     if( !RS_BootState_ConfigReady(&app->boot) && app->plugins )
-        PT_TASK_AWAITSELF_IF(
-            CreateTask_PluginBoot(
-                app->plugins,
-                PluginBootConfig_UserPlugins(&app->plugin_boot) ? PluginManifest_Path() : NULL,
-                PluginPrefs_Path()));
+        TASK_AWAIT_TASK_IF(
+            self,
+            CreateTask_PluginBoot( app->plugins, PluginBootConfig_UserPlugins(&app->plugin_boot) ? PluginManifest_Path() : NULL, PluginPrefs_Path()));
 
     /*
      * Seed the four audio volumes.
@@ -1182,15 +1177,14 @@ Task_AppBoot_Step(
     /* Let the frame loop draw the bar where it now stands before the
      * next stretch of work begins. Without this the whole boot settles
      * inside one frame and the bar only ever appears at 100. */
-    PT_TASK_AWAIT_FRAME(
-        TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
+    TASK_AWAIT_FRAME(self, TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
 
     /* One root-build path. A manifest that names no RevConfig at all still comes
      * through here: the builder synthesises the single rs_iface mount of
      * the boot interface id, which is what the old open-the-interface-directly
      * branch produced (TS parity: WidgetManager.setRootInterface(groupId) — any
      * group can be the root, no hardcoded 161 chrome required). */
-    PT_TASK_AWAITSELF(CreateTask_UITreeBuild(&app->builder));
+    TASK_AWAIT_TASK(self, CreateTask_UITreeBuild(&app->builder));
     /* The build waited for what a later packet or script reads (packs,
      * sprites, fonts, configs); the models it shows, the default avatar and
      * the seed inventory icons are drawn when they arrive, by continuations
@@ -1243,8 +1237,7 @@ Task_AppBoot_Step(
     /* Let the frame loop draw the bar where it now stands before the
      * next stretch of work begins. Without this the whole boot settles
      * inside one frame and the bar only ever appears at 100. */
-    PT_TASK_AWAIT_FRAME(
-        TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
+    TASK_AWAIT_FRAME(self, TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
 
     /* Shared b12 fallback before configured overlay models are bound. Normally
      * already resident — the RevConfig assets pass loads every declared
@@ -1256,7 +1249,7 @@ Task_AppBoot_Step(
             app->assets,
             AssetKey_Make(ASSET_KIND_CONFIG, app_font_b12_cache_id(app), ASSET_CONFIG_FONT),
             &self->join);
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->join);
+    TASK_AWAIT_ASSETS(self, self->join);
 
     /* This stage's place in the profile's own list, where it declares
      * one. The modern lane's boot is numbered by the deob and continues
@@ -1271,8 +1264,7 @@ Task_AppBoot_Step(
     /* Let the frame loop draw the bar where it now stands before the
      * next stretch of work begins. Without this the whole boot settles
      * inside one frame and the bar only ever appears at 100. */
-    PT_TASK_AWAIT_FRAME(
-        TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
+    TASK_AWAIT_FRAME(self, TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
 
     if( torirs_env_anim_debug() )
     {
@@ -1335,7 +1327,7 @@ Task_AppBoot_Step(
     /* What earlier runs learned of the models, before a world asks. Nothing
      * waits for it: what is not known yet is learned from the models. */
     if( app->cfg.cache_kind != APP_CACHE_DAT1 && !app->provider->model_facts_name[0] )
-        App_TaskDetach(app, CreateTask_Dat2ModelFacts(app->provider));
+        App_WorkLater(app, CreateTask_Dat2ModelFacts(app->provider));
 
     /* No viewport component in the opened interface -> no map at all. Trees
      * that grow one later (a mounted interface) load lazily in App_RunOnce.
@@ -1349,7 +1341,7 @@ Task_AppBoot_Step(
      * "Loading config": the login's four config groups: those asked for before
      * the store's build, then what is left, one at a time with a frame between
      * so the bar draws (app_login_warm_wanted). Each is read by
-     * a child on the parallel queue: with a worker thread up and the run
+     * a child on the load queue: with a worker thread up and the run
      * unlocked it is unpacked there and the bar keeps animating; with none it is
      * unpacked here, a group per frame.
      * Either way the boot waits for it, and a group already split (a second
@@ -1362,19 +1354,18 @@ Task_AppBoot_Step(
             RS_BootState_SetProgress(&app->boot, 85);
             app_title_progress(app, 85, "loading_config");
         }
-        self->warm_t0_us = TaskRunner_Now(&app->background_runner);
+        self->warm_t0_us = TaskRunner_Now(&app->later_queue);
         self->warm_split = 0;
-        PT_TASK_JOIN(warm_join);
+        TASK_AWAIT_TASKS(self, self->warm_join);
         for( self->warm_at = 0; self->warm_at < DAT2_CONFIG_WARM_GROUPS; self->warm_at++ )
         {
             if( Dat2_ConfigWarmIsResident(app->provider, self->warm_at) )
                 continue;
             if( !Task_Spawn(&self->task, CreateTask_Dat2ConfigWarm(app->provider, self->warm_at), &self->warm_join) )
                 continue;
-            PT_TASK_JOIN(warm_join);
+            TASK_AWAIT_TASKS(self, self->warm_join);
             self->warm_split++;
-            PT_TASK_AWAIT_FRAME(
-                TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
+            TASK_AWAIT_FRAME(self, TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
         }
         {
             int resident = 0;
@@ -1383,7 +1374,7 @@ Task_AppBoot_Step(
                 resident += Dat2_ConfigWarmIsResident(app->provider, i);
             if( app_login_warm_trace() )
                 TORIRS_REPORT("login_warm: %d config group(s) split at boot in %.1f ms; %d/%d resident; group cache %.2f MB\n",
-                self->warm_split, (double)(TaskRunner_Now(&app->background_runner) - self->warm_t0_us) / 1000.0, resident,
+                self->warm_split, (double)(TaskRunner_Now(&app->later_queue) - self->warm_t0_us) / 1000.0, resident,
                 DAT2_CONFIG_WARM_GROUPS,
                 (double)Dat2GroupCache_Bytes(((struct Dat2BuildCache*)app->provider)->group_cache) / 1048576.0);
         }
@@ -1402,8 +1393,7 @@ Task_AppBoot_Step(
     /* Let the frame loop draw the bar where it now stands before the
      * next stretch of work begins. Without this the whole boot settles
      * inside one frame and the bar only ever appears at 100. */
-    PT_TASK_AWAIT_FRAME(
-        TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
+    TASK_AWAIT_FRAME(self, TORIRS_RENDER_BOOT_BAR, app->title.progress_percent, app->title.progress_text);
 
     app_chat_build_view(app);
     app->emit.count = 0;
@@ -1583,13 +1573,13 @@ app_open_tree(
     /*
      * The profile's own preload list first, as the boot's first CHILD.
      *
-     * The boot runs on the MAIN queue (app->packet_runner): before login
+     * The boot runs on the MAIN queue (app->main_queue): before login
      * there are no packets, so the boot is the main thread's job, and the
      * main queue is the one queue on which a task may ask for a frame -- the
      * whole point of a preload is to show the bar moving, and the boot's own
-     * stages ask too (frame contract, app.h). The preload runs inline in the
+     * stages ask too (frame contract, app_work.h). The preload runs inline in the
      * boot, so its requests are the boot's; what it fans out (index opens,
-     * prefetch waves) still goes on the parallel queue, where the reads
+     * prefetch waves) still goes on the load queue, where the reads
      * overlap as they always have.
      *
      * NULL on a profile that names no cache indices, which is every dat1
@@ -1637,7 +1627,7 @@ app_open_tree(
 
     /* On the main queue, as every root of work the frame waits for is. While
      * the client boots App_PumpAsync drains it. */
-    TaskRunner_Post(&app->packet_runner, &task->task);
+    App_WorkBeforePicture(app, &task->task);
     /* The phase is BOOTING from here until a boot settles it, and this boot
      * commits to that: a mount queued behind it waits on the trigger. An
      * earlier boot still queued held it; this prime replaces that one. */
@@ -1923,9 +1913,9 @@ Task_OpenSubRefresh_Step(
      * not a poll, and not a bare PT_YIELD loop, which spun a tick's
      * exec drain at 100% CPU while whatever was booting waited for the frame
      * loop's turn -- measured on every Display-panel layout switch, back when
-     * the boot ran on the parallel queue. */
+     * the boot ran on the load queue. */
     while( RS_ClientPhase_Booting(&app->phase) )
-        TASK_AWAIT_TRIGGER(base, &self->pt, TORIRS_TASK_WAIT_TRIGGER, App_BootBuilt(app));
+        TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, App_BootBuilt(app));
     if( self->interface_id > 0 && UITree_FindByComponentId(app->tree, self->target_uid) < 0 )
     {
         TORIRS_ERR(
@@ -1945,7 +1935,7 @@ Task_OpenSubRefresh_Step(
     }
     else if( self->interface_id > 0 )
     {
-        PT_TASK_AWAITSELF(app_open_sub_task(app, self));
+        TASK_AWAIT_TASK(self, app_open_sub_task(app, self));
         /* U6: the pack is not in the cache, so nothing was mounted. The
          * slot's outgoing group closes all the same -- the reference closes
          * it before it opens (class415.method9520 from the IF_OPENSUB arm) --
@@ -2015,7 +2005,7 @@ static struct ToriRS_TaskVTable Task_OpenSubRefresh_VTable = {
 /*
  * The group in a slot once every mount change already asked for has landed.
  *
- * A mount change is a task on the packet queue, and one caller can queue
+ * A mount change is a task on the main queue, and one caller can queue
  * several before any of them runs: IF_RESYNC closes what the snapshot does not
  * restate and reopens the rest, the close-modals sweep closes every modal
  * slot, IF_MOVESUB closes one slot and opens another. The tree has not seen
@@ -2034,8 +2024,8 @@ app_queued_slot_group(
     int idx;
 
     assert(app);
-    assert(app->packet_runner.queue);
-    for( task = app->packet_runner.queue->head; task; task = task->next )
+    assert(app->main_queue.queue);
+    for( task = app->main_queue.queue->head; task; task = task->next )
     {
         struct Task_OpenSubRefresh const* mount;
 
@@ -2145,7 +2135,7 @@ app_enqueue_mount(
     task->type = type;
     task->move_from_uid = move_from_uid;
     PT_INIT(&task->pt);
-    TaskRunner_Post(&app->packet_runner, &task->task);
+    App_WorkBeforePicture(app, &task->task);
 }
 
 static void
@@ -2169,8 +2159,8 @@ App_SlotMountQueued(
     int found = 0;
 
     assert(app);
-    assert(app->packet_runner.queue);
-    for( task = app->packet_runner.queue->head; task; task = task->next )
+    assert(app->main_queue.queue);
+    for( task = app->main_queue.queue->head; task; task = task->next )
     {
         struct Task_OpenSubRefresh const* mount;
 

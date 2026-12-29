@@ -1,7 +1,7 @@
 /*
  * CONTINUATIONS: GROUND ITEMS AND WIDGET ICONS.
  *
- * Two kinds of work that must not hold the packets, each a row of the want table
+ * Two kinds of work that must not hold the packets, each a task of the landing queue
  * (app->pending) with its own data. To see what happens to a ground item's model
  * or a widget's icon after its packet or script, read its step: top to bottom,
  * await, cancelled?, still wanted?, apply, with its policies as `if`s in that
@@ -46,7 +46,7 @@
  *              -- cancels the older; asking again for what is already
  *              pending only makes it due at once.
  *   release    a script runs inside the settle, and the settle drains the
- *              parallel queue, so a load made from a script is stepped by the
+ *              load queue, so a load made from a script is stepped by the
  *              settle that is running the script, in the same frame: the load
  *              never leaves the frame it was meant to leave. Measured: taking
  *              the skill guide's 82 obj icons off the script's yield onto a
@@ -111,7 +111,7 @@ enum
 };
 
 /* app->tasks_ground: the logic tick the widget icons count from -- the
- * clock their cycle wait parks on (PT_CONTINUATION_AWAIT_CYCLE), advanced in one
+ * clock their cycle wait parks on (TASK_AWAIT_CYCLE), advanced in one
  * place, app_tasks_ground_tick, on a client cycle whose packet transaction
  * closed -- and the release: how many places the ticks of the current frame
  * have opened (APP_TASKS_GROUND_ICON_BURST each) and how many are taken.
@@ -146,7 +146,7 @@ app_tasks_ground_tick(struct App* app)
     /* No icon asked for yet: nothing counts from a tick. */
     if( !app->tasks_ground )
         return;
-    /* Places a tick opens are taken in the deferred pass after its frame's
+    /* Places a tick opens are taken in the later-queue pass after its frame's
      * body, the one pass the icons get: a frame's ticks add theirs up, and
      * what that pass left untaken is not carried past the next frame's
      * first tick (an idle stretch does not bank a burst). Bounded by the
@@ -269,10 +269,13 @@ ground_stack_no_model(
         why);
 }
 
-static int
-GroundStackModelContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+GroundStackModelContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct GroundStackModelContinuation* self = RS_CONTINUATION_OF(struct GroundStackModelContinuation, row);
+    struct GroundStackModelContinuation* self = RS_CONTINUATION_OF(struct GroundStackModelContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
     struct World* world;
     struct WorldEntity_ObjStack* stack;
@@ -284,9 +287,8 @@ GroundStackModelContinuation_Step(struct RS_Continuation* row)
         /* 1. What the row's state selects. A stackable's model is its count
          *    variant's (ObjModelLoad_RenderObjId), so the count is part of
          *    the key; every count <= 1 is the base. */
-        PT_CONTINUATION_AWAIT_ASSET(
-            app->assets,
-            AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count > 0 ? self->count : 1));
+        TASK_AWAIT_ASSET(
+            row, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count > 0 ? self->count : 1));
         /* 2. Replaced by a newer packet for the row, or the row was removed. */
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
@@ -310,8 +312,7 @@ GroundStackModelContinuation_Step(struct RS_Continuation* row)
         /* A customised stack's replacement model (OBJ_CUSTOMISE). */
         if( self->custom_model > -1 )
         {
-            PT_CONTINUATION_AWAIT_ASSET(
-                app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->custom_model, 0));
+            TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_MODEL, self->custom_model, 0));
             if( RS_Continuation_Cancelled(&self->cont) )
                 PT_EXIT(&self->cont.pt);
             if( !RS_Continuation_AssetHere(&self->cont) )
@@ -325,7 +326,9 @@ GroundStackModelContinuation_Step(struct RS_Continuation* row)
         }
         /* 3. Still wanted? A rebuild of its view is waited out, by name:
          *    the row outlives it. Then the row itself, which may be gone. */
-        PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT(app, ground_view_settled(app, self->cont.view));
+        TASK_AWAIT_LANDING(row);
+        TASK_AWAIT_REBUILD(
+            row, App_ViewBuiltTrigger(app, row->view), ground_view_settled(app, row->view));
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
         world = ground_view_world(app, self->cont.view);
@@ -354,9 +357,9 @@ GroundStackModelContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-GroundStackModelContinuation_Free(struct RS_Continuation* row)
+GroundStackModelContinuation_Free(struct ToriRS_Task* task)
 {
-    struct GroundStackModelContinuation* self = RS_CONTINUATION_OF(struct GroundStackModelContinuation, row);
+    struct GroundStackModelContinuation* self = RS_CONTINUATION_OF(struct GroundStackModelContinuation, task);
 
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
@@ -364,8 +367,7 @@ GroundStackModelContinuation_Free(struct RS_Continuation* row)
 
 static struct RS_ContinuationDef const k_GroundStackModelContinuation = {
     .name = "GroundStackModelContinuation",
-    .step = GroundStackModelContinuation_Step,
-    .free = GroundStackModelContinuation_Free,
+    .vtable = { .step = GroundStackModelContinuation_Step, .free = GroundStackModelContinuation_Free },
 };
 
 void
@@ -408,7 +410,7 @@ app_ground_stack_show(
     task->obj_id = stack->obj_id;
     task->count = stack->count;
     task->custom_model = stack->customised ? stack->custom_model : -1;
-    App_ContinuationStart(app, &task->cont, &k_GroundStackModelContinuation, APP_CONTINUATION_GROUND_STACK_MODEL, key, view);
+    App_WorkWhenHere(app, &task->cont, &k_GroundStackModelContinuation, APP_CONTINUATION_GROUND_STACK_MODEL, key, view);
 }
 
 void
@@ -576,10 +578,13 @@ widget_icon_apply(struct WidgetIconContinuation* self)
     return 0;
 }
 
-static int
-WidgetIconContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+WidgetIconContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct WidgetIconContinuation* self = RS_CONTINUATION_OF(struct WidgetIconContinuation, row);
+    struct WidgetIconContinuation* self = RS_CONTINUATION_OF(struct WidgetIconContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
@@ -588,7 +593,7 @@ WidgetIconContinuation_Step(struct RS_Continuation* row)
         /* Its turn: a later tick than the script's (a client cycle, by
          * name), inside the tick's release; a full release waits for the
          * next tick. */
-        PT_CONTINUATION_AWAIT_CYCLE(&ground_state(app)->clock, self->due_tick);
+        TASK_AWAIT_CYCLE(row, &ground_state(app)->clock, self->due_tick);
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
         if( !widget_icon_take_place(app) )
@@ -600,9 +605,8 @@ WidgetIconContinuation_Step(struct RS_Continuation* row)
         /* 1. The obj's model and its parts. Every count <= 1 resolves alike
          *    (obj_model_resolve_count_obj_id), so -- the icon-only form,
          *    `cc_setobject($obj, -1)` -- shares the base's load. */
-        PT_CONTINUATION_AWAIT_ASSET(
-            app->assets,
-            AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count > 0 ? self->count : 1));
+        TASK_AWAIT_ASSET(
+            row, app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, self->obj_id, self->count > 0 ? self->count : 1));
         /* 2. Replaced by a newer request for the cell, or a logout. */
         if( RS_Continuation_Cancelled(&self->cont) )
             PT_EXIT(&self->cont.pt);
@@ -618,9 +622,9 @@ WidgetIconContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-WidgetIconContinuation_Free(struct RS_Continuation* row)
+WidgetIconContinuation_Free(struct ToriRS_Task* task)
 {
-    struct WidgetIconContinuation* self = RS_CONTINUATION_OF(struct WidgetIconContinuation, row);
+    struct WidgetIconContinuation* self = RS_CONTINUATION_OF(struct WidgetIconContinuation, task);
 
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
@@ -628,8 +632,7 @@ WidgetIconContinuation_Free(struct RS_Continuation* row)
 
 static struct RS_ContinuationDef const k_WidgetIconContinuation = {
     .name = "WidgetIconContinuation",
-    .step = WidgetIconContinuation_Step,
-    .free = WidgetIconContinuation_Free,
+    .vtable = { .step = WidgetIconContinuation_Step, .free = WidgetIconContinuation_Free },
 };
 
 static struct WidgetIconContinuation*
@@ -675,8 +678,9 @@ app_cs2_widget_obj_icon_continuation(
         {
             same->due_tick = same->asked_tick + 1u;
             same->wait_ms = 0;
-            /* A pause it is in ends then too. */
-            same->cont.due = same->due_tick;
+            /* A pause it is in looks again, and ends then too. */
+            if( same->cont.task.parked && same->cont.task.park.on == TORIRS_PARK_CYCLE )
+                ToriRS_TaskWake(&same->cont.task, TORIRS_WAKE_CYCLE);
             app_taskq_stats_event(app, "req_kept", "WidgetIcon", obj_id);
             return;
         }
@@ -693,7 +697,7 @@ app_cs2_widget_obj_icon_continuation(
     task->count = count;
     task->asked_tick = ground_state(app)->clock.now;
     task->due_tick = task->asked_tick + 1u;
-    App_ContinuationStart(app, &task->cont, &k_WidgetIconContinuation, APP_CONTINUATION_WIDGET_ICON, key, -1);
+    App_WorkWhenHere(app, &task->cont, &k_WidgetIconContinuation, APP_CONTINUATION_WIDGET_ICON, key, -1);
 }
 
 int

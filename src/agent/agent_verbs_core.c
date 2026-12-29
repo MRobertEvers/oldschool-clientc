@@ -1040,7 +1040,7 @@ agent_bmp_read(
 /**
  * The PNG at `path` once it is whole (the signature first, the IEND chunk
  * last): its size from IHDR. 0 while it is missing or still being written --
- * the read-back's file is saved by a detached task, not by this thread.
+ * the read-back's file is saved by a later task, not by this thread.
  */
 static int
 agent_png_whole(

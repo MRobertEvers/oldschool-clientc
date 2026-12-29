@@ -1,5 +1,5 @@
 /*
- * The sibling join: a task that fans loads out on the (parallel) frame queue
+ * The sibling join: a task that fans loads out on the (parallel) load queue
  * and waits for them to END, not for their records to become resident.
  *
  * Pins three things:
@@ -142,7 +142,7 @@ Parent_Step(struct ToriRS_Task* base, struct ToriRS_Pass* pass)
             &self->pending);
     if( self->add_null )
         TEST_CHECK(Task_Spawn(&self->task, NULL, &self->pending) == 0);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     self->joined_in_pass = *self->pass_clock;
     if( self->got_landed )
         *self->got_landed = self->landed;

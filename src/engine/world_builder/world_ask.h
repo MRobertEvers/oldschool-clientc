@@ -13,7 +13,7 @@
  * The sealed tasks are told it as a parcel (WorldAsk_Parcel).
  */
 
-#include "coop/coop_parcel.h"
+#include "task/task_parcel.h"
 #include "engine/torirs_lowmem.h"
 #include "engine/world_builder/world_builder.h"
 #include "library/cache_library_words.h"
@@ -98,8 +98,8 @@ WorldAsk_Rules(
     struct WorldAsk const* ask,
     struct WorldBuilder* builder);
 
-/* The sealed tasks' window (struct CoopWorldWindow). */
-struct CoopParcel*
+/* The sealed tasks' window (struct TaskWorldWindow). */
+struct TaskParcel*
 WorldAsk_Parcel(
     struct WorldAsk const* ask,
     struct CacheLibraryCache const* cache);

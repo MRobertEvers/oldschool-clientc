@@ -29,11 +29,11 @@
  * is left pending and lands between passes. The runner does not know which,
  * and does not ask.
  *
- * THE THREE QUEUES of the App, and what the runner enforces for each (the
- * frame contract is stated once, in app.h beside the three runners; `role`
+ * THE QUEUES of the App, and what the runner enforces for each (the
+ * frame contract is stated once, in app/work/app_work.h; `role`
  * below is how a runner knows which one it is):
  *
- *   MAIN (app->packet_runner)  strict FIFO (`parallel` 0): EVERY root of
+ *   MAIN (app->main_queue)  strict FIFO (`parallel` 0): EVERY root of
  *       work the client must finish before it draws or goes on starts here
  *       -- a packet, the boot, a follow-up (TaskRunner_Post) -- and only its head
  *       runs. The server chose the order of VARP, PLAYER_INFO, VARP and the
@@ -41,26 +41,30 @@
  *       (game/test/task_order_test.c). A client script is no task: it is a
  *       call that has its turn between two of them (game/cs2_call.h), so one
  *       raised behind a packet runs after it, whatever it waits on. It is drained (the App's one drain,
- *       App_DrainMain) until a task asks for a frame (RENDER), its head
+ *       App_MainQueueDrain) until a task asks for a frame (RENDER), its head
  *       waits, or it is empty -- the boot runs here for that reason. The only
  *       queue on which a task may ask for a frame.
- *   PARALLEL (app->frame_runner)  overlapping (`parallel` 1): IO-heavy work
+ *   LOAD (app->load_queue)  overlapping (`parallel` 1): IO-heavy work
  *       that must not hold the main queue: the children a main-queue task
- *       awaits (Task_Spawn: the main queue's children queue), and, for now,
- *       detached tasks (App_TaskDetach). DRAINED: each pump steps every
+ *       awaits (Task_Spawn: the main queue's children queue). DRAINED: each pump steps every
  *       task that can run, then keeps stepping until every task is done or
  *       PARKED -- on its read, a trigger, a count or a cycle (task_trigger.h).
  *       No clock, no step count a real frame reaches, no task's request ends
  *       it. A parked task costs nothing. The oldest that is ready goes first,
  *       and that is all the order there is: nothing that must run in turn is
  *       put here.
- *   BACKGROUND (app->background_runner)  overlapping: CPU-heavy work, GIVEN
+ *   LATER (app->later_queue)  overlapping: CPU-heavy work, GIVEN
  *       TIME: each pump (TaskRunner_RunUntil) steps every task that can run
  *       ONCE whatever the clock says, then keeps stepping until every task is
  *       done or the slice is up. The only queue whose passes carry a
- *       deadline. A task names its next unit of work (PT_TASK_YIELD_BEFORE) and
+ *       deadline. A task names its next unit of work (TASK_YIELD_BEFORE) and
  *       the pass asks whether that fits; if not, every task of that kind of
  *       unit waits for the next pump, and the others go on.
+ *
+ *   LANDING (app->landing_queue)  overlapping, and given time like LATER: changes that
+ *       waited for something of their own (App_WorkWhenHere). A new one asks for what it
+ *       needs as the turn that made it ends (TaskRunner_RunNew); it lands between two
+ *       turns, oldest first, each as a unit the ledger may refuse (TaskRunner_Land).
  *
  * A pump is TaskRunner_PumpBegin .. TaskRunner_PumpEnd; the runner numbers
  * them and stamps each task with the pump it last had a turn in
@@ -97,7 +101,7 @@ struct TaskRunner
     int progressed;
     /* Passes this queue has run and the tasks it has stepped: what the
      * frame's pumps read to tell whether a pump moved anything
-     * (app_frame.c, the main queue's drain). Behaviour, kept whatever
+     * (app_main_queue.c, the main queue's drain). Behaviour, kept whatever
      * telemetry says. */
     long passes;
     long tasks_run;
@@ -117,7 +121,7 @@ struct TaskRunner
     /** Between TaskRunner_PumpBegin and TaskRunner_PumpEnd. */
     int in_pump;
     /** A pass of this runner is on the stack: a task of THIS queue is
-     *  running (the "who steps the background queue" check reads it). */
+     *  running (the "who steps the later queue" check reads it). */
     int stepping;
     /** Why the last pump ended (TORIRS_QUEUE_CONTRACT_TRACE). */
     char const* pump_end;
@@ -127,15 +131,21 @@ struct TaskRunner
         void* ud,
         struct ToriRS_Task const* task);
     void* only_ud;
+    /** The landing queue's: primed while its new tasks wait for a pass that is open
+     *  (TaskRunner_RunNew), and fired by one (TaskRunner_Land). */
+    struct ToriRS_Trigger opens;
+    struct ToriRS_TriggerOwner opens_owner;
     /** While set (TaskRunner_RunWaited), only the tasks that the main queue waits for
      *  have a turn. */
     int waited_only;
+    /** Of `passes`, those it made (TaskRunner_PassesUnasked). */
+    long waited_passes;
     /** While set, a pass with a deadline is the frame ledger's
      *  (ToriRS_Slice::ledger): each unit of a task on this queue asks it. */
     struct Ledger* ledger;
-    /** While set (the frame's deferred pass, app_deferred_floor_pass): a
+    /** While set (the frame's later-queue pass, app_later_queue_pass): a
      *  pump (TaskRunner_RunUntil) whose tasks are all parked, with time left
-     *  in its slice, asks this to move what they wait on -- the parallel
+     *  in its slice, asks this to move what they wait on -- the load
      *  queue's loads -- and goes on in the SAME pump if it did: a task it
      *  readied has had its turn, so it is stepped again only while the slice
      *  lasts. Returns 1 when it moved anything. */
@@ -149,9 +159,17 @@ enum TaskRunnerRole
 {
     TASK_RUNNER_ROLE_NONE = 0,
     TASK_RUNNER_ROLE_MAIN,
-    TASK_RUNNER_ROLE_PARALLEL,
-    TASK_RUNNER_ROLE_BACKGROUND,
+    TASK_RUNNER_ROLE_LOAD,
+    TASK_RUNNER_ROLE_LATER,
+    TASK_RUNNER_ROLE_LANDING,
 };
+
+/* Is it given time: may a unit of its tasks be refused? */
+static inline int
+TaskRunner_RoleSliced(int role)
+{
+    return role == TASK_RUNNER_ROLE_LATER || role == TASK_RUNNER_ROLE_LANDING || role == TASK_RUNNER_ROLE_NONE;
+}
 
 /* The most reads one pass with a deadline queues before no task has another turn,
  * so that what Process has to answer at its end stays inside a slice. A
@@ -179,7 +197,7 @@ enum TaskRunnerStat
     /** The pass's slice ran out with ready work still queued (only a pass
      *  given a deadline, TaskRunner_StepUntil). Not progress: stepping again
      *  inside the same slice is exactly what the deadline forbids. The
-     *  BACKGROUND queue's alone (and a role-less test runner's): it is the
+     *  LATER queue's alone (and a role-less test runner's): it is the
      *  only queue that is time-sliced. */
     TASK_RUNNER_SPENT,
 };
@@ -229,74 +247,85 @@ TaskRunner_RoleName(int role)
 {
     if( role == TASK_RUNNER_ROLE_MAIN )
         return "main";
-    if( role == TASK_RUNNER_ROLE_PARALLEL )
-        return "parallel";
-    if( role == TASK_RUNNER_ROLE_BACKGROUND )
-        return "background";
+    if( role == TASK_RUNNER_ROLE_LOAD )
+        return "load";
+    if( role == TASK_RUNNER_ROLE_LATER )
+        return "later";
+    if( role == TASK_RUNNER_ROLE_LANDING )
+        return "landing";
     return "unnamed";
 }
 
 /*
- * The frame contract's "who steps the background queue" check: it is given
+ * The frame contract's "who steps the later queue" check: it is given
  * time by its own pump and by nothing else -- never from inside a task of
  * any queue (a runner's `stepping`), nor from inside a site the App names
  * while it runs (`site`: the script settle, a logic tick and so the packet
- * pump, the parallel pump; NULL outside them). `owner` is 1 only for a job's
+ * pump, the load-queue pump; NULL outside them). `owner` is 1 only for a job's
  * owner finishing its own job at its deadline (App_WorldJobPoll), the one
  * exception, which is allowed from a site but never from inside a task.
  */
 static inline void
-TaskRunner_CheckBackgroundEntry(
+TaskRunner_CheckLaterQueueEntry(
     struct TaskRunner const* main_queue,
-    struct TaskRunner const* parallel_queue,
-    struct TaskRunner const* background_queue,
+    struct TaskRunner const* load_queue,
+    struct TaskRunner const* later_queue,
     char const* site,
     int owner)
 {
     char line[192];
 
     assert(main_queue);
-    assert(parallel_queue);
-    assert(background_queue);
-    if( main_queue->stepping || parallel_queue->stepping || background_queue->stepping )
+    assert(load_queue);
+    assert(later_queue);
+    if( main_queue->stepping || load_queue->stepping || later_queue->stepping )
     {
         snprintf(
             line,
             sizeof(line),
-            "the background queue was stepped from inside a task of the %s queue",
-            main_queue->stepping ? "main" : parallel_queue->stepping ? "parallel" : "background");
+            "the later queue was stepped from inside a task of the %s queue",
+            main_queue->stepping ? "main" : load_queue->stepping ? "load" : "later");
         TaskRunner_ContractBreach(line);
         assert(!main_queue->stepping);
-        assert(!parallel_queue->stepping);
-        assert(!background_queue->stepping);
+        assert(!load_queue->stepping);
+        assert(!later_queue->stepping);
     }
     if( site && !owner )
     {
-        snprintf(line, sizeof(line), "the background queue was stepped from inside %s", site);
+        snprintf(line, sizeof(line), "the later queue was stepped from inside %s", site);
         TaskRunner_ContractBreach(line);
         assert(!site);
     }
 }
 
+/* How many passes this queue has had, but for those of what the main queue waits for
+ * (TaskRunner_RunWaited), which may run wherever the main queue does. */
+static inline long
+TaskRunner_PassesUnasked(struct TaskRunner const* runner)
+{
+    assert(runner);
+    return runner->passes - runner->waited_passes;
+}
+
 /*
  * The between-frames pump's check (App_PumpAsync from_frame 0: the browser's
  * torirs_web_io_pump, the native loop's naps), on its way out: how many passes
- * of the background queue it ran (TaskRunner::passes). None: that queue is given
- * its time by the frame's ledger (the web's landed step, which asks the ledger
- * itself, is not counted).
+ * of the later queue it ran that the main queue did not wait for
+ * (TaskRunner_PassesUnasked). None: that queue is given its time by the frame's
+ * ledger (the web's landed step, which asks the ledger itself, is not counted).
  */
 static inline void
-TaskRunner_CheckBetweenFramesExit(long background_passes)
+TaskRunner_CheckBetweenFramesExit(long later_passes)
 {
     char line[192];
 
-    assert(background_passes >= 0);
-    if( background_passes == 0 )
+    assert(later_passes >= 0);
+    if( later_passes == 0 )
         return;
     snprintf(
-        line, sizeof(line), "the between-frames pump stepped the background queue (%ld passes)", background_passes);
+        line, sizeof(line), "the between-frames pump stepped the later queue (%ld passes)", later_passes);
     TaskRunner_ContractBreach(line);
-    assert(background_passes == 0);
+    assert(later_passes == 0);
 }
 
 /*
@@ -431,7 +460,7 @@ TaskRunner_HasReady(struct TaskRunner const* runner)
 }
 
 /*
- * The frame contract's "the parallel queue is drained every frame", checked
+ * The frame contract's "the load queue is drained every frame", checked
  * where a frame is PUBLISHED (`site`): no task a pump has stepped may be
  * ready then -- every one is done, or parked on its read, a trigger, a count
  * or a cycle. A ready task that has had a turn is one a pump left behind (a
@@ -448,17 +477,17 @@ TaskRunner_HasReady(struct TaskRunner const* runner)
  */
 static inline void
 TaskRunner_CheckPublishedAtStandstill(
-    struct TaskRunner const* parallel_queue,
+    struct TaskRunner const* load_queue,
     char const* site)
 {
     struct ToriRS_Task const* task;
 
-    assert(parallel_queue);
-    assert(parallel_queue->queue);
+    assert(load_queue);
+    assert(load_queue->queue);
     assert(site);
-    task = ToriRS_TaskQueue_EachReady(parallel_queue->queue, NULL);
+    task = ToriRS_TaskQueue_EachReady(load_queue->queue, NULL);
     while( task && task->ready.turn == 0 )
-        task = ToriRS_TaskQueue_EachReady(parallel_queue->queue, task);
+        task = ToriRS_TaskQueue_EachReady(load_queue->queue, task);
     if( task )
     {
         char line[192];
@@ -466,7 +495,7 @@ TaskRunner_CheckPublishedAtStandstill(
         snprintf(
             line,
             sizeof(line),
-            "%s published a frame over a ready parallel task %s: the parallel queue was not "
+            "%s published a frame over a ready load-queue task %s: the load queue was not "
             "pumped to a standstill",
             site,
             task->name[0] ? task->name : "(unnamed)");
@@ -549,13 +578,13 @@ TaskRunner_PumpBegin(struct TaskRunner* runner)
 /*
  * WHAT A WAIT MAY BE ON, by queue: checked when a task has parked.
  *
- *   - Only deferred work waits on the CLOCK. A main- or parallel-queue task
+ *   - Only later-queue work waits on the CLOCK. A main- or load-queue task
  *     parked on a client cycle would hold what awaits it -- a packet, a
  *     frame -- on game time.
- *   - A MAIN-queue task never parks on a trigger a DETACHED task owns: the
- *     packet queue would then wait on sliced work (one slice a frame), which
+ *   - A MAIN-queue task never parks on a trigger a LATER task owns: the
+ *     main queue would then wait on sliced work (one slice a frame), which
  *     the owner's rule forbids. (A count on a loader's decode half on the
- *     deferred queue is the heavy-half case the rule allows: a join, not a
+ *     later queue is the heavy-half case the rule allows: a join, not a
  *     trigger.)
  *   - Only a MAIN-queue task waits for a frame: its pump ends there, so that
  *     the frame is seen. A breach elsewhere is run past: the wait is over.
@@ -587,14 +616,14 @@ task_runner_check_park(
         TaskRunner_RenderShown(runner);
         return;
     }
-    if( runner->role != TASK_RUNNER_ROLE_MAIN && runner->role != TASK_RUNNER_ROLE_PARALLEL )
+    if( runner->role != TASK_RUNNER_ROLE_MAIN && runner->role != TASK_RUNNER_ROLE_LOAD )
         return;
     if( task->park.on == TORIRS_PARK_CYCLE )
     {
         snprintf(
             line,
             sizeof(line),
-            "%s on the %s queue waits on a client cycle: only deferred work waits on the clock",
+            "%s on the %s queue waits on a client cycle: only later-queue work waits on the clock",
             task->name[0] ? task->name : "(unnamed)",
             TaskRunner_RoleName(runner->role));
         TaskRunner_ContractBreach(line);
@@ -602,19 +631,19 @@ task_runner_check_park(
     }
     if( runner->role == TASK_RUNNER_ROLE_MAIN && task->park.on == TORIRS_PARK_TRIGGER && task->park.trigger &&
         task->park.trigger->owner && task->park.trigger->owner->kind == TORIRS_OWNER_TASK &&
-        task->park.trigger->owner->task && Task_Detached(task->park.trigger->owner->task) )
+        task->park.trigger->owner->task && Task_OnLaterQueue(task->park.trigger->owner->task) )
     {
         struct ToriRS_Task const* owner = task->park.trigger->owner->task;
 
         snprintf(
             line,
             sizeof(line),
-            "%s on the main queue waits on trigger '%s', owned by the detached task %s",
+            "%s on the main queue waits on trigger '%s', owned by the later task %s",
             task->name[0] ? task->name : "(unnamed)",
             task->park.trigger->name ? task->park.trigger->name : "(unnamed)",
             owner->name[0] ? owner->name : "(unnamed)");
         TaskRunner_ContractBreach(line);
-        assert(!Task_Detached(owner));
+        assert(!Task_OnLaterQueue(owner));
     }
 }
 
@@ -630,16 +659,16 @@ task_runner_refused(
     char line[192];
 
     task->ready.spent_pump = runner->pump;
-    if( runner->role == TASK_RUNNER_ROLE_NONE || runner->role == TASK_RUNNER_ROLE_BACKGROUND )
+    if( TaskRunner_RoleSliced(runner->role) )
         return;
     snprintf(
         line,
         sizeof(line),
-        "%s on the %s queue stopped for a slice: only the background queue is given one",
+        "%s on the %s queue stopped for a slice: only the later and the landing queue are given one",
         task->name[0] ? task->name : "(unnamed)",
         TaskRunner_RoleName(runner->role));
     TaskRunner_ContractBreach(line);
-    assert(runner->role == TASK_RUNNER_ROLE_BACKGROUND);
+    assert(TaskRunner_RoleSliced(runner->role));
     task->ready.spent_pump = 0;
 }
 
@@ -670,6 +699,9 @@ task_runner_may(
     if( runner->only && !runner->only(runner->only_ud, TASK_READY_OF(place, struct ToriRS_Task const, ready)) )
         return 0;
     if( place->gave_way == runner->passes )
+        return 0;
+    /* Only those that have had no turn yet (TaskRunner_RunNew). */
+    if( runner->pass->slice.closed && place->turn != 0u )
         return 0;
     if( place->row == TASK_READY_WAITED )
         return 1;
@@ -793,15 +825,15 @@ task_runner_sealed_turn(
  * Before all go those that the main queue waits for (task_trigger.h), and no unit of
  * them is asked for. One that gave way of its own accord has no second turn in the
  * pass. The sealed tasks
- * that are ready on this thread have their turns among the background queue's, by the same
+ * that are ready on this thread have their turns among the later queue's, by the same
  * rule.
  *
- * A task that awaits another (PT_TASK_AWAITSELF) runs its child inline, in its own
+ * A task that awaits another (TASK_AWAIT_TASK) runs its child inline, in its own
  * turn. A task that waits for a frame ends the pass: the point of the request is that
  * this frame reaches the screen, and stepping other tasks past it would publish
  * their work on it too. The reads queued so far still go out.
  *
- * With a deadline (TaskRunner_StepUntil: the background queue's alone) a turn
+ * With a deadline (TaskRunner_StepUntil: the later queue's alone) a turn
  * goes on for as long as the units the task names fit (ToriRS_TaskQueue_RunTurn).
  * A refusal is the kind's: no other task's unit of it is asked for in this pump, and
  * the tasks of other kinds go on. The pump guarantee is kept: a task that has not had
@@ -809,7 +841,7 @@ task_runner_sealed_turn(
  * a pass that is the frame ledger's, where every unit is asked for and one that never
  * fits is the ledger's to let through. Only tasks that HAVE had their turn are passed
  * over once the slice is up, or once the pass has queued TASK_RUNNER_SLICE_READS_MAX
- * reads. A pass with no deadline, which is every pass of the main and the parallel
+ * reads. A pass with no deadline, which is every pass of the main and the load
  * queue, reads no clock for any of this.
  */
 static inline enum TaskRunnerStat
@@ -825,14 +857,16 @@ TaskRunner_Step(struct TaskRunner* runner)
     assert(runner);
     assert(runner->queue);
     assert(runner->pass);
-    assert(runner->px);
+    /* What lands reads nothing itself: it has the assets table do so. */
+    assert(runner->px || runner->role == TASK_RUNNER_ROLE_LANDING);
     choice.timed = runner->pass->slice.deadline_us != 0;
     TaskProf_PassBegin(runner, &prof, choice.timed);
     runner->passes++;
     TaskRunnerTelemetry_Pass(&runner->telemetry);
     LongFrame_TaskChainBreak();
 
-    Platform_IO_Pump(runner->px);
+    if( runner->px )
+        Platform_IO_Pump(runner->px);
     ToriRS_IO_Settle(runner->pass->door);
 
     task_runner_waited_no_more(runner->queue);
@@ -913,7 +947,8 @@ TaskRunner_Step(struct TaskRunner* runner)
     TaskRunnerTelemetry_PassEnd(
         &runner->telemetry, runner->pass->door->active_count, ran, !ToriRS_TaskQueue_Empty(runner->queue));
     TaskProf_ReadsSent(runner, runner->pass->door->active_count);
-    Platform_IO_Process(runner->px, runner->pass->door);
+    if( runner->px )
+        Platform_IO_Process(runner->px, runner->pass->door);
     ToriRS_IO_Sent(runner->pass->door);
 
     runner->progressed = ran;
@@ -923,8 +958,8 @@ TaskRunner_Step(struct TaskRunner* runner)
         return TASK_RUNNER_IDLE;
     if( choice.spent )
     {
-        /* The background queue's alone (TaskRunner_StepUntil). */
-        assert(runner->role == TASK_RUNNER_ROLE_BACKGROUND || runner->role == TASK_RUNNER_ROLE_NONE);
+        /* The later queue's alone (TaskRunner_StepUntil). */
+        assert(TaskRunner_RoleSliced(runner->role));
         return TASK_RUNNER_SPENT;
     }
     if( ran )
@@ -932,7 +967,7 @@ TaskRunner_Step(struct TaskRunner* runner)
     /* Nothing ran but what waits for the next pump: this pump is done. */
     if( choice.waits_for_pump )
     {
-        assert(runner->role != TASK_RUNNER_ROLE_PARALLEL);
+        assert(runner->role != TASK_RUNNER_ROLE_LOAD);
         return TASK_RUNNER_SPENT;
     }
     /* A queue that is not empty and in which nothing ran: what is not parked is not for
@@ -981,7 +1016,7 @@ TaskRunner_StatName(enum TaskRunnerStat stat)
 
 /* Is the head of this (FIFO) queue parked on a trigger, a count or a
  * cycle -- waiting on another queue's work, not on its own read? The main
- * queue's drain steps the parallel queue for such a head (App_DrainMain). */
+ * queue's drain steps the load queue for such a head (App_MainQueueDrain). */
 static inline int
 TaskRunner_HeadParked(struct TaskRunner const* runner)
 {
@@ -1118,8 +1153,8 @@ TaskRunner_PrintTree(
  * ended it (a TaskRunner_StatName, or the owner's word). Returns how many
  * tasks were left in breach.
  *
- * On the parallel and the background queue no task that can run may be left
- * without a turn this pump; on the parallel queue every task left must also
+ * On the load and the later queue no task that can run may be left
+ * without a turn this pump; on the load queue every task left must also
  * be DONE OR PARKED: waiting on its read, or parked on a
  * trigger, a count or a cycle. Under TORIRS_QUEUE_CONTRACT_TRACE the parked
  * tasks are named with their kinds (2: each with its whole chain); under
@@ -1146,9 +1181,9 @@ TaskRunner_PumpEnd(
     runner->in_pump = 0;
     runner->pump_end = why;
     names[0] = '\0';
-    if( runner->role != TASK_RUNNER_ROLE_PARALLEL && runner->role != TASK_RUNNER_ROLE_BACKGROUND )
+    if( runner->role != TASK_RUNNER_ROLE_LOAD && runner->role != TASK_RUNNER_ROLE_LATER )
         return 0;
-    /* TORIRS_SERIAL_ASSETS makes the parallel queue a FIFO for debugging
+    /* TORIRS_SERIAL_ASSETS makes the load queue a FIFO for debugging
      * (app.c): the tasks behind a waiting head are held on purpose, so the
      * guarantee is not checked while it is on. */
     if( !runner->parallel )
@@ -1206,14 +1241,14 @@ TaskRunner_PumpEnd(
             breaches++;
             continue;
         }
-        if( runner->role != TASK_RUNNER_ROLE_PARALLEL )
+        if( runner->role != TASK_RUNNER_ROLE_LOAD )
             continue;
         {
             char line[160];
             snprintf(
                 line,
                 sizeof(line),
-                "parallel pump %u (%s) ended with %s still able to run (neither waiting on a read "
+                "load-queue pump %u (%s) ended with %s still able to run (neither waiting on a read "
                 "nor parked)",
                 (unsigned)runner->pump,
                 why ? why : "?",
@@ -1260,11 +1295,11 @@ TaskRunner_StepUntil(
     assert(runner);
     assert(runner->pass);
     assert(deadline_us == 0 || runner->pass->slice.now_us);
-    /* The main and the parallel queue are drained, never given a deadline (app.h). */
-    if( deadline_us != 0 && (runner->role == TASK_RUNNER_ROLE_PARALLEL || runner->role == TASK_RUNNER_ROLE_MAIN) )
+    /* The main and the load queue are drained, never given a deadline (app_work.h). */
+    if( deadline_us != 0 && (runner->role == TASK_RUNNER_ROLE_LOAD || runner->role == TASK_RUNNER_ROLE_MAIN) )
     {
-        TaskRunner_ContractBreach("a queue that is drained was given a deadline: only the background queue is sliced");
-        assert(runner->role != TASK_RUNNER_ROLE_PARALLEL);
+        TaskRunner_ContractBreach("a queue that is drained was given a deadline: only the later queue is sliced");
+        assert(runner->role != TASK_RUNNER_ROLE_LOAD);
         assert(runner->role != TASK_RUNNER_ROLE_MAIN);
     }
     assert(deadline_us == 0 || runner->parallel);
@@ -1274,9 +1309,8 @@ TaskRunner_StepUntil(
     runner->pass->slice.deadline_us = deadline_us;
     runner->pass->slice.spent = 0;
     /* THE ONE PLACE a slice is made one in which a unit may not fit: only on
-     * the background queue (and a role-less test runner). */
-    runner->pass->slice.sliced =
-        runner->role == TASK_RUNNER_ROLE_BACKGROUND || runner->role == TASK_RUNNER_ROLE_NONE;
+     * the later queue (and a role-less test runner). */
+    runner->pass->slice.sliced = TaskRunner_RoleSliced(runner->role);
     runner->pass->slice.ledger = deadline_us != 0 && runner->pass->slice.sliced ? runner->ledger : NULL;
     stat = TaskRunner_Step(runner);
     runner->pass->slice.ledger = NULL;
@@ -1292,13 +1326,13 @@ TaskRunner_StepUntil(
  * Give a queue time: ONE PUMP of it. Every task that can run gets a turn
  * (the first pass runs each one whatever the clock says); then it is stepped
  * until `deadline_us` passes or it has nothing more it can do now. The way
- * the background queue is run -- "until the frame deadline", and again next
+ * the later queue is run -- "until the frame deadline", and again next
  * time there is time -- and it keeps its guarantee even when that overruns
- * the frame: the owner's rule is that the background queue always makes some
+ * the frame: the owner's rule is that the later queue always makes some
  * progress, deadline or not.
  *
- * The background queue's pump (a role-less test runner's too); never the main
- * or the parallel queue's.
+ * The later queue's pump (a role-less test runner's too); never the main
+ * or the load queue's.
  *
  * Stops on IDLE, SPENT and WAITING (every task left is parked: the answers
  * come between turns, or another queue has to move); keeps going on
@@ -1315,7 +1349,7 @@ TaskRunner_RunUntil(
     enum TaskRunnerStat stat;
 
     assert(runner);
-    assert(runner->role == TASK_RUNNER_ROLE_BACKGROUND || runner->role == TASK_RUNNER_ROLE_NONE);
+    assert(TaskRunner_RoleSliced(runner->role));
     TaskRunner_PumpBegin(runner);
     for( ;; )
     {
@@ -1359,12 +1393,54 @@ TaskRunner_RunUntil(
 }
 
 /*
+ * The first turn of each task that has had none: it asks for what it needs, and none
+ * goes further, also where all of it is here (ToriRS_Slice::closed). So a change that a
+ * packet leaves asks in the turn that made it, and lands between two
+ * (TaskRunner_Land). The landing queue's. How many there were.
+ */
+static inline int
+TaskRunner_RunNew(struct TaskRunner* runner)
+{
+    long const before = runner->tasks_run;
+
+    assert(runner);
+    assert(runner->pass);
+    assert(!runner->stepping);
+    if( !runner->opens_owner.kind )
+    {
+        ToriRS_Trigger_Init(&runner->opens, "the next landing");
+        ToriRS_TriggerOwner_Init(&runner->opens_owner, TORIRS_OWNER_JOB, "the turn under way");
+    }
+    if( !ToriRS_Trigger_Primed(&runner->opens) )
+        ToriRS_Trigger_Prime(&runner->opens, &runner->opens_owner);
+    TaskRunner_PumpBegin(runner);
+    runner->pass->slice.closed = &runner->opens;
+    (void)TaskRunner_Step(runner);
+    runner->pass->slice.closed = NULL;
+    runner->in_pump = 0;
+    return (int)(runner->tasks_run - before);
+}
+
+/* Between two turns: a pump of the landing queue (TaskRunner_RunUntil), in which what is
+ * ready lands, in the order it was started. */
+static inline enum TaskRunnerStat
+TaskRunner_Land(
+    struct TaskRunner* runner,
+    uint64_t deadline_us)
+{
+    assert(runner);
+    if( ToriRS_Trigger_Primed(&runner->opens) )
+        ToriRS_Trigger_Fire(&runner->opens);
+    return TaskRunner_RunUntil(runner, deadline_us);
+}
+
+/*
  * Run ONE TREE of work on this queue with no limit, and nothing else on the
  * queue: only the tasks `only` accepts are stepped, until `*done` reaches 0
  * or a pass moves none of them (they wait -- on reads, or on another
  * queue's work, which the caller pumps between calls). For an owner
- * finishing its own work now -- the saves, at exit (App_TaskDetachedFinish) --
- * without running every other deferred task unsliced beside it. Not a pump: no pump guarantee is checked, since the rest is
+ * finishing its own work now -- the saves, at exit (App_WorkLaterSavesFinish) --
+ * without running every other later-queue task unsliced beside it. Not a pump: no pump guarantee is checked, since the rest is
  * passed over on purpose.
  */
 static inline enum TaskRunnerStat
@@ -1393,12 +1469,13 @@ TaskRunner_RunTree(
 
 /*
  * What the main queue waits for, of this queue's tasks, with no limit and nothing beside
- * it, until none of them can go on: they wait for reads, or for the parallel queue's
+ * it, until none of them can go on: they wait for reads, or for the load queue's
  * tasks, which the caller pumps between two calls. Whether any ran. Not a pump.
  */
 static inline int
 TaskRunner_RunWaited(struct TaskRunner* runner)
 {
+    long const before = runner->passes;
     int ran = 0;
 
     assert(runner);
@@ -1411,6 +1488,7 @@ TaskRunner_RunWaited(struct TaskRunner* runner)
         ran |= runner->progressed;
     } while( runner->progressed );
     runner->waited_only = 0;
+    runner->waited_passes += runner->passes - before;
     return ran;
 }
 
@@ -1457,7 +1535,7 @@ TaskRunner_HasLanded(struct TaskRunner const* runner)
  * `deadline_us`: each takes the step its answer allows (a timed pass outside
  * a pump is a pump of its own, so each gets that one step whatever the
  * clock says), and every other task is passed over as if it waited. For the
- * web's between-frames pump (App_PumpAsync): a deferred task whose own read
+ * web's between-frames pump (App_PumpAsync): a later-queue task whose own read
  * came in between two animation frames takes it up then, as the frame's
  * ledger allows, instead of waiting for the next frame. One pass, never a
  * drain.
@@ -1481,7 +1559,7 @@ TaskRunner_StepLanded(
 }
 
 /*
- * ONE PUMP of a drained queue -- the parallel queue's, every frame: every
+ * ONE PUMP of a drained queue -- the load queue's, every frame: every
  * task that can run gets a turn, and passes go on until no task is ready
  * (every task done, or parked on its read, a trigger, a count or a cycle).
  * No clock, and no task's request ends it.
@@ -1558,9 +1636,9 @@ TaskRunner_Drain(struct TaskRunner* runner)
  * `runner->progressed` reports whether ANY pass of this call ran something,
  * for a caller interleaving two queues.
  *
- * One queue only: a head parked on the parallel queue's work is the App's
- * drain to resolve (App_DrainMain steps the parallel queue for it and calls
- * this again). It is not a pump of the parallel queue, and never stepped on
+ * One queue only: a head parked on the load queue's work is the App's
+ * drain to resolve (App_MainQueueDrain steps the load queue for it and calls
+ * this again). It is not a pump of the load queue, and never stepped on
  * one: an overlapping queue is drained to a standstill
  * (TaskRunner_PumpToStandstill) and keeps no order a settle could wait for. */
 static inline enum TaskRunnerStat

@@ -45,16 +45,6 @@ struct AppFrame
 };
 
 /* app_frame.c */
-int
-app_frame_withheld(
-    struct App* app,
-    enum SettleGateWithhold why);
-enum TaskRunnerStat
-app_pump_parallel(
-    struct App* app,
-    int booting,
-    int* steps_out,
-    int* progressed);
 enum TaskRunnerStat
 app_frame_settle_and_layout(
     struct App* app,
@@ -65,11 +55,6 @@ app_frame_reconcile(
     struct App_WorldView* other,
     struct App_WorldView* back);
 
-/* Say, under TORIRS_FRAME_LATCH=1, what is holding the frame; NULL: nothing. */
-void
-app_frame_latch_note(
-    struct App* app,
-    char const* reason);
 /* End the frame here: sets f->result and returns 0. */
 int
 app_frame_stop(

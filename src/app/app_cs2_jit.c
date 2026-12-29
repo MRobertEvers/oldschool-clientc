@@ -60,7 +60,7 @@ app_cs2jit_init(struct App* app)
             /* Detached: not on the main queue, so it holds no settle gate,
              * and no script waits for it (a script that loads first is
              * built in memory). */
-            App_TaskDetach(app, CreateTask_CS2JitPackLoad(app->cs2jit));
+            App_WorkLater(app, CreateTask_CS2JitPackLoad(app->cs2jit));
         }
     }
     CacheProvider_SetCS2Jit(app->provider, enabled, app->cs2jit);
@@ -97,11 +97,15 @@ App_CS2JitLookup(
 void
 app_cs2jit_frame(struct App* app)
 {
+    struct ToriRS_Task* store;
+
     assert(app);
     if( !app->cs2jit || CS2JitCache_MemoryOnly(app->cs2jit) )
         return;
-    (void)CS2JitCache_MaybeStore(
-        app->cs2jit, PlatformWindow_Ticks64(), app->background_runner.queue, App_CS2JitLookup, app->provider); /* wall-clock: the CS2 jit cache store's write-behind delay */
+    store = CreateTask_CS2JitPackStoreIfDue(
+        app->cs2jit, PlatformWindow_Ticks64(), App_CS2JitLookup, app->provider); /* wall-clock: the CS2 jit cache store's write-behind delay */
+    if( store )
+        App_WorkLater(app, store);
 }
 
 /*
@@ -123,7 +127,7 @@ app_cs2jit_flush(struct App* app)
     if( !CS2JitCache_StoreWanted(app->cs2jit, PlatformWindow_Ticks64()) ) /* wall-clock: the CS2 jit cache store's write-behind delay */
         return;
     CS2JitCache_StoreBegin(app->cs2jit);
-    TaskRunner_RunAlone(app->frame_runner.px, CreateTask_CS2JitPackStore(app->cs2jit, App_CS2JitLookup, app->provider));
+    TaskRunner_RunAlone(app->load_queue.px, CreateTask_CS2JitPackStore(app->cs2jit, App_CS2JitLookup, app->provider));
 #else
     (void)app;
 #endif
@@ -140,9 +144,9 @@ app_cs2jit_report(struct App* app)
 #if !defined(TORIRS_PLATFORM_WEB)
     {
         struct PlatformX_IO_DerivedStats io;
-        char const* dir = PlatformX_IO_DerivedDir(app->frame_runner.px);
+        char const* dir = PlatformX_IO_DerivedDir(app->load_queue.px);
 
-        PlatformX_IO_DerivedStats(app->frame_runner.px, &io);
+        PlatformX_IO_DerivedStats(app->load_queue.px, &io);
         TORIRS_REPORT(
             "cs2jit_io: dir=%s reads=%d misses=%d read_bytes=%lld read=%.3fms writes=%d failures=%d "
             "write_bytes=%lld write=%.3fms\n",

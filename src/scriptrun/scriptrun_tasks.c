@@ -26,7 +26,10 @@ struct ScriptrunTasks
 {
     struct ScriptrunCore* core;
     struct ToriRS_TriggerState triggers;
+    /* What waits, by what it is for, and the queue they run on. */
     struct RS_Pending* pending;
+    struct ToriRS_TaskQueue* queue;
+    struct ToriRS_Pass* pass;
     struct Assets* assets;
     struct ToriRS_Clock clock;
     /* Bumped when a view's scene is (re)built or the view goes. */
@@ -70,7 +73,7 @@ asset_start(
     return ASSET_START_FAILED;
 }
 
-/* ---- the table ------------------------------------------------------------ */
+/* ---- the queue ------------------------------------------------------------ */
 
 struct ScriptrunTasks*
 ScriptrunTasks_New(struct ScriptrunCore* core)
@@ -85,6 +88,9 @@ ScriptrunTasks_New(struct ScriptrunCore* core)
     ToriRS_TriggerState_Init(&tasks->triggers);
     tasks->pending = RS_Pending_New();
     assert(tasks->pending);
+    tasks->queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(tasks->queue, &tasks->triggers);
+    tasks->pass = ToriRS_Pass_New();
     tasks->assets = Assets_New(&tasks->triggers);
     assert(tasks->assets);
     loader.start = asset_start;
@@ -101,10 +107,11 @@ ScriptrunTasks_Free(struct ScriptrunTasks* tasks)
 {
     if( !tasks )
         return;
-    /* As the real client closes down: the table ignores the joins the freed rows
-     * drop. */
+    /* As the real client closes down: the assets table ignores the joins the freed
+     * tasks drop. */
     Assets_Close(tasks->assets);
-    RS_Pending_FreeAll(tasks->pending);
+    ToriRS_TaskQueue_Free(tasks->queue);
+    ToriRS_Pass_Free(tasks->pass);
     RS_Pending_Free(tasks->pending);
     Assets_Free(tasks->assets);
     ToriRS_Clock_Retire(&tasks->clock);
@@ -114,11 +121,15 @@ ScriptrunTasks_Free(struct ScriptrunTasks* tasks)
 void
 ScriptrunTasks_Pump(struct ScriptrunTasks* tasks)
 {
+    struct TaskReady* place;
+
     assert(tasks);
-    /* Its assets are answered at once, so a pass takes every row to its end or
-     * to the clock; a landing can make one (a merge's restore). */
-    while( RS_Pending_Land(tasks->pending, NULL) > 0 )
-        ;
+    /* The oldest first, as the real client's landing queue, with no reads and no
+     * frames to share: its assets are answered at once, so each goes to its end or to
+     * the clock. One can start another (a merge's restore). */
+    while( (place = TaskReadyList_Next(&tasks->queue->ready, 0, NULL, NULL)) )
+        (void)ToriRS_TaskQueue_RunTurn(
+            tasks->queue, tasks->pass, TASK_READY_OF(place, struct ToriRS_Task, ready), 0);
 }
 
 void
@@ -135,12 +146,11 @@ void
 ScriptrunTasks_AssertIdle(struct ScriptrunTasks const* tasks)
 {
     assert(tasks);
-    for( struct RS_Continuation const* row = RS_Pending_Next(tasks->pending, NULL); row;
-         row = RS_Pending_Next(tasks->pending, row) )
+    for( struct ToriRS_Task const* task = tasks->queue->head; task; task = task->next )
     {
-        if( row->timed )
+        if( task->parked && task->park.on == TORIRS_PARK_CYCLE )
             continue;
-        fprintf(stderr, "scriptrun: a %s the bot can never answer is left at tick end\n", row->def->name);
+        fprintf(stderr, "scriptrun: a %s the bot can never answer is left at tick end\n", task->name);
         abort();
     }
 }
@@ -205,7 +215,7 @@ loc_start(
     assert(view >= 0);
     assert(view < SCRIPTRUN_TASK_VIEWS);
     RS_Continuation_Start(
-        tasks->pending, cont, def, kind, key, view,
+        tasks->pending, tasks->queue, cont, def, kind, key, view,
         tasks->scene_serial[view], loc_cycle(ctx));
 }
 

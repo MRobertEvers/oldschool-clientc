@@ -42,17 +42,17 @@
 
 #define MOUNT_WAITS                                                                                \
     "the component pack, the bake, the onLoad scripts and transmit hooks (the mount task, on the " \
-    "packet queue); the pack's models, kit models and seed inventory models (Task_MountVisuals, "  \
+    "main queue); the pack's models, kit models and seed inventory models (Task_MountVisuals, "  \
     "parallel)"
 /* The old-format slot mounts (task_slot_mount.c) still load their pack's
- * models before the bake, on the packet queue: only the sub mounts split them
+ * models before the bake, on the main queue: only the sub mounts split them
  * out (Task_MountVisuals). */
 #define SLOT_MOUNT_WAITS                                                                           \
-    "the component pack, its models and the bake (the old-format slot mount, on the packet queue)"
+    "the component pack, its models and the bake (the old-format slot mount, on the main queue)"
 #define PLAYERMODEL_BUILD "the wear models and the build (parallel, newest composition wins)"
 #define PLAYERMODEL_WAITS                                                                          \
     "the config it composes from when it is not resident (OBJ: the obj config, BODYTYPE: the idk " \
-    "table; on the packet queue); " PLAYERMODEL_BUILD
+    "table; on the main queue); " PLAYERMODEL_BUILD
 #define VARP_WAITS                                                                                 \
     "a varp-retyped npc's configs, models and stances (today an NpcTransform task on the packet "  \
     "queue); a varp-transformed loc's re-place (parallel)"
@@ -104,7 +104,7 @@ static struct GameProtoPacketKind const k_packet_kinds[PKT_NAME_COUNT] = {
     KIND(PKT_NAME_IF_SETPLAYERHEAD, L_UI, F_COMP, W_PAR,
         "the idk and obj configs, the head models and their textures"),
     /* The composition is committed at the packet, in wire order; only a cold
-     * config holds the packet queue (app_if_player_model_op). */
+     * config holds the main queue (app_if_player_model_op). */
     KIND(PKT_NAME_IF_SETPLAYERMODEL_BASECOLOUR, L_UI, F_COMP, W_PAR, PLAYERMODEL_BUILD),
     KIND(PKT_NAME_IF_SETPLAYERMODEL_BODYTYPE, L_UI, F_COMP, W_BOTH, PLAYERMODEL_WAITS),
     KIND(PKT_NAME_IF_SETPLAYERMODEL_OBJ, L_UI, F_COMP, W_BOTH, PLAYERMODEL_WAITS),
@@ -123,7 +123,7 @@ static struct GameProtoPacketKind const k_packet_kinds[PKT_NAME_COUNT] = {
      * draws (rs_gameproto_exec.c, TUT_FLASH). */
     KIND(PKT_NAME_TUT_FLASH, L_UI, F_NO, W_NO, NULL),
     KIND(PKT_NAME_RUNCLIENTSCRIPT, L_UI, F_NO, W_BOTH,
-        "the script and every config it reads (on the packet queue when released); the models its "
+        "the script and every config it reads (on the main queue when released); the models its "
         "widgets show (parallel)"),
     /* Opens the chatbox's count input (state->chat->dialog_input_open), which
      * the chatbox scripts read. */
@@ -192,7 +192,7 @@ static struct GameProtoPacketKind const k_packet_kinds[PKT_NAME_COUNT] = {
 
     /* ---- the fence ---- */
     KIND(PKT_NAME_SERVER_TICK_END, L_NO, F_NO, W_REQ,
-        "the tick's held client scripts, released onto the packet queue behind it"),
+        "the tick's held client scripts, released onto the main queue behind it"),
 
     /* ---- scene and entities ---- */
     KIND(PKT_NAME_REBUILD_NORMAL, L_NO, F_NO, W_PAR,

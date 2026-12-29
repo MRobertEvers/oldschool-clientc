@@ -237,7 +237,7 @@ Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass)
     if( task->manifest_path[0] )
     {
         ToriRS_IO_QueueScript(pass->door, &task->ask, task->manifest_path);
-        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+        TASK_AWAIT_READ(task, &task->ask);
 
         item = &task->ask.item;
         if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -268,7 +268,7 @@ Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass)
              * holds on the resuming call. */
             ToriRS_IO_QueueScript(pass->door, &task->ask,
                 PluginDrive_ScriptPartPath(task->entries[task->at].name, task->part));
-            TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+            TASK_AWAIT_READ(task, &task->ask);
 
             item = &task->ask.item;
             if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -284,7 +284,7 @@ Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass)
         }
 
         ToriRS_IO_QueueScript(pass->door, &task->ask, task->entries[task->at].source);
-        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+        TASK_AWAIT_READ(task, &task->ask);
 
         item = &task->ask.item;
         if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -345,7 +345,7 @@ Task_PluginBoot_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass)
     if( task->prefs_path[0] )
     {
         ToriRS_IO_QueueFileRead(pass->door, &task->ask, task->prefs_path);
-        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+        TASK_AWAIT_READ(task, &task->ask);
 
         item = &task->ask.item;
         if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -476,7 +476,7 @@ Task_PluginAssetRead_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pas
     if( task->saved_path[0] )
     {
         ToriRS_IO_QueueFileRead(pass->door, &task->ask, task->saved_path);
-        TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+        TASK_AWAIT_READ(task, &task->ask);
 
         item = &task->ask.item;
         if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -490,7 +490,7 @@ Task_PluginAssetRead_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pas
     }
 
     ToriRS_IO_QueueScript(pass->door, &task->ask, task->shipped_path);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -603,7 +603,7 @@ Task_PluginScriptRead_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pa
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueScript(pass->door, &task->ask, task->path);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -694,7 +694,7 @@ Task_PluginLaunch_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass)
     item = &task->ask.item;
     item->data = task->body;
     item->data_size = task->size;
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) && IOITEM_DATA(item) != task->body )
@@ -823,7 +823,7 @@ Task_PluginFileRead_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueFileRead(pass->door, &task->ask, task->path);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) == 0 && IOITEM_DATA(item) )
@@ -897,7 +897,7 @@ Task_PluginAssetWrite_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pa
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueFileWrite(pass->door, &task->ask, task->path, task->data, task->size);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) != 0 )
@@ -974,7 +974,7 @@ Task_PluginSave_Step(struct ToriRS_Task* task_base, struct ToriRS_Pass* pass)
     PT_BEGIN(&task->pt);
 
     ToriRS_IO_QueueFileWrite(pass->door, &task->ask, task->path, task->data, task->size);
-    TASK_AWAIT_READ(&task->task, &task->pt, &task->ask);
+    TASK_AWAIT_READ(task, &task->ask);
 
     item = &task->ask.item;
     if( IOITEM_ERROR_CODE(item) != 0 )

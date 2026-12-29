@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What the world builder builds, as one hash a scene, against the committed ones.
 
-Runs coop_world_test (twelve scenes, each made by the rebuild's sealed tasks on
+Runs task_world_test (twelve scenes, each made by the rebuild's sealed tasks on
 this thread, on a worker thread, and there in a shuffled order, the three
 compared byte for byte), hashes each scene's bytes with scene_canon -- every
 element's record and model bytes, then the world's half (heights, collision,
@@ -22,7 +22,7 @@ import sys
 def main():
     objdir, root, hash_file = sys.argv[1:4]
     update = "--update" in sys.argv[4:]
-    test = "coop_world_test"
+    test = "task_world_test"
     out = os.path.join(objdir, "world_build_hash")
     os.makedirs(os.path.join(out, "derived"), exist_ok=True)
     env = dict(os.environ, TORIRS_DERIVED_DIR=os.path.join(out, "derived"), WRW_PARTS=os.path.join(out, "p"))

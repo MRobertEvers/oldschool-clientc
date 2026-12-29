@@ -195,7 +195,7 @@ Task_NpcBodyLand_Step(
             fanout_seqs(app, seqs, 5, &self->pending);
         }
     }
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
 
     /* The end wakes every npc's body task (app/app_tasks_entities.c,
      * NpcBodyContinuation) that awaits this (type, base): each re-resolves its own
@@ -246,7 +246,7 @@ npc_body_start(
     task->app = app;
     task->base_npc_id = key.variant;
     task->npc_id = key.id;
-    ToriRS_TaskQueue_Add(CacheProvider_AssetLoadQueue(app->provider), &task->task);
+    CacheProvider_StartLoad(app->provider, &task->task);
     return ASSET_START_LOADING;
 }
 
@@ -291,10 +291,13 @@ struct PlayerBodyContinuation
     int model_count;
 };
 
-static int
-PlayerBodyContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+PlayerBodyContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct PlayerBodyContinuation* self = RS_CONTINUATION_OF(struct PlayerBodyContinuation, row);
+    struct PlayerBodyContinuation* self = RS_CONTINUATION_OF(struct PlayerBodyContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
@@ -303,7 +306,7 @@ PlayerBodyContinuation_Step(struct RS_Continuation* row)
      * nothing and ride along with them. */
     fanout_slot_configs(app, self->slots, &self->cont.join);
     fanout_seqs(app, self->seq_ids, self->seq_count, &self->cont.join);
-    PT_CONTINUATION_AWAIT_ASSETS(app->assets);
+    TASK_AWAIT_ASSETS(row, row->join);
     /* A logout cancelled it: nothing is drawn from it any more. */
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
@@ -315,7 +318,7 @@ PlayerBodyContinuation_Step(struct RS_Continuation* row)
         self->model_ids,
         (int)(sizeof(self->model_ids) / sizeof(self->model_ids[0])));
     fanout_models(app, self->model_ids, self->model_count, &self->cont.join);
-    PT_CONTINUATION_AWAIT_ASSETS(app->assets);
+    TASK_AWAIT_ASSETS(row, row->join);
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
 
@@ -327,9 +330,9 @@ PlayerBodyContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-PlayerBodyContinuation_Free(struct RS_Continuation* row)
+PlayerBodyContinuation_Free(struct ToriRS_Task* task)
 {
-    struct PlayerBodyContinuation* self = RS_CONTINUATION_OF(struct PlayerBodyContinuation, row);
+    struct PlayerBodyContinuation* self = RS_CONTINUATION_OF(struct PlayerBodyContinuation, task);
     /* Unlists it, and forgets a join still counted (a queue torn down
      * mid-fetch). */
     App_ContinuationRelease(self->app, &self->cont);
@@ -338,8 +341,7 @@ PlayerBodyContinuation_Free(struct RS_Continuation* row)
 
 static struct RS_ContinuationDef const k_PlayerBodyContinuation = {
     .name = "PlayerBodyContinuation",
-    .step = PlayerBodyContinuation_Step,
-    .free = PlayerBodyContinuation_Free,
+    .vtable = { .step = PlayerBodyContinuation_Step, .free = PlayerBodyContinuation_Free },
 };
 
 /* FNV-1a over what a body fetch reads: the slots, the gender, the stances. */
@@ -437,7 +439,7 @@ EntityAssets_PlayerBodyContinuation(
     task->seq_count = seq_count;
     /* The body is only drawn, and the reconcile keeps the last whole one until
      * this is in. */
-    App_ContinuationStart(app, &task->cont, &k_PlayerBodyContinuation, ENTITY_ASSETS_CONTINUATION_PLAYER_BODY, key, -1);
+    App_WorkWhenHere(app, &task->cont, &k_PlayerBodyContinuation, ENTITY_ASSETS_CONTINUATION_PLAYER_BODY, key, -1);
     return 1;
 }
 
@@ -480,7 +482,7 @@ Task_PlayerTransmogLand_Step(
 
     /* The config chain first (the shell and every multinpc rung): the npc
      * the player is drawn as is whatever it selects. */
-    PT_TASK_AWAITSELF_IF(CreateTask_NpcMultiResolve(app, self->npc_id, &self->resolved_npc_id));
+    TASK_AWAIT_TASK_IF(self, CreateTask_NpcMultiResolve(app, self->npc_id, &self->resolved_npc_id));
     if( self->resolved_npc_id < 0 )
     {
         self->ended = 1;
@@ -499,7 +501,7 @@ Task_PlayerTransmogLand_Step(
             fanout_seqs(app, seqs, 5, &self->pending);
         }
     }
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
 
     /* Nothing to apply: the per-frame body reconcile mounts the npc's model
      * on every player drawn as it (app_world_reconcile_player_transmog). */
@@ -548,7 +550,7 @@ player_transmog_start(
     task->app = app;
     task->npc_id = key.id;
     task->resolved_npc_id = -1;
-    ToriRS_TaskQueue_Add(CacheProvider_AssetLoadQueue(app->provider), &task->task);
+    CacheProvider_StartLoad(app->provider, &task->task);
     return ASSET_START_LOADING;
 }
 
@@ -657,7 +659,7 @@ Task_PlayerHeldLand_Step(
     /* The sequence through the table: the track binder wants the same one
      * every frame, and the two share its one load. */
     Assets_Await(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0), &self->pending);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
 
     /*
      * Held-item replacement (reference ClientPlayer.getTempModel2 via
@@ -682,7 +684,7 @@ Task_PlayerHeldLand_Step(
     for( int k = 0; k < 2; k++ )
         if( Appearance_SlotKind(self->held_vals[k]) == APPEARANCE_SLOT_OBJ )
             await_slot_config(app, self->held_vals[k], &self->pending);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
 
     /* Then their wear models, gendered as the entry's key says (slot 3 =
      * right hand, slot 5 = left hand -- the appearance encoding the swap
@@ -698,7 +700,7 @@ Task_PlayerHeldLand_Step(
             (int)(sizeof(self->model_ids) / sizeof(self->model_ids[0])));
     }
     fanout_models(app, self->model_ids, self->model_count, &self->pending);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
 
     /* The per-frame body reconcile puts them in the player's hands. */
     held_land_end(self);
@@ -744,7 +746,7 @@ player_held_start(
     task->app = app;
     task->seq_id = key.id;
     task->gender = key.variant;
-    ToriRS_TaskQueue_Add(CacheProvider_AssetLoadQueue(app->provider), &task->task);
+    CacheProvider_StartLoad(app->provider, &task->task);
     return ASSET_START_LOADING;
 }
 

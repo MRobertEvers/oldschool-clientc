@@ -273,7 +273,10 @@
 # cache already knew (CS2JitCache_MemoryOnly).
 # Lowered to 147 with the zones' one path: world_stage_view left with the staging
 # view (10ec57b33).
-struct-App-fields: 147
+# Raised from 147 to 148 on 2026-12-28 by the landing queue: App::landing_queue, beside
+# main_queue, load_queue and later_queue. Continuations are its tasks; before, the want
+# table ran them itself, with a second set of waits, turns and a ledger loop.
+struct-App-fields: 148
 
 src/main/main_boot_window.c
 src/main/main_canvas.c
@@ -460,4 +463,9 @@ src/replay/replay_world_apply.c
 # Raised to 1447 by the bank-open allocation work: App_Shutdown frees the
 # packet executor's task pool (GameProtoExec_TaskPoolFree) once the queues are
 # gone. Teardown order is app.c's to state; the pool itself is the executor's.
-app.c-lines: 1244
+# Raised to 1253 on 2026-12-28: the check was red at v3 5c7491de1, whose App_Init
+# refuses a revconfig with an actor_spotanims it does not know (nine lines).
+# Lowered to 1202 the same day: the queues are made and freed in
+# src/app/work/app_work_init.c.
+# Lowered to 1200: the landing queue is one of the four, made and freed with them.
+app.c-lines: 1200

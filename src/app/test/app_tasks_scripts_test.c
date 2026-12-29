@@ -11,8 +11,8 @@
  *   - A server's IF_SETMODEL on the widget (the if_assets family's head
  *     store) cancels a script's loc model still loading for it: the latest
  *     set wins across the two families.
- *   - U9: TRIGGER_ONDIALOGABORT's listeners run on the PACKET queue, behind
- *     the RUNCLIENTSCRIPTs the tick held before it, not on the parallel queue
+ *   - U9: TRIGGER_ONDIALOGABORT's listeners run on the MAIN queue, behind
+ *     the RUNCLIENTSCRIPTs the tick held before it, not on the load queue
  *     where later packets overtook them.
  *   - G1: a burst of keys typed in one frame queues one onKey script per key,
  *     and the first of them waits on a read the line's script calls into.
@@ -154,23 +154,24 @@ fixture_init(struct Fixture* fx)
         abort();
     CacheProvider_SetProfile(app->provider, &profile);
     App_AssetsInit(app);
-    App_PendingInit(app);
     Assets_SetLoader(app->assets, ASSET_KIND_CONFIG, &loader);
     Assets_SetLoader(app->assets, ASSET_KIND_MODEL, &loader);
-    app->frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-    /* The deferred queue App_TaskDetach queues on, its own as in App_Init:
+    app->load_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->load_queue.queue, &app->trigger_state);
+    /* The later queue App_WorkLater queues on, its own as in App_Init:
      * a continuation there waits on the table's loads here. */
-    app->background_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
-    ToriRS_TaskQueue_SetDeferred(app->background_runner.queue);
-    app->packet_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-    /* As App_Init: the main queue's awaited children go on the parallel queue. */
-    ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
+    app->later_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->later_queue.queue, &app->trigger_state);
+    ToriRS_TaskQueue_SetLater(app->later_queue.queue);
+    app->main_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(app->main_queue.queue, &app->trigger_state);
+    /* As App_Init: the main queue's awaited children go on the load queue. */
+    ToriRS_TaskQueue_SetChildren(app->main_queue.queue, app->load_queue.queue);
     /* As App_Init: a loader's siblings, and a script's wait task, go on the
-     * parallel queue. */
-    CacheProvider_SetAssetQueue(app->provider, app->frame_runner.queue);
+     * load queue. */
+    CacheProvider_SetAssetQueue(app->provider, app->load_queue.queue);
+    App_PendingInit(app);
+    app_landing_queue_init(app);
     fx->pass = ToriRS_Pass_New();
     RS_ClientScriptQueue_Init(&app->pending_clientscripts);
 
@@ -193,14 +194,14 @@ fixture_init(struct Fixture* fx)
     RS_CS2Host_Init(&app->host, app->tree, app->provider, &fx->invs, NULL, NULL, NULL);
     RS_CS2Host_MakeTables(&app->host);
     /* Where every client script is posted, as App_Init points it. */
-    app->host.main_queue = &app->packet_runner;
+    app->host.main_queue = &app->main_queue;
     g_started = 0;
 }
 
 /* A script run by hand, as the main queue's head would run it: a task learns
  * its queue when it is added (ToriRS_Task::queue), so one run outside any
  * queue is given the main queue's, which is how Task_Spawn finds where its
- * wait task goes (the main queue's children queue: the parallel queue). */
+ * wait task goes (the main queue's children queue: the load queue). */
 static void
 run_as_main_queue_task(
     struct ToriRS_Task* task,
@@ -228,13 +229,13 @@ fixture_step_queue(
     }
 }
 
-/* One pass of the parallel queue, then the deferred queue, then the landings. */
+/* One pass of the load queue, then the later queue, then the landings. */
 static void
 fixture_step_frame_queue(struct Fixture* fx)
 {
-    fixture_step_queue(fx, fx->app->frame_runner.queue);
-    fixture_step_queue(fx, fx->app->background_runner.queue);
-    TestContinuations_BetweenTurns(fx->app->pending);
+    fixture_step_queue(fx, fx->app->load_queue.queue);
+    fixture_step_queue(fx, fx->app->later_queue.queue);
+    TestContinuations_BetweenTurns(&fx->app->landing_queue);
 }
 
 static void
@@ -245,10 +246,11 @@ fixture_free(struct Fixture* fx)
     /* The shared store is not the provider's to free. */
     app->provider->cfgstore = NULL;
     Assets_Close(app->assets);
-    ToriRS_TaskQueue_Free(app->background_runner.queue);
-    ToriRS_TaskQueue_Free(app->frame_runner.queue);
-    ToriRS_TaskQueue_Free(app->packet_runner.queue);
+    ToriRS_TaskQueue_Free(app->later_queue.queue);
+    ToriRS_TaskQueue_Free(app->load_queue.queue);
+    ToriRS_TaskQueue_Free(app->main_queue.queue);
     ToriRS_Pass_Free(fx->pass);
+    app_landing_queue_free(app);
     App_PendingFree(app);
     App_AssetsFree(app);
     RS_ClientScriptQueue_Free(&app->pending_clientscripts);
@@ -267,15 +269,15 @@ queued(struct ToriRS_TaskQueue const* queue)
     return n;
 }
 
-/* The continuations, and the tasks on the parallel and the deferred queue. */
+/* The continuations, and the tasks on the load and the later queue. */
 static int
 queued_all(struct App const* app)
 {
-    return RS_Pending_Listed(app->pending) + queued(app->frame_runner.queue) + queued(app->background_runner.queue);
+    return RS_Pending_Listed(app->pending) + queued(app->load_queue.queue) + queued(app->later_queue.queue);
 }
 
-/* Step every task on the parallel queue once, then every task on the
- * deferred queue (a parked task is not run: only what it parked on readies
+/* Step every task on the load queue once, then every task on the
+ * later queue (a parked task is not run: only what it parked on readies
  * it). */
 static void
 step_parallel(struct Fixture* fx)
@@ -296,8 +298,8 @@ test_a_newer_set_cancels_a_loc_model(void)
     app_cs2_widget_loc_model_continuation(fx.app, WIDGET, 77);
     CHECK(App_ScriptVisualPending(fx.app, APP_CONTINUATION_SCRIPT_LOC_MODEL, WIDGET),
         "the loc model is not pending");
-    CHECK(queued_all(fx.app) == 1, "not one task on the parallel queue");
-    CHECK(queued(fx.app->packet_runner.queue) == 0, "the packet queue was given work");
+    CHECK(queued_all(fx.app) == 1, "not one task on the load queue");
+    CHECK(queued(fx.app->main_queue.queue) == 0, "the main queue was given work");
     step_parallel(&fx);
     CHECK(g_started == 1 && g_last_started.kind == ASSET_KIND_CONFIG &&
               g_last_started.id == 77 && g_last_started.variant == ASSET_CONFIG_LOC,
@@ -517,7 +519,7 @@ test_worldmap_one_continuation_per_element(void)
     fx.app->host.worldmap_continuation(fx.app);
     CHECK(App_WorldMapContinuationPending(fx.app), "no World Map continuation is pending for the element");
     CHECK(queued_all(fx.app) == 1, "three asks made %d tasks, not one", queued_all(fx.app));
-    CHECK(queued(fx.app->packet_runner.queue) == 0, "the main queue was given work");
+    CHECK(queued(fx.app->main_queue.queue) == 0, "the main queue was given work");
     step_parallel(&fx);
     CHECK(g_started == 1 && g_last_started.kind == ASSET_KIND_CONFIG && g_last_started.id == 0 &&
               g_last_started.variant == ASSET_CONFIG_WORLDMAP,
@@ -680,8 +682,8 @@ test_dialog_abort_runs_on_the_packet_queue(void)
     }
 
     CHECK(queued_all(fx.app) == 0,
-        "a listener went to the parallel queue, where later packets overtake it");
-    CHECK(queued(fx.app->packet_runner.queue) == 0, "a script was put on the packet queue as a task");
+        "a listener went to the load queue, where later packets overtake it");
+    CHECK(queued(fx.app->main_queue.queue) == 0, "a script was put on the main queue as a task");
     CHECK(RS_CS2_RaisedCount(&fx.app->host) == 2 && RS_CS2_RaisedScript(&fx.app->host, 0) == 4321 &&
               RS_CS2_RaisedScript(&fx.app->host, 1) == 1234,
         "%d scripts are raised, not the held one and then the listener", RS_CS2_RaisedCount(&fx.app->host));
@@ -1038,7 +1040,7 @@ test_a_close_is_done_before_the_next_script(void)
     call = RS_CS2_CallMake(again.script_id, MODAL_WIDGET);
     call.script = &again;
     RS_CS2_Raise(&fx.app->host, &call, NULL);
-    /* The scripts' half of App_MainStep. */
+    /* The scripts' half of App_MainQueueStep. */
     while( RS_CS2_RunNextRaised(&fx.app->host, UINT64_MAX) )
         (void)app_cs2_deliver_outbox(fx.app);
 
@@ -1055,7 +1057,7 @@ test_a_close_is_done_before_the_next_script(void)
 #define LINE_VARC 335
 #define LINE_CALLEE 99980
 
-/* One pass of the parallel queue as TaskRunner_Step walks it: every task that
+/* One pass of the load queue as TaskRunner_Step walks it: every task that
  * is not waiting on a read or parked gets one step. */
 static int
 parallel_pass(
@@ -1269,25 +1271,25 @@ test_a_drag_complete_hook_runs_before_its_packet(void)
         VarCManager_GetString(&varcs, DROP_VARC));
     CHECK(RS_CS2_RaisedCount(&fx.app->host) == 1 && RS_CS2_RaisedScript(&fx.app->host, 0) == DROP_SCRIPT,
         "the drop script is not the one raised");
-    head = fx.app->packet_runner.queue->head;
-    CHECK(queued(fx.app->packet_runner.queue) == 1 && head && strcmp(head->name, "ButtonDSend") == 0,
+    head = fx.app->main_queue.queue->head;
+    CHECK(queued(fx.app->main_queue.queue) == 1 && head && strcmp(head->name, "ButtonDSend") == 0,
         "the main queue's head is %s, not the drop's packet", head ? head->name : "-");
-    CHECK(fx.app->packet_runner.frame_settle_pending, "the frame owes no settle for the script");
+    CHECK(fx.app->main_queue.frame_settle_pending, "the frame owes no settle for the script");
     CHECK(f.ran_cs2, "the frame was not told a script was dispatched");
 
-    /* One step of the drain (App_MainStep): what was raised before the head was
+    /* One step of the drain (App_MainQueueStep): what was raised before the head was
      * posted, then the head. */
-    CHECK(Cs2_TestRunRaised(&fx.app->host, TaskRunner_HeadNumber(&fx.app->packet_runner)) == 1,
+    CHECK(Cs2_TestRunRaised(&fx.app->host, TaskRunner_HeadNumber(&fx.app->main_queue)) == 1,
         "the script did not have its turn before the packet");
     CHECK(strcmp(VarCManager_GetString(&varcs, DROP_VARC), "dropped") == 0,
         "the drop script did not reach its end (\"%s\")", VarCManager_GetString(&varcs, DROP_VARC));
-    CHECK(fx.app->packet_runner.queue->head == head, "the packet went before the script");
-    while( fx.app->packet_runner.queue->head && passes++ < 8 )
+    CHECK(fx.app->main_queue.queue->head == head, "the packet went before the script");
+    while( fx.app->main_queue.queue->head && passes++ < 8 )
     {
-        (void)main_pass(fx.app->packet_runner.queue, fx.pass);
-        (void)parallel_pass(fx.app->frame_runner.queue, fx.pass);
+        (void)main_pass(fx.app->main_queue.queue, fx.pass);
+        (void)parallel_pass(fx.app->load_queue.queue, fx.pass);
     }
-    CHECK(!fx.app->packet_runner.queue->head, "the main queue holds tasks after %d passes", passes);
+    CHECK(!fx.app->main_queue.queue->head, "the main queue holds tasks after %d passes", passes);
     CHECK(strcmp(VarCManager_GetString(&varcs, DROP_VARC), "dropped") == 0,
         "the drop script did not run to its end (\"%s\")", VarCManager_GetString(&varcs, DROP_VARC));
 
@@ -1309,14 +1311,14 @@ test_a_ready_sealed_task_is_pending(void)
     memset(&sealed, 0, sizeof(sealed));
     memset(&place, 0, sizeof(place));
     fixture_init(&fx);
-    fx.app->background_runner.queue->sealed = &sealed;
+    fx.app->later_queue.queue->sealed = &sealed;
     CHECK(!App_AsyncPending(fx.app), "nothing is pending");
     CHECK(!App_ClientBusy(fx.app), "and the client is not busy");
     TaskReadyList_Give(&sealed, &place);
     TaskReadyList_Put(&sealed, &place, 0);
     CHECK(App_AsyncPending(fx.app), "a ready sealed task is pending");
     CHECK(App_ClientBusy(fx.app), "and the client is busy with it");
-    fx.app->background_runner.queue->sealed = NULL;
+    fx.app->later_queue.queue->sealed = NULL;
     fixture_free(&fx);
 }
 

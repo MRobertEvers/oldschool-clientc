@@ -2460,7 +2460,7 @@ static char g_drive_ui_shot_path[1024];
  * The write-back is Task_PluginAssetWrite (app_plugin_assets.c:390,
  * task_plugin_io.c:550-563): queued the frame the slot is released, and run
  * -- write-then-rename, platform_x_io.c:508-556 -- on a LATER pass of the
- * async task budget (app_frame.c's step loop). App_AsyncPending(app) looked
+ * async task budget (app_load_queue.c's step loop). App_AsyncPending(app) looked
  * like the right gate here (it is what content_test.c's own equivalent poll
  * effectively waits behind, content_test.c:700 before its stat at :973), but
  * it is measured wrong for this call site: drive_pump_once runs from

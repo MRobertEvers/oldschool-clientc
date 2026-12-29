@@ -6,7 +6,7 @@
  *   boot      Task_CS2JitPackLoad on a parallel role-less runner, DERIVED_READ
  *   load      every script through CacheProvider_ClientScriptJit, the load
  *             task's one call (a provider with only the jit fields set)
- *   frame     CS2JitCache_MaybeStore -> Task_CS2JitPackStore on a background
+ *   frame     CreateTask_CS2JitPackStoreIfDue -> Task_CS2JitPackStore on a background
  *             role-less runner, DERIVED_WRITE through a real PlatformX_IO
  *
  * over several "boots" on one scratch cache directory:
@@ -101,8 +101,8 @@ check_never_settle(
     struct Session* s,
     char const* when)
 {
-    CT_CHECK(s->frame.frame_settle_pending == 0, "%s: the frame queue's settle flag stays 0", when);
-    CT_CHECK(s->background.frame_settle_pending == 0, "%s: the background queue's settle flag stays 0", when);
+    CT_CHECK(s->frame.frame_settle_pending == 0, "%s: the load queue's settle flag stays 0", when);
+    CT_CHECK(s->background.frame_settle_pending == 0, "%s: the later queue's settle flag stays 0", when);
 }
 
 static void
@@ -133,7 +133,7 @@ session(
 {
     struct Session s;
     struct CS2JitCacheStats st;
-    bool spawned;
+    struct ToriRS_Task* store;
 
     memset(&s, 0, sizeof(s));
     s.px = PlatformX_IO_New();
@@ -158,16 +158,17 @@ session(
     }
 
     /* Frames: the first sees what is new, STORE_MS later it is stored. */
-    spawned = CS2JitCache_MaybeStore(s.cache, 1000, s.background.queue, ct_lookup, &s.scripts);
-    CT_CHECK(!spawned, "%s: not before STORE_MS", name);
-    spawned = CS2JitCache_MaybeStore(s.cache, 1000 + CS2JIT_STORE_MS_DEFAULT, s.background.queue, ct_lookup,
-        &s.scripts);
+    store = CreateTask_CS2JitPackStoreIfDue(s.cache, 1000, ct_lookup, &s.scripts);
+    CT_CHECK(!store, "%s: not before STORE_MS", name);
+    store = CreateTask_CS2JitPackStoreIfDue(s.cache, 1000 + CS2JIT_STORE_MS_DEFAULT, ct_lookup, &s.scripts);
+    if( store )
+        ToriRS_TaskQueue_Add(s.background.queue, store);
     check_never_settle(&s, name);
     drain(&s, &s.background);
     CT_CHECK(!CS2JitCache_StoreInFlight(s.cache), "%s: the store ended", name);
 
     CS2JitCache_Stats(s.cache, &st);
-    *out_stored = spawned && st.stores == 1;
+    *out_stored = store && st.stores == 1;
     printf("%s: ", name);
     fflush(stdout);
     CS2JitCache_Report(s.cache, name);

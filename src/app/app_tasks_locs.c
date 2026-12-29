@@ -11,7 +11,7 @@
  * view and the loc sequence bind.
  *
  * Four, each the one shape (game/rs_continuation.h, app/app_continuation.h): a
- * row of the want table with its own data, copied from the packet, whose step
+ * task of the landing queue with its own data, copied from the packet, whose step
  * reads top to bottom -- await, cancelled?, still wanted?, apply.
  *
  * TASK_LOCCHANGE (LOC_ADD_CHANGE / LOC_DEL, a varp re-place, the editor, the
@@ -277,7 +277,7 @@ loc_host_start(
     struct RS_PendingKey key,
     int view)
 {
-    App_ContinuationStart(ctx, cont, def, kind, key, view);
+    App_WorkWhenHere(ctx, cont, def, kind, key, view);
 }
 
 static void
@@ -776,30 +776,34 @@ struct LocSeqBindContinuation
     int asked_cycle;
 };
 
-static int
-LocSeqBindContinuation_Step(struct RS_Continuation* row);
+static enum ToriRS_TaskStep
+LocSeqBindContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass);
 static void
-LocSeqBindContinuation_Free(struct RS_Continuation* row);
+LocSeqBindContinuation_Free(struct ToriRS_Task* task);
 
 static struct RS_ContinuationDef const k_LocSeqBindContinuation = {
     .name = "LocSeqBindContinuation",
     /* A rebuild leaves fifty of these, each a walk of the scene's locs. */
     .unit = LEDGER_BIND,
-    .step = LocSeqBindContinuation_Step,
-    .free = LocSeqBindContinuation_Free,
+    .vtable = { .step = LocSeqBindContinuation_Step, .free = LocSeqBindContinuation_Free },
 };
 
-static int
-LocSeqBindContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+LocSeqBindContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct LocSeqBindContinuation* self = RS_CONTINUATION_OF(struct LocSeqBindContinuation, row);
+    struct LocSeqBindContinuation* self = RS_CONTINUATION_OF(struct LocSeqBindContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
-    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
+    TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
     if( RS_Continuation_Cancelled(&self->cont) || !RS_Continuation_AssetHere(&self->cont) )
         PT_EXIT(&self->cont.pt);
-    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SKELETAL, self->seq_id, 0));
+    TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_SKELETAL, self->seq_id, 0));
     if( RS_Continuation_Cancelled(&self->cont) || !RS_Continuation_AssetHere(&self->cont) )
         PT_EXIT(&self->cont.pt);
     if( !App_ContinuationWorld(app, &self->cont, "loc sequence") )
@@ -812,9 +816,9 @@ LocSeqBindContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-LocSeqBindContinuation_Free(struct RS_Continuation* row)
+LocSeqBindContinuation_Free(struct ToriRS_Task* task)
 {
-    struct LocSeqBindContinuation* self = RS_CONTINUATION_OF(struct LocSeqBindContinuation, row);
+    struct LocSeqBindContinuation* self = RS_CONTINUATION_OF(struct LocSeqBindContinuation, task);
 
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
@@ -846,7 +850,7 @@ App_LocSequencesWant(
         task->seq_id = missing[i];
         task->catch_up = view == WORLDVIEW_ROOT ? app->rebuild_window.commit_seq_lag : 0;
         task->asked_cycle = App_ContinuationCycle(app);
-        App_ContinuationStart(app, &task->cont, &k_LocSeqBindContinuation, APP_CONTINUATION_LOC_SEQ_BIND, key, view);
+        App_WorkWhenHere(app, &task->cont, &k_LocSeqBindContinuation, APP_CONTINUATION_LOC_SEQ_BIND, key, view);
     }
 }
 
@@ -919,15 +923,16 @@ struct ZoneHeldContinuation
     int held_world_cycle;
 };
 
-static int
-ZoneHeldContinuation_Step(struct RS_Continuation* row);
+static enum ToriRS_TaskStep
+ZoneHeldContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass);
 static void
-ZoneHeldContinuation_Free(struct RS_Continuation* row);
+ZoneHeldContinuation_Free(struct ToriRS_Task* task);
 
 static struct RS_ContinuationDef const k_ZoneHeldContinuation = {
     .name = "ZoneHeldContinuation",
-    .step = ZoneHeldContinuation_Step,
-    .free = ZoneHeldContinuation_Free,
+    .vtable = { .step = ZoneHeldContinuation_Step, .free = ZoneHeldContinuation_Free },
 };
 
 /* The held packet's view is gone (despawned, or its slot reused). */
@@ -950,10 +955,13 @@ zone_view_built(
     return world && world->load_complete;
 }
 
-static int
-ZoneHeldContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+ZoneHeldContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct ZoneHeldContinuation* self = RS_CONTINUATION_OF(struct ZoneHeldContinuation, row);
+    struct ZoneHeldContinuation* self = RS_CONTINUATION_OF(struct ZoneHeldContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
@@ -961,9 +969,12 @@ ZoneHeldContinuation_Step(struct RS_Continuation* row)
     /* 1. Wait for ITS view to be built -- the rebuild of its view, by name:
      * none under way and one done (or the view gone) -- and for the packets
      * held for it before this one. */
-    PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT(
-        app, zone_view_gone(app, &self->cont) || zone_view_built(app, self->cont.view));
-    PT_CONTINUATION_AWAIT_TURN(app->pending);
+    TASK_AWAIT_LANDING(row);
+    TASK_AWAIT_REBUILD(
+        row,
+        App_ViewBuiltTrigger(app, row->view),
+        zone_view_gone(app, row) || zone_view_built(app, row->view));
+    TASK_AWAIT_TURN(row, app->pending);
 
     /* 2, 3. Cancelled (a logout, a replay's reset), or its view is gone. */
     if( RS_Continuation_Cancelled(&self->cont) || zone_view_gone(app, &self->cont) )
@@ -983,9 +994,9 @@ ZoneHeldContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-ZoneHeldContinuation_Free(struct RS_Continuation* row)
+ZoneHeldContinuation_Free(struct ToriRS_Task* task)
 {
-    struct ZoneHeldContinuation* self = RS_CONTINUATION_OF(struct ZoneHeldContinuation, row);
+    struct ZoneHeldContinuation* self = RS_CONTINUATION_OF(struct ZoneHeldContinuation, task);
 
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Process(), self);
@@ -1013,7 +1024,7 @@ App_ZoneHeldContinuation(
     task->base_x = base_x;
     task->base_z = base_z;
     task->level = level;
-    App_ContinuationStart(
+    App_WorkWhenHere(
         app, &task->cont, &k_ZoneHeldContinuation, APP_CONTINUATION_ZONE_HELD, zone_key(app, view, base_x, base_z, level), view);
 }
 

@@ -18,13 +18,13 @@
  * On the platform's worker, with a worker that may not be used, and with none.
  * The work is real sound renders of cache.osrs242, a few milliseconds each.
  *
- *   make -C src test-task-join-worker [COOP_ROOT=<directory>]
+ *   make -C src test-task-join-worker [TASK_TEST_ROOT=<directory>]
  *   make -C src test-task-join-worker-tsan
  */
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_sequence_decode.h"
-#include "coop/kinds/coop_sound_render.h"
-#include "coop/test/coop_test.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_sequence_decode.h"
+#include "task/kinds/task_sound_render.h"
+#include "task/test/task_test.h"
 #include "engine/asset_requests.h"
 #include "game/rs_continuation.h"
 #include "platform/platform_worker_thread.h"
@@ -38,7 +38,7 @@
 #define CHILDREN 4
 #define REFUSED (CHILDREN - 1)
 static int const k_effect[REFUSED] = { 8787, 2878, 3994 };
-/* Rendered for a row of the want table alone. */
+/* Rendered for a task of the landing queue alone. */
 #define ROW_EFFECT 5852
 /* A machine that stalls this thread lets two results land in one frame: the
  * order is then the queue's, and the case is played again. */
@@ -86,9 +86,10 @@ struct Rig
     struct TaskRunner parallel;
     struct TaskRunner background;
     struct ToriPlatform_WorkerThread* worker;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     struct Assets* assets;
     struct RS_Pending* wants;
+    struct TaskRunner landing;
     int allowed;
     /* What happened, in order: a child's number as it ends, HEAD, BEHIND. */
     int log[16];
@@ -157,31 +158,33 @@ rig_open(
 {
     memset(rig, 0, sizeof(*rig));
     runner_open(rig, &rig->main, TASK_RUNNER_ROLE_MAIN);
-    runner_open(rig, &rig->parallel, TASK_RUNNER_ROLE_PARALLEL);
-    runner_open(rig, &rig->background, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_open(rig, &rig->parallel, TASK_RUNNER_ROLE_LOAD);
+    runner_open(rig, &rig->background, TASK_RUNNER_ROLE_LATER);
     ToriRS_TaskQueue_SetChildren(rig->main.queue, rig->parallel.queue);
-    ToriRS_TaskQueue_SetDeferred(rig->background.queue);
+    ToriRS_TaskQueue_SetLater(rig->background.queue);
     if( where != WHERE_HERE )
         rig->worker = ToriPlatform_WorkerThread_New();
     if( rig->worker )
         ToriPlatform_WorkerThread_Start(rig->worker);
     rig->allowed = where == WHERE_WORKER;
-    rig->coop = CoopBridge_New(rig->background.queue, rig->parallel.queue, rig->worker);
+    rig->task_workers = TaskWorkers_New(rig->background.queue, rig->parallel.queue, rig->worker);
     if( rig->worker )
-        CoopBridge_Pump(rig->coop, rig->allowed);
+        TaskWorkers_Pump(rig->task_workers, rig->allowed);
     rig->assets = Assets_New(&rig->triggers);
     rig->wants = RS_Pending_New();
+    runner_open(rig, &rig->landing, TASK_RUNNER_ROLE_LANDING);
+    ToriRS_TaskQueue_SetChildren(rig->landing.queue, rig->parallel.queue);
 }
 
 static void
 rig_close(struct Rig* rig)
 {
-    RS_Pending_FreeAll(rig->wants);
+    runner_close(&rig->landing);
     RS_Pending_Free(rig->wants);
     runner_close(&rig->main);
     runner_close(&rig->parallel);
     runner_close(&rig->background);
-    CoopBridge_Free(rig->coop);
+    TaskWorkers_Free(rig->task_workers);
     ToriPlatform_WorkerThread_Free(rig->worker);
     Assets_Free(rig->assets);
 }
@@ -195,12 +198,12 @@ frame(struct Rig* rig)
     int steps = 0;
 
     if( rig->worker )
-        CoopBridge_Pump(rig->coop, rig->allowed);
+        TaskWorkers_Pump(rig->task_workers, rig->allowed);
     (void)TaskRunner_PumpToStandstill(&rig->parallel, 1 << 20, &steps);
-    (void)RS_Pending_Land(rig->wants, NULL);
+    (void)TaskRunner_Land(&rig->landing, 0);
     while( TaskRunner_Step(&rig->main) == TASK_RUNNER_PROGRESSED )
         (void)TaskRunner_PumpToStandstill(&rig->parallel, 1 << 20, &steps);
-    (void)RS_Pending_Ask(rig->wants);
+    (void)TaskRunner_RunNew(&rig->landing);
     (void)TaskRunner_PumpToStandstill(&rig->parallel, 1 << 20, &steps);
     (void)TaskRunner_RunUntil(&rig->background, now_us(NULL) + 500u);
     nanosleep(&nap, NULL);
@@ -213,16 +216,25 @@ struct Load
     struct ToriRS_Task task;
     struct pt pt;
     struct Rig* rig;
-    struct CoopJob job;
+    struct SealedAnswer answer;
     /* What the log is told when it ends; -1: nothing. */
     int number;
     /* Turns it lets the others have before it starts its work: a loop runs its
      * tasks in the order they are started. */
     int turns;
-    enum CoopKind kind;
+    enum TaskKind kind;
     uint64_t share;
-    struct CoopParcel* in;
+    struct TaskParcel* in;
 };
+
+static void
+drop_part(
+    void* user,
+    struct TaskParcel* part)
+{
+    (void)user;
+    TaskParcel_Free(part);
+}
 
 static enum ToriRS_TaskStep
 load_step(
@@ -230,28 +242,22 @@ load_step(
     struct ToriRS_Pass* pass)
 {
     struct Load* const self = (struct Load*)task;
-    struct CoopParcel* part;
+    struct TaskParcel* in;
 
-    (void)pass;
     PT_BEGIN(&self->pt);
     while( self->turns-- > 0 )
         PT_YIELD(&self->pt);
-    CoopJob_Start(self->rig->coop, &self->task, &self->job, self->kind, self->share, self->in);
+    in = self->in;
     self->in = NULL;
-    for( ;; )
-    {
-        COOP_AWAIT_PART(&self->pt, &self->job);
-        part = CoopJob_TakePart(&self->job);
-        if( !part )
-            break;
-        CoopParcel_Free(part);
-    }
+    TASK_AWAIT_TASK(self,
+        CreateTask_SealedParts(
+            self->rig->task_workers, self->kind, self->share, in, drop_part, NULL, &self->answer));
     if( self->number >= 0 )
         note(self->rig, self->number);
     if( self->number >= 0 && self->number < CHILDREN )
-        self->rig->status[self->number] = (int)CoopJob_Status(&self->job);
+        self->rig->status[self->number] = (int)self->answer.status;
     /* As a load whose record is no good does. */
-    if( CoopJob_Status(&self->job) != COOP_OK )
+    if( self->answer.status != TASK_OK )
         PT_EXIT(&self->pt);
     PT_END(&self->pt);
 }
@@ -261,8 +267,7 @@ load_free(struct ToriRS_Task* task)
 {
     struct Load* const self = (struct Load*)task;
 
-    CoopJob_End(&self->job);
-    CoopParcel_Free(self->in);
+    TaskParcel_Free(self->in);
     ToriMem_Free(ToriMem_Assets(), task);
 }
 
@@ -272,9 +277,9 @@ static struct ToriRS_Task*
 new_load(
     struct Rig* rig,
     int number,
-    enum CoopKind kind,
+    enum TaskKind kind,
     uint64_t share,
-    struct CoopParcel* in)
+    struct TaskParcel* in)
 {
     struct Load* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
 
@@ -297,8 +302,8 @@ new_render(
     int effect,
     struct RSCache_Dat2DiskArchive const* record)
 {
-    return new_load(rig, number, COOP_KIND_SOUND_RENDER, CoopSoundRender_Share(effect),
-        CoopSoundRender_In(&g_profile, record->data, record->data_size));
+    return new_load(rig, number, TASK_KIND_SOUND_RENDER, TaskSoundRender_Share(effect),
+        TaskSoundRender_In(&g_profile, record->data, record->data_size));
 }
 
 static struct ToriRS_Task*
@@ -309,8 +314,8 @@ new_child(
     /* A sequence of no frames: the decode refuses it. */
     static char const k_empty[1] = { 0 };
     struct ToriRS_Task* const child =
-        number == REFUSED ? new_load(rig, number, COOP_KIND_SEQUENCE_DECODE, 0,
-                                CoopSequenceDecode_In(&g_profile, 1, k_empty, sizeof(k_empty)))
+        number == REFUSED ? new_load(rig, number, TASK_KIND_SEQUENCE_DECODE, 0,
+                                TaskSequenceDecode_In(&g_profile, 1, k_empty, sizeof(k_empty)))
                           : new_render(rig, number, k_effect[number], g_record[number]);
 
     ((struct Load*)child)->turns = CHILDREN - 1 - number;
@@ -339,7 +344,7 @@ head_step(
     PT_BEGIN(&self->pt);
     for( int i = 0; i < CHILDREN; i++ )
         (void)Task_Spawn(&self->task, new_child(self->rig, i), &self->pending);
-    PT_TASK_JOIN(pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     note(self->rig, HEAD);
     PT_END(&self->pt);
 }
@@ -383,7 +388,7 @@ post(
     TaskRunner_Post(&rig->main, &self->task);
 }
 
-/* ---- those who do not wait: rows of the want table ------------------------------ */
+/* ---- those who do not wait: rows of the landing queue ------------------------------ */
 
 struct Row
 {
@@ -393,14 +398,17 @@ struct Row
     struct RSCache_Dat2DiskArchive const* record;
 };
 
-static int
-row_step(struct RS_Continuation* cont)
+static enum ToriRS_TaskStep
+row_step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct Row* const self = RS_CONTINUATION_OF(struct Row, cont);
+    struct Row* const self = RS_CONTINUATION_OF(struct Row, task);
+    struct RS_Continuation* const row = &self->cont;
 
     PT_BEGIN(&self->cont.pt);
-    PT_CONTINUATION_AWAIT_TASK(self->rig->assets, self->rig->parallel.queue,
-        new_render(self->rig, -1, self->effect, self->record));
+    (void)Task_Spawn(&row->task, new_render(self->rig, -1, self->effect, self->record), &row->spawned);
+    TASK_AWAIT_TASKS(row, row->spawned);
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
     self->rig->rows_applied++;
@@ -408,19 +416,18 @@ row_step(struct RS_Continuation* cont)
 }
 
 static void
-row_free(struct RS_Continuation* cont)
+row_free(struct ToriRS_Task* task)
 {
-    struct Row* const self = RS_CONTINUATION_OF(struct Row, cont);
+    struct Row* const self = RS_CONTINUATION_OF(struct Row, task);
 
     self->rig->rows_freed++;
-    RS_Continuation_Release(self->rig->wants, self->rig->assets, cont);
+    RS_Continuation_Release(self->rig->wants, self->rig->assets, &self->cont);
     ToriMem_Free(ToriMem_Assets(), self);
 }
 
 static struct RS_ContinuationDef const k_row = {
     .name = "RowContinuation",
-    .step = row_step,
-    .free = row_free,
+    .vtable = { .step = row_step, .free = row_free },
 };
 
 static void
@@ -435,7 +442,7 @@ start_row(
     self->rig = rig;
     self->effect = effect;
     self->record = record;
-    RS_Continuation_Start(rig->wants, &self->cont, &k_row, 1, RS_PendingKey_Id(effect, 0), VIEW, 1, 0);
+    RS_Continuation_Start(rig->wants, rig->landing.queue, &self->cont, &k_row, 1, RS_PendingKey_Id(effect, 0), VIEW, 1, 0);
 }
 
 static int
@@ -449,7 +456,7 @@ cancel_view(struct Rig* rig)
 static int
 given(struct Rig const* rig)
 {
-    struct CoopBridgeStats const stats = CoopBridge_Stats(rig->coop);
+    struct TaskWorkersStats const stats = TaskWorkers_Stats(rig->task_workers);
 
     return stats.here + stats.worker;
 }
@@ -475,7 +482,7 @@ join_once(
     /* The render that ends last, and one of its own. */
     start_row(&rig, k_effect[0], g_record[0]);
     start_row(&rig, ROW_EFFECT, g_row_record);
-    (void)RS_Pending_Ask(rig.wants);
+    (void)TaskRunner_RunNew(&rig.landing);
     (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &steps);
     one_by_one = rig.log_count <= 1;
     for( int i = 0; i < FRAMES_MAX && (rig.main.queue->head || RS_Pending_Listed(rig.wants) > 0); i++ )
@@ -497,7 +504,7 @@ join_once(
     CHECK(rig.log[CHILDREN + 1] == BEHIND, "and only then the task behind it");
     CHECK(rig.head_steps == 2, "the head is stepped at its start and at the last end");
     for( int i = 0; i < CHILDREN; i++ )
-        CHECK((rig.status[i] == COOP_OK) == (i != REFUSED), "all but the refused one ended well");
+        CHECK((rig.status[i] == TASK_OK) == (i != REFUSED), "all but the refused one ended well");
     CHECK(!one_by_one || given(&rig) == CHILDREN + 1, "the shared render was done once");
     CHECK(!cancel || !one_by_one || cancelled == 2, "both rows were cancelled");
     CHECK(rig.rows_applied == 2 - cancelled, "a cancelled row applies nothing");
@@ -505,7 +512,7 @@ join_once(
         frame(&rig);
     CHECK(rig.rows_freed == 2 && rig.rows_applied == 2 - cancelled, "nor later");
     CHECK(rig.log_count == CHILDREN + 2, "and nothing ran twice");
-    CHECK(CoopBridge_Stats(rig.coop).worker == (where == WHERE_WORKER ? given(&rig) : 0), "on the worker, or none of it");
+    CHECK(TaskWorkers_Stats(rig.task_workers).worker == (where == WHERE_WORKER ? given(&rig) : 0), "on the worker, or none of it");
     CHECK(!rig.parallel.queue->head && !rig.background.queue->head, "nothing is left queued");
     rig_close(&rig);
     return one_by_one;
@@ -533,7 +540,7 @@ test_taken_over(enum Where where)
 
     rig_open(&rig, where);
     start_row(&rig, k_effect[0], g_record[0]);
-    (void)RS_Pending_Ask(rig.wants);
+    (void)TaskRunner_RunNew(&rig.landing);
     (void)TaskRunner_PumpToStandstill(&rig.parallel, 1 << 20, &steps);
     CHECK(given(&rig) == 1 && rig.parallel.queue->head, "under way, and nobody waits");
     TaskRunner_Post(&rig.main, new_render(&rig, 0, k_effect[0], g_record[0]));
@@ -560,7 +567,7 @@ test_freed(enum Where where)
 
     rig_open(&rig, where);
     start_row(&rig, k_effect[0], g_record[0]);
-    (void)RS_Pending_Ask(rig.wants);
+    (void)TaskRunner_RunNew(&rig.landing);
     post(&rig, &k_head, "Head");
     post(&rig, &k_behind, "Behind");
     frame(&rig);

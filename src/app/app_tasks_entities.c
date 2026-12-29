@@ -8,7 +8,7 @@
  * a scene element id (those are recycled).
  *
  * Each here has the one shape (game/rs_continuation.h, app/app_continuation.h):
- * a row of the want table (app->pending) with its own data, copied from the
+ * a task of the landing queue with its own data, copied from the
  * packet, whose step reads top to bottom -- await, cancelled?, still wanted?,
  * apply -- with its policies as `if`s in that body. Its kinds come from
  * RS_PENDING_KINDS_ENTITIES_FIRST .. RS_PENDING_KINDS_ENTITIES_LAST
@@ -72,10 +72,13 @@ struct NpcBodyContinuation
  * lands at most once in a few frames, so a second wait normally mounts it. */
 #define NPC_BODY_CONTINUATION_ATTEMPTS 3
 
-static int
-NpcBodyContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+NpcBodyContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct NpcBodyContinuation* self = RS_CONTINUATION_OF(struct NpcBodyContinuation, row);
+    struct NpcBodyContinuation* self = RS_CONTINUATION_OF(struct NpcBodyContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
     int world_idx = -1;
     int element_id = -1;
@@ -86,8 +89,8 @@ NpcBodyContinuation_Step(struct RS_Continuation* row)
     for( self->attempts = 1;; self->attempts++ )
     {
         /* 1. Wait for the body. */
-        PT_CONTINUATION_AWAIT_ASSET(
-            app->assets, AssetKey_Make(ASSET_KIND_NPC_BODY, self->npc_id, self->base_npc_id));
+        TASK_AWAIT_ASSET(
+            row, app->assets, AssetKey_Make(ASSET_KIND_NPC_BODY, self->npc_id, self->base_npc_id));
 
         /* 2. A newer retype, the npc's removal or a logout cancelled it. */
         if( RS_Continuation_Cancelled(&self->cont) )
@@ -131,9 +134,9 @@ NpcBodyContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-NpcBodyContinuation_Free(struct RS_Continuation* row)
+NpcBodyContinuation_Free(struct ToriRS_Task* task)
 {
-    struct NpcBodyContinuation* self = RS_CONTINUATION_OF(struct NpcBodyContinuation, row);
+    struct NpcBodyContinuation* self = RS_CONTINUATION_OF(struct NpcBodyContinuation, task);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Session(), self);
 }
@@ -141,8 +144,7 @@ NpcBodyContinuation_Free(struct RS_Continuation* row)
 static struct RS_ContinuationDef const k_NpcBodyContinuation = {
     .name = "NpcBodyContinuation",
     .unit = LEDGER_BODY,
-    .step = NpcBodyContinuation_Step,
-    .free = NpcBodyContinuation_Free,
+    .vtable = { .step = NpcBodyContinuation_Step, .free = NpcBodyContinuation_Free },
 };
 
 void
@@ -172,7 +174,7 @@ App_NpcBodyContinuation(
     task->spawn_serial = npc->spawn_serial;
     task->npc_id = npc->npc_id;
     task->base_npc_id = npc->base_npc_id;
-    App_ContinuationStart(app, &task->cont, &k_NpcBodyContinuation, APP_CONTINUATION_NPC_BODY, key, -1);
+    App_WorkWhenHere(app, &task->cont, &k_NpcBodyContinuation, APP_CONTINUATION_NPC_BODY, key, -1);
 }
 
 int
@@ -217,21 +219,24 @@ struct SeqBindContinuation
     int start_cycle;
 };
 
-static int
-SeqBindContinuation_Step(struct RS_Continuation* row)
+static enum ToriRS_TaskStep
+SeqBindContinuation_Step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
 {
-    struct SeqBindContinuation* self = RS_CONTINUATION_OF(struct SeqBindContinuation, row);
+    struct SeqBindContinuation* self = RS_CONTINUATION_OF(struct SeqBindContinuation, task);
+    struct RS_Continuation* const row = &self->cont;
     struct App* app = self->app;
 
     PT_BEGIN(&self->cont.pt);
 
-    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
+    TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_SEQUENCE, self->seq_id, 0));
 
     if( RS_Continuation_Cancelled(&self->cont) )
         PT_EXIT(&self->cont.pt);
     if( !RS_Continuation_AssetHere(&self->cont) )
         PT_EXIT(&self->cont.pt);
-    PT_CONTINUATION_AWAIT_ASSET(app->assets, AssetKey_Make(ASSET_KIND_SKELETAL, self->seq_id, 0));
+    TASK_AWAIT_ASSET(row, app->assets, AssetKey_Make(ASSET_KIND_SKELETAL, self->seq_id, 0));
     if( RS_Continuation_Cancelled(&self->cont) || !RS_Continuation_AssetHere(&self->cont) )
         PT_EXIT(&self->cont.pt);
     /* The element went, or its id was handed to something else. */
@@ -245,17 +250,16 @@ SeqBindContinuation_Step(struct RS_Continuation* row)
 }
 
 static void
-SeqBindContinuation_Free(struct RS_Continuation* row)
+SeqBindContinuation_Free(struct ToriRS_Task* task)
 {
-    struct SeqBindContinuation* self = RS_CONTINUATION_OF(struct SeqBindContinuation, row);
+    struct SeqBindContinuation* self = RS_CONTINUATION_OF(struct SeqBindContinuation, task);
     App_ContinuationRelease(self->app, &self->cont);
     ToriMem_Free(ToriMem_Session(), self);
 }
 
 static struct RS_ContinuationDef const k_SeqBindContinuation = {
     .name = "SeqBindContinuation",
-    .step = SeqBindContinuation_Step,
-    .free = SeqBindContinuation_Free,
+    .vtable = { .step = SeqBindContinuation_Step, .free = SeqBindContinuation_Free },
 };
 
 static struct RS_PendingKey
@@ -288,7 +292,7 @@ App_SeqBindContinuation(
     task->element_serial = key.gen;
     task->seq_id = seq_id;
     task->start_cycle = start_cycle;
-    App_ContinuationStart(app, &task->cont, &k_SeqBindContinuation, APP_CONTINUATION_SEQ_BIND, key, -1);
+    App_WorkWhenHere(app, &task->cont, &k_SeqBindContinuation, APP_CONTINUATION_SEQ_BIND, key, -1);
 }
 
 void

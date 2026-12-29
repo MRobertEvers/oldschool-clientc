@@ -1018,7 +1018,7 @@ PlatformWindow_AsleepMs(void);
  * The calling thread's processor time, in microseconds: what a piece of work
  * COST, as against how long it took. A step measured while other processes
  * load every core takes longer on the wall clock but costs the same here, so
- * a check that asks "did this step compute too much" reads this (the parallel
+ * a check that asks "did this step compute too much" reads this (the load
  * queue's compute check, TaskProf_SetCostClock).
  *
  * Per lane: CLOCK_THREAD_CPUTIME_ID on macOS, linux and android;

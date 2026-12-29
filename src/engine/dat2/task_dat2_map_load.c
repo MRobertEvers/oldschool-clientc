@@ -106,7 +106,7 @@ Task_Dat2MapTerrainLoad_Step(
             AssetKey_Make(ASSET_KIND_REF_TABLE, RSCACHE_DAT2_TABLE_MAPS, 0),
             &task->ref_join,
             &task->ref_outcome);
-        TASK_AWAIT_ASSETS(&task->task, &task->pt, task->ref_join);
+        TASK_AWAIT_ASSETS(task, task->ref_join);
         /* Not resident, nothing fetched (a worker's IO): the square is not
          * here for the same reason, and says so (ASSET_OUTCOME_NOT_RESIDENT). */
         if( task->ref_outcome == ASSET_OUTCOME_NOT_RESIDENT )
@@ -135,8 +135,7 @@ Task_Dat2MapTerrainLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-        CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MAPS, archive_id));
+    TASK_AWAIT_STORE(task, &task->bc->base, &task->read, TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_MAPS, archive_id));
     archive = StoreRead_Dat2(&task->read);
     if( !archive )
     {
@@ -205,25 +204,25 @@ scenery_key(
     int archive_id)
 {
     if( !RSCache_MapLocsEncrypted(CacheProvider_Profile(&task->bc->base)) )
-        return CoopArchiveBytes_Key(RSCACHE_DAT2_TABLE_MAPS, archive_id);
-    return CoopArchiveBytes_KeyedKey(RSCACHE_DAT2_TABLE_MAPS, archive_id, task->map_x, task->map_z);
+        return TaskArchiveBytes_Key(RSCACHE_DAT2_TABLE_MAPS, archive_id);
+    return TaskArchiveBytes_KeyedKey(RSCACHE_DAT2_TABLE_MAPS, archive_id, task->map_x, task->map_z);
 }
 
 /* Why there are no locs to read: not that there are none. */
 static void
 scenery_missing(
     struct Task_Dat2MapLoad const* task,
-    enum CoopStatus status)
+    enum TaskStatus status)
 {
-    if( status == COOP_FAILED )
+    if( status == TASK_FAILED )
         TORIRS_ERR("map (%d,%d): its loc key does not decrypt its scenery archive (refused; the "
                    "square's other key, or the next one a server sends, is used)\n",
                    task->map_x, task->map_z);
-    if( status == COOP_ABSENT && RSCache_MapLocsEncrypted(CacheProvider_Profile(&task->bc->base)) )
+    if( status == TASK_ABSENT && RSCache_MapLocsEncrypted(CacheProvider_Profile(&task->bc->base)) )
         TORIRS_ERR("map (%d,%d): no loc key for its encrypted scenery (no key file has one and no "
                    "server sent one, and it does not read plain)\n",
                    task->map_x, task->map_z);
-    else if( status != COOP_NOT_RESIDENT )
+    else if( status != TASK_NOT_RESIDENT )
         TORIRS_ERR("Failed to load scenery archive for map (%d,%d)\n", task->map_x, task->map_z);
 }
 
@@ -258,7 +257,7 @@ Task_Dat2MapSceneryLoad_Step(
             AssetKey_Make(ASSET_KIND_REF_TABLE, RSCACHE_DAT2_TABLE_MAPS, 0),
             &task->ref_join,
             &task->ref_outcome);
-        TASK_AWAIT_ASSETS(&task->task, &task->pt, task->ref_join);
+        TASK_AWAIT_ASSETS(task, task->ref_join);
         /* Not resident, nothing fetched (a worker's IO): the square is not
          * here for the same reason, and says so (ASSET_OUTCOME_NOT_RESIDENT). */
         if( task->ref_outcome == ASSET_OUTCOME_NOT_RESIDENT )
@@ -287,7 +286,7 @@ Task_Dat2MapSceneryLoad_Step(
         PT_EXIT(&task->pt);
     }
 
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read, scenery_key(task, archive_id));
+    TASK_AWAIT_STORE(task, &task->bc->base, &task->read, scenery_key(task, archive_id));
     archive = StoreRead_Dat2(&task->read);
     if( !archive )
     {

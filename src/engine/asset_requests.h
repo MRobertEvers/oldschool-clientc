@@ -25,13 +25,13 @@
  * Two ways to ask, and no third: there is no callback.
  *
  *  - Assets_Await(key, &join): the calling task counts the load on one of
- *    its join fields and waits with PT_TASK_JOIN. The count drops when the
+ *    its join fields and waits with TASK_AWAIT_TASKS. The count drops when the
  *    attempt in flight ENDS, landed or not -- a task waiting on a load must
  *    always be released. Assets_AwaitOutcome also writes, when the attempt
  *    ends, whether the asset is here (LANDED), the attempt failed (FAILED:
  *    Assets_State then says whether the table goes back for it), or the
  *    attempt was abandoned or replaced (DROPPED). Which queue the task is on
- *    is what makes the wait REQUIRED (the packet queue). A VISUAL one is a
+ *    is what makes the wait REQUIRED (the main queue). A VISUAL one is a
  *    continuation's (app/app_continuation.h), which is no task and counts on its
  *    own header; the call is the same.
  *  - Assets_Want(key): start loading; nobody waits (a prefetch, or an owner
@@ -46,8 +46,8 @@
  * policies only it read -- is gone, with its last user, the music install.)
  *
  * Either way a loader is started only if none is in flight for the entry. The
- * client supplies one loader per kind (Assets_SetLoader): `start` puts a load
- * on the queue CacheProvider_AssetLoadQueue names (the parallel queue, for
+ * client supplies one loader per kind (Assets_SetLoader): `start` starts a load
+ * (CacheProvider_StartLoad: on the load queue, for
  * every asker) and later reports its end with Assets_Finished (or
  * Assets_Abandoned when the task is freed before it ends). The table does not
  * know about tasks, caches or the App: a test drives it with fake loaders.
@@ -138,7 +138,7 @@ enum AssetConfigType
      * the cache does not hold (kit ids are contiguous from 0). What a scan of
      * the table waits for (the default kit scan, BODYTYPE): ONE load, not one
      * awaited load per kit -- a chain as long as the table (307 links on
-     * rev 242), which a deferred pass's idle rounds are bounded against. */
+     * rev 242), which a later-queue pass's idle rounds are bounded against. */
     ASSET_CONFIG_IDK_TABLE = 5,
 
     /* The records client scripts, packets and plugins read. A range of their

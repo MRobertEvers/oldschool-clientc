@@ -102,17 +102,17 @@ fixture_init(struct Fixture* fx)
      * effect log the F-checks read is in it. */
     fx->app->drive_events = calloc(1, sizeof(*fx->app->drive_events));
     assert(fx->app->drive_events);
-    fx->app->frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(fx->app->frame_runner.queue, &fx->app->trigger_state);
-    /* App_TaskDetach queues on the deferred queue (App_Init makes it the
-     * background queue); this fixture pumps one queue by hand, so it is
+    fx->app->load_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app->load_queue.queue, &fx->app->trigger_state);
+    /* App_WorkLater queues on the later queue (App_Init makes it the
+     * later queue); this fixture pumps one queue by hand, so it is
      * that queue too. */
-    fx->app->background_runner.queue = fx->app->frame_runner.queue;
-    ToriRS_TaskQueue_SetDeferred(fx->app->frame_runner.queue);
-    fx->app->packet_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(fx->app->packet_runner.queue, &fx->app->trigger_state);
-    /* As App_Init: the main queue's awaited children go on the parallel queue. */
-    ToriRS_TaskQueue_SetChildren(fx->app->packet_runner.queue, fx->app->frame_runner.queue);
+    fx->app->later_queue.queue = fx->app->load_queue.queue;
+    ToriRS_TaskQueue_SetLater(fx->app->load_queue.queue);
+    fx->app->main_queue.queue = ToriRS_TaskQueue_New();
+    ToriRS_TaskQueue_SetTriggers(fx->app->main_queue.queue, &fx->app->trigger_state);
+    /* As App_Init: the main queue's awaited children go on the load queue. */
+    ToriRS_TaskQueue_SetChildren(fx->app->main_queue.queue, fx->app->load_queue.queue);
     /* A provider and a scene: what a body put on at once is built from
      * (empty unless a case adds to it, so nothing is resident). */
     fx->app->provider = calloc(1, sizeof(*fx->app->provider));
@@ -131,6 +131,7 @@ fixture_init(struct Fixture* fx)
     loader.data = NULL;
     Assets_SetLoader(fx->app->assets, ASSET_KIND_SPOTANIM, &loader);
     App_PendingInit(fx->app);
+    app_landing_queue_init(fx->app);
     fx->pass = ToriRS_Pass_New();
 
     /* The root scene: centred on zone 50,50, so its south-west tile is
@@ -171,9 +172,10 @@ static void
 fixture_free(struct Fixture* fx)
 {
     Assets_Close(fx->app->assets);
-    ToriRS_TaskQueue_Free(fx->app->frame_runner.queue);
-    ToriRS_TaskQueue_Free(fx->app->packet_runner.queue);
+    ToriRS_TaskQueue_Free(fx->app->load_queue.queue);
+    ToriRS_TaskQueue_Free(fx->app->main_queue.queue);
     CHECK(RS_Pending_Listed(fx->app->pending) == 0, "every body task unlisted itself");
+    app_landing_queue_free(fx->app);
     App_PendingFree(fx->app);
     Assets_Free(fx->app->assets);
     ToriRS_Pass_Free(fx->pass);
@@ -188,19 +190,19 @@ fixture_free(struct Fixture* fx)
     free(fx->app);
 }
 
-/* Step every task on the parallel queue until none moves, as the frame's pump
+/* Step every task on the load queue until none moves, as the frame's pump
  * does. */
 static void
 pump(struct Fixture* fx)
 {
-    struct ToriRS_TaskQueue* queue = fx->app->frame_runner.queue;
+    struct ToriRS_TaskQueue* queue = fx->app->load_queue.queue;
 
     for( int pass = 0; pass < 16; pass++ )
     {
         int moved = 0;
         struct ToriRS_Task* t;
 
-        TestContinuations_BetweenTurns(fx->app->pending);
+        TestContinuations_BetweenTurns(&fx->app->landing_queue);
         t = queue->head;
         while( t )
         {
@@ -220,7 +222,7 @@ pump(struct Fixture* fx)
         if( !moved )
             break;
     }
-    TestContinuations_BetweenTurns(fx->app->pending);
+    TestContinuations_BetweenTurns(&fx->app->landing_queue);
 }
 
 static int
@@ -286,7 +288,7 @@ test_scripted_projectile_exists_at_its_add(void)
     CHECK(proj && RS_Pending_Find(fx.app->pending, App_EffectsProjectileBodyKind(),
                       RS_PendingKey_Projectile(idx, proj->serial)) != NULL,
         "its body is pending, keyed on the row");
-    CHECK(fx.app->packet_runner.queue->head == NULL, "nothing holds the packet queue");
+    CHECK(fx.app->main_queue.queue->head == NULL, "nothing holds the main queue");
     pump(&fx);
     CHECK(g_started_count >= 1 && g_started[g_started_count - 1] == 1500,
         "the pump started the graphic's load");
@@ -709,7 +711,7 @@ test_obj_specific_held_for_the_new_scene(void)
 
 /* A map graphic or a projectile whose spotanim is resident at its packet has
  * its body put on by the packet, with no task and no load: a task would put
- * it on only in the deferred pass, after the frame is drawn. */
+ * it on only in the later-queue pass, after the frame is drawn. */
 static void
 test_resident_bodies_are_put_on_at_the_packet(void)
 {

@@ -70,8 +70,11 @@ Task_Dat1JagfileLoad_Step(
     struct RSCache_FileListDat* jagfile;
 
     PT_BEGIN(&task->pt);
-    STORE_READ(&task->task, &task->pt, pass, &task->bc->base, &task->read,
-        CoopArchiveBytes_SpaceKey(COOP_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_CONFIGS, task->archive));
+    TASK_AWAIT_STORE(
+        task,
+        &task->bc->base,
+        &task->read,
+        TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_CONFIGS, task->archive));
     /* Another load of something in it may have made it resident meanwhile. */
     if( !is_resident(task->bc, task->archive) )
     {

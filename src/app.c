@@ -20,7 +20,7 @@
 #include "plugin/porcelain/torirs_porcelain.h"
 #include "platform/platform_window.h"
 #include "platform/platform_worker_thread.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "library/cache_library.h"
 
 #if defined(TORIRS_PLATFORM_WEB)
@@ -113,10 +113,10 @@ app_map_data_sink(
     assert(packet);
     if( packet->packet_type == PKT_NAME_DATA_LAND || packet->packet_type == PKT_NAME_DATA_LOC )
         PlatformXIO_Dat1JagMapChunk(
-            app->frame_runner.px, d->kind, d->map_x, d->map_z, d->offset, d->total, d->data,
+            app->load_queue.px, d->kind, d->map_x, d->map_z, d->offset, d->total, d->data,
             d->data_length);
     else
-        PlatformXIO_Dat1JagMapDone(app->frame_runner.px, d->kind, d->map_x, d->map_z);
+        PlatformXIO_Dat1JagMapDone(app->load_queue.px, d->kind, d->map_x, d->map_z);
 }
 #endif
 
@@ -290,59 +290,12 @@ App_Init(
     if( torirs_env_compat() && atoi(torirs_env_compat()) != 0 )
         ToriDraw_RasterSetCompat(true);
 
-    /* Phase 1: task runtime + disk. The runner owns the frame queue every
-     * other phase loads through. */
-    app->frame_runner.pass = ToriRS_Pass_New();
-    /* One runner: the three queues share one trigger state (app.h). */
-    ToriRS_TriggerState_Init(&app->trigger_state);
-    app->frame_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app->frame_runner.queue, &app->trigger_state);
-    app->frame_runner.px = Platform_IO_New();
-    assert(app->frame_runner.px != NULL);
-#if defined(TORIRS_PLATFORM_WEB)
-    /* What the executor keeps of the cache is on this heap: the revision says how
-     * much. */
-    PlatformWeb_IO_SetResidentBudget(
-        app->frame_runner.px, (uint32_t)app->revconfig_profile.memory.archive_resident_mb << 20);
-#endif
-    /* TORIRS_IO_DEFER_FRAMES counts this client's frames. */
-    Platform_IO_SetFrameSource(app->frame_runner.px, &app->frame_clock.serial.run_once);
-    /* The frame budget never holds a sequence's reads (app_io_may_hold). */
-    Platform_IO_SetHoldFilter(app->frame_runner.px, app_io_may_hold, app);
-    /*
-     * The asset pipeline runs its tasks in parallel.
-     *
-     * Nothing downstream of a cache read cares which of a region's models,
-     * textures or sprites lands first -- they are independent reads with a
-     * common consumer -- and making each wait for the last is what put a
-     * network round trip between every group of the couple of thousand a
-     * login streams. The game-action queue below stays strictly ordered,
-     * because the server chose the order of the packets that fill it.
-     *
-     * TORIRS_SERIAL_ASSETS puts this queue back in single file. It is the A/B
-     * the change was measured with, and the first thing to try if a load ever
-     * looks order-dependent when it should not be.
-     */
-    app->frame_runner.parallel = getenv("TORIRS_SERIAL_ASSETS") == NULL;
+    /* Phase 1: task runtime + disk: the four queues every other phase loads
+     * through (app/work/app_work_init.c). */
+    app_work_init(app);
 
     /* Render skip (app_render.c): TORIRS_RENDER_SKIP=1 starts with it on. */
     app_render_skip_init(app);
-
-    /* Serial game-action pipeline: own queue + io slots, SHARED platform
-     * pump (there is exactly one IO backend). */
-    app->packet_runner.pass = ToriRS_Pass_New();
-    ToriRS_Pass_ShareDoor(app->packet_runner.pass, app->frame_runner.pass->door);
-    app->packet_runner.queue = ToriRS_TaskQueue_New();
-    ToriRS_TaskQueue_SetTriggers(app->packet_runner.queue, &app->trigger_state);
-    app->packet_runner.px = app->frame_runner.px;
-    /* Only the main queue's head runs, so what a task on it awaits runs
-     * beside it on the parallel queue (Task_Spawn). The parallel and the
-     * background queue keep their children. */
-    ToriRS_TaskQueue_SetChildren(app->packet_runner.queue, app->frame_runner.queue);
-
-    /* The background queue (app_world_job.c): given time, never drained. */
-    app_background_runner_init(app);
-    ToriRS_TaskQueue_SetTriggers(app->background_runner.queue, &app->trigger_state);
 
 #if defined(TORIRS_PLATFORM_WEB)
     /*
@@ -373,9 +326,9 @@ App_Init(
          * its jag archives come off the web port and its maps over the game
          * connection, once logged in. */
         int enabled = cfg->cache_jag
-                          ? PlatformXIO_Dat1JagEnable(app->frame_runner.px, host, cfg->web_port)
+                          ? PlatformXIO_Dat1JagEnable(app->load_queue.px, host, cfg->web_port)
                           : PlatformXIO_Dat1OnDemandEnable(
-                                app->frame_runner.px, host, cfg->net.connect_port, cfg->web_port,
+                                app->load_queue.px, host, cfg->net.connect_port, cfg->web_port,
                                 cfg->cache_dir);
         if( enabled != 0 )
         {
@@ -387,9 +340,9 @@ App_Init(
             struct timespec pause = { 1, 0 };
             nanosleep(&pause, NULL);
             enabled = cfg->cache_jag
-                          ? PlatformXIO_Dat1JagEnable(app->frame_runner.px, host, cfg->web_port)
+                          ? PlatformXIO_Dat1JagEnable(app->load_queue.px, host, cfg->web_port)
                           : PlatformXIO_Dat1OnDemandEnable(
-                                app->frame_runner.px, host, cfg->net.connect_port, cfg->web_port,
+                                app->load_queue.px, host, cfg->net.connect_port, cfg->web_port,
                                 cfg->cache_dir);
         }
         if( enabled != 0 )
@@ -451,7 +404,7 @@ App_Init(
                 cfg->cache_dir);
             app_boot_refuse(message);
         }
-        Platform_IO_InitDat1Disk(app->frame_runner.px, CacheMounts_Dat1Disk(&app->cache_mounts));
+        Platform_IO_InitDat1Disk(app->load_queue.px, CacheMounts_Dat1Disk(&app->cache_mounts));
         /* No xtea step: dat1 archives are not encrypted. */
     }
     else
@@ -468,7 +421,7 @@ App_Init(
                 cfg->cache_dir);
             app_boot_refuse(message);
         }
-        Platform_IO_InitDat2Disk(app->frame_runner.px, CacheMounts_Dat2Disk(&app->cache_mounts));
+        Platform_IO_InitDat2Disk(app->load_queue.px, CacheMounts_Dat2Disk(&app->cache_mounts));
     }
 #endif
     /* Wide ids: the revconfig's flag against the cache's pack.stamp, before
@@ -477,29 +430,29 @@ App_Init(
     /* What the boot manifest said about the cache. A local backend ignores it
      * (it has the disk); a remote one needs it to know what to open. */
     Platform_IO_InitCacheId(
-        app->frame_runner.px,
+        app->load_queue.px,
         cfg->cache_epoch,
         cfg->cache_game,
         cfg->cache_revision,
         cfg->cache_quirks,
         cfg->cache_dir);
-    Platform_IO_InitConfigPath(app->frame_runner.px, cfg->config_dir);
+    Platform_IO_InitConfigPath(app->load_queue.px, cfg->config_dir);
     char const* plugin_script_root = getenv("TORIRS_SCRIPT_DIR");
     Platform_IO_InitScriptPath(
-        app->frame_runner.px,
+        app->load_queue.px,
         plugin_script_root && *plugin_script_root ? plugin_script_root : cfg->script_dir);
     /* After the script path, because it is the fallback FOR it: a stored file
      * is looked for under script_dir first and asked of this server second. */
-    Platform_IO_InitIoServer(app->frame_runner.px, cfg->io_host, cfg->io_port);
+    Platform_IO_InitIoServer(app->load_queue.px, cfg->io_host, cfg->io_port);
 
     /* Phase 2: asset pipeline (provider is a view over the build cache). */
     if( cfg->cache_kind == APP_CACHE_DAT1 )
         app->provider = CacheMounts_OpenDat1BuildCache(&app->cache_mounts);
     else
         app->provider = CacheMounts_OpenDat2BuildCache(&app->cache_mounts);
-    /* The assets table's loads go on the parallel queue (asset_queue, read
-     * only through CacheProvider_AssetLoadQueue); what a loader then has to
-     * compute is a sealed task (`coop`). A loader's own siblings go where the
+    /* The assets table's loads go on the load queue (asset_queue, which
+     * CacheProvider_StartLoad alone adds to); what a loader then has to
+     * compute is a sealed task (`task_workers`). A loader's own siblings go where the
      * loader is (Task_Spawn). */
     /* What the provider keeps between builds is the revision's (RevConfig
      * [memory] cache_*); the insert ceilings stay off on the game thread. */
@@ -520,7 +473,7 @@ App_Init(
         app->provider->no_sound = app->lowmem.no_sound;
         app->provider->texture_anim_off = app->lowmem.texture_anim_off;
     }
-    CacheProvider_SetAssetQueue(app->provider, app->frame_runner.queue);
+    CacheProvider_SetAssetQueue(app->provider, app->load_queue.queue);
     app_workers_init(app, cfg);
     App_AssetsInit(app);
     App_PendingInit(app);
@@ -786,7 +739,7 @@ App_Init(
         RS_CS2Host_MakeTables(&app->host);
     app_plugin_script_hook_install(app);
     /* Every client script is posted on the main queue (rs_cs2_dispatch.c). */
-    app->host.main_queue = &app->packet_runner;
+    app->host.main_queue = &app->main_queue;
     app->host.loot = &app->loot;
     app->host.events_override_for_component = app_cs2_events_override_for_component;
     app->host.events_user = app;
@@ -950,7 +903,7 @@ App_Init(
             /* The dial path refreshes these before every login attempt --
              * this read only primes the table for a client that never dials
              * (and keeps the failure loud when the endpoint is down). */
-            if( PlatformXIO_Dat1OnDemandJagChecksums(app->frame_runner.px, crc) == 0 )
+            if( PlatformXIO_Dat1OnDemandJagChecksums(app->load_queue.px, crc) == 0 )
                 GameProtoRev_SetJagChecksums(rev, crc);
             else
                 TORIRS_ERR(
@@ -985,7 +938,7 @@ App_Init(
 #if !defined(TORIRS_PLATFORM_WEB)
         /* A jag-era world's maps arrive on this connection (LostCity 225):
          * the network hands them to the cache source as they come. */
-        if( PlatformXIO_Dat1JagActive(app->frame_runner.px) )
+        if( PlatformXIO_Dat1JagActive(app->load_queue.px) )
             ToriRS_Network_SetMapDataSink(app->net, app_map_data_sink, app);
 #endif
         /* IF1 button clicks now notify the server (reference IF_BUTTON /
@@ -1063,7 +1016,7 @@ app_prefs_flush(struct App* app)
     if( !RS_SaveDebounce_Take(&app->prefs.save, RS_Prefs_CaptureFromHost(&app->prefs, &app->host)) )
         return; /* everything the player chose is already on disk */
 
-    TaskRunner_RunAlone(app->frame_runner.px, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
+    TaskRunner_RunAlone(app->load_queue.px, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
 }
 
 void
@@ -1081,7 +1034,7 @@ App_Shutdown(struct App* app)
     app_tick_trace();
     app_prefs_flush(app);
     /* Before the editor and the plugins go: a save they detached reads them. */
-    App_TaskDetachedFinish(app);
+    App_WorkLaterSavesFinish(app);
     app_render_skip_shutdown(app);
     app_loading_box_free(app);
     app_title_flames_stop(app); /* an exit from the title screen leaves them running */
@@ -1169,17 +1122,11 @@ App_Shutdown(struct App* app)
     /* The provider borrows the cache; both go after the queues below. */
     if( app->provider )
         CacheProvider_ClientScriptStatsReport(app->provider, "exit");
-    Platform_IO_Free(app->frame_runner.px);
+    Platform_IO_Free(app->load_queue.px);
     /* Before the queues: a queue frees its tasks without ending their joins,
      * and a loader freed with it must not end the table's either. */
     Assets_Close(app->assets);
-    /* While the queue of a task one waits for is still there. */
-    RS_Pending_FreeAll(app->pending);
-    app_background_runner_free(app);
-    ToriRS_TaskQueue_Free(app->packet_runner.queue);
-    ToriRS_Pass_Free(app->packet_runner.pass);
-    ToriRS_TaskQueue_Free(app->frame_runner.queue);
-    ToriRS_Pass_Free(app->frame_runner.pass);
+    app_work_free(app);
     /* A task that waits for its loads leaves the assets table as it is freed, and
      * finds that by its provider. */
     CacheMounts_CloseBuildCaches(&app->cache_mounts);
@@ -1189,16 +1136,16 @@ App_Shutdown(struct App* app)
      * TORIRS_WORKER_COUNTS) always. */
     if( TORI_TELEM_ON(WORKER) )
     {
-        struct CoopBridgeStats const st = CoopBridge_Stats(app->coop);
+        struct TaskWorkersStats const st = TaskWorkers_Stats(app->task_workers);
 
         if( st.worker > 0 || ToriTelemetry_Level(TORI_TELEM_SRC_WORKER) > 0 )
             fprintf(stderr,
-                "coop: %d sealed task(s) here, %d on the worker, %d run again; %d urgent message(s); %d ask(s) for "
+                "tasks: %d sealed task(s) here, %d on the worker, %d run again; %d urgent message(s); %d ask(s) for "
                 "%d key(s), %d archive(s) read\n",
                 st.here, st.worker, st.run_again, st.urgent_sent, st.asks, st.keys, st.reads);
     }
-    CoopBridge_Free(app->coop);
-    app->coop = NULL;
+    TaskWorkers_Free(app->task_workers);
+    app->task_workers = NULL;
     CacheLibrary_Free(app->library);
     app->library = NULL;
     ToriPlatform_WorkerThread_Free(app->worker_thread);

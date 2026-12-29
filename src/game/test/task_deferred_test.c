@@ -1,5 +1,5 @@
 /*
- * The deferred queue's own rules (task_runner.h): what a sliced pump does
+ * The later queue's own rules (task_runner.h): what a sliced pump does
  * with a task that stops of its own accord.
  *
  * Pins:
@@ -9,25 +9,26 @@
  *      other tasks go round to their end in this one.
  *   3. A promoted job's tree (TaskRunner_RunTree): only the tasks under a
  *      root counted on the job run; other deferred work is left alone.
- *   4. The web's landed step (TaskRunner_StepLanded): only the deferred
+ *   4. The web's landed step (TaskRunner_StepLanded): only the later-queue
  *      tasks whose own reads have landed take a step.
  *   6. WAITED FOR (task_trigger.h): a main-queue task parked on a table load
- *      whose loader joined a heavy half on the deferred queue puts the mark on
+ *      whose loader joined a heavy half on the later queue puts the mark on
  *      each of them; running those that have it (TaskRunner_RunWaited) lands the
- *      load, and an unrelated deferred task is not stepped. When the main queue
+ *      load, and an unrelated later-queue task is not stepped. When the main queue
  *      goes on nobody has the mark.
- *   5. The deferred pass's load pump (TaskRunner::idle): a task a landed
+ *   5. The later-queue pass's load pump (TaskRunner::idle): a task a landed
  *      load readied steps on in the same pump only while the slice lasts.
  *   2. What a wait may be on (task_runner_check_park): a main- or
- *      parallel-queue task waiting on a cycle, or a main-queue task waiting
- *      on a trigger a detached task owns, is a named abort (child processes);
- *      a deferred task may wait on either.
+ *      load-queue task waiting on a cycle, or a main-queue task waiting
+ *      on a trigger a later task owns, is a named abort (child processes);
+ *      a later-queue task may wait on either.
  *
  *   make -C src test-task-deferred
  */
 #include "asyncio.h"
 #include "engine/asset_load_task.h"
 #include "engine/asset_requests.h"
+#include "engine/cache_provider.h"
 #include "task_runner.h"
 
 #include <assert.h>
@@ -138,13 +139,13 @@ queues_init(struct Queues* q)
 {
     memset(q, 0, sizeof(*q));
     runner_init(&q->main, &q->px, 0, TASK_RUNNER_ROLE_MAIN);
-    runner_init(&q->parallel, &q->px, 1, TASK_RUNNER_ROLE_PARALLEL);
-    runner_init(&q->deferred, &q->px, 1, TASK_RUNNER_ROLE_BACKGROUND);
+    runner_init(&q->parallel, &q->px, 1, TASK_RUNNER_ROLE_LOAD);
+    runner_init(&q->deferred, &q->px, 1, TASK_RUNNER_ROLE_LATER);
     ToriRS_TaskQueue_SetTriggers(q->main.queue, &q->triggers);
     ToriRS_TaskQueue_SetTriggers(q->parallel.queue, &q->triggers);
     ToriRS_TaskQueue_SetTriggers(q->deferred.queue, &q->triggers);
     ToriRS_TaskQueue_SetChildren(q->main.queue, q->parallel.queue);
-    ToriRS_TaskQueue_SetDeferred(q->deferred.queue);
+    ToriRS_TaskQueue_SetLater(q->deferred.queue);
 }
 
 static void
@@ -223,7 +224,7 @@ Waiting_Step(
     (void)pass;
     PT_BEGIN(&self->pt);
     while( ++self->ran < self->turns )
-        TASK_YIELD_PUMP(&self->task, &self->pt);
+        TASK_YIELD_PUMP(self);
     PT_END(&self->pt);
 }
 
@@ -278,7 +279,7 @@ Root_Step(
     PT_BEGIN(&self->pt);
     for( int i = 0; i < self->children; i++ )
         (void)Task_Spawn(&self->task, &new_decode(3)->task, &self->pending);
-    TASK_AWAIT_JOIN(&self->task, &self->pt, self->pending);
+    TASK_AWAIT_TASKS(self, self->pending);
     PT_END(&self->pt);
 }
 
@@ -342,7 +343,7 @@ Reader_Step(
 
     PT_BEGIN(&self->pt);
     ToriRS_IO_QueueCache(pass->door, &self->ask, 0, 2, 7, 0);
-    PT_TASK_AWAIT_READ(&self->ask);
+    TASK_AWAIT_READ(self, &self->ask);
     self->took = 1;
     ToriRS_IO_ClearItem(&self->ask.item);
     PT_END(&self->pt);
@@ -395,11 +396,11 @@ test_step_landed(void)
     TEST_CHECK(busy->done == busy_before);
     TEST_CHECK(q.deferred.queue->head == &busy->task && busy->task.next == NULL);
     queues_free(&q);
-    printf("  between frames only the deferred tasks whose reads landed take a step\n");
+    printf("  between frames only the later-queue tasks whose reads landed take a step\n");
 }
 
 
-/* ---- 5: the deferred pass's idle hook stays inside the slice -------------- */
+/* ---- 5: the later-queue pass's idle hook stays inside the slice -------------- */
 
 /* Parks on a count until `*gate` drops to 0 (as a continuation parks on its
  * load), then takes `after` steps. */
@@ -421,7 +422,7 @@ Gated_Step(
 
     (void)pass;
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_JOIN(&self->task, &self->pt, *self->gate);
+    TASK_AWAIT_TASKS(self, *self->gate);
     while( self->steps < self->after )
     {
         self->steps++;
@@ -448,7 +449,7 @@ new_gated(
     return t;
 }
 
-/* The hook: "the parallel pump landed the load" -- drop the gate, once; the
+/* The hook: "the load-queue pump landed the load" -- drop the gate, once; the
  * clock moves by `cost` as the pump takes its time. */
 struct IdleHook
 {
@@ -514,7 +515,7 @@ test_idle_hook_within_slice(void)
         }
         queues_free(&q);
     }
-    printf("  the deferred pass's load pump: a woken task steps on only while the slice lasts\n");
+    printf("  the later-queue pass's load pump: a woken task steps on only while the slice lasts\n");
 }
 
 /* Asks for one thing after another: parks `left` times. */
@@ -530,7 +531,7 @@ Chained_Step(
     for( ; self->steps < self->after; self->steps++ )
     {
         *self->gate = 1;
-        TASK_AWAIT_JOIN(&self->task, &self->pt, *self->gate);
+        TASK_AWAIT_TASKS(self, *self->gate);
     }
     PT_END(&self->pt);
 }
@@ -558,7 +559,7 @@ test_idle_hook_goes_on(void)
     TEST_CHECK(hook.calls == 500);
     TEST_CHECK(q.deferred.queue->head == NULL);
     queues_free(&q);
-    printf("  the deferred pass's load pump: 500 loads one after another end in one pump\n");
+    printf("  the later-queue pass's load pump: 500 loads one after another end in one pump\n");
 }
 
 
@@ -568,7 +569,7 @@ static struct TaskRunner* g_parallel_for_loads;
 static struct TaskRunner* g_deferred_for_loads;
 static int g_landed_key = -1;
 
-/* The loader: spawns its heavy half (a 6-unit decode) on the deferred queue,
+/* The loader: spawns its heavy half (a 6-unit decode) on the later queue,
  * joins it, then says the key is here. */
 struct HalfLoader
 {
@@ -588,7 +589,7 @@ HalfLoader_Step(
     (void)pass;
     PT_BEGIN(&self->pt);
     (void)Task_SpawnOn(&self->task, g_deferred_for_loads->queue, &new_decode(6)->task, &self->decoding);
-    TASK_AWAIT_JOIN(&self->task, &self->pt, self->decoding);
+    TASK_AWAIT_TASKS(self, self->decoding);
     g_landed_key = self->id;
     PT_END(&self->pt);
 }
@@ -604,6 +605,9 @@ half_resident(
     return g_landed_key == key.id;
 }
 
+/* Of a provider only the queue its loads go on. */
+static struct CacheProvider g_provider_for_loads;
+
 static enum AssetStart
 half_start(
     void* data,
@@ -618,7 +622,8 @@ half_start(
     snprintf(loader->task.name, sizeof(loader->task.name), "HalfLoader");
     loader->id = key.id;
     PT_INIT(&loader->pt);
-    return AssetLoadTask_Start(task, &loader->task, g_parallel_for_loads->queue);
+    g_provider_for_loads.asset_queue = g_parallel_for_loads->queue;
+    return AssetLoadTask_Start(task, &loader->task, &g_provider_for_loads);
 }
 
 /* The main-queue head: awaits key 5 through the table. */
@@ -641,7 +646,7 @@ NeedsNow_Step(
     (void)pass;
     PT_BEGIN(&self->pt);
     (void)Assets_Await(self->assets, AssetKey_Make(ASSET_KIND_MODEL, 5, 0), &self->pending);
-    TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
+    TASK_AWAIT_ASSETS(self, self->pending);
     self->done = 1;
     PT_END(&self->pt);
 }
@@ -670,6 +675,7 @@ test_waited_for(void)
     struct Decode* unrelated = new_decode(50);
     struct Decode* later = new_decode(50);
     int steps = 0;
+    long passes;
 
     assert(head);
     queues_init(&q);
@@ -687,23 +693,26 @@ test_waited_for(void)
     PT_INIT(&head->pt);
     ToriRS_TaskQueue_Add(q.deferred.queue, &unrelated->task);
     ToriRS_TaskQueue_Add(q.main.queue, &head->task);
-    /* The drain: the head parks on its load; the parallel queue runs the
+    /* The drain: the head parks on its load; the load queue runs the
      * loader, which parks on its deferred half. */
     (void)TaskRunner_Step(&q.main);
     TEST_CHECK(head->task.parked);
     (void)TaskRunner_PumpToStandstill(&q.parallel, 1000, &steps);
     TEST_CHECK(q.parallel.queue->head && q.parallel.queue->head->parked);
     /* The chain: head -> its count -> the table's key 5 -> the AssetLoad on
-     * the parallel queue -> the loader's join -> the decode on the deferred
-     * queue. Not the unrelated deferred task. */
+     * the load queue -> the loader's join -> the decode on the later
+     * queue. Not the unrelated later-queue task. */
     TEST_CHECK(ToriRS_TaskWaited(q.parallel.queue->head));
     TEST_CHECK(q.deferred.queue->tail != &unrelated->task);
     TEST_CHECK(ToriRS_TaskWaited(q.deferred.queue->tail));
     TEST_CHECK(TaskRunner_WaitedReady(&q.deferred) == q.deferred.queue->tail);
     TEST_CHECK(!ToriRS_TaskWaited(&unrelated->task));
     /* Run with no clock, and nothing beside it. */
+    passes = TaskRunner_PassesUnasked(&q.deferred);
     TEST_CHECK(TaskRunner_RunWaited(&q.deferred));
     TEST_CHECK(!TaskRunner_RunWaited(&q.deferred));
+    /* No breach between frames either (TaskRunner_CheckBetweenFramesExit). */
+    TEST_CHECK(TaskRunner_PassesUnasked(&q.deferred) == passes);
     TEST_CHECK(unrelated->done == 0);
     TEST_CHECK(q.deferred.queue->head == &unrelated->task && unrelated->task.next == NULL);
     (void)TaskRunner_PumpToStandstill(&q.parallel, 1000, &steps);
@@ -769,7 +778,7 @@ CycleWaiter_Step(
 
     (void)pass;
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_CYCLE(&self->task, &self->pt, &g_clock, 5u);
+    TASK_AWAIT_CYCLE(self, &g_clock, 5u);
     PT_END(&self->pt);
 }
 
@@ -826,7 +835,7 @@ EndWaiter_Step(
 
     (void)pass;
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TRIGGER(&self->task, &self->pt, TORIRS_TASK_WAIT_TRIGGER, ToriRS_TaskEnded(self->other));
+    TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, ToriRS_TaskEnded(self->other));
     PT_END(&self->pt);
 }
 
@@ -857,7 +866,7 @@ body_main_waits_on_a_detached_trigger(void)
     (void)TaskRunner_Step(&q.main);
 }
 
-/* A deferred task may wait on a cycle and on a detached task's end. */
+/* A later-queue task may wait on a cycle and on a later task's end. */
 static void
 test_deferred_waits(void)
 {
@@ -875,7 +884,7 @@ test_deferred_waits(void)
     ToriRS_Clock_Advance(&g_clock, 5u);
     TEST_CHECK(TaskRunner_RunUntil(&q.deferred, 0) == TASK_RUNNER_IDLE);
     queues_free(&q);
-    printf("  a deferred task may wait on a cycle and on a detached task's end\n");
+    printf("  a later-queue task may wait on a cycle and on a later task's end\n");
 }
 
 int
@@ -891,8 +900,8 @@ main(void)
     test_idle_hook_goes_on();
     test_waited_for();
     expect_abort(body_main_waits_on_a_cycle, "a main-queue task waiting on a cycle");
-    expect_abort(body_parallel_waits_on_a_cycle, "a parallel-queue task waiting on a cycle");
-    expect_abort(body_main_waits_on_a_detached_trigger, "a main-queue task waiting on a detached task's trigger");
+    expect_abort(body_parallel_waits_on_a_cycle, "a load-queue task waiting on a cycle");
+    expect_abort(body_main_waits_on_a_detached_trigger, "a main-queue task waiting on a later task's trigger");
     printf("task_deferred_test: OK\n");
     return 0;
 }

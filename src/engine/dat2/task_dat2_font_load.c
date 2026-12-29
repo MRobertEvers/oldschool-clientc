@@ -1,5 +1,5 @@
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_font_decode.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_font_decode.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "mem/torirs_mem.h"
 #include "engine/cache_provider.h"
@@ -21,30 +21,30 @@ struct Task_Dat2FontLoad
     struct pt pt;
     struct CacheProvider* provider;
     int font_id;
-    struct CoopJob job;
+    struct SealedAnswer answer;
 };
 
-/* The font, decoded by a sealed task (coop/kinds/coop_font_decode.h). */
+/* The font, decoded by a sealed task (task/kinds/task_font_decode.h). */
 static enum ToriRS_TaskStep
 Task_Dat2FontLoad_Step(
     struct ToriRS_Task* task_base,
     struct ToriRS_Pass* pass)
 {
     struct Task_Dat2FontLoad* task = (struct Task_Dat2FontLoad*)task_base;
-    struct CoopParcel* part;
+    struct TaskParcel* part;
 
     PT_BEGIN(&task->pt);
-    CoopJob_StartNow(task->provider->coop, &task->task, &task->job, COOP_KIND_FONT_DECODE,
-        (uint64_t)task->font_id + 1u, CoopFontDecode_In(CacheProvider_Profile(task->provider), task->font_id));
-    COOP_AWAIT_PART(&task->pt, &task->job);
-    part = CoopJob_TakePart(&task->job);
+    TASK_AWAIT_TASK(task,
+        CreateTask_SealedNow(task->provider->task_workers, TASK_KIND_FONT_DECODE, (uint64_t)task->font_id + 1u,
+            TaskFontDecode_In(CacheProvider_Profile(task->provider), task->font_id), &task->answer));
+    part = task->answer.part;
     if( part )
     {
         if( !CacheProvider_FontHas(task->provider, task->font_id) )
-            CacheProvider_FontAdd(task->provider, task->font_id, CoopFontDecode_Open(part));
-        CoopParcel_Free(part);
+            CacheProvider_FontAdd(task->provider, task->font_id, TaskFontDecode_Open(part));
+        TaskParcel_Free(part);
     }
-    else if( CoopJob_Status(&task->job) == COOP_NOT_RESIDENT )
+    else if( task->answer.status == TASK_NOT_RESIDENT )
         ToriRS_TaskNotResident(&task->task);
     else
         TORIRS_ERR("Failed to decode dat2 font %d\n", task->font_id);
@@ -54,7 +54,6 @@ Task_Dat2FontLoad_Step(
 static void
 Task_Dat2FontLoad_Free(struct ToriRS_Task* task_base)
 {
-    CoopJob_End(&((struct Task_Dat2FontLoad*)task_base)->job);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

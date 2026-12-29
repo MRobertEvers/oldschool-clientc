@@ -23,7 +23,7 @@
 
 #include "asyncio.h"
 #include "cfgstore/cfgstore_disk.h"
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_tasks.h"
@@ -102,13 +102,13 @@ lane_open(
     lane->runner.queue = ToriRS_TaskQueue_New();
     lane->runner.pass = ToriRS_Pass_New();
     lane->runner.px = lane->px;
-    lane->runner.role = TASK_RUNNER_ROLE_PARALLEL;
+    lane->runner.role = TASK_RUNNER_ROLE_LOAD;
     lane->runner.parallel = 1;
     lane->bc = dat2_buildcache_new();
     lane->provider = dat2_buildcache_as_provider(lane->bc);
     CacheProvider_SetProfile(lane->provider, &lane->profile);
     CacheProvider_SetAssetQueue(lane->provider, lane->runner.queue);
-    CacheProvider_SetCoop(lane->provider, CoopBridge_New(lane->runner.queue, lane->runner.queue, NULL));
+    CacheProvider_SetTaskWorkers(lane->provider, TaskWorkers_New(lane->runner.queue, lane->runner.queue, NULL));
     return 1;
 }
 

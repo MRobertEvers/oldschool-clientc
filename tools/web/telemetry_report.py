@@ -609,7 +609,7 @@ def long_frame_cause(d):
     # A single task step longer than all of them names its task: it may hold
     # some of them, and its name says more.
     # A step can run between frames too: the page's landed hook steps the
-    # packet queue when a read lands (App_PumpAsync's pump passes).
+    # main queue when a read lands (App_PumpAsync's pump passes).
     if _num(d, 'task_ms') > ms and _num(d, 'task_ms') >= 0.3 * side:
         return f"task {d.get('task')}" + where
     if ms >= 0.3 * side:

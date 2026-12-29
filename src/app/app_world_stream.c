@@ -6,7 +6,7 @@
  *
  *   a region     app_world_region.c, and the game's half of the commit
  *                app_world_job.c;
- *   a zone       made by a sealed task (coop/kinds/coop_world.h), read onto its
+ *   a zone       made by a sealed task (task/kinds/task_world.h), read onto its
  *                elements (WorldZoneReader), shown and freed in the scene
  *                (toridraw_scene_zones.h);
  *   its parts    cut, baked and sent by the renderer that keeps zones
@@ -23,7 +23,7 @@
 #include "app/app_internal.h"
 #include "app/app_world_region.h"
 #include "app/app_world_stream.h"
-#include "coop/kinds/coop_world.h"
+#include "task/kinds/task_world.h"
 #include "core/trspk_host.h"
 #include "engine/world_builder/world_builder.h"
 #include "engine/world_builder/world_wire_parts.h"
@@ -40,9 +40,11 @@
 
 struct AppWorldZoneMaking
 {
-    struct CoopJob job;
+    /* What makes it, on the later queue until `answer` says that it has ended. */
+    struct ToriRS_Task* maker;
+    struct SealedAnswer answer;
     /* What came of it, being read; NULL: it is still being made. */
-    struct CoopParcel* part;
+    struct TaskParcel* part;
     struct WorldZoneReader reader;
 };
 
@@ -380,11 +382,11 @@ stream_make(
 {
     struct AppWorldRegion* const region = app_world_region_named(s, command->region);
     struct AppWorldZone* const zone = &s->zones[WorldStream_Slot(command->id)];
-    struct CoopWorldZoneIn in = { 0 };
-    struct CoopLayout layout = { 0 };
+    struct TaskWorldZoneIn in = { 0 };
+    struct TaskLayout layout = { 0 };
     struct AppWorldRegion* source;
-    struct CoopParcel* parcel;
-    CoopOffset at;
+    struct TaskParcel* parcel;
+    TaskOffset at;
 
     assert(zone->id == WORLD_STREAM_NONE);
     zone->id = command->id;
@@ -403,21 +405,26 @@ stream_make(
         return;
     }
     in.window = app_world_region_window(s, source);
-    at = CoopLayout_Add(&layout, sizeof(in));
-    parcel = CoopParcel_New(&layout);
-    CoopParcel_Write(parcel, at, &in, sizeof(in));
+    at = TaskLayout_Add(&layout, sizeof(in));
+    parcel = TaskParcel_New(&layout);
+    TaskParcel_Write(parcel, at, &in, sizeof(in));
     zone->making = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*zone->making));
     assert(zone->making);
-    CoopJob_Open(s->app->coop, &zone->making->job, COOP_KIND_WORLD_ZONE, 0, parcel);
+    zone->making->maker =
+        CreateTask_SealedBegun(s->app->task_workers, TASK_KIND_WORLD_ZONE, 0, parcel, &zone->making->answer);
+    App_WorkLater(s->app, zone->making->maker);
     stream_busy(s, zone);
 }
 
 static void
-stream_making_end(struct AppWorldZone* zone)
+stream_making_end(
+    struct AppWorldStream* s,
+    struct AppWorldZone* zone)
 {
-    CoopJob_End(&zone->making->job);
+    if( !zone->making->answer.ended )
+        ToriRS_TaskQueue_Remove(s->app->later_queue.queue, zone->making->maker);
     WorldZoneReader_End(&zone->making->reader);
-    CoopParcel_Free(zone->making->part);
+    TaskParcel_Free(zone->making->part);
     ToriMem_Free(ToriMem_Scene(), zone->making);
     zone->making = NULL;
 }
@@ -433,7 +440,7 @@ stream_zone_forget(
     if( !zone->landed )
         app_world_region_read_done(s, zone->region);
     if( zone->making )
-        stream_making_end(zone);
+        stream_making_end(s, zone);
     ToriMem_Free(ToriMem_Scene(), zone->parts);
     memset(zone, 0, sizeof(*zone));
     /* Its place in the list goes when that is next gone through. */
@@ -459,22 +466,21 @@ stream_made(
     struct AppWorldZone* zone)
 {
     struct AppWorldZoneMaking* const making = zone->making;
-    struct CoopWorldZoneOut const* head;
+    struct TaskWorldZoneOut const* head;
 
-    if( !CoopJob_HasPart(&making->job) )
+    if( !making->answer.ended )
+        return false;
+    if( !making->answer.part )
     {
-        if( !CoopJob_Ended(&making->job) )
-            return false;
-        stream_making_end(zone);
+        stream_making_end(s, zone);
         if( WorldStream_ZoneFailed(s->module, zone->id) )
             stream_cancel(s, zone->id);
         return true;
     }
-    making->part = CoopJob_TakePart(&making->job);
-    CoopJob_End(&making->job);
-    head = COOP_PARCEL_READ_ROOT(making->part, struct CoopWorldZoneOut);
+    making->part = making->answer.part;
+    head = TASK_PARCEL_READ_ROOT(making->part, struct TaskWorldZoneOut);
     WorldZoneReader_Begin(
-        &making->reader, COOP_PARCEL_READ_AT(making->part, head->bytes, void), (size_t)head->size);
+        &making->reader, TASK_PARCEL_READ_AT(making->part, head->bytes, void), (size_t)head->size);
     zone->content = making->reader.head.content;
     stream_zone_made(s, zone, (uint32_t)head->size);
     return true;
@@ -508,7 +514,7 @@ stream_land(
      * other. */
     if( reader->head.lacks && region->ask.kind != WORLD_BUILD_CHUNKLIST )
         stream_zone_changed(s, command->zone_x, command->zone_z, "lacks");
-    stream_making_end(zone);
+    stream_making_end(s, zone);
     /* The models it was made from. */
     if( app_world_alone(s->app) )
         CacheProvider_TrimBuildInputs(s->app->provider);
@@ -739,7 +745,7 @@ stream_commit(
     s->region = id;
     s->near_seen = false;
     s->changes_told = false;
-    s->t_region_us = TaskRunner_Now(&s->app->background_runner);
+    s->t_region_us = TaskRunner_Now(&s->app->later_queue);
     s->t_near_us = 0;
     s->frames = 0;
     s->t_begin_us = s->t_want_us;
@@ -984,7 +990,7 @@ stream_near(struct AppWorldStream* s)
     ToriDraw_SceneSetWorldAwaited(s->app->scene, !s->near_seen);
     if( !s->near_seen )
         return;
-    s->t_near_us = TaskRunner_Now(&s->app->background_runner);
+    s->t_near_us = TaskRunner_Now(&s->app->later_queue);
     s->frames_near = s->frames;
     RedrawRequest_Raise(&s->app->redraw_request);
 }
@@ -993,7 +999,7 @@ stream_near(struct AppWorldStream* s)
 static void
 stream_whole(struct AppWorldStream* s)
 {
-    uint64_t const now = TaskRunner_Now(&s->app->background_runner);
+    uint64_t const now = TaskRunner_Now(&s->app->later_queue);
     struct WorldStreamStats stats;
 
     if( s->whole == s->region || !WorldStream_Whole(s->module) )
@@ -1247,7 +1253,7 @@ app_world_stream_want(
     if( !s->module )
         stream_module_open(s, stream_side(ask, window));
     assert(window.side <= s->side_max);
-    s->t_want_us = TaskRunner_Now(&app->background_runner);
+    s->t_want_us = TaskRunner_Now(&app->later_queue);
     /* One no region was made for: another is wanted in its place. */
     WorldAsk_Clear(&s->ask);
     ToriMem_Free(ToriMem_Scene(), s->plan);
@@ -1437,10 +1443,10 @@ stream_go_on(struct AppWorldStream* s)
     do
     {
         more = stream_step(s, &all);
-        app_deferred_run_all(s->app);
+        app_later_queue_run_all(s->app);
         more |= stream_step(s, &all);
         any |= more;
-    } while( more || TaskRunner_HasReady(&s->app->background_runner) );
+    } while( more || TaskRunner_HasReady(&s->app->later_queue) );
     return any;
 }
 
@@ -1520,7 +1526,7 @@ app_world_stream_edit(
     assert(s->ask.kind == WORLD_BUILD_NONE);
     WorldPatch_Ask(plan, &region->ask, &s->ask);
     s->plan = plan;
-    s->t_want_us = TaskRunner_Now(&s->app->background_runner);
+    s->t_want_us = TaskRunner_Now(&s->app->later_queue);
     stream_want(s, region->at);
     stream_start(s);
     return true;

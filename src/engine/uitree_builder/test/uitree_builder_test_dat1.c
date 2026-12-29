@@ -5,7 +5,7 @@
  *
  * Run from src/: make test-uitree-builder-dat1 [DAT1_CACHE=../cache254]
  */
-#include "coop/bridge/coop_bridge.h"
+#include "task/workers/task_workers.h"
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
 #include "engine/dat1/dat1_tasks.h"
@@ -72,7 +72,7 @@ test_host_request(
     return 0;
 }
 
-/* The asset queue drained, then the background queue run, until neither moves:
+/* The asset queue drained, then the later queue run, until neither moves:
  * a loader may wait for sealed work that is done in its time, as App_RunOnce
  * drains the one and gives the other its slice. */
 static void
@@ -127,7 +127,7 @@ main(
     runner.px = PlatformX_IO_New();
     assert(runner.pass && runner.queue && runner.px);
     PlatformX_IO_InitDat1Disk(runner.px, disk);
-    struct TaskRunner background = { .parallel = 1, .role = TASK_RUNNER_ROLE_BACKGROUND };
+    struct TaskRunner background = { .parallel = 1, .role = TASK_RUNNER_ROLE_LATER };
     background.pass = ToriRS_Pass_New();
     background.queue = ToriRS_TaskQueue_New();
     background.px = runner.px;
@@ -146,7 +146,7 @@ main(
         CacheProvider_SetProfile(provider, &profile);
     }
     CacheProvider_SetAssetQueue(provider, runner.queue);
-    CacheProvider_SetCoop(provider, CoopBridge_New(background.queue, runner.queue, NULL));
+    CacheProvider_SetTaskWorkers(provider, TaskWorkers_New(background.queue, runner.queue, NULL));
     /* One runner: a load joins its compute half there. */
     ToriRS_TaskQueue_SetTriggers(background.queue, ToriRS_TaskQueue_Triggers(runner.queue));
     /* Every load goes through an assets table, as the client's does. */

@@ -2214,7 +2214,7 @@ remote_pending_alloc(struct PlatformX_IO* px)
  * cache read the disk would answer inside Process is parked instead and
  * answered by the first Pump at least n ms later -- the shape of a JS5 or
  * browser read, on a lane whose reads are otherwise never pending. A
- * diagnostic for the frame contract's waits (app.h, beside the runners): what
+ * diagnostic for the frame contract's waits (app_work.h): what
  * the queues and the frame loop do while every task waits on a read
  * (ToriRS_Pacer_LoopWait's NAP) can be run on any native lane with a local
  * cache. 0 or unset: off. The content test refuses it (content_test.c): its
@@ -2242,7 +2242,7 @@ io_defer_ms(void)
  * (pm BUGTEST_ROUND1, bt-quests); in frames it is the same slowness on every
  * machine and in every run. Paired with TORIRS_CONTENT_TEST_RACE=1
  * (content_test.c) it is how a test drives a packet arriving while an earlier
- * packet's parallel task still waits for its read. An executor with no frame
+ * packet's load-queue task still waits for its read. An executor with no frame
  * source (an io server, the headless client) does not defer. 0 or unset: off.
  *
  *   TORIRS_IO_DEFER_JITTER=j  each deferred read waits n + 0..j frames, a

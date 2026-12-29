@@ -62,8 +62,7 @@ Task_Dat1SpriteLoadFromSource_Step(
 
     if( task->from_title_archive )
     {
-        TASK_AWAITEX_IF(
-            &task->task, &task->pt, pass, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_TITLE_AND_FONTS));
+        TASK_AWAIT_TASK_IF(task, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_TITLE_AND_FONTS));
         if( !dat1_buildcache_get_title_fonts_jagfile(task->bc) )
         {
             TORIRS_ERR("Failed to decode dat1 title jagfile for sprite %s\n", task->name);
@@ -72,8 +71,7 @@ Task_Dat1SpriteLoadFromSource_Step(
     }
     else
     {
-        TASK_AWAITEX_IF(
-            &task->task, &task->pt, pass, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_MEDIA_2D));
+        TASK_AWAIT_TASK_IF(task, CreateTask_Dat1JagfileLoad(task->bc, RSCACHE_DAT1_CONFIG_MEDIA_2D));
         if( !dat1_buildcache_get_media_2d_graphics_jagfile(task->bc) )
         {
             TORIRS_ERR("Failed to decode dat1 media jagfile for sprite %s\n", task->name);

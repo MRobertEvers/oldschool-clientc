@@ -9,7 +9,7 @@
  * as bytes (world_wire_parts.h).
  */
 
-#include "coop/kinds/coop_world.h"
+#include "task/kinds/task_world.h"
 
 struct CacheProvider;
 struct ToriDraw_WireOut;
@@ -24,8 +24,8 @@ struct WorldMaker;
 
 struct WorldMaker*
 WorldMaker_New(
-    struct CoopParcel const* window,
-    struct CoopParcel const* have);
+    struct TaskParcel const* window,
+    struct TaskParcel const* have);
 
 /* Accepts NULL. */
 void
@@ -49,7 +49,7 @@ struct ToriDraw_WireOut*
 WorldMaker_Out(struct WorldMaker* maker);
 
 /* What the library said of the window's locs (struct CacheLibraryHave). */
-struct CoopParcel const*
+struct TaskParcel const*
 WorldMaker_Have(struct WorldMaker const* maker);
 
 #endif

@@ -29,7 +29,7 @@ ToriDraw_AnimationFromRSCache(
     int frame_step);
 
 /* The type of transform `group` as it is drawn, for who lays an animation out
- * itself (coop/kinds/coop_sequence_decode.c). */
+ * itself (task/kinds/task_sequence_decode.c). */
 uint8_t
 ToriDraw_AnimTypeFromFramemap(
     struct RSCache_Dat2Framemap const* framemap,

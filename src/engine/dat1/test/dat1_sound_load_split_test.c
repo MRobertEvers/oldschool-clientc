@@ -1,7 +1,7 @@
 /*
  * A dat1 sound effect's load is a table load on the asset (parallel) queue:
  * it trims the bank's record, encodes it and hands it to a detached client
- * on the deferred queue (Task_Dat1SoundRender,
+ * on the later queue (Task_Dat1SoundRender,
  * engine/dat1/task_dat1_sound_load.c), as the dat2 load does
  * (engine/dat2/test/sound_load_split_test.c), so the render runs where a
  * detached client's placement puts it.
@@ -10,13 +10,13 @@
  * the real cache254.lostcity this checks:
  *
  *   - the longest effect, its render with no worker thread, is rendered
- *     inline in the deferred queue's slices (several frames), and the render
+ *     inline in the later queue's slices (several frames), and the render
  *     never steps on the asset queue; on a worker thread, the same sound;
  *   - every effect the bank holds is resident once its load ends, and it is the one-call render's sound,
  *     byte for byte, with the same lead-in (ToriRS_SoundFromRSCache on a bank
  *     decoded apart): the record's encode and decode lose nothing;
  *   - with every slice already over when it is given, the render does at
- *     most two units of work (COOP_SOUND_RENDER_STEP_SAMPLES each) per
+ *     most two units of work (TASK_SOUND_RENDER_STEP_SAMPLES each) per
  *     step, for every effect: a count, not a clock;
  *   - nothing is left on either queue.
  *
@@ -30,8 +30,8 @@
 #include "engine/torirs_sound_from_rscache.h"
 #include "platform/platform_x_io.h"
 #include "task_runner.h"
-#include "coop/bridge/coop_bridge.h"
-#include "coop/kinds/coop_sound_render.h"
+#include "task/workers/task_workers.h"
+#include "task/kinds/task_sound_render.h"
 #include "platform/platform_worker_thread.h"
 
 #include <assert.h>
@@ -110,7 +110,7 @@ struct Lane
     struct TaskRunner parallel;
     struct TaskRunner background;
     struct ToriPlatform_WorkerThread* worker;
-    struct CoopBridge* coop;
+    struct TaskWorkers* task_workers;
     int threads;
 };
 
@@ -135,9 +135,9 @@ lane_open(
     lane->px = PlatformX_IO_New();
     assert(lane->px);
     PlatformX_IO_InitDat1Disk(lane->px, lane->disk);
-    runner_init(&lane->parallel, lane->px, TASK_RUNNER_ROLE_PARALLEL, now);
-    runner_init(&lane->background, lane->px, TASK_RUNNER_ROLE_BACKGROUND, now);
-    /* Measures every parallel step (longest_step_us) without naming any. */
+    runner_init(&lane->parallel, lane->px, TASK_RUNNER_ROLE_LOAD, now);
+    runner_init(&lane->background, lane->px, TASK_RUNNER_ROLE_LATER, now);
+    /* Measures every load-queue step (longest_step_us) without naming any. */
     TaskProf_SetSlowTask(&lane->parallel, UINT64_MAX / 2);
     lane->bc = dat1_buildcache_new();
     lane->provider = dat1_buildcache_as_provider(lane->bc);
@@ -147,13 +147,13 @@ lane_open(
     CacheProvider_SetAssetQueue(lane->provider, lane->parallel.queue);
     /* One runner: a load joins its compute half there (task_trigger.h). */
     ToriRS_TaskQueue_SetTriggers(lane->background.queue, ToriRS_TaskQueue_Triggers(lane->parallel.queue));
-    /* As App_Init has it: sealed tasks in the background queue's time, or on
+    /* As App_Init has it: sealed tasks in the later queue's time, or on
      * the platform's worker. */
     lane->worker = ToriPlatform_WorkerThread_New();
     ToriPlatform_WorkerThread_Start(lane->worker);
-    lane->coop = CoopBridge_New(lane->background.queue, lane->parallel.queue, lane->worker);
-    CacheProvider_SetCoop(lane->provider, lane->coop);
-    CoopBridge_Pump(lane->coop, 0);
+    lane->task_workers = TaskWorkers_New(lane->background.queue, lane->parallel.queue, lane->worker);
+    CacheProvider_SetTaskWorkers(lane->provider, lane->task_workers);
+    TaskWorkers_Pump(lane->task_workers, 0);
     return 1;
 }
 
@@ -163,7 +163,7 @@ lane_close(struct Lane* lane)
     dat1_buildcache_free(lane->bc);
     runner_free(&lane->parallel);
     runner_free(&lane->background);
-    CoopBridge_Free(lane->coop);
+    TaskWorkers_Free(lane->task_workers);
     ToriPlatform_WorkerThread_Free(lane->worker);
     PlatformX_IO_Free(lane->px);
     RSCache_Dat1DiskFree(lane->disk);
@@ -178,10 +178,10 @@ frame(
 {
     int steps = 0;
 
-    CoopBridge_Pump(lane->coop, lane->threads);
+    TaskWorkers_Pump(lane->task_workers, lane->threads);
     (void)TaskRunner_PumpToStandstill(&lane->parallel, 1 << 20, &steps);
     (void)TaskRunner_RunUntil(&lane->background, slice_end_us);
-    /* What the slice finished, its loads install now (app_deferred_floor_pass). */
+    /* What the slice finished, its loads install now (app_later_queue_pass). */
     (void)TaskRunner_PumpToStandstill(&lane->parallel, 1 << 20, &steps);
 }
 
@@ -272,7 +272,7 @@ test_a_detached_render(
     int id;
 
     printf("TEST: the longest dat1 effect, its render: %s\n",
-        threads ? "on a worker thread" : "inline, in slices of the deferred queue");
+        threads ? "on a worker thread" : "inline, in slices of the later queue");
     if( !lane_open(&lane, root, fake_now) || !lane_open(&ref, root, fake_now) )
         return;
     bank = reference_bank(&ref);
@@ -286,7 +286,7 @@ test_a_detached_render(
     {
         int steps = 0;
 
-        CoopBridge_Pump(lane.coop, lane.threads);
+        TaskWorkers_Pump(lane.task_workers, lane.threads);
         (void)TaskRunner_PumpToStandstill(&lane.parallel, 1 << 20, &steps);
         if( lane.parallel.queue->sealed )
             ran_on_asset_queue = 1;
@@ -303,15 +303,15 @@ test_a_detached_render(
     CHECK(!lane.parallel.queue->head && !lane.background.queue->head, "work left after %d frames", frames);
     CHECK(!ran_on_asset_queue, "the render was on the asset queue");
     if( threads )
-        CHECK(CoopBridge_Stats(lane.coop).worker == 1, "the render did not go to the thread");
+        CHECK(TaskWorkers_Stats(lane.task_workers).worker == 1, "the render did not go to the thread");
     else
-        CHECK(render_frames > 1, "effect %d's render was on the deferred queue for %d frame(s), not sliced", id,
+        CHECK(render_frames > 1, "effect %d's render was on the later queue for %d frame(s), not sliced", id,
             render_frames);
     reference = ToriRS_SoundFromRSCache(&lane.profile, id, bank->effects[id]);
     CHECK(CacheProvider_SoundHas(lane.provider, id), "effect %d is not resident", id);
     CHECK(same_sound(CacheProvider_SoundGet(lane.provider, id), reference),
         "effect %d is not the one-call render's", id);
-    printf("   effect %d (%d ms): %d frame(s); the render on the deferred queue across %d\n", id,
+    printf("   effect %d (%d ms): %d frame(s); the render on the later queue across %d\n", id,
         RSCache_SoundEffectDurationMs(bank->effects[id]), frames, render_frames);
     ToriRS_SoundFree(reference);
     lane_close(&ref);
@@ -365,7 +365,7 @@ test_every_effect_is_the_one_call_render(char const* root)
 }
 
 /* How many units of work the render of `effect` is: the RSCache_SoundRenderStep
- * calls, of COOP_SOUND_RENDER_STEP_SAMPLES each, it takes to finish, from
+ * calls, of TASK_SOUND_RENDER_STEP_SAMPLES each, it takes to finish, from
  * the effect trimmed as the loader trims it. 0 for an effect with no audible
  * tone (no render). */
 static int
@@ -384,18 +384,18 @@ render_units(
         return 0;
     do
         units++;
-    while( !RSCache_SoundRenderStep(render, COOP_SOUND_RENDER_STEP_SAMPLES) );
+    while( !RSCache_SoundRenderStep(render, TASK_SOUND_RENDER_STEP_SAMPLES) );
     RSCache_SoundRenderFree(render);
     return units;
 }
 
 /* The units of work a render may do in one step of a spent slice: the one it is
- * owed, so that a step is never empty (coop_bridge.c, step_what_fits). */
+ * owed, so that a step is never empty (task_workers.c, step_what_fits). */
 #define RENDER_UNITS_PER_STEP 1
 
 /* MODE B: every background slice already over when it is given, so the
  * render may do at most RENDER_UNITS_PER_STEP units of work
- * (COOP_SOUND_RENDER_STEP_SAMPLES samples, the slice asked after each) per
+ * (TASK_SOUND_RENDER_STEP_SAMPLES samples, the slice asked after each) per
  * frame. Over every effect the bank holds, the frames the render steps in
  * cover its units at that rate: a render that stops asking whether the slice
  * is spent, or asks after more than a unit, finishes in fewer frames, and
@@ -405,7 +405,7 @@ render_units(
  * time on the longest step, which a loaded machine broke (1.09 and 1.29 ms
  * in 2 of 4 runs at load ~20: macOS puts a busy machine's threads on its
  * efficiency cores) without anything having changed; the step's time is
- * still printed. What one unit costs is COOP_SOUND_RENDER_STEP_SAMPLES's
+ * still printed. What one unit costs is TASK_SOUND_RENDER_STEP_SAMPLES's
  * to state (engine/torirs_sound_from_rscache.h). */
 static void
 test_units_per_step(char const* root)
@@ -423,7 +423,7 @@ test_units_per_step(char const* root)
     int most_units_id = -1;
     int most_units_frames = 0;
 
-    printf("TEST: at most %d units of render work per step of the deferred queue, over every dat1 effect\n",
+    printf("TEST: at most %d units of render work per step of the later queue, over every dat1 effect\n",
         RENDER_UNITS_PER_STEP);
     if( !lane_open(&lane, root, cpu_now) || !lane_open(&ref, root, cpu_now) )
         return;
@@ -440,7 +440,7 @@ test_units_per_step(char const* root)
             continue;
         units = render_units(&ref.profile, bank->effects[id]);
         lane.background.prof.longest_step_us = 0;
-        /* The load on the asset queue; its render inline in the deferred
+        /* The load on the asset queue; its render inline in the later
          * queue's slices, each slice over when it is given. */
         ToriRS_TaskQueue_Add(lane.parallel.queue, CreateTask_SoundLoad(lane.provider, id));
         while( (lane.parallel.queue->head || lane.background.queue->head) && frames < 1000000 )
@@ -449,8 +449,8 @@ test_units_per_step(char const* root)
 
             /* frame(), with the render counted where it is about to step:
              * after the asset queue (which hands it over) and before the
-             * deferred queue's slice. */
-            CoopBridge_Pump(lane.coop, lane.threads);
+             * later queue's slice. */
+            TaskWorkers_Pump(lane.task_workers, lane.threads);
             (void)TaskRunner_PumpToStandstill(&lane.parallel, 1 << 20, &steps);
             if( lane.background.queue->sealed->count > 0 )
                 render_frames++;
@@ -481,7 +481,7 @@ test_units_per_step(char const* root)
             worst_step_id = id;
         }
     }
-    printf("   the most units: effect %d, %d unit(s) over %d frame(s) on the deferred queue\n",
+    printf("   the most units: effect %d, %d unit(s) over %d frame(s) on the later queue\n",
         most_units_id, most_units, most_units_frames);
     printf("   the longest step (thread CPU time, not checked): %.3f ms (effect %d)\n",
         (double)worst_step_us / 1000.0, worst_step_id);

@@ -16,7 +16,7 @@
  * costs nothing next to the split it avoids, and it keeps eviction to one pass.
  */
 #define DAT2_GROUP_CACHE_SLOTS 48
-/* Groups being split a step at a time at once: the background queue's
+/* Groups being split a step at a time at once: the later queue's
  * record loads (locs). Full is an assert. */
 #define DAT2_GROUP_SPLITS_MAX 8
 

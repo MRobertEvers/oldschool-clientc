@@ -11,7 +11,7 @@
 /*
  * The game layer's way to run a component's script hooks: each is RAISED
  * (game/cs2_call.h), with the event the caller set just before, and runs in its
- * turn when the App drains the main queue (App_DrainMain, from the script
+ * turn when the App drains the main queue (App_MainQueueDrain, from the script
  * settle, the packet pump and the boot). UI code returns intents; the
  * application layer applies event context and calls this.
  */

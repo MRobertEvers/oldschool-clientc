@@ -8,9 +8,9 @@
  * its entry points for a block arriving and for a turn), and the platform's
  * worker loop (platform_worker_host.c) is what dispatches to them:
  *
- *   the coop subsystem   the coop runtime's sealed tasks: one CoopLoop over
- *                        the client's kinds (coop/coop_carrier_platform.c,
- *                        CoopWorker_Subsystem).
+ *   the tasks subsystem  the sealed tasks: one TaskLoop over
+ *                        the client's kinds (task/workers/task_carrier_platform.c,
+ *                        TaskWorker_Subsystem).
  *
  * The game thread's hold on the thread is platform/platform_worker_thread.h
  * (one per App): startup has it start the thread, or not; it sorts what comes
@@ -49,7 +49,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-struct CoopWire;
+struct TaskWire;
 
 /*
  * A SUBSYSTEM the platform's worker thread runs, registered with the
@@ -77,11 +77,11 @@ struct ToriPlatform_WorkerSubsystem
     void (*stop)(void* state);
     void (*message)(
         void* state,
-        struct CoopWire* wire);
+        struct TaskWire* wire);
     int (*turn)(
         void* state,
         uint64_t slice_us);
-    struct CoopWire* (*take_reply)(void* state);
+    struct TaskWire* (*take_reply)(void* state);
 };
 
 /* The most a worker may hold, on every platform (the owner's limit): the
@@ -117,12 +117,12 @@ Platform_Worker_Start(size_t heap_bytes);
 void
 Platform_Worker_Post(
     struct Platform_Worker* worker,
-    struct CoopWire* wire,
+    struct TaskWire* wire,
     int size);
 
 /* One wire block that has arrived, or NULL. The caller owns it (a
- * block of this side's heap, CoopWire_Free). Never waits. */
-struct CoopWire*
+ * block of this side's heap, TaskWire_Free). Never waits. */
+struct TaskWire*
 Platform_Worker_Take(struct Platform_Worker* worker);
 
 #define PLATFORM_WORKER_STARTING 0

@@ -4,7 +4,7 @@
  * types and all three alpha forms; a stream cut short, or one with bytes past
  * the image, fails; steps ended part way hold nothing.
  *
- * The world map's overview PNGs are decoded this way on the deferred queue
+ * The world map's overview PNGs are decoded this way on the later queue
  * (task_dat2_worldmap_load.c), a 256 KB piece a step, so no step of the
  * decode is longer than a slice can absorb.
  *
