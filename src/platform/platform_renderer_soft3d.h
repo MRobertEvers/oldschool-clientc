@@ -217,8 +217,8 @@ ToriPlatform_Renderer_Soft3D_SetRsZBuffer(
  * (main/main_boot_worker.c), which knows whether there is a background thread and
  * whether it can take a renderer's work. The renderer starts no thread and asks for
  * none. It decides how the painter's world is drawn, which is one picture either way:
- * alone through ToriDraw's `reverse` frame kernel, with others through `bands`. A
- * renderer nobody tells draws alone.
+ * alone through ToriDraw's `reverse` frame kernel (on 32-bit ARM the plain painter),
+ * with others through `bands`. A renderer nobody tells draws alone.
  *
  * `workers` is copied and kept from frame to frame; its pool must outlive the renderer
  * or the next call. Between frames; the next Init takes the kernel.

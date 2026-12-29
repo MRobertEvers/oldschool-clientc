@@ -54,6 +54,14 @@ one thread for this.
 | scalar | 1.15x | 1.00x | 1.70x |
 | sse2 | 1.19x | 1.03x | 1.66x |
 | avx2 | 1.27x | 1.13x | 1.76x |
+| neon-asm, 64-bit (Mac, busy with other work: rough) | 1.25x | 1.06x | 1.76x |
+| neon-asm, 32-bit (Moto X; without `swamp`) | 0.84x | 0.77x | 1.52x |
+
+On 32-bit ARM `reverse` loses in every scene but `forest`: the painter's assembly
+triangles are that much faster than the C here, and the Moto X's core is slow at what
+`reverse` does more of. So one thread keeps the painter there. In the client on that
+phone, standing in Lumbridge: painter 41.3 ms a frame, `reverse` 46.2, `bands` with the
+background thread 38.3.
 
 `reverse` is not ahead in every scene: `hall`, `falls` and `swamp` are up to 8% slower
 than the painter on the web, `swamp` 5% on scalar and sse2. Few of their triangles are

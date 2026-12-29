@@ -139,7 +139,8 @@ of a picture, farthest first, and draws it with the table's own projection and s
 | `sheets` | a worker draws a whole model on a sheet of its own; then each band puts the sheets together, nearest first | any |
 
 A renderer says how many threads it has and takes what
-`ToriDraw_KernelGetSoftwareForWorkers` returns: `reverse` for one, `bands` for more.
+`ToriDraw_KernelGetSoftwareForWorkers` returns: `reverse` for one, `bands` for more. On
+32-bit ARM one thread keeps `per_model`, whose assembly triangles are faster there.
 `ToriDraw_KernelGetStock` stays the plain painter.
 
 What to know before touching one:

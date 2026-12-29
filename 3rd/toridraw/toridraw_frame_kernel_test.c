@@ -596,8 +596,13 @@ test_slot(const struct ToriDraw_Scene* scene)
             ToriDraw_KernelValidate(&other, scene, &why) == TORIDRAW_KERNEL_FIT_INCOMPATIBLE,
             "%s is accepted over the segment raster", whole[i]->name);
     }
+#if defined(__arm__)
+    const struct ToriDraw_Kernel* const alone = ToriDraw_KernelGetStock();
+#else
+    const struct ToriDraw_Kernel* const alone = ToriDraw_KernelGetSoftwareReverse();
+#endif
     CHECK(
-        ToriDraw_KernelGetSoftwareForWorkers(1) == ToriDraw_KernelGetSoftwareReverse(),
+        ToriDraw_KernelGetSoftwareForWorkers(1) == alone,
         "one worker is given %s", ToriDraw_KernelGetSoftwareForWorkers(1)->name);
     for( int workers = 2; workers <= TORIDRAW_FRAME_WORKERS_MAX; workers++ )
         CHECK(

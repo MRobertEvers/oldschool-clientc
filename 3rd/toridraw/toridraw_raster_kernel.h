@@ -903,8 +903,9 @@ ToriDraw_KernelGetSoftwareSheets(void);
  * The world painter's table for a caller with `workers` threads to draw a frame with:
  * `Reverse` for one, `Bands` for more. Which is fastest was timed (bench/globalraster).
  *
- * The stock table instead (ToriDraw_KernelGetStock) where a frame kernel cannot stand
- * in for it: compatibility and the segment walk draw another picture, and a build may
+ * The stock table instead (ToriDraw_KernelGetStock) for one thread on 32-bit ARM, whose
+ * assembly triangles are faster than `Reverse` is there, and where a frame kernel cannot
+ * stand in for it: compatibility and the segment walk draw another picture, and a build may
  * have no coverage kernels. Resolved at the call, like the stock table.
  */
 const struct ToriDraw_Kernel*
