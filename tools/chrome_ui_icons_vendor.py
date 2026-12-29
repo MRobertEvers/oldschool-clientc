@@ -93,6 +93,16 @@ ICONS = [
 CODES = [c for c in range(0x21, 0x7F) if chr(c) not in ('"', "\\", "?", "%")]
 
 
+def square_bearings(font):
+    """Lucide says every icon's left bearing is 0. Core Graphics and Android
+    then move the outline to the pen, so an icon stands left of its middle by
+    its own margin; stb_truetype does not. The bearing is where the ink is."""
+    for name in font.getGlyphOrder():
+        glyph = font["glyf"][name]
+        if glyph.numberOfContours:
+            font["hmtx"][name] = (font["hmtx"][name][0], glyph.xMin)
+
+
 def main():
     ttf_path, info_path, licence_path, root = sys.argv[1:5]
     info = json.load(open(info_path, encoding="utf-8"))
@@ -120,6 +130,7 @@ def main():
     remap = {CODES[i]: by_code[cp] for i, (_, _, cp) in enumerate(chosen)}
     for table in font["cmap"].tables:
         table.cmap = dict(remap)
+    square_bearings(font)
     for record in font["name"].names:
         if record.nameID in (1, 4, 16):
             record.string = "ToriRS Icons"

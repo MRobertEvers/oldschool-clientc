@@ -115,7 +115,7 @@ static const unsigned short ToriRSChromeUiFont_JetBrainsMono_advance_units[224] 
 };
 
 /* Icons: the Lucide icon subset: one icon per printable ASCII code.
- * src/engine/fonts/vendor/ToriRSIcons.ttf, 20092 bytes, sha256 f2d0a4bd1d15e3a4083dd5998cc5b6c1735d1dc2760fea2dccad147dc51a9fd8;
+ * src/engine/fonts/vendor/ToriRSIcons.ttf, 20092 bytes, sha256 5768485d0e1ccc434a40df2dc69287677003de14d979a90bf7757ee34786d568;
  * 58 of the 224 bytes have a glyph. */
 /** Font units per em. */
 #define ToriRSChromeUiFont_Icons_UPEM 1000
