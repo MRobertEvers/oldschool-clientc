@@ -381,8 +381,10 @@ bool Wevs_ActorOverlapWanted(struct Wevs const* wevs, int aboard_view);
  *  one of `actors` (Wev_OverlapsActor). */
 void Wevs_SelectRenderStates(struct Wevs* wevs, int aboard_view, int limit,
                             struct WevActorFootprint const* actors, int actor_count);
-/** Native follow focus: snap both axes past500, otherwise ease1/16. */
-void Wev_SmoothCameraFocus(float* x, float* z, int target_x, int target_z);
+/** Native follow focus: snap both axes past500, otherwise ease 1/16 of the gap
+ *  for each 20 ms client cycle the frame lasted. `cycles` is the frame's
+ *  length in cycles, a fraction and all: what the movers were given. */
+void Wev_SmoothCameraFocus(float* x, float* z, int target_x, int target_z, float cycles);
 
 void
 Wevs_Init(struct Wevs* wevs);

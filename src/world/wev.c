@@ -975,14 +975,23 @@ Wevs_SelectRenderStates(struct Wevs* wevs, int aboard_view, int limit,
 }
 
 void
-Wev_SmoothCameraFocus(float* x, float* z, int target_x, int target_z)
+Wev_SmoothCameraFocus(float* x, float* z, int target_x, int target_z, float cycles)
 {
     assert(x);
     assert(z);
+    assert(cycles >= 0.0f);
     float dx = target_x - *x, dz = target_z - *z;
     if( fabsf(dx) > 500.0f || fabsf(dz) > 500.0f )
     { *x = target_x; *z = target_z; }
-    else { *x += dx / 16.0f; *z += dz / 16.0f; }
+    else
+    {
+        /* A sped-up replay's frame can last more than sixteen cycles; the
+         * focus arrives, it does not overshoot. */
+        float const share = cycles < 16.0f ? cycles / 16.0f : 1.0f;
+
+        *x += dx * share;
+        *z += dz * share;
+    }
 }
 
 /* Terrain under a hull in view `view_id`'s World. A Wev transform is absolute

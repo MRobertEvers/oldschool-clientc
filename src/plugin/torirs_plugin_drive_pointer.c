@@ -2433,7 +2433,9 @@ enum
      * still frames what the exact yaw frames. */
     DRIVE_TURN_YAW_SLACK = 32,
     DRIVE_TURN_PITCH_SLACK = 8,
-    /* Polls an arrow may be held with the angle not moving before the angle
+    /* Polls, each with a client cycle behind it (the orbit steps once a cycle,
+     * so a frame that ran none proves nothing), an arrow may be held with the
+     * angle not moving before the angle
      * counts as against its limit (pitch is clamped by the revision's band
      * and by the terrain; a key whose push the client ignores -- a text field
      * holding focus -- looks the same). */
@@ -2443,6 +2445,7 @@ enum
 static int g_turn_keys_held;
 static int g_turn_last_yaw = -1;
 static int g_turn_last_pitch = -1;
+static int g_turn_last_cycle = -1;
 static int g_turn_yaw_still;
 static int g_turn_pitch_still;
 static int g_turn_wheel_pending;
@@ -2484,6 +2487,7 @@ DrivePointer_CameraTurnRelease(struct App* app)
     g_turn_keys_held = 0;
     g_turn_last_yaw = -1;
     g_turn_last_pitch = -1;
+    g_turn_last_cycle = -1;
     g_turn_yaw_still = 0;
     g_turn_pitch_still = 0;
     g_turn_wheel_pending = 0;
@@ -2540,18 +2544,22 @@ DrivePointer_CameraTurnToward(
 
     /* An angle that has not moved for DRIVE_TURN_STUCK_POLLS polls while its
      * arrow was held is against its limit. */
-    if( (g_turn_keys_held & (DRIVE_TURN_KEY_LEFT | DRIVE_TURN_KEY_RIGHT)) &&
-        (orbit->yaw & 2047) == g_turn_last_yaw )
-        g_turn_yaw_still++;
-    else
-        g_turn_yaw_still = 0;
-    if( (g_turn_keys_held & (DRIVE_TURN_KEY_UP | DRIVE_TURN_KEY_DOWN)) &&
-        orbit->pitch == g_turn_last_pitch )
-        g_turn_pitch_still++;
-    else
-        g_turn_pitch_still = 0;
-    g_turn_last_yaw = orbit->yaw & 2047;
-    g_turn_last_pitch = orbit->pitch;
+    if( !app->world || (int)app->world->cycle != g_turn_last_cycle )
+    {
+        if( (g_turn_keys_held & (DRIVE_TURN_KEY_LEFT | DRIVE_TURN_KEY_RIGHT)) &&
+            (orbit->yaw & 2047) == g_turn_last_yaw )
+            g_turn_yaw_still++;
+        else
+            g_turn_yaw_still = 0;
+        if( (g_turn_keys_held & (DRIVE_TURN_KEY_UP | DRIVE_TURN_KEY_DOWN)) &&
+            orbit->pitch == g_turn_last_pitch )
+            g_turn_pitch_still++;
+        else
+            g_turn_pitch_still = 0;
+        g_turn_last_yaw = orbit->yaw & 2047;
+        g_turn_last_pitch = orbit->pitch;
+        g_turn_last_cycle = app->world ? (int)app->world->cycle : -1;
+    }
 
     yaw_arrived = (yaw_gap < 0 ? -yaw_gap : yaw_gap) <= DRIVE_TURN_YAW_SLACK ||
                   g_turn_yaw_still >= DRIVE_TURN_STUCK_POLLS;

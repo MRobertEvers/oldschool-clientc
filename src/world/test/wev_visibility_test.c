@@ -102,15 +102,41 @@ int main(void)
     CHECK(Wevs_AboardView(&all) == WORLDVIEW_ROOT, "the player's view going away puts them ashore");
 
     float fx = 0, fz = 0;
-    Wev_SmoothCameraFocus(&fx, &fz, 500, -500);
+    Wev_SmoothCameraFocus(&fx, &fz, 500, -500, 1.0f);
     CHECK(fx == 31.25f && fz == -31.25f, "camera smooths exactly at inclusive500 boundary");
-    fx = fz = 0; Wev_SmoothCameraFocus(&fx, &fz, 10, 501);
+    fx = fz = 0; Wev_SmoothCameraFocus(&fx, &fz, 10, 501, 1.0f);
     CHECK(fx == 10 && fz == 501, "over-threshold axis snaps both camera axes");
-    fx = fz = 0; Wev_SmoothCameraFocus(&fx, &fz, -501, 0);
+    fx = fz = 0; Wev_SmoothCameraFocus(&fx, &fz, -501, 0, 1.0f);
     CHECK(fx == -501 && fz == 0, "negative camera threshold snaps");
     fx = fz = 0;
-    for( int i = 0; i < 256; ++i ) Wev_SmoothCameraFocus(&fx, &fz, 15, -15);
+    for( int i = 0; i < 256; ++i ) Wev_SmoothCameraFocus(&fx, &fz, 15, -15, 1.0f);
     CHECK(fabsf(fx - 15) < .001f && fabsf(fz + 15) < .001f, "sub16 camera distances converge instead of stalling");
+    fx = fz = 0; Wev_SmoothCameraFocus(&fx, &fz, 160, -160, 2.5f);
+    CHECK(fx == 25.0f && fz == -25.0f, "a 50 ms frame eases two and a half cycles' worth");
+    fx = fz = 0; Wev_SmoothCameraFocus(&fx, &fz, 160, -160, 0.0f);
+    CHECK(fx == 0.0f && fz == 0.0f, "a frame that took no time moves nothing");
+    fx = fz = 0; Wev_SmoothCameraFocus(&fx, &fz, 160, -160, 40.0f);
+    CHECK(fx == 160.0f && fz == -160.0f, "a frame past sixteen cycles arrives without overshooting");
+    /* A run is 8 fine units a cycle. The trail behind it, before each ease,
+     * is 128 units whatever the frame rate: 50, 25, 20 and 10 fps. */
+    {
+        float const frames[] = { 1.0f, 2.0f, 2.5f, 5.0f };
+
+        for( int f = 0; f < 4; ++f )
+        {
+            int target = 0;
+            float gap = 0;
+
+            fx = fz = 0;
+            for( int i = 0; i < 400; ++i )
+            {
+                target += (int)(8.0f * frames[f]);
+                gap = target - fx;
+                Wev_SmoothCameraFocus(&fx, &fz, target, 0, frames[f]);
+            }
+            CHECK(fabsf(gap - 128.0f) < .1f, "the camera trails a runner by the same distance at every frame rate");
+        }
+    }
     WevConfig_FreeContents(&wide);
     WevConfig_FreeContents(&longboat);
     WevConfig_FreeContents(&square);

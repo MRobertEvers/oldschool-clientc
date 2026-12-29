@@ -832,12 +832,15 @@ app_world_camera_cinema(
     struct App* app,
     int cycles);
 
-/** The follow camera, once a frame; a CAM_SMOOTHRESET glide inside it walks
- *  once for each of the frame's `cycles`. */
+/** The follow camera, once a frame. The focus eases by the frame's real length
+ *  (`frame_cycles`, what the movers were given); the arrow keys, the terrain
+ *  clamp, the free camera and a CAM_SMOOTHRESET glide step once for each of the
+ *  frame's whole `cycles`. */
 void
 app_world_camera_follow(
     struct App* app,
-    int cycles);
+    int cycles,
+    float frame_cycles);
 
 void
 app_world_camera_smooth_reset_end(struct App* app);

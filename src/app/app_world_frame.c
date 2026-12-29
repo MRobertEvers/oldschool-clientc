@@ -223,7 +223,7 @@ app_world_frame(
     {
         app->world_views.frame = &app->world_views.views[view];
         app_world_camera_cinema(app, cycles);
-        app_world_camera_follow(app, cycles);
+        app_world_camera_follow(app, cycles, frame_cycles);
     }
     app_world_camera_smooth_reset_end(app);
     app->world_views.frame = App_RunnerView(app);

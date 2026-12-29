@@ -1283,7 +1283,8 @@ app_world_camera_target_focus(
 void
 app_world_camera_follow(
     struct App* app,
-    int cycles)
+    int cycles,
+    float frame_cycles)
 {
     int world_idx;
     struct WorldEntity_Player* player;
@@ -1426,8 +1427,11 @@ app_world_camera_follow(
      *
      *     field917 = (targetX - field917) * (dtNanos / 3.2e8) + field917;
      *
-     * dt is one 20 ms client cycle here, and 2e7 / 3.2e8 is exactly 1/16, so
-     * the rate is the reference's. What matters is the type: the old integer
+     * dt is the frame's own length, and a 20 ms client cycle of it is
+     * 2e7 / 3.2e8, exactly 1/16. A fixed 1/16 a FRAME let the player, who moves
+     * by elapsed time, pull further ahead the slower the frames came.
+     *
+     * The type matters too: the old integer
      * form `orbit_x += (target_x - orbit_x) / 16` truncates the step to 0 once
      * the gap falls below 16, so the anchor stopped a permanent ~15 units short
      * on each axis (~21 units diagonally, a sixth of a tile) in whichever
@@ -1435,12 +1439,18 @@ app_world_camera_follow(
      * the player model swung round a point beside itself while orbiting — the
      * camera appeared to orbit the tile rather than the player. */
     if( CamScript_FreeCamera(&app->cam_script) )
-        app_world_camera_oculus_step(app, target_x, target_z, focus_level);
+    {
+        for( int c = 0; c < cycles; c++ )
+            app_world_camera_oculus_step(app, target_x, target_z, focus_level);
+    }
     else
         Wev_SmoothCameraFocus(
-            &app->world_views.frame->orbit.anchor_x, &app->world_views.frame->orbit.anchor_z, target_x, target_z);
+            &app->world_views.frame->orbit.anchor_x, &app->world_views.frame->orbit.anchor_z, target_x, target_z,
+            frame_cycles);
 
-    /* Arrow keys -> yaw/pitch velocity. @see WorldCameraOrbit_StepAngles. */
+    /* Arrow keys -> yaw/pitch velocity, once a client cycle: the reference
+     * steps them in doCycle (client.java method2036), not in the draw.
+     * @see WorldCameraOrbit_StepAngles. */
     {
         struct WorldCameraLimits const limits = app_world_camera_limits(app);
         struct WorldCameraKeys const keys = { .left = app->world_views.frame->cam_key_left != 0,
@@ -1448,7 +1458,8 @@ app_world_camera_follow(
                                               .up = app->world_views.frame->cam_key_up != 0,
                                               .down = app->world_views.frame->cam_key_down != 0 };
 
-        WorldCameraOrbit_StepAngles(&app->world_views.frame->orbit, &keys, &limits);
+        for( int c = 0; c < cycles; c++ )
+            WorldCameraOrbit_StepAngles(&app->world_views.frame->orbit, &keys, &limits);
     }
 
     /* Terrain pitch clamp: scan the 9x9 tile block around the anchor for
@@ -1481,8 +1492,10 @@ app_world_camera_follow(
         }
         /* 192 pitch units per unit of height above the anchor -- the
          * reference's own figure, and the reason a ridge raises the eye
-         * rather than the eye sinking into it. */
-        WorldCameraOrbit_EaseTerrainClamp(&app->world_views.frame->orbit, &limits, max_y * 192 / 256);
+         * rather than the eye sinking into it. Eased once a cycle, in the same
+         * doCycle as the keys. */
+        for( int c = 0; c < cycles; c++ )
+            WorldCameraOrbit_EaseTerrainClamp(&app->world_views.frame->orbit, &limits, max_y * 192 / 256);
     }
 
     pitch = WorldCameraOrbit_EffectivePitch(&app->world_views.frame->orbit);
