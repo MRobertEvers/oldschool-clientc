@@ -2,6 +2,8 @@
 #define SRC_PLATFORM_PLATFORM_ANDROIDARMV7_RENDERER_OPENGLES3_DUALCORE_H
 
 /*
+ * DEPRECATED (platform_androidarmv7_renderer_dualcore.h).
+ *
  * The dual-core lane over the GLES3 painter (kind 11): `--gles3-dualcore`,
  * or kind 11 with the saved Dual-core setting on.
  *

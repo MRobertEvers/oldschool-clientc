@@ -2,6 +2,8 @@
 #define SRC_PLATFORM_PLATFORM_RENDERER_GLES2_DUALCORE_H
 
 /*
+ * DEPRECATED (platform_androidarmv7_renderer_dualcore.h).
+ *
  * The dual-core lane over the GLES2 renderers: `--gles2-dualcore` (painter,
  * kind 3) and `--gles2-dualcore-zbuffer` (depth, kind 4), or kind 3 with the
  * saved Dual-core setting on.

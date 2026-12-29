@@ -2,6 +2,10 @@
 #define SRC_PLATFORM_PLATFORM_ANDROIDARMV7_RENDERER_DUALCORE_H
 
 /*
+ * DEPRECATED, 2026-12-28: kept, and built only by GLES_DUALCORE=1 (platform.mk). It starts
+ * a thread of its own, which only startup may (main/main_boot_worker.c). Android runs the
+ * single-core renderers.
+ *
  * The dual-core lane: a GPU painter renderer plus a second core.
  *
  * ONE lane, two users: the GLES2 renderers (`--gles2-dualcore`,

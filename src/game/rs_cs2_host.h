@@ -264,6 +264,10 @@ struct RS_CS2TradingPost
 #define RS_CS2_RENDERER_MAX 23
 
 /**
+ * DEPRECATED: no build has the lane any more unless it is made with
+ * GLES_DUALCORE=1 (platform.mk), and without the lane nothing reads this. The number
+ * stays taken.
+ *
  * Dual-core: 1 runs the world's per-model stage (pose, cull, projection,
  * pick, face sort) on a second CPU core, 0 (the default) on the frame thread.
  * Client-owned and persisted like 36. Honoured only by the renderers that
