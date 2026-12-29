@@ -819,6 +819,7 @@ World_DropForGame(struct World* world)
     world->area_sounds = NULL;
     world->area_sound_count = 0;
     world->area_sound_capacity = 0;
+    World_EntityPoolFree(&world->entities.scenery);
 }
 
 void

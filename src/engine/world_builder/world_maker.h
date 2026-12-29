@@ -48,6 +48,10 @@ WorldMaker_Ids(struct WorldMaker* maker);
 struct ToriDraw_WireOut*
 WorldMaker_Out(struct WorldMaker* maker);
 
+/* What was put in it is read: its block goes, if it grew past what most zones take. */
+void
+WorldMaker_OutDone(struct WorldMaker* maker);
+
 /* What the library said of the window's locs (struct CacheLibraryHave). */
 struct TaskParcel const*
 WorldMaker_Have(struct WorldMaker const* maker);

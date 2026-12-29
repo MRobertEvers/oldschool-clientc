@@ -18,6 +18,8 @@
  * is sent anywhere. */
 #define MAKER_VIEW (TORIDRAW_SCENE_POOL_VIEW_MAX - 1)
 
+#define MAKER_SCENERY_PAGE_SHIFT 10
+
 struct WorldMaker
 {
     struct CacheProvider* provider;
@@ -309,6 +311,12 @@ WorldMaker_New(
         TORIDRAW_SCENE_UNDRAWN | TORIDRAW_SCENE_LAZY_TEXTURES, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(self->scene);
     self->world = World_New();
+    /* Its locs' records go once they are written: blocks of malloc's, and not pages, which
+     * would be kept for the next who asks for one. */
+    World_EntityPoolInitSmall(
+        &self->world->entities.scenery,
+        (int)sizeof(struct WorldEntity_Scenery),
+        MAKER_SCENERY_PAGE_SHIFT);
     take_textures(self);
     take_sequences(self);
     take_varps(self, window);
@@ -385,6 +393,14 @@ WorldMaker_Out(struct WorldMaker* maker)
         ToriDraw_WireOutGrow(&maker->out, WORLD_MAKER_OUT_BYTES);
     maker->out.at = 0;
     return &maker->out;
+}
+
+void
+WorldMaker_OutDone(struct WorldMaker* maker)
+{
+    assert(maker);
+    if( maker->out.cap > WORLD_MAKER_OUT_BYTES )
+        ToriDraw_WireOutFree(&maker->out);
 }
 
 struct TaskParcel const*

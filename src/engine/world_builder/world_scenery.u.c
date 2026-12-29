@@ -619,7 +619,6 @@ scenery_register_sharelight(
         p->light = sharelight_map_push(
             builder->sharelight_map,
             (struct SharelightMapElement){
-                .element_idx = element_id,
                 .size_x = (uint8_t)size_x,
                 .size_z = (uint8_t)size_z,
                 .light_ambient = (int16_t)config_loc->ambient,
@@ -817,6 +816,9 @@ scenery_debug_note_model(
         World_EntityPoolGet(&builder->world->entities.scenery, SceneryElement_Slot(element_id));
     struct WorldEntity_SceneryDebug* dbg;
 
+    /* A build's records are written out before its models are made. */
+    if( scenery_models_wait(builder) )
+        return;
     if( !scenery || scenery->element_id != element_id )
         return;
     dbg = &scenery->debug;
@@ -1460,6 +1462,20 @@ scenery_acquire_model(
     return hnd;
 }
 
+static int
+scenery_element_new(struct WorldBuilder* builder)
+{
+    /* The builder's own static pool, not the scene's default one: a boat
+     * deck's geometry has to be freeable without touching the mainland's
+     * (WorldBuilder_SetSceneView). */
+    int const element_id = ElementId_Raw(ElementId_Make(
+        TORIDRAW_ELEMENT_KIND_SCENERY,
+        ToriDraw_SceneElementAddPool(builder->scene, builder->static_pool)));
+
+    assert(element_id >= 0);
+    return element_id;
+}
+
 /* Give a loc its place: the scene element that will hold its model, and its
  * world record. No model is read. Returns the element. */
 static int
@@ -1473,14 +1489,7 @@ scenery_place_element(
     int size_z)
 {
     struct World* world = builder->world;
-
-    /* The builder's own static pool, not the scene's default one: a boat
-     * deck's geometry has to be freeable without touching the mainland's
-     * (WorldBuilder_SetSceneView). */
-    int element_id = ElementId_Raw(ElementId_Make(
-        TORIDRAW_ELEMENT_KIND_SCENERY,
-        ToriDraw_SceneElementAddPool(builder->scene, builder->static_pool)));
-    assert(element_id >= 0 && "world_load_scenery_model: invalid element_id");
+    int const element_id = scenery_element_new(builder);
 
     /* ToriRS actions are [5][64]; the entity facet stores [5][32]. Repack at
      * the matching stride — passing the loc array directly reads slots 1-4 at

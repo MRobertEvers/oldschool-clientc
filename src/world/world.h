@@ -1024,8 +1024,8 @@ World_SwapScene(
 
 /**
  * What only a game reads of a built scene goes: its collision, its minimap and icons, its
- * sounds, what stands on its tiles. Its heights, its scenery and which element a tile's
- * ground is stay. For a builder that goes on making zones of it.
+ * sounds, what stands on its tiles, its scenery's records. Its heights and which element a
+ * tile's ground is stay. For a builder that goes on making zones of it.
  */
 void
 World_DropForGame(struct World* world);

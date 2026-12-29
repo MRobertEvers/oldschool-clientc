@@ -8,7 +8,7 @@
 #
 # PEAK_MB is what the client takes today and half a megabyte. Lower it with every saving.
 set -eu
-PEAK_MB=${PEAK_MB:-65.5}
+PEAK_MB=${PEAK_MB:-61.9}
 
 [ $# -eq 1 ] || { echo "usage: walk.sh <client>"; exit 2; }
 BIN=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")

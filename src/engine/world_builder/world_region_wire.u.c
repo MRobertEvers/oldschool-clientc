@@ -93,22 +93,19 @@ world_region_put_one(
         (struct WorldWireElement){ id, world_element_name(builder, id, level, &place), place };
 }
 
-/* The scene's, which are the locs, and the ground of every tile that has one: that is no
- * element of this scene, only a number after them. */
+/* The locs, each by its place among the placements, and the ground of every tile that has
+ * one: a number after them. */
 static void
 world_region_each_element(
     struct WorldBuilder* builder,
     struct WorldRegionElements* to)
 {
-    struct ToriDraw_Scene* const scene = builder->scene;
+    struct WorldBuildZones const* const z = &builder->zones;
     struct World const* const world = builder->world;
     int const size = world->_scene_size;
 
-    for( int id = scene->elements.head; id != TORIDRAW_INTRUSIVE_NIL;
-         id = scene->elements.nodes[id].next )
-        if( ToriDraw_SceneElementPool(scene, id) == builder->static_pool )
-            world_region_put_one(
-                builder, to, id, -1, ToriDraw_SceneElementGet(scene, id)->world_position);
+    for( int i = 0; i < z->placement_count; i++ )
+        world_region_put_one(builder, to, i, -1, world_placement_position(&z->placements[i]));
     for( int i = 0; i < size * size * WORLD_MAP_TERRAIN_LEVELS; i++ )
         if( world->terrain_element[i] >= 0 )
             world_region_put_one(

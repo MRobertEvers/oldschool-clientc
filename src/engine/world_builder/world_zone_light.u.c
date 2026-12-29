@@ -32,7 +32,8 @@ world_zone_light_of(
     };
 }
 
-/* Every light of the window, once the last loc is placed. */
+/* Every light of the window, once the last loc is placed. A placement knows its light by
+ * its place in its zone's list from here on, or in that of the ones that join nobody. */
 static void
 world_zone_lights_list(struct WorldBuilder* builder)
 {
@@ -68,15 +69,15 @@ world_zone_lights_list(struct WorldBuilder* builder)
     alone = 0;
     for( int i = 0; i < n; i++ )
     {
-        struct WorldBuildPlacement const* p = &z->placements[i];
+        struct WorldBuildPlacement* p = &z->placements[i];
 
         if( p->light >= 0 && p->shared )
             lights[first[(p->x >> 3) + (p->z >> 3) * z->size + 1]++] =
                 world_zone_light_of(builder, p);
         else if( p->light >= 0 )
         {
-            map->pool[p->light].listed = alone;
-            map->alone[alone++] = world_zone_light_of(builder, p);
+            map->alone[alone] = world_zone_light_of(builder, p);
+            p->light = alone++;
         }
     }
     for( int zone = 0; zone < zones; zone++ )
@@ -91,8 +92,9 @@ world_zone_lights_list(struct WorldBuilder* builder)
 
         map->zones[zone] = list;
         for( int i = 0; i < count; i++ )
-            map->pool[z->placements[list->lights[i].place].light].listed = i;
+            z->placements[list->lights[i].place].light = i;
     }
+    sharelight_map_listed(map);
     ToriMem_Free(ToriMem_Scene(), lights);
     ToriMem_Free(ToriMem_Scene(), first);
     ZoneLightTask_Init(&map->task, ToriMem_Scene());
@@ -105,14 +107,12 @@ world_zone_light_model(
     struct WorldBuilder* builder,
     struct WorldBuildPlacement const* p)
 {
-    struct ToriDraw_SceneElement const* el =
-        ToriDraw_SceneElementGet(builder->scene, p->element_id);
     struct ZoneLightModel none = { 0 };
     struct ToriDraw_Model const* m;
 
-    if( !el || !ToriDraw_ModelKindIsFull(el->model.kind) )
+    if( p->element_id < 0 )
         return none;
-    m = el->model.u.model.model;
+    m = ToriDraw_SceneElementGet(builder->scene, p->element_id)->model.u.model.model;
     if( !ToriDraw_ModelIsLightable(m) )
         return none;
     return (struct ZoneLightModel){
@@ -160,9 +160,9 @@ world_zone_light_plan(
             ZoneLightTask_Add(
                 task,
                 map->zones[(p->x >> 3) + (p->z >> 3) * z->size],
-                map->pool[p->light].listed);
+                p->light);
         else
-            ZoneLightTask_AddAlone(task, &map->alone[map->pool[p->light].listed]);
+            ZoneLightTask_AddAlone(task, &map->alone[p->light]);
     }
     ZoneLightTask_Plan(task);
 }

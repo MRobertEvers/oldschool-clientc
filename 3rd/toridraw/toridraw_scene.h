@@ -486,6 +486,11 @@ ToriDraw_SceneClearPool(
     struct ToriDraw_Scene* scene,
     int pool);
 
+/** Give back the memory of the elements, of a scene that has none live: more are made
+ *  as in a new one. */
+void
+ToriDraw_SceneElementsRelease(struct ToriDraw_Scene* scene);
+
 int
 ToriDraw_SceneElementAdd(struct ToriDraw_Scene* scene);
 

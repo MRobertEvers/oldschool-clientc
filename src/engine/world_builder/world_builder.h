@@ -154,19 +154,29 @@ struct WorldBuildTerrainMesh
 };
 
 /**
- * One loc element of a build, from its placement to its zone's turn
- * (world_zone_build.u.c). The scenery stage PLACES it -- element id, world
+ * One loc of a build, from its placement to its zone's turn
+ * (world_zone_build.u.c). The scenery stage PLACES it -- element, world
  * record, painter entry, collision, shadow, light registration -- and its
  * model is made, contoured, posed and lit when the zone it stands in is
  * finished, or a neighbour's light needs it, whichever is first.
+ *
+ * Once the region is complete this is all there is of it, and its number is its
+ * place among the placements, which is the index its first element had. It has an element
+ * again from the making of its model until its zone is written.
  */
 struct WorldBuildPlacement
 {
-    int32_t element_id;
+    int32_t element_id;      /* -1: none now */
     int32_t loc_id;          /* the map's loc: whose config the contour pass reads */
     int32_t config_id;       /* what its transforms resolved to: whose model it is */
     int32_t seq_id;          /* the sequence it plays, -1 none */
-    int32_t light;           /* its SharelightMap entry, -1: lit when its model is built */
+    int32_t light;           /* its SharelightMap entry; the region complete, which light of
+                              * its list it is. -1: lit when its model is built */
+    /* Where its element stood when the region was complete. */
+    int32_t pos_x;
+    int32_t pos_y;
+    int32_t pos_z;
+    int16_t yaw;
     int16_t zone;            /* the zone it is finished with: its position's */
     int16_t x;               /* the tile it is anchored on */
     int16_t z;

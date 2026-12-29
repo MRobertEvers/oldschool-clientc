@@ -527,6 +527,28 @@ td_scene_element_slab_take(struct ToriDraw_Scene* scene)
     return &slab->elements[scene->element_slab_used++];
 }
 
+/* The elements are the slabs'. */
+static void
+td_scene_element_slabs_free(struct ToriDraw_Scene* scene)
+{
+    ToriDraw_IntrusiveListFree(&scene->elements);
+    while( scene->element_slabs )
+    {
+        struct ToriDraw_SceneElementSlab* next = scene->element_slabs->next;
+        TORIDRAW_FREE(scene->element_slabs);
+        scene->element_slabs = next;
+    }
+    scene->element_slab_used = 0;
+}
+
+void
+ToriDraw_SceneElementsRelease(struct ToriDraw_Scene* scene)
+{
+    assert(scene);
+    assert(scene->elements.live == 0);
+    td_scene_element_slabs_free(scene);
+}
+
 /* Give back the slot td_scene_element_slab_take just handed out, zeroed. */
 static void
 td_scene_element_slab_untake(
@@ -786,15 +808,7 @@ td_scene_free_all_elements(struct ToriDraw_Scene* scene)
         if( ToriDraw_IntrusiveListIsLive(&scene->elements, i) )
             td_scene_dispose_element_model(element);
     }
-    ToriDraw_IntrusiveListFree(&scene->elements);
-    /* The elements themselves are the slabs' (td_scene_element_slab_take). */
-    while( scene->element_slabs )
-    {
-        struct ToriDraw_SceneElementSlab* next = scene->element_slabs->next;
-        TORIDRAW_FREE(scene->element_slabs);
-        scene->element_slabs = next;
-    }
-    scene->element_slab_used = 0;
+    td_scene_element_slabs_free(scene);
 }
 
 bool

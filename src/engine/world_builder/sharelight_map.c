@@ -28,6 +28,16 @@ sharelight_map_free(struct SharelightMap* map)
     ToriMem_Free(ToriMem_Scene(), map);
 }
 
+void
+sharelight_map_listed(struct SharelightMap* map)
+{
+    assert(map);
+    ToriMem_Free(ToriMem_Scene(), map->pool);
+    map->pool = NULL;
+    map->pool_count = 0;
+    map->pool_capacity = 0;
+}
+
 int
 sharelight_map_push(
     struct SharelightMap* map,

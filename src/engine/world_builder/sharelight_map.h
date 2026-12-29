@@ -8,7 +8,6 @@
 
 struct SharelightMapElement
 {
-    int32_t element_idx;
     uint8_t size_x;
     uint8_t size_z;
 
@@ -22,14 +21,11 @@ struct SharelightMapElement
     int16_t light_attenuation;
     /* Its WorldBuildPlacement. */
     int32_t placement;
-    /* Which light of its zone's list it is, or of the ones that join nobody
-     * (world_zone_light.u.c). */
-    int32_t listed;
 };
 
 struct SharelightMap
 {
-    /* Every placement that is lit, in the order they were placed. */
+    /* Every placement that is lit, in the order they were placed, until they are listed. */
     struct SharelightMapElement* pool;
     int pool_count;
     int pool_capacity;
@@ -47,6 +43,10 @@ sharelight_map_new(void);
 /* Accepts NULL. */
 void
 sharelight_map_free(struct SharelightMap* map);
+
+/* All are listed: the pool is given back. */
+void
+sharelight_map_listed(struct SharelightMap* map);
 
 /* Returns its place in the pool. */
 int

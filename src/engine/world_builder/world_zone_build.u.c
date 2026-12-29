@@ -5,7 +5,7 @@
 
 /*
  * THE SCENE, ZONE BY ZONE. The region places the whole window: heights, collision,
- * records, painter entries, every loc's element id and position. This makes what is
+ * records, painter entries, where every loc stands. This makes what is
  * drawn of the locs, for the window's 8 x 8-tile zones one at a time, in any order.
  *
  * A placement's light depends on the placements beside it, in its own zone or
@@ -67,6 +67,46 @@ world_zone_starts(
 static void
 world_zone_lights_list(struct WorldBuilder* builder);
 
+static struct ToriDraw_Position
+world_placement_position(struct WorldBuildPlacement const* p)
+{
+    return (struct ToriDraw_Position){ .x = p->pos_x, .y = p->pos_y, .z = p->pos_z, .yaw = p->yaw };
+}
+
+/* All is placed: a placement is its record from here on. The scene's elements, one for
+ * each and none with a model, are given back. */
+static void
+world_placements_settle(struct WorldBuilder* builder)
+{
+    struct WorldBuildZones* z = &builder->zones;
+
+    assert(ToriDraw_SceneElementLiveCount(builder->scene) == z->placement_count);
+    for( int i = 0; i < z->placement_count; i++ )
+    {
+        struct WorldBuildPlacement* p = &z->placements[i];
+        struct ToriDraw_Position const* const at =
+            &ToriDraw_SceneElementGet(builder->scene, p->element_id)->world_position;
+
+        assert(ToriDraw_ElementIndexOfRaw(p->element_id) == i);
+        assert(!p->modelled);
+        assert(at->pitch == 0);
+        assert(at->roll == 0);
+        p->pos_x = at->x;
+        p->pos_y = at->y;
+        p->pos_z = at->z;
+        p->yaw = (int16_t)at->yaw;
+        p->element_id = -1;
+    }
+    ToriDraw_SceneClearPool(builder->scene, builder->static_pool);
+    ToriDraw_SceneElementsRelease(builder->scene);
+    if( z->placement_count == 0 )
+        return;
+    z->placement_cap = z->placement_count;
+    z->placements = ToriMem_Realloc(
+        ToriMem_Scene(), z->placements, (size_t)z->placement_cap * sizeof(*z->placements));
+    assert(z->placements);
+}
+
 /* Lists every placement by the zone it is finished with, and every light by the
  * zone it is anchored in. */
 static void
@@ -78,6 +118,7 @@ world_zones_list(struct WorldBuilder* builder)
     int zones;
 
     assert(!z->members);
+    world_placements_settle(builder);
     z->size = (scene_size + TORIDRAW_ZONE_TILES - 1) / TORIDRAW_ZONE_TILES;
     zones = z->size * z->size;
     z->members = ToriMem_Alloc(ToriMem_Scene(), (size_t)(n + 1) * sizeof(*z->members));
@@ -88,11 +129,9 @@ world_zones_list(struct WorldBuilder* builder)
     for( int i = 0; i < n; i++ )
     {
         struct WorldBuildPlacement* p = &z->placements[i];
-        struct ToriDraw_SceneElement const* el =
-            ToriDraw_SceneElementGet(builder->scene, p->element_id);
+        struct ToriDraw_Position const at = world_placement_position(p);
 
-        assert(el);
-        p->zone = (int16_t)world_zone_of_position(&el->world_position, z->size);
+        p->zone = (int16_t)world_zone_of_position(&at, z->size);
         z->member_first[p->zone + 2]++;
     }
     (void)world_zone_starts(z->member_first, zones);
@@ -114,6 +153,7 @@ world_placement_make_model(
 {
     struct ToriRS_Location* config_loc;
     struct ToriDraw_ModelHandle hnd;
+    struct ToriDraw_SceneElement* el;
 
     assert(p);
     if( p->modelled )
@@ -138,11 +178,13 @@ world_placement_make_model(
         world_zone_facts_missing(builder, p->x, p->z, WORLD_ZONE_FACTS_MISSING_LOC);
         return;
     }
+    assert(p->element_id == -1);
+    p->element_id = scenery_element_new(builder);
+    el = ToriDraw_SceneElementGet(builder->scene, p->element_id);
+    el->world_position = world_placement_position(p);
     scenery_mount_model(builder, p->element_id, hnd);
     if( p->post_orient )
-        ToriDraw_ModelSetPostOrient(
-            ToriDraw_SceneElementGet(builder->scene, p->element_id)->model.u.model.model,
-            p->post_orient);
+        ToriDraw_ModelSetPostOrient(el->model.u.model.model, p->post_orient);
     if( p->binds_seq )
         scenery_bind_animation(builder, p->element_id, p->seq_id);
     /* What the painter and the tiles were told. */
@@ -161,7 +203,7 @@ world_placement_make_model(
             config_loc,
             p->level,
             p->positioned ? p->x * WORLD_TILE_SIZE + 64 * p->size_x : 0,
-            ToriDraw_SceneElementGet(builder->scene, p->element_id)->world_position.y,
+            p->pos_y,
             p->positioned ? p->z * WORLD_TILE_SIZE + 64 * p->size_z : 0);
 }
 

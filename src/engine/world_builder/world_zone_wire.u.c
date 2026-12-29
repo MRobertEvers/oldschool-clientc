@@ -123,10 +123,17 @@ world_zone_put_model(
     int element_id,
     int no_seq)
 {
-    struct ToriDraw_SceneElement const* const el =
-        ToriDraw_SceneElementGet(builder->scene, element_id);
+    struct ToriDraw_SceneElement const* el;
     size_t bytes_at;
 
+    /* A loc whose model never came. */
+    if( element_id < 0 )
+    {
+        ToriDraw_WirePutI32(out, no_seq);
+        ToriDraw_WirePutI32(out, WORLD_WIRE_NONE);
+        return;
+    }
+    el = ToriDraw_SceneElementGet(builder->scene, element_id);
     assert(el);
     ToriDraw_WirePutI32(out, el->animation ? el->anim_seq_id : no_seq);
     if( el->model.kind == TORIDRAWMK_MODEL )
@@ -146,7 +153,7 @@ world_zone_put_model(
         }
         return;
     }
-    if( el->model.kind == TORIDRAWMK_MODEL_LENT_FACES )
+    assert(el->model.kind == TORIDRAWMK_MODEL_LENT_FACES);
     {
         int64_t const key = ToriDraw_ModelLentFacesKey(el->model.u.lent);
         uint64_t const colours = ToriDraw_ModelLentColoursName(el->model.u.lent);
@@ -167,11 +174,7 @@ world_zone_put_model(
             world_wire_size_end(out, bytes_at);
         }
         ToriDraw_WireLentPut(out, el->model.u.lent);
-        return;
     }
-    /* A loc whose model never came. */
-    assert(el->model.kind == TORIDRAWMK_NONE);
-    ToriDraw_WirePutI32(out, WORLD_WIRE_NONE);
 }
 
 /* A tile of a zone that has a ground, and its number. */
@@ -255,10 +258,9 @@ world_zone_faces(
     struct WorldBuilder* builder,
     int element_id)
 {
-    struct ToriDraw_ModelHandle const model =
-        ToriDraw_SceneElementGet(builder->scene, element_id)->model;
-
-    return ToriDraw_ModelKindIsFull(model.kind) ? ToriDraw_ModelRead(model)->face_count : 0;
+    if( element_id < 0 )
+        return 0;
+    return ToriDraw_ModelRead(ToriDraw_SceneElementGet(builder->scene, element_id)->model)->face_count;
 }
 
 void
@@ -286,8 +288,7 @@ WorldBuilder_ZonePut(
     head.lacks = WorldZoneFacts_Lacks(&builder->zone_facts, zone);
     ToriDraw_WirePut(out, &head, sizeof(head));
     for( int m = z->member_first[zone]; m < z->member_first[zone + 1]; m++ )
-        ToriDraw_WirePutI32(
-            out, ToriDraw_ElementIndexOfRaw(z->placements[z->members[m]].element_id));
+        ToriDraw_WirePutI32(out, z->members[m]);
     for( int i = 0; i < tile_count; i++ )
         ToriDraw_WirePutI32(out, tiles[i].id);
     models_at = out->at;
@@ -426,8 +427,13 @@ WorldBuilder_ZonePutDone(
                 continue;
             z->written[near] = 2;
             for( int m = z->member_first[near]; m < z->member_first[near + 1]; m++ )
-                ToriDraw_SceneElementRemove(
-                    builder->scene, z->placements[z->members[m]].element_id);
+            {
+                struct WorldBuildPlacement* const p = &z->placements[z->members[m]];
+
+                if( p->element_id >= 0 )
+                    ToriDraw_SceneElementRemove(builder->scene, p->element_id);
+                p->element_id = -1;
+            }
             world_zone_mem_seal(z, near);
         }
 }

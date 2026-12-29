@@ -211,7 +211,7 @@ region_part(
     struct CacheLibraryHave const* const have =
         TASK_PARCEL_READ_ROOT(said, struct CacheLibraryHave);
     struct TaskWorldRegionOut head = { .loc_count = have->loc_count,
-                                       .elements = ToriDraw_SceneElementLiveCount(builder->scene),
+                                       .elements = builder->zones.placement_count,
                                        .units = builder->build.units,
                                        .rounds = have->rounds,
                                        .failed = have->failed,
@@ -279,6 +279,7 @@ zone_part(
     part = TaskParcel_New(&layout);
     TaskParcel_Write(part, at, &head, sizeof(head));
     TaskParcel_Write(part, head.bytes, out->base, out->at);
+    WorldMaker_OutDone(maker);
     return part;
 }
 
