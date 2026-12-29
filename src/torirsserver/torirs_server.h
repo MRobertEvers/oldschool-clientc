@@ -2497,7 +2497,7 @@ struct ToriRSServerContainer
     {
         int32_t component;
         uint8_t first_seen;
-        /** Native invother_* reads use the separate inventory namespace +32768. */
+        /** An enum ToriRSServerInvCopy. */
         uint8_t other_inventory;
         struct ToriRSServerPlayer* player;
     }* listeners;
@@ -11133,6 +11133,15 @@ ToriRSServer_SendChatFilterSettings(
     int private_mode,
     int trade_mode);
 
+/** Whose copy of an inventory a packet fills: the client keeps the player's own and
+ *  another player's apart (its invother_* reads), so somebody else's hold can be
+ *  shown to a player who has one too. */
+enum ToriRSServerInvCopy
+{
+    TORIRSSERVER_INV_OWN = 0,
+    TORIRSSERVER_INV_OTHER = 1,
+};
+
 /** Whole container. `component` is the packed (interface << 16 | child) uid the
  *  container binds to. */
 void
@@ -11140,6 +11149,7 @@ ToriRSServer_SendInvFull(
     struct ToriRSServerPlayer* player,
     int component,
     int container,
+    enum ToriRSServerInvCopy copy,
     const struct ToriRSServerItem* slots,
     int slot_count);
 
@@ -11149,6 +11159,7 @@ ToriRSServer_SendInvPartial(
     struct ToriRSServerPlayer* player,
     int component,
     int container,
+    enum ToriRSServerInvCopy copy,
     const struct ToriRSServerItem* slots,
     int slot_count,
     uint32_t dirty);
@@ -11159,7 +11170,8 @@ void
 ToriRSServer_SendInvStopTransmit(
     struct ToriRSServerPlayer* player,
     int component,
-    int container);
+    int container,
+    enum ToriRSServerInvCopy copy);
 
 /*
  * Zone updates.

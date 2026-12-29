@@ -4676,6 +4676,17 @@ put_inv_slot(
     rsprot_p2_12(buf, item->obj_id + 1);
 }
 
+/** The id an inventory goes by in a packet. The client keeps another player's copy of
+ *  inventory `container` at 32768 above it: its field has 15 bits for the id. */
+static int
+wire_inv_id(
+    int container,
+    enum ToriRSServerInvCopy copy)
+{
+    TORIRSSERVER_WIRE_CLIENT_ID(TORIRSSERVER_PACK_INV, container);
+    return copy == TORIRSSERVER_INV_OTHER ? container + 32768 : container;
+}
+
 /* The most slots one UPDATE_INV_FULL carries: RSProt's codec bound
  * (MSG_UPDATE_INV_FULL_MAX_SLOTS); the bank's 1220 are well inside it. */
 #define SRV_INV_FULL_SLOTS_MAX 4096
@@ -4685,10 +4696,11 @@ ToriRSServer_SendInvFull(
     struct ToriRSServerPlayer* player,
     int component,
     int container,
+    enum ToriRSServerInvCopy copy,
     const struct ToriRSServerItem* slots,
     int slot_count)
 {
-    TORIRSSERVER_WIRE_CLIENT_ID(TORIRSSERVER_PACK_INV, container);
+    container = wire_inv_id(container, copy);
     for( int i = 0; slots && i < slot_count; i++ )
         TORIRSSERVER_WIRE_CLIENT_ID(TORIRSSERVER_PACK_OBJ, slots[i].obj_id);
     struct RsprotBuf buf;
@@ -4750,9 +4762,10 @@ void
 ToriRSServer_SendInvStopTransmit(
     struct ToriRSServerPlayer* player,
     int component,
-    int container)
+    int container,
+    enum ToriRSServerInvCopy copy)
 {
-    TORIRSSERVER_WIRE_CLIENT_ID(TORIRSSERVER_PACK_INV, container);
+    container = wire_inv_id(container, copy);
     struct RsprotBuf buf;
 
     open_packet(&buf, 8);
@@ -4775,11 +4788,12 @@ ToriRSServer_SendInvPartial(
     struct ToriRSServerPlayer* player,
     int component,
     int container,
+    enum ToriRSServerInvCopy copy,
     const struct ToriRSServerItem* slots,
     int slot_count,
     uint32_t dirty)
 {
-    TORIRSSERVER_WIRE_CLIENT_ID(TORIRSSERVER_PACK_INV, container);
+    container = wire_inv_id(container, copy);
     for( int i = 0; slots && i < slot_count; i++ )
         TORIRSSERVER_WIRE_CLIENT_ID(TORIRSSERVER_PACK_OBJ, slots[i].obj_id);
     struct RsprotBuf buf;
