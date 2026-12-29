@@ -500,6 +500,13 @@ ws_poll(struct NetTransport* t, struct ToriRS_Network* net, struct ToriRS_CmdBus
         ws_parse_frames(self, bus);
 }
 
+static int
+ws_recv_waits(struct NetTransport* t)
+{
+    struct NetTransportWs* self = (struct NetTransportWs*)t;
+    return self->stream && self->state != WS_STATE_CONNECTING && sockstream_recv_waits(self->stream);
+}
+
 static void
 ws_free(struct NetTransport* t)
 {
@@ -515,6 +522,7 @@ ws_free(struct NetTransport* t)
 static struct NetTransportVTable const k_ws_vtable = {
     .poll = ws_poll,
     .free_ = ws_free,
+    .recv_waits = ws_recv_waits,
     .peer_remote = 1,
 };
 

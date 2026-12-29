@@ -383,6 +383,23 @@ sockstream_send(
 }
 
 int
+sockstream_recv_waits(struct SockStream* stream)
+{
+    char byte;
+
+    assert(stream);
+    if( stream->status != SOCKSTREAM_STATUS_CONNECTED || !sockstream_has_socket(stream) )
+        return 0;
+    if( recv(stream->sockfd, &byte, 1, MSG_PEEK | MSG_DONTWAIT) >= 0 )
+        return 1;
+#ifdef _WIN32
+    return WSAGetLastError() != WSAEWOULDBLOCK;
+#else
+    return errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR;
+#endif
+}
+
+int
 sockstream_recv(
     struct SockStream* stream,
     void* buffer,

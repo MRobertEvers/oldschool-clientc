@@ -769,10 +769,6 @@ int
 MainPacing_MindelMs(void);
 enum ToriRS_PacerKind
 MainPacing_KindSelected(struct MainHost* host);
-#if !defined(__EMSCRIPTEN__)
-void
-MainPacing_WaitNapping(struct MainHost* host, uint64_t wait_until_ms);
-#endif
 #if defined(TORIRS_PLATFORM_WEB)
 void
 MainPacing_WebPaceNextFrame(struct MainHost* host);

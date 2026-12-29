@@ -11,6 +11,8 @@
  * it (SO_LINGER 0), the client sends, and the transport must report the
  * connection DISCONNECTED.
  *
+ * And what the frame loop's wait asks between polls (PlatformSocket_RecvWaits).
+ *
  *   make -C src test-platform-socket-dead
  */
 #include "cmd/cmdbus.h"
@@ -105,6 +107,22 @@ main(void)
     CHECK(status == TORIRS_NET_STATUS_CONNECTED, "the client did not connect");
     peer = accept(listener, NULL, NULL);
     CHECK(peer >= 0, "accept");
+
+    /* What a wait looks for: something to receive, and it takes nothing. */
+    CHECK(!PlatformSocket_RecvWaits(sock), "nothing was sent, and something waits");
+    CHECK(send(peer, "ab", 2, 0) == 2, "send");
+    for( i = 0; i < 100 && !PlatformSocket_RecvWaits(sock); i++ )
+        nap_ms(1);
+    CHECK(PlatformSocket_RecvWaits(sock), "two bytes came, and nothing waits");
+    CHECK(PlatformSocket_RecvWaits(sock), "looking took them");
+    PlatformSocket_Poll(sock, &net, &bus);
+    {
+        struct ToriRS_CmdHeader header;
+        static uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
+        CHECK(CmdBus_Pop(&bus, &header, payload) && header.type == TORIRS_CMD_NET_RECV && header.length == 2,
+            "the poll did not receive both");
+    }
+    CHECK(!PlatformSocket_RecvWaits(sock), "received, and something waits");
 
     /* The far end goes away with a reset, as a killed WebSocket does. */
     setsockopt(peer, SOL_SOCKET, SO_LINGER, &hard, sizeof(hard));

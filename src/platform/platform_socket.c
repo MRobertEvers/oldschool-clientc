@@ -91,6 +91,13 @@ PlatformSocket_Free(struct PlatformSocket* sock)
     ToriMem_Free(ToriMem_Net(), sock);
 }
 
+int
+PlatformSocket_RecvWaits(struct PlatformSocket* sock)
+{
+    assert(sock);
+    return sock->stream && !sock->connecting && sockstream_recv_waits(sock->stream);
+}
+
 /* "host:port" -> host + port (default_port when no colon). */
 static void
 parse_host(

@@ -31,4 +31,8 @@ PlatformSocket_Poll(
     struct ToriRS_Network* net,
     struct ToriRS_CmdBus* bus);
 
+/** Would a poll now receive something? Takes nothing. */
+int
+PlatformSocket_RecvWaits(struct PlatformSocket* sock);
+
 #endif

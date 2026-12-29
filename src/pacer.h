@@ -142,6 +142,9 @@ struct ToriRS_Pacer
     /* When the next picture is due: what ToriRS_Pacer_WaitDeadline said last.
      * 0 before the first wait. */
     uint64_t next_draw_ms;
+    /* This iteration began before its picture was due: a packet or an answer
+     * started it, and its wait says nothing of what a frame costs. */
+    int began_early;
     /* This iteration's picture was drawn; one that was due had nothing new to
      * show, and is drawn as soon as something is. */
     int draw_taken;
@@ -193,6 +196,11 @@ char const* ToriRS_Pacer_KindName(enum ToriRS_PacerKind kind);
  * number of ticks `ratio` says this iteration owes, so App_RunOnce runs that
  * many. Only App_RunOnce may be given this clock; everything else in the frame
  * wants real time.
+ *
+ * With pictures more than a cycle apart both follow the wall clock: iterations
+ * are then of different lengths (a packet starts one between two pictures) and
+ * the estimate, a mean of ten, would pay a short one as much as a long one.
+ * The reference counts by the clock there too (class328.method7839).
  */
 uint64_t ToriRS_Pacer_BeginFrame(struct ToriRS_Pacer* pacer, uint64_t now_ms);
 
@@ -215,6 +223,18 @@ uint64_t ToriRS_Pacer_BeginFrame(struct ToriRS_Pacer* pacer, uint64_t now_ms);
  */
 uint64_t ToriRS_Pacer_WaitDeadline(
     struct ToriRS_Pacer* pacer, uint64_t frame_start_ms, uint64_t now_ms);
+
+/*
+ * When a wait looks for packets next: the next game cycle, counted from the
+ * iteration's begin. A picture may be more than a cycle long (a cap, a budget
+ * that stepped down), and packets are read every cycle all the same, as the
+ * reference does (rev-239 deob, class328.method7839: its capped loop sleeps to
+ * the earlier of the next picture and the next cycle, and reads the socket in
+ * every cycle). UINT64_MAX, never, where a picture is no longer than a cycle:
+ * its iteration has read already.
+ */
+uint64_t ToriRS_Pacer_NextRead(
+    struct ToriRS_Pacer const* pacer, uint64_t frame_start_ms, uint64_t now_ms);
 
 /* The iteration that began at `frame_start_ms` has something to draw: is its
  * picture due? Judged by when it began, not by how long its work took before

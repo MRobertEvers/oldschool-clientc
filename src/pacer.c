@@ -185,7 +185,8 @@ ToriRS_Pacer_NoteFrame(struct ToriRS_Pacer* pacer, uint64_t now_us, uint64_t wai
 
     /* Before the trace gate: the budget adapts whether or not anyone asked
      * for a trace. */
-    pacer_adapt(pacer, now_us, wait_us);
+    if( !pacer->began_early )
+        pacer_adapt(pacer, now_us, wait_us);
 
     if( !pacer->trace )
         return;
@@ -378,6 +379,7 @@ uint64_t
 ToriRS_Pacer_BeginFrame(struct ToriRS_Pacer* pacer, uint64_t now_ms)
 {
     int ticks = 0;
+    int first = 0;
 
     assert(pacer);
     /* A pacer nobody called Init on is all-zero, which reads as a valid
@@ -392,8 +394,10 @@ ToriRS_Pacer_BeginFrame(struct ToriRS_Pacer* pacer, uint64_t now_ms)
         return now_ms;
     }
 
+    uint64_t const since_ms = now_ms > pacer->last_begin_ms ? now_ms - pacer->last_begin_ms : 0u;
+
     /* A stall (TORIRS_PACER_STALL_MS) starts the estimator afresh. */
-    if( pacer->seeded && now_ms > pacer->last_begin_ms && now_ms - pacer->last_begin_ms > TORIRS_PACER_STALL_MS )
+    if( pacer->seeded && since_ms > TORIRS_PACER_STALL_MS )
         pacer->seeded = 0;
     pacer->last_begin_ms = now_ms;
 
@@ -407,9 +411,20 @@ ToriRS_Pacer_BeginFrame(struct ToriRS_Pacer* pacer, uint64_t now_ms)
             pacer->otim[i] = now_ms;
         pacer->logic_ms = now_ms;
         pacer->seeded = 1;
+        first = 1;
     }
 
     gameshell_update_rate(pacer, now_ms);
+
+    if( ToriRS_Pacer_DrawPeriodMs(pacer) > pacer->period_ms && !first )
+    {
+        uint64_t const before_ms = pacer->logic_ms;
+        pacer->logic_ms += since_ms;
+        pacer->last_logic_ticks =
+            (int)(pacer->logic_ms / (uint64_t)pacer->period_ms - before_ms / (uint64_t)pacer->period_ms);
+        pacer->count = 0;
+        return pacer->logic_ms;
+    }
 
     /*
      * `ratio` is 256ths of a logic tick per iteration, so this runs one tick
@@ -485,13 +500,27 @@ ToriRS_Pacer_WaitDeadline(
 {
     assert(pacer);
     assert(pacer->period_ms > 0);
-    if( frame_start_ms >= pacer->next_draw_ms )
+    pacer->began_early = frame_start_ms < pacer->next_draw_ms;
+    if( !pacer->began_early )
     {
         pacer->draw_owed = !pacer->draw_taken;
         pacer->next_draw_ms = pacer_next_draw(pacer, frame_start_ms, now_ms);
     }
     pacer->draw_taken = 0;
     return pacer->next_draw_ms;
+}
+
+uint64_t
+ToriRS_Pacer_NextRead(
+    struct ToriRS_Pacer const* pacer, uint64_t frame_start_ms, uint64_t now_ms)
+{
+    assert(pacer);
+    assert(pacer->period_ms > 0);
+    if( ToriRS_Pacer_DrawPeriodMs(pacer) <= pacer->period_ms )
+        return UINT64_MAX;
+    uint64_t const cycle = (uint64_t)pacer->period_ms;
+    uint64_t const since = now_ms > frame_start_ms ? now_ms - frame_start_ms : 0u;
+    return frame_start_ms + (since / cycle + 1u) * cycle;
 }
 
 uint64_t

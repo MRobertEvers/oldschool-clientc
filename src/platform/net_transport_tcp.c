@@ -32,6 +32,13 @@ tcp_poll(struct NetTransport* t, struct ToriRS_Network* net, struct ToriRS_CmdBu
     PlatformSocket_Poll(self->sock, net, bus);
 }
 
+static int
+tcp_recv_waits(struct NetTransport* t)
+{
+    struct NetTransportTcp* self = (struct NetTransportTcp*)t;
+    return PlatformSocket_RecvWaits(self->sock);
+}
+
 static void
 tcp_free(struct NetTransport* t)
 {
@@ -43,6 +50,7 @@ tcp_free(struct NetTransport* t)
 static struct NetTransportVTable const k_tcp_vtable = {
     .poll = tcp_poll,
     .free_ = tcp_free,
+    .recv_waits = tcp_recv_waits,
     .peer_remote = 1,
 };
 

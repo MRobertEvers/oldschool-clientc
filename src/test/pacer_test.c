@@ -471,6 +471,71 @@ test_a_picture_with_nothing_new_stays_due(void)
     TEST_ASSERT(ToriRS_Pacer_DrawDue(&pacer, 1050), "which goes on");
 }
 
+/* Under a cap the socket is looked at every game cycle, from the iteration's begin. */
+static void
+test_packets_are_read_every_cycle(void)
+{
+    struct ToriRS_Pacer pacer;
+
+    ToriRS_Pacer_Init(&pacer, TORIRS_PACER_GAMESHELL, 20, 1);
+    ToriRS_Pacer_SetCapFps(&pacer, 20);
+    TEST_ASSERT(ToriRS_Pacer_NextRead(&pacer, 1000, 1008) == 1020, "8 ms of work: the first cycle's end");
+    TEST_ASSERT(ToriRS_Pacer_NextRead(&pacer, 1000, 1020) == 1040, "looked at then: the next cycle's");
+    TEST_ASSERT(ToriRS_Pacer_NextRead(&pacer, 1000, 1033) == 1040, "33 ms of work: the cycle it ended in");
+    ToriRS_Pacer_SetCapFps(&pacer, 50);
+    TEST_ASSERT(ToriRS_Pacer_NextRead(&pacer, 1000, 1008) == UINT64_MAX, "a picture a cycle: read once, at its begin");
+}
+
+/*
+ * Half of a server's update has come when a picture is due, so it is left out; the
+ * rest, 3 ms later, starts an iteration a cycle after that one. The picture is then
+ * 20 ms late, not a whole 50, the next is on time, and the game's clock has paid every
+ * iteration the time it took.
+ */
+static void
+test_a_packet_between_two_pictures(void)
+{
+    struct ToriRS_Pacer pacer;
+    uint64_t clock;
+
+    ToriRS_Pacer_Init(&pacer, TORIRS_PACER_GAMESHELL, 20, 1);
+    ToriRS_Pacer_SetCapFps(&pacer, 20);
+    for( uint64_t at = 1000; at < 2000; at += 50 )
+    {
+        clock = ToriRS_Pacer_BeginFrame(&pacer, at);
+        TEST_ASSERT(ToriRS_Pacer_DrawDue(&pacer, at), "every 50 ms a picture");
+        TEST_ASSERT(ToriRS_Pacer_WaitDeadline(&pacer, at, at + 10) == at + 50, "and the wait to the next");
+    }
+    /* Not drawn. */
+    TEST_ASSERT(ToriRS_Pacer_BeginFrame(&pacer, 2000) - clock == 50, "50 ms of game");
+    TEST_ASSERT(ToriRS_Pacer_WaitDeadline(&pacer, 2000, 2005) == 2050, "the wait is the same");
+    TEST_ASSERT(ToriRS_Pacer_NextRead(&pacer, 2000, 2005) == 2020, "but looks at 20");
+    TEST_ASSERT(ToriRS_Pacer_BeginFrame(&pacer, 2020) - clock == 70, "20 ms of game");
+    TEST_ASSERT(ToriRS_Pacer_LastLogicTicks(&pacer) == 1, "one cycle");
+    TEST_ASSERT(ToriRS_Pacer_DrawDue(&pacer, 2020), "the picture it owes");
+    TEST_ASSERT(ToriRS_Pacer_WaitDeadline(&pacer, 2020, 2030) == 2050, "the next one's time stands");
+    TEST_ASSERT(ToriRS_Pacer_BeginFrame(&pacer, 2050) - clock == 100, "30 ms of game");
+    TEST_ASSERT(ToriRS_Pacer_DrawDue(&pacer, 2050), "on time");
+}
+
+/* An iteration a packet started has only the rest of a picture's time to wait. That is
+ * not a machine that cannot keep up. */
+static void
+test_a_packet_is_no_slow_machine(void)
+{
+    struct ToriRS_Pacer pacer;
+
+    ToriRS_Pacer_Init(&pacer, TORIRS_PACER_DEADLINE, 20, 0);
+    pacer.adapt = 1;
+    ToriRS_Pacer_WaitDeadline(&pacer, 1000, 1005);
+    for( int i = 0; i < 2 * TORIRS_PACER_ADAPT_FRAMES; i++ )
+    {
+        ToriRS_Pacer_WaitDeadline(&pacer, 1010, 1020);
+        ToriRS_Pacer_NoteFrame(&pacer, 1020000u + (uint64_t)i, 0u);
+    }
+    TEST_ASSERT(ToriRS_Pacer_DrawPeriodMs(&pacer) == 20, "the picture's rate stands");
+}
+
 int
 main(void)
 {
@@ -488,6 +553,9 @@ main(void)
     test_a_shorter_frame_is_not_early();
     test_an_answer_moves_no_picture();
     test_a_picture_with_nothing_new_stays_due();
+    test_packets_are_read_every_cycle();
+    test_a_packet_between_two_pictures();
+    test_a_packet_is_no_slow_machine();
 
     if( failures )
     {

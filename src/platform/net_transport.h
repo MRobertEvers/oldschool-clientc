@@ -22,6 +22,10 @@ struct NetTransportVTable
 {
     void (*poll)(struct NetTransport* t, struct ToriRS_Network* net, struct ToriRS_CmdBus* bus);
     void (*free_)(struct NetTransport* t);
+    /** Would a poll now receive something? Takes nothing. NULL: the kind makes
+     *  what it delivers in its poll (the embedded server, a replay), so
+     *  nothing ever waits outside one. */
+    int (*recv_waits)(struct NetTransport* t);
     /**
      * 1: the peer is across a network (TCP, WebSocket), so it can go quiet,
      * or this client can stop running under it, without the socket closing --
@@ -74,6 +78,14 @@ static inline void
 NetTransport_Poll(struct NetTransport* t, struct ToriRS_Network* net, struct ToriRS_CmdBus* bus)
 {
     t->ops->poll(t, net, bus);
+}
+
+/** Has something come from the peer that a poll has not taken yet? Asked of the
+ *  kind's own table: the monitor's twin counts polls, and this is none. */
+static inline int
+NetTransport_RecvWaits(struct NetTransport* t)
+{
+    return t->vtable->recv_waits && t->vtable->recv_waits(t);
 }
 
 /** The kind's peer_remote (NetTransportVTable): whether the link watch's

@@ -118,27 +118,57 @@ pacing_us_of_ms(uint64_t at_ms)
 }
 
 /*
+ * Sleep until `until_ms`, a time inside a wait, and look for packets if a game cycle
+ * ends by then (`*read_ms`, moved on to the next one: ToriRS_Pacer_NextRead). 1: one
+ * came, and the wait is over; the next frame reads it. Only looked for, not read here:
+ * what comes off the wire belongs to a frame (cmd/cmdbus.h, TORIRS_CMD_FRAME).
+ */
+static int
+pacing_sleep_and_look(
+    struct MainHost* host,
+    uint64_t until_ms,
+    uint64_t* read_ms)
+{
+    PlatformWindow_SleepUntil(until_ms);
+    if( until_ms < *read_ms )
+        return 0;
+    *read_ms = ToriRS_Pacer_NextRead(&host->pacing.frame_pacer, *read_ms, until_ms);
+    return host->sock && NetTransport_RecvWaits(host->sock);
+}
+
+/*
  * The ordinary wait. While the worker has work of ours it is slept a nap at a time too,
  * with the sliced step between: what has been made is taken, what it asks for is
  * answered and more is given to it as the frame's ledger allows, where it would stand
- * idle until the next frame. Nothing else moves, and the wait is as long as it was.
+ * idle until the next frame. Nothing else moves, and the wait is as long as it was,
+ * unless a packet comes (1: it did).
  */
-static void
+static int
 pacing_sleep(
     struct MainHost* host,
-    uint64_t wait_until_ms)
+    uint64_t wait_until_ms,
+    uint64_t read_ms)
 {
-    while( App_WorkerBusy(&host->app) )
+    for( ;; )
     {
-        uint64_t const nap_until = PlatformWindow_Ticks64() + TORIRS_LOOP_NAP_MS;
+        uint64_t const now_ms = PlatformWindow_Ticks64();
+        int const worker = App_WorkerBusy(&host->app);
+        uint64_t until = worker ? now_ms + TORIRS_LOOP_NAP_MS : wait_until_ms;
 
-        if( nap_until >= wait_until_ms )
+        if( until > read_ms )
+            until = read_ms;
+        if( until >= wait_until_ms )
             break;
-        PlatformWindow_SleepUntil(nap_until);
-        host->loop_trace.naps++;
-        MainSlice_More(host);
+        if( pacing_sleep_and_look(host, until, &read_ms) )
+            return 1;
+        if( worker )
+        {
+            host->loop_trace.naps++;
+            MainSlice_More(host);
+        }
     }
     PlatformWindow_SleepUntil(wait_until_ms);
+    return 0;
 }
 
 /*
@@ -151,10 +181,13 @@ pacing_sleep(
  * since an answer may be its. Back to the frames as soon as a pump runs anything, or nothing
  * is left queued: the next frame publishes what it did. Never a spin -- every
  * turn of this loop sleeps -- and never a frame late on an answer by more
- * than a nap.
+ * than a nap. 1: a packet ended it, as it may end the ordinary wait.
  */
-void
-MainPacing_WaitNapping(struct MainHost* host, uint64_t wait_until_ms)
+static int
+pacing_wait_napping(
+    struct MainHost* host,
+    uint64_t wait_until_ms,
+    uint64_t read_ms)
 {
     assert(host);
     int const main_waited = App_MainQueueWaitsOnRead(&host->app);
@@ -165,27 +198,28 @@ MainPacing_WaitNapping(struct MainHost* host, uint64_t wait_until_ms)
         uint64_t nap_until;
 
         if( now_ms >= wait_until_ms )
-            return;
+            return 0;
         nap_until = now_ms + TORIRS_LOOP_NAP_MS;
         if( nap_until > wait_until_ms )
             nap_until = wait_until_ms;
-        PlatformWindow_SleepUntil(nap_until);
+        if( pacing_sleep_and_look(host, nap_until, &read_ms) )
+            return 1;
         host->loop_trace.naps++;
         (void)App_PumpAsync(&host->app, 0);
         MainSlice_More(host);
         if( App_AsyncMoved(&host->app) )
         {
             host->loop_trace.nap_pumps_moved++;
-            return;
+            return 0;
         }
         /* A packet's read landed: the next frame's packet pump resumes it. */
         if( main_waited && !App_MainQueueWaitsOnRead(&host->app) )
         {
             host->loop_trace.nap_pumps_moved++;
-            return;
+            return 0;
         }
         if( App_AsyncRunnable(&host->app) || (!App_AsyncPending(&host->app) && !main_waited) )
-            return;
+            return 0;
     }
 }
 #endif
@@ -448,7 +482,8 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
      * (ToriRS_Pacer_LoopWait, pacer.h): nothing -- the ordinary sleep; work
      * that can run now (the boot asked for its next frame) -- no wait; work
      * that only waits -- the wait slept in naps with a pump between them
-     * (MainPacing_WaitNapping), ended the moment a pump moves anything.
+     * (pacing_wait_napping), ended the moment a pump moves anything. Either
+     * wait is ended by a packet too, looked for once a game cycle.
      *
      * The sliced work below has what is left before the wait ends; a frame
      * that does not wait gives it the ledger's floor alone.
@@ -525,6 +560,13 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
         uint64_t const slack_begin_us = PlatformWindow_TicksUs();
         MainSlice_Run(host, wait_until_us);
 
+        /* A frame-locked run's frames do not turn on when a packet came. */
+        uint64_t const read_ms =
+            GameClock_FrameLocked(&host->clock)
+                ? wait_until_ms
+                : ToriRS_Pacer_NextRead(&host->pacing.frame_pacer, f->frame_start_ms, PlatformWindow_Ticks64());
+        int packet_came = 0;
+
         if( host->pacing.pace_spin )
         {
             /* TORIRS_PACE_SPIN=1 holds the core busy across the wait instead of
@@ -535,9 +577,9 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
                 ;
         }
         else if( f->loop_wait == TORIRS_LOOP_WAIT_NAP )
-            MainPacing_WaitNapping(host, wait_until_ms);
+            packet_came = pacing_wait_napping(host, wait_until_ms, read_ms);
         else
-            pacing_sleep(host, wait_until_ms);
+            packet_came = pacing_sleep(host, wait_until_ms, read_ms);
 
         {
             uint64_t const pace_end_us = PlatformWindow_TicksUs();
@@ -546,8 +588,9 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
              * it, a frame whose slack that work had used read as "did not
              * fit", so 40 frames of a world job's window could drop a phone
              * to 33 ms with frames that fit (Moto X, 2026-12-03). What it ran
-             * past the deadline (the ledger's floor) was not slack. */
-            uint64_t const slack_end_us = pace_end_us < wait_until_us ? pace_end_us : wait_until_us;
+             * past the deadline (the ledger's floor) was not slack. A wait a
+             * packet ended was slack to its end all the same. */
+            uint64_t const slack_end_us = !packet_came && pace_end_us < wait_until_us ? pace_end_us : wait_until_us;
             ToriRS_Pacer_NoteFrame(
                 &host->pacing.frame_pacer, pace_end_us, slack_end_us > slack_begin_us ? slack_end_us - slack_begin_us : 0u);
         }
