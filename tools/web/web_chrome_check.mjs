@@ -195,16 +195,22 @@ const RUN = {
     s = await t.until(x => x.handle && x.handle.y + x.handle.h > 388 && x, 3000);
     t.check(!!s, 'it parks at the edge it was dragged to', (await t.surfaces()).handle);
     await tap(...middle((await t.surfaces()).handle));
-    s = await t.until(x => x.rail && !x.handle && x, 3000);
-    t.check(!!s, 'a tap opens the sheet in its place');
-    await tap(s.rail.x + 22, 22);
-    s = await t.until(x => t.text(x, 'Tile Indicator (C)') && x, 4000);
+    /* The rail alone would half cover the game's column of keys. */
+    let alone = 0;
+    s = await t.until(x => { alone += x.rail && !x.page ? 1 : 0; return x.rail && !x.handle && t.text(x, 'Tile Indicator (C)') && x; }, 4000);
+    t.check(!!s, 'a tap opens the plugin list in its place');
+    t.check(alone === 0, 'and never the rail without a page', alone);
     const before = t.text(s, 'Loot Tracker').y;
     await drag(s.page.x + 80, 300, s.page.x + 80, 150);
     t.check(await t.until(x => { const r = t.text(x, 'Loot Tracker'); return r && before - r.y > 60; }, 2000), 'a finger scrolls the list');
     await t.shot('list');
     await tap(s.rail.x + 22, s.rail.h - 22);
     t.check(await t.until(x => x.handle && !x.rail && !x.page, 3000), 'the foot of the rail closes it');
+    await tap(...middle((await t.surfaces()).handle));
+    s = await t.until(x => x.page && t.text(x, 'Plugins') && x, 3000);
+    t.check(!!s, 'and the handle opens it again');
+    await tap(s.page.x + s.page.w - 16, 15);
+    t.check(await t.until(x => x.handle && !x.rail && !x.page, 3000), 'its X closes the rail with the page');
   },
 };
 

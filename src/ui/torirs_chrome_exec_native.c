@@ -111,7 +111,8 @@ struct NativeExec
     /** begin() has been called and end() has not. */
     int open;
     int popped;
-    /** A touch screen's sheet is up: the rail, and the page beside it. */
+    /** A touch screen's sheet is up: the rail with a page beside it, and never
+     *  the rail alone, which half covers the game's own keys. */
     int sheet;
 
     uint32_t rail_surface;
@@ -364,6 +365,19 @@ native_select(struct NativeExec* n, int entry, uint32_t generation)
     intent->plugin_index = n->rail.entries[entry].plugin_index;
     intent->selection_generation = generation;
     intent->sequence = ++n->select_sequence;
+}
+
+/** Press the page last shown, or the list of plugins: opens it, and closes it
+ *  when it is open. */
+static void
+native_select_last(struct NativeExec* n)
+{
+    int at = 0;
+
+    for( int i = 0; i < n->rail.entry_count; i++ )
+        if( n->rail.entries[i].plugin_index == n->rail.selected_entry )
+            at = i;
+    native_select(n, at, n->rail.selection_generation);
 }
 
 /* ---- which surfaces ------------------------------------------------------ */
@@ -711,7 +725,7 @@ native_rail_report(struct NativeExec* n, struct ToriRSChromeReport const* r)
             else if( at == NATIVE_CELL_POPOUT )
                 native_set_popped(n, !n->popped);
             else
-                n->sheet = 0;
+                native_select_last(n);
         }
         n->rail_pressed = NATIVE_CELL_NONE;
         break;
@@ -779,7 +793,7 @@ native_handle_report(struct NativeExec* n, struct ToriRSChromeReport const* r)
                 n->handle_home = dropped;
         }
         else if( n->handle_pressed )
-            n->sheet = 1;
+            native_select_last(n);
         n->handle_dragging = 0;
         n->handle_pressed = 0;
         return;
@@ -1098,6 +1112,7 @@ native_end(void* user)
         g_window.page_close(g_window.window);
     n->open = 0;
     n->popped = 0;
+    n->sheet = 0;
     n->input_count = 0;
     n->arrange = 1;
     n->rail_dirty = 1;
