@@ -236,7 +236,7 @@ es2_zone_record_bake_v16(
         renderer, vbo, triangles, vertex_base, baking->model, &baking->position, NULL, 0, false);
 }
 
-/* The constant ES2_ATTRIB_ZONE_ORIGIN for a draw from `binding`: its zone's
+/* u_zone_origin for a draw from `binding`: its zone's
  * origin less the presented window's base, zero for any other binding. Only
  * sent when it changes. */
 static void
@@ -252,7 +252,7 @@ es2_zone_origin_apply(
     else if( binding == TRSPK_VBO_GROUP_STATIC )
         part = TRSPK_PART_RETAINED;
     if( trspk_zone_origin_next(&renderer->zone_origin, renderer->bake.zones, part, &x, &z) )
-        glVertexAttrib4f(ES2_ATTRIB_ZONE_ORIGIN, (float)x, 0.0f, (float)z, 1.0f);
+        es2_zone_origin_send(renderer);
 }
 
 static void

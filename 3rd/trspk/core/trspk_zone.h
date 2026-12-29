@@ -170,9 +170,9 @@
  *      (vertex_base, and a projector run's own base), and the draw adds the
  *      zone's origin to every vertex: trspk_zone_origin_next says when it
  *      changed for a draw from a part's binding (TRSPK_PART_NONE for any
- *      other binding: zero), and the lane sends it (a constant attribute or
- *      a uniform; D3D9's fixed pipeline folds trspk_zone_origin into the
- *      world transform). A buffer a part: a lane's binding space
+ *      other binding: zero), and the lane sends it (a uniform, and no
+ *      constant attribute: es3/es3_shaders.h ES3_WORLD_ZONE_ORIGIN; D3D9's
+ *      fixed pipeline folds trspk_zone_origin into the world transform). A buffer a part: a lane's binding space
  *      needs one a part (TRSPK_PART_CAP).
  *
  *   5. Frame. trspk_bake_host_use before the zones' commands; trspk_bake_drawn

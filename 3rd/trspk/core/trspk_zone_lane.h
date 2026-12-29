@@ -63,7 +63,7 @@ trspk_zone_place(
     int pose_id,
     struct TRSPK_ZonePlacement* out);
 
-/* The origin a lane last sent for a draw (a constant attribute, a uniform):
+/* The origin a lane last sent for a draw (a uniform):
  * sent again only when it changes. */
 struct TRSPK_ZoneOriginCache
 {

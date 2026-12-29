@@ -73,10 +73,11 @@
  * powers of two, a subtraction) stays exact at the highp every ES2 vertex
  * shader has. The fragment shader gets what it always got.
  *
- * a_zone_origin is where a ZONE's vertices are placed (core/trspk_zone.h):
- * its origin less the presented window's base, a constant attribute
- * (ES2_ATTRIB_ZONE_ORIGIN, never an array) the renderer sets as it points the
- * attributes at a zone's buffer and zeroes for every other binding. The sum
+ * u_zone_origin is where a ZONE's vertices are placed (core/trspk_zone.h):
+ * its origin less the presented window's base, a uniform (never a constant
+ * attribute: es3_shaders.h ES3_WORLD_ZONE_ORIGIN says why) the renderer sets as
+ * it points the attributes at a zone's buffer and zeroes for every other
+ * binding (es2_zone_origin_apply). The sum
  * stays an exact integer: the origin is a multiple of 1,024 and a scene a few
  * tens of thousands of units across.
  */
@@ -84,7 +85,7 @@ static const char* const es2_world_vertex_shader =
     "attribute vec4 a_position;\n"
     "attribute vec2 a_texcoord;\n"
     "attribute vec4 a_color;\n"
-    "attribute vec3 a_zone_origin;\n"
+    "uniform vec3 u_zone_origin;\n"
     "uniform mat4 u_matrix;\n"
     "uniform float u_clock;\n"
     "uniform vec4 u_tile_anim[64];\n"
@@ -93,7 +94,7 @@ static const char* const es2_world_vertex_shader =
     "varying vec2 v_tile;\n"
     "varying vec2 v_wrap;\n"
     "void main() {\n"
-    "    gl_Position = u_matrix * vec4(a_position.xyz + a_zone_origin, 1.0);\n"
+    "    gl_Position = u_matrix * vec4(a_position.xyz + u_zone_origin, 1.0);\n"
     "    v_color = a_color;\n"
     "    float tile = a_position.w;\n"
     "    float word = floor(tile * 0.25);\n"

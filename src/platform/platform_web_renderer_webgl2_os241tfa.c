@@ -538,7 +538,7 @@ es3_os241_sequence_issue(
     uint32_t index_base_bytes)
 {
     struct ES3Os241TfaWorld* world = es3_os241_state(renderer);
-    int program_cutout = -1;
+    int program_wanted = -1;
     int blend_on = -1;
     int depth_write = -1;
     bool color_writes = true;
@@ -568,10 +568,17 @@ es3_os241_sequence_issue(
             depth_write = wants_depth_write;
         }
         es3_os241_set_color_writes(&color_writes, item->writes != ES3_WRITES_DEPTH);
-        if( program_cutout != (int)item->cutout )
         {
-            es3_use_world_program(renderer, item->cutout != 0u);
-            program_cutout = (int)item->cutout;
+            bool const projector = es3_binding_is_projector(item->binding);
+            int const wanted = (int)item->cutout * 2 + (projector ? 1 : 0);
+            if( program_wanted != wanted )
+            {
+                if( projector )
+                    es3_use_world_projector_program(renderer, item->cutout != 0u);
+                else
+                    es3_use_world_program(renderer, item->cutout != 0u);
+                program_wanted = wanted;
+            }
         }
         if( !es3_bind_stream_os241tfa(renderer, item->binding) )
         {

@@ -261,6 +261,20 @@ es3_bind_texture1(
     renderer->bound_texture1 = texture;
 }
 
+/* u_zone_origin of the program in use, if it is a world program: what
+ * zone_origin says was asked for last, zero before anything was. */
+static void
+es3_zone_origin_send(struct TRSPK_Renderer_ES3 const* renderer)
+{
+    struct TRSPK_ZoneOriginCache const* const origin = &renderer->zone_origin;
+    if( renderer->current_program && renderer->current_program->u_zone_origin >= 0 )
+        glUniform3f(
+            renderer->current_program->u_zone_origin,
+            origin->set ? (float)origin->x : 0.0f,
+            0.0f,
+            origin->set ? (float)origin->z : 0.0f);
+}
+
 void
 es3_use_program(
     struct TRSPK_Renderer_ES3* renderer,
@@ -272,6 +286,7 @@ es3_use_program(
         return;
     glUseProgram(program->id);
     renderer->current_program = program;
+    es3_zone_origin_send(renderer);
 }
 
 void
@@ -435,6 +450,7 @@ es3_link_program(
     program->u_texture = glGetUniformLocation(program->id, "s_texture");
     program->u_mask = glGetUniformLocation(program->id, "s_mask");
     program->u_mask_invert = glGetUniformLocation(program->id, "u_mask_invert");
+    program->u_zone_origin = glGetUniformLocation(program->id, "u_zone_origin");
     /* A world program reads its matrix and clock from the shared block
      * rather than from uniforms of its own; point its block at the binding
      * the pass uploads to. The 2D programs have no block and skip this. */
@@ -502,6 +518,7 @@ const struct ES3WorldShaders es3_world_shaders_os241tfa = {
     es3_world_os241tfa_cutout_fragment_shader,
     es3_world_os241tfa_fast_plain_fragment_shader,
     es3_world_os241tfa_fast_cutout_fragment_shader,
+    es3_world_os241tfa_projector_vertex_shader,
 };
 
 void
@@ -544,6 +561,17 @@ es3_create_programs(struct TRSPK_Renderer_ES3* renderer)
                world->vertex,
                world->fast_cutout,
                "world fast cutout") &&
+           (!world->projector_vertex ||
+            (es3_link_program(
+                 &renderer->program_world_projector_plain,
+                 world->projector_vertex,
+                 world->fast_plain,
+                 "world projector plain") &&
+             es3_link_program(
+                 &renderer->program_world_projector_cutout,
+                 world->projector_vertex,
+                 world->fast_cutout,
+                 "world projector cutout"))) &&
            es3_link_program(
                &renderer->program_ui,
                es3_ui_vertex_shader,
@@ -2346,26 +2374,6 @@ es3_specify_world_layout_os241tfa_projector(uint32_t byte_offset)
 }
 
 /*
- * What a DISABLED attribute reads: its current value, which is context state,
- * not a vertex array object's. The Post-TFA common vertex leaves the projector
- * off and the projector vertex leaves the texcoord off: the projector must read
- * zero, the texcoord the 0.5, 0.5 an untextured face bakes -- and the GL default is (0, 0, 0, 1), whose 1 lands in U.x and would
- * send every common face down the projector path. Set once, as the context is
- * made (es3_init_gl: a lost context comes back through it); nothing else
- * writes these values: every other layout enables what it reads.
- */
-void
-es3_world_attrib_constants(void)
-{
-    /* 0.5, 0.5 in s3.11: the white tile's centre, an untextured face's. */
-    glVertexAttrib4f(ES3_ATTRIB_TEXCOORD, 1024.0f, 1024.0f, 0.0f, 1.0f);
-    glVertexAttrib4f(ES3_ATTRIB_PROJECTOR_A, 0.0f, 0.0f, 0.0f, 0.0f);
-    glVertexAttrib4f(ES3_ATTRIB_PROJECTOR_B, 0.0f, 0.0f, 0.0f, 0.0f);
-    glVertexAttrib4f(ES3_ATTRIB_PROJECTOR_C, 0.0f, 0.0f, 0.0f, 0.0f);
-    glVertexAttrib4f(ES3_ATTRIB_ZONE_ORIGIN, 0.0f, 0.0f, 0.0f, 0.0f);
-}
-
-/*
  * Bind a vertex array object through the state cache.
  *
  * GLES3 keeps the ELEMENT array binding inside the VAO, so changing VAO
@@ -2564,7 +2572,7 @@ es3_bind_stream_os241tfa(struct TRSPK_Renderer_ES3* renderer, uint32_t binding)
         return false;
     /* The model groups, the static group's pages and a zone's projector
      * stream are projector vertices; a zone itself is common ones. */
-    if( respecify && (binding < ES3_FRAME_STREAM_BINDING || es3_binding_is_zone_projector(binding)) )
+    if( respecify && es3_binding_is_projector(binding) )
         es3_specify_world_layout_os241tfa_projector(byte_offset);
     else if( respecify )
         es3_specify_world_layout_os241tfa(byte_offset);
@@ -2796,6 +2804,20 @@ es3_use_world_program(
     /* Always the fast pair on this renderer.
      * @see the shader note in 3rd/trspk/es3/es3_shaders.h. */
     program = cutout ? &renderer->program_world_fast_cutout : &renderer->program_world_fast_plain;
+    es3_use_program(renderer, program);
+    es3_bind_texture0(renderer, renderer->atlas_texture);
+}
+
+void
+es3_use_world_projector_program(
+    struct TRSPK_Renderer_ES3* renderer,
+    bool cutout)
+{
+    const struct ES3Program* program;
+    assert(renderer);
+    program = cutout ? &renderer->program_world_projector_cutout : &renderer->program_world_projector_plain;
+    /* Linked only for the renderer whose faces have the vertex. */
+    assert(program->id);
     es3_use_program(renderer, program);
     es3_bind_texture0(renderer, renderer->atlas_texture);
 }
@@ -3744,6 +3766,8 @@ es3_destroy_gl_resources(struct TRSPK_Renderer_ES3* renderer)
     es3_delete_program(&renderer->program_world_cutout);
     es3_delete_program(&renderer->program_world_fast_plain);
     es3_delete_program(&renderer->program_world_fast_cutout);
+    es3_delete_program(&renderer->program_world_projector_plain);
+    es3_delete_program(&renderer->program_world_projector_cutout);
     es3_delete_program(&renderer->program_ui);
     es3_delete_program(&renderer->program_rotmask);
     es3_delete_program(&renderer->program_present);
@@ -3895,8 +3919,6 @@ es3_init_gl(
     glEnableVertexAttribArray(ES3_ATTRIB_COLOR);
     glEnableVertexAttribArray(ES3_ATTRIB_TEXINFO);
     es3_state_reset(renderer);
-    if( renderer->vertex_format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA )
-        es3_world_attrib_constants();
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     if( !es3_check_error("init") )
         goto fail;

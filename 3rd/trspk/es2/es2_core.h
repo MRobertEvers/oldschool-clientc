@@ -164,7 +164,7 @@
  * never crosses a page of its zone: the zone's scratch places each one inside
  * a page (trspk_vbo_place), and the upload lays the scratch into the buffer
  * vertex for vertex. The draw adds the zone's origin to every vertex
- * (ES2_ATTRIB_ZONE_ORIGIN). A zone binding is the world: drawn and counted
+ * (u_zone_origin, es2_shaders.h). A zone binding is the world: drawn and counted
  * as it.
  */
 #define ES2_ZONE_BINDING (TRSPK_VBO_GROUP_COUNT + 1u)
@@ -184,13 +184,6 @@ es2_binding_is_zone(uint32_t binding)
 #define ES2_ATTRIB_COLOR 2u
 #define ES2_ATTRIB_TEXINFO 3u
 #define ES2_ATTRIB_MASK_TEXCOORD 3u
-/* The static world's placement (core/trspk_zone.h): a zone's origin less the
- * presented window's base, added to every vertex of the world programs
- * (es2_shaders.h, a_zone_origin). Never enabled as an array: a constant
- * attribute (context state, glVertexAttrib4f) that es2_bind_stream sets for
- * the binding it points the world attributes at -- the zone's origin for a
- * zone's buffer, zero for every other one. ES 2.0 guarantees 8 attributes. */
-#define ES2_ATTRIB_ZONE_ORIGIN 4u
 
 /*
  * The frame's draw sequence.
@@ -305,6 +298,9 @@ struct ES2Program
     GLint u_texture;
     GLint u_mask;
     GLint u_mask_invert;
+    /** A world program's placement of a zone (es2_shaders.h), -1 in the others.
+     *  Uniforms are the program's: es2_use_program sends it to the one it takes up. */
+    GLint u_zone_origin;
 };
 
 /*
@@ -773,7 +769,7 @@ struct TRSPK_Renderer_ES2
      * a zone's scratch, and its forgetting of what it keyed by a zone's
      * records (the depth path's materials; NULL for none), set by the
      * composing renderer at its Init (es2_zone_set_bake). zone_origin:
-     * what the constant ES2_ATTRIB_ZONE_ORIGIN holds now
+     * what the world program in use holds as u_zone_origin
      * (core/trspk_zone_lane.h; es2_state_reset forgets it). */
     void (*zone_record_bake)(struct TRSPK_Renderer_ES2* renderer, uint32_t part, int record,
         struct TRSPK_VBO* vbo, struct TRSPK_Triangles* triangles, uint32_t vertex_base);

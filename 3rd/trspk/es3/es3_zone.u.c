@@ -262,7 +262,7 @@ es3_zone_record_bake_os1(
         renderer, vbo, triangles, vertex_base, baking->model, &baking->position, NULL, 0, false);
 }
 
-/* The constant ES3_ATTRIB_ZONE_ORIGIN for a draw from `binding`: its zone's
+/* u_zone_origin for a draw from `binding`: its zone's
  * origin less the presented window's base, zero for any other binding. Only
  * sent when it changes. */
 static void
@@ -278,7 +278,7 @@ es3_zone_origin_apply(
     else if( binding == TRSPK_VBO_GROUP_STATIC || es3_binding_is_static_page(binding) )
         part = TRSPK_PART_RETAINED;
     if( trspk_zone_origin_next(&renderer->zone_origin, renderer->bake.zones, part, &x, &z) )
-        glVertexAttrib4f(ES3_ATTRIB_ZONE_ORIGIN, (float)x, 0.0f, (float)z, 0.0f);
+        es3_zone_origin_send(renderer);
 }
 
 /* What changes the scheduler's plan on this lane. The GPU world cap is the

@@ -98,12 +98,17 @@
 
 /*
  * Where a ZONE's vertices are placed (core/trspk_zone.h): its origin less the
- * presented window's base, a constant attribute (ES3_ATTRIB_ZONE_ORIGIN,
- * never enabled) the renderer sets as it binds a zone's buffer and zeroes for
- * every other binding. The position stays an exact integer: the origin is a
- * multiple of 1,024.
+ * presented window's base, a uniform the renderer sets as it binds a zone's
+ * buffer and zeroes for every other binding (es3_zone_origin_apply). The
+ * position stays an exact integer: the origin is a multiple of 1,024.
+ *
+ * A uniform, never a constant attribute (one that is never enabled as an array):
+ * Adreno 320's driver writes a constant attribute out for every vertex between
+ * the first and the last a draw names, at every draw, into memory it takes from
+ * the kernel. 600 draws of a far view: 115 ms and 20,000 page faults a second
+ * that way, 8.5 ms and 230 this way (Moto X, painter, 2026-12-29).
  */
-#define ES3_WORLD_ZONE_ORIGIN "layout(location = 8) in vec3 a_zone_origin;\n"
+#define ES3_WORLD_ZONE_ORIGIN "uniform vec3 u_zone_origin;\n"
 
 /*
  * The painter's and the depth renderer's world vertex: the 16-byte one the
@@ -127,7 +132,7 @@ static const char* const es3_world_vertex_shader =
     "out vec2 v_tile;\n"
     "out vec2 v_wrap;\n"
     "void main() {\n"
-    "    gl_Position = u_matrix * vec4(vec3(a_pos.xyz) + a_zone_origin, 1.0);\n"
+    "    gl_Position = u_matrix * vec4(vec3(a_pos.xyz) + u_zone_origin, 1.0);\n"
     "    v_color = a_color;\n"
     "    uint tile = uint(a_pos.w) & 255u;\n"
     "    vec2 anim = es3_cell_anim(tile);\n"
@@ -243,7 +248,7 @@ static const char* const es3_world_os235sailing_vertex_shader =
     "out vec2 v_wrap;\n"
     "const float KEY_MAX = 150.75377 / 1.0100503 + 1.0100503;\n"
     "void main() {\n"
-    "    gl_Position = u_matrix * vec4(a_position + a_zone_origin, 1.0);\n"
+    "    gl_Position = u_matrix * vec4(a_position + u_zone_origin, 1.0);\n"
     "    if (u_clock_pad.y > 0.5) {\n"
     "        float depth = gl_Position.w - 2.0 * float(a_bias);\n"
     "        float scaled = (depth - 75.0) * 1.0100503;\n"
@@ -300,61 +305,74 @@ static const char* const es3_world_os235sailing_vertex_shader =
  * the face, so the hardware's perspective-correct interpolation hands every
  * pixel its exact values, and the fragment stage only divides.
  *
- * One program for both vertices, two vertex array objects: the common one
- * leaves the projector attributes off, the projector one the texcoord, and a
- * disabled attribute reads the zero es3_world_attrib_constants set -- so a
- * common vertex has U = 0 and takes the texcoord, as a face with no projector
- * always did. a_pos is x, y, z and a word of the depth bias (low byte,
+ * A vertex stage for each of the two vertices, over the same fragment stages:
+ * each declares the attributes its vertex has, and what it has not is a
+ * constant of the shader's -- U = 0 for a common vertex, which then takes the
+ * texcoord, as a face with no projector always did; the texcoord of the white
+ * tile's centre for a projector one. (One stage for both, with the missing
+ * attributes disabled, reads constant attributes: ES3_WORLD_ZONE_ORIGIN.)
+ * a_pos is x, y, z and a word of the depth bias (low byte,
  * signed) and the atlas cell (high byte), all 16-bit integers; the texcoord is
  * s3.11.
  */
-static const char* const es3_world_os241tfa_vertex_shader =
-    ES3_VERTEX_PREAMBLE
-    "layout(location = 0) in ivec4 a_pos;\n"
-    "layout(location = 1) in vec2 a_texcoord;\n"
-    "layout(location = 2) in vec4 a_color;\n"
-    /* The projector's ten int16 as short4 + short4 + short2
-     * (es3_specify_world_layout_os241tfa_projector): every one a format
-     * D3D11 binds as it is, where three short3s made ANGLE convert the buffer
-     * on the CPU. */
-    "layout(location = 5) in vec4 a_proj_a;\n"
-    "layout(location = 6) in vec4 a_proj_b;\n"
+#define ES3_WORLD_OS241TFA_COMMON_IN \
+    "layout(location = 1) in vec2 a_texcoord;\n" \
+    "const vec4 a_proj_a = vec4(0.0);\n" \
+    "const vec4 a_proj_b = vec4(0.0);\n" \
+    "const vec2 a_proj_c = vec2(0.0);\n"
+/* The projector's ten int16 as short4 + short4 + short2
+ * (es3_specify_world_layout_os241tfa_projector): every one a format D3D11
+ * binds as it is, where three short3s made ANGLE convert the buffer on the
+ * CPU. The texcoord: 0.5, 0.5 in s3.11, what an untextured face bakes. */
+#define ES3_WORLD_OS241TFA_PROJECTOR_IN \
+    "const vec2 a_texcoord = vec2(1024.0);\n" \
+    "layout(location = 5) in vec4 a_proj_a;\n" \
+    "layout(location = 6) in vec4 a_proj_b;\n" \
     "layout(location = 7) in vec2 a_proj_c;\n"
-    ES3_WORLD_ZONE_ORIGIN
-    ES3_WORLD_OS241TFA_BLOCK
-    "out vec4 v_color;\n"
-    "out vec2 v_texcoord;\n"
-    "out vec2 v_tile;\n"
-    "out vec2 v_wrap;\n"
-    "out vec3 v_ray;\n"
-    "out vec3 v_ray_anim;\n"
-    "const float KEY_MAX = 150.75377 / 1.0100503 + 1.0100503;\n"
-    "void main() {\n"
-    "    vec3 position = vec3(a_pos.xyz) + a_zone_origin;\n"
-    "    int bias = (a_pos.w << 24) >> 24;\n"
-    "    uint cell = uint(a_pos.w >> 8) & 255u;\n"
-    "    vec3 a_proj_p = a_proj_a.xyz;\n"
-    "    vec3 a_proj_u = vec3(a_proj_a.w, a_proj_b.xy);\n"
-    "    vec3 a_proj_v = vec3(a_proj_b.zw, a_proj_c.x);\n"
-    "    gl_Position = u_matrix * vec4(position, 1.0);\n"
-    "    if (u_clock_pad.y > 0.5) {\n"
-    "        float depth = gl_Position.w - 2.0 * float(bias);\n"
-    "        float scaled = (depth - 75.0) * 1.0100503;\n"
-    "        if (abs(scaled) < 1.0e-4) scaled = -1.0e-4;\n"
-    "        float key = 150.75377 / scaled + 1.0100503;\n"
-    "        gl_Position.z = min(2.0 * key / KEY_MAX - 1.0, 1.0) * gl_Position.w;\n"
-    "    }\n"
-    "    v_color = a_color;\n"
-    "    vec2 anim = es3_cell_anim(cell);\n"
-    "    v_texcoord = a_texcoord * (1.0 / 2048.0) + u_clock * anim;\n"
-    "    v_wrap = step(0.001, abs(anim));\n"
-    "    v_tile = vec2(float(cell & 15u), float(cell >> 4u)) * " ES3_SHADER_ATLAS_CELL ";\n"
-    "    vec3 r = position - u_eye.xyz;\n"
-    "    v_ray = vec3(dot(r, cross(a_proj_p, a_proj_v)),\n"
-    "                 dot(r, cross(a_proj_u, a_proj_p)),\n"
-    "                 dot(r, cross(a_proj_u, a_proj_v)));\n"
-    "    v_ray_anim = vec3(u_clock * anim, dot(a_proj_u, a_proj_u) > 0.0 ? 1.0 : 0.0);\n"
-    "}\n";
+
+#define ES3_WORLD_OS241TFA_VERTEX(IN) \
+    ES3_VERTEX_PREAMBLE \
+    "layout(location = 0) in ivec4 a_pos;\n" \
+    "layout(location = 2) in vec4 a_color;\n" \
+    IN \
+    ES3_WORLD_ZONE_ORIGIN \
+    ES3_WORLD_OS241TFA_BLOCK \
+    "out vec4 v_color;\n" \
+    "out vec2 v_texcoord;\n" \
+    "out vec2 v_tile;\n" \
+    "out vec2 v_wrap;\n" \
+    "out vec3 v_ray;\n" \
+    "out vec3 v_ray_anim;\n" \
+    "const float KEY_MAX = 150.75377 / 1.0100503 + 1.0100503;\n" \
+    "void main() {\n" \
+    "    vec3 position = vec3(a_pos.xyz) + u_zone_origin;\n" \
+    "    int bias = (a_pos.w << 24) >> 24;\n" \
+    "    uint cell = uint(a_pos.w >> 8) & 255u;\n" \
+    "    vec3 a_proj_p = a_proj_a.xyz;\n" \
+    "    vec3 a_proj_u = vec3(a_proj_a.w, a_proj_b.xy);\n" \
+    "    vec3 a_proj_v = vec3(a_proj_b.zw, a_proj_c.x);\n" \
+    "    gl_Position = u_matrix * vec4(position, 1.0);\n" \
+    "    if (u_clock_pad.y > 0.5) {\n" \
+    "        float depth = gl_Position.w - 2.0 * float(bias);\n" \
+    "        float scaled = (depth - 75.0) * 1.0100503;\n" \
+    "        if (abs(scaled) < 1.0e-4) scaled = -1.0e-4;\n" \
+    "        float key = 150.75377 / scaled + 1.0100503;\n" \
+    "        gl_Position.z = min(2.0 * key / KEY_MAX - 1.0, 1.0) * gl_Position.w;\n" \
+    "    }\n" \
+    "    v_color = a_color;\n" \
+    "    vec2 anim = es3_cell_anim(cell);\n" \
+    "    v_texcoord = a_texcoord * (1.0 / 2048.0) + u_clock * anim;\n" \
+    "    v_wrap = step(0.001, abs(anim));\n" \
+    "    v_tile = vec2(float(cell & 15u), float(cell >> 4u)) * " ES3_SHADER_ATLAS_CELL ";\n" \
+    "    vec3 r = position - u_eye.xyz;\n" \
+    "    v_ray = vec3(dot(r, cross(a_proj_p, a_proj_v)),\n" \
+    "                 dot(r, cross(a_proj_u, a_proj_p)),\n" \
+    "                 dot(r, cross(a_proj_u, a_proj_v)));\n" \
+    "    v_ray_anim = vec3(u_clock * anim, dot(a_proj_u, a_proj_u) > 0.0 ? 1.0 : 0.0);\n" \
+    "}\n"
+
+static const char* const es3_world_os241tfa_vertex_shader = ES3_WORLD_OS241TFA_VERTEX(ES3_WORLD_OS241TFA_COMMON_IN);
+static const char* const es3_world_os241tfa_projector_vertex_shader = ES3_WORLD_OS241TFA_VERTEX(ES3_WORLD_OS241TFA_PROJECTOR_IN);
 
 /* The OSRS fragment programs: the shared samplers, from the eye-ray texcoord
  * when the face has a projector. u is clamped and v wraps in the sampling

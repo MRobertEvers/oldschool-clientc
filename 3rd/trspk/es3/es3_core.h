@@ -236,7 +236,7 @@ struct TRSPK_PoseKey;
  *                                part's slots 2i and 2i + 1
  *
  * An index is relative to its binding's buffer, and a zone's draw adds the
- * zone's origin to every vertex (ES3_ATTRIB_ZONE_ORIGIN). Every `binding <
+ * zone's origin to every vertex (u_zone_origin, es3_shaders.h). Every `binding <
  * ES3_FRAME_STREAM_BINDING` test means "a model group pose" (a group's or a
  * static page's).
  */
@@ -310,17 +310,11 @@ es3_binding_is_static_page(uint32_t binding)
 #define ES3_ATTRIB_BIAS 4u
 /* The Post-TFA PROJECTOR vertex's P (relative to the corner), U, V: ten int16
  * read as short4 (P, U.x), short4 (U.yz, V.xy) and short2 (V.z, pad), no
- * short3, which D3D11 cannot bind and ANGLE converts on the CPU. Disabled on
- * the common vertex, where they read the constant zero (es3_world_attrib_constants)
- * and the shader takes the baked texcoord. */
+ * short3, which D3D11 cannot bind and ANGLE converts on the CPU. The common
+ * vertex has none, and a vertex stage of its own (es3_shaders.h). */
 #define ES3_ATTRIB_PROJECTOR_A 5u
 #define ES3_ATTRIB_PROJECTOR_B 6u
 #define ES3_ATTRIB_PROJECTOR_C 7u
-/* A zone's placement (core/trspk_zone.h): its origin less the presented
- * window's base, added to every vertex of the world programs. Never enabled:
- * a constant attribute (context state, not a VAO's), set when a zone's
- * binding is bound (es3_bind_stream_*) and zero for every other binding. */
-#define ES3_ATTRIB_ZONE_ORIGIN 8u
 
 /*
  * The frame's draw sequence.
@@ -445,6 +439,9 @@ struct ES3Program
     GLint u_texture;
     GLint u_mask;
     GLint u_mask_invert;
+    /** A world program's placement of a zone (es3_shaders.h), -1 in the others.
+     *  Uniforms are the program's: es3_use_program sends it to the one it takes up. */
+    GLint u_zone_origin;
     /** The index of the shared WorldBlock in this program, or
      *  GL_INVALID_INDEX for the 2D programs, which have none. */
     GLuint world_block;
@@ -831,6 +828,10 @@ struct TRSPK_Renderer_ES3
     struct ES3Program program_world_cutout;
     struct ES3Program program_world_fast_plain;
     struct ES3Program program_world_fast_cutout;
+    /* The fast pair over the projector vertex: Post-TFA OSRS only
+     * (ES3WorldShaders::projector_vertex), else never linked. */
+    struct ES3Program program_world_projector_plain;
+    struct ES3Program program_world_projector_cutout;
     struct ES3Program program_ui;
     struct ES3Program program_rotmask;
     const struct ES3Program* current_program;
@@ -1019,8 +1020,8 @@ struct TRSPK_Renderer_ES3
     /* The zones (core/trspk_zone.h): the world pass's record bake into a
      * zone's scratch, and its forgetting of what it keyed by a zone's records
      * (the depth path's materials; NULL for none), set by the composing
-     * renderer (es3_zone_set_bake). zone_origin: what the constant
-     * ES3_ATTRIB_ZONE_ORIGIN holds now (core/trspk_zone_lane.h). */
+     * renderer (es3_zone_set_bake). zone_origin: what the
+     * world program in use holds as u_zone_origin (core/trspk_zone_lane.h). */
     void (*zone_record_bake)(struct TRSPK_Renderer_ES3* renderer, uint32_t part, int record,
         struct TRSPK_VBO* vbo, struct TRSPK_Triangles* triangles, uint32_t vertex_base);
     void (*zone_dropped)(struct TRSPK_Renderer_ES3* renderer, uint32_t zone);
@@ -1519,6 +1520,11 @@ es3_init_gl(
  * es3_set_world_shaders before es3_init_gl, which links what it is given; the
  * WebGL2 core defines the three sets. The vertex the stage reads is the
  * renderer's own (os1, os235sailing, os241tfa).
+ *
+ * A renderer whose faces come in a second vertex names that one's stage too
+ * (projector_vertex, over the fast twins), and NULL where there is none: a stage
+ * declares only what its vertex has, never an attribute that is then disabled
+ * (es3_shaders.h, ES3_WORLD_ZONE_ORIGIN).
  */
 struct ES3WorldShaders
 {
@@ -1527,6 +1533,7 @@ struct ES3WorldShaders
     const char* cutout;
     const char* fast_plain;
     const char* fast_cutout;
+    const char* projector_vertex;
 };
 
 extern const struct ES3WorldShaders es3_world_shaders_os1;
@@ -1960,9 +1967,6 @@ bool
 es3_bind_stream_os235sailing(struct TRSPK_Renderer_ES3* renderer, uint32_t binding);
 bool
 es3_bind_stream_os241tfa(struct TRSPK_Renderer_ES3* renderer, uint32_t binding);
-/* The constant a disabled Post-TFA attribute reads: zero (es3_init_gl). */
-void
-es3_world_attrib_constants(void);
 
 /** Bind an array buffer through the state cache (no-op when already bound;
  *  invalidates the attribute layout when it changes). */
@@ -1992,6 +1996,17 @@ es3_world_block_upload(struct TRSPK_Renderer_ES3* renderer);
 
 void
 es3_use_world_program(struct TRSPK_Renderer_ES3* renderer, bool cutout);
+/** The same over the projector vertex (Post-TFA OSRS). */
+void
+es3_use_world_projector_program(struct TRSPK_Renderer_ES3* renderer, bool cutout);
+/** Which of `binding`'s vertices are projector ones (Post-TFA OSRS): the model
+ *  groups' and the static pages', and a zone's projector stream. A zone itself
+ *  and the frame stream are common ones. */
+static inline bool
+es3_binding_is_projector(uint32_t binding)
+{
+    return binding < ES3_FRAME_STREAM_BINDING || es3_binding_is_zone_projector(binding);
+}
 
 /* Cached GL state setters. */
 void

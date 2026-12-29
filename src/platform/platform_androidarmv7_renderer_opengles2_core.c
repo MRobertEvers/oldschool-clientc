@@ -229,6 +229,20 @@ es2_bind_texture1(struct TRSPK_Renderer_ES2* renderer, GLuint texture)
     renderer->bound_texture1 = texture;
 }
 
+/* u_zone_origin of the program in use, if it is a world program: what
+ * zone_origin says was asked for last, zero before anything was. */
+static void
+es2_zone_origin_send(struct TRSPK_Renderer_ES2 const* renderer)
+{
+    struct TRSPK_ZoneOriginCache const* const origin = &renderer->zone_origin;
+    if( renderer->current_program && renderer->current_program->u_zone_origin >= 0 )
+        glUniform3f(
+            renderer->current_program->u_zone_origin,
+            origin->set ? (float)origin->x : 0.0f,
+            0.0f,
+            origin->set ? (float)origin->z : 0.0f);
+}
+
 void
 es2_use_program(struct TRSPK_Renderer_ES2* renderer, const struct ES2Program* program)
 {
@@ -238,6 +252,7 @@ es2_use_program(struct TRSPK_Renderer_ES2* renderer, const struct ES2Program* pr
         return;
     glUseProgram(program->id);
     renderer->current_program = program;
+    es2_zone_origin_send(renderer);
 }
 
 void
@@ -388,9 +403,6 @@ es2_link_program(
         glBindAttribLocation(program->id, ES2_ATTRIB_TEXINFO, "a_texinfo");
     if( has_mask_attribute )
         glBindAttribLocation(program->id, ES2_ATTRIB_MASK_TEXCOORD, "a_mask_texcoord");
-    /* The world programs' zone origin (es2_shaders.h); a name a program does
-     * not declare binds nothing. */
-    glBindAttribLocation(program->id, ES2_ATTRIB_ZONE_ORIGIN, "a_zone_origin");
     glLinkProgram(program->id);
     glDeleteShader(vertex_shader);
     glDeleteShader(fragment_shader);
@@ -411,6 +423,7 @@ es2_link_program(
     program->u_texture = glGetUniformLocation(program->id, "s_texture");
     program->u_mask = glGetUniformLocation(program->id, "s_mask");
     program->u_mask_invert = glGetUniformLocation(program->id, "u_mask_invert");
+    program->u_zone_origin = glGetUniformLocation(program->id, "u_zone_origin");
     /* Sampler bindings never change: unit 0 is the texture, unit 1 the mask. */
     glUseProgram(program->id);
     if( program->u_texture >= 0 )
