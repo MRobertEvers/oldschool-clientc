@@ -7,7 +7,7 @@ The look it draws is the canvas "ToriRS chrome redesign"
 
 Status: **the default since 2026-12-28** on macOS, Windows, Android and the web,
 except in low memory mode (`TORIRS_LOW_MEMORY=1`), which keeps the presentation
-it had, and in an Android app too old to have the Java half.
+it had, in the map editor, and in an Android app too old to have the Java half.
 `TORIRS_CHROME_EXECUTOR=native|web|browser` names one. "Build order" at the end
 says what exists.
 
