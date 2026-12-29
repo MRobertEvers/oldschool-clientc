@@ -258,14 +258,6 @@ static void
 frame_run_app(struct MainHost* host, struct MainFrame* f)
 {
     assert(host);
-    /* When the screen is next allowed to be redrawn.
-     *
-     * Only consulted while the load queue has work and the loop is
-     * therefore not sleeping: without it, a loop spinning to drain IO would
-     * present every iteration and spend on redraws exactly the time the spin
-     * exists to give back. The present-skip that reads it is not native-only,
-     * so neither is the deadline. */
-    static uint64_t next_draw_ms;
     f->app_redraw = 0;
     if( host->loop_trace.frames == 0 )
         host->loop_trace.cycle_start = FrameClockSerial_LogicCycle(&host->app.frame_clock.serial);
@@ -298,10 +290,9 @@ frame_run_app(struct MainHost* host, struct MainFrame* f)
      * exists to give back to the IO.
      *
      * So the present keeps the cap even when the loop does not: it is
-     * allowed through when its own deadline has passed, and otherwise the
-     * frame's work is done without drawing it. A frame with no outstanding
-     * IO paces as it always did and reaches this with the deadline already
-     * behind it.
+     * allowed through in a turn that began when its picture was due
+     * (ToriRS_Pacer_WaitDeadline, the time the loop waits for), and
+     * otherwise the frame's work is done without drawing it.
      */
     /*
      * Two reasons the present skips a frame the loop just ran, and they
@@ -343,32 +334,11 @@ frame_run_app(struct MainHost* host, struct MainFrame* f)
      * drawn -- and so what a screenshot showed -- depend on how fast the
      * machine ran them (pm-fx3-win P2). Its draws are decided by frame
      * (render skip) alone. */
-    if( f->app_redraw && !host->pacing.uncapped && !host->cmd_replay && !GameClock_FrameLocked(&host->clock) &&
+    if( f->app_redraw && !ToriRS_Pacer_DrawDue(&host->pacing.frame_pacer, f->frame_start_ms) &&
+        !host->pacing.uncapped && !host->cmd_replay && !GameClock_FrameLocked(&host->clock) &&
         (App_AsyncPending(&host->app) || draw_period_ms > host->pacing.frame_pacer.period_ms) &&
         !App_ViewportPictureOwed(&host->app) )
-    {
-        uint64_t const draw_now = PlatformWindow_Ticks64(); /* wall-clock: the draw pace */
-        if( draw_now < next_draw_ms )
-            f->app_redraw = 0;
-        else
-        {
-            /*
-             * The next deadline comes off the LAST one, not off now.
-             *
-             * A draw can only land on a loop iteration, and iterations are
-             * period_ms apart, so `now + budget` always rounds the gap UP
-             * to the next iteration: a 15 fps cap (66 ms) drew every 80 ms
-             * and measured 13.5 fps on the phone. Advancing the deadline
-             * itself lets the error alternate instead of accumulating --
-             * 80, 60, 60, 80 -- and the average is the rate that was
-             * asked for. A deadline already in the past (the client was
-             * busy, or had stopped drawing) resyncs to now rather than
-             * trying to catch up with a burst.
-             */
-            uint64_t const next = next_draw_ms + (uint64_t)draw_period_ms;
-            next_draw_ms = next > draw_now ? next : draw_now + (uint64_t)draw_period_ms;
-        }
-    }
+        f->app_redraw = 0;
 }
 
 /*

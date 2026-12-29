@@ -371,12 +371,10 @@ void
 MainPacing_FrameBegin(struct MainHost* host, struct MainFrame* f)
 {
     assert(host);
-#if !defined(__EMSCRIPTEN__)
     /* The pacing budget starts before any frame work. The input timestamp
      * below is intentionally separate: using it as the origin omitted the
      * pre-poll work and made nominal 20 ms frames longer than 20 ms. */
     f->frame_start_ms = PlatformWindow_Ticks64();
-#endif
     /* The developer overlay's readout (App_NoteFrameTime): closed before the
      * pacing sleep, so the number is work and not the cap. Sampled
      * on every platform: the browser lane has no sleep to exclude but has the
@@ -555,12 +553,18 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
         }
     }
     else
+    {
+        /* No wait, but the next picture is due when it was (ToriRS_Pacer_DrawDue). */
+        (void)ToriRS_Pacer_WaitDeadline(&host->pacing.frame_pacer, f->frame_start_ms, PlatformWindow_Ticks64());
         /* Uncapped, the next frame is due now, and a work slice may still be over what
          * this one has taken; work that can run in the next one wants that one. */
         MainSlice_Run(
             host,
             host->pacing.uncapped && !App_AsyncRunnable(&host->app) ? PlatformWindow_TicksUs() : 0u);
+    }
 #else
+    /* The display ends the wait; this says which of its refreshes draw. */
+    (void)ToriRS_Pacer_WaitDeadline(&host->pacing.frame_pacer, f->frame_start_ms, PlatformWindow_Ticks64());
     /* The browser has no wait to fill: the sliced work has what is left
      * before the next frame is due. On requestAnimationFrame that is the
      * display's next refresh, whatever the draw period; on a timer, the

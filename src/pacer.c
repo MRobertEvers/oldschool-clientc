@@ -429,15 +429,33 @@ ToriRS_Pacer_BeginFrame(struct ToriRS_Pacer* pacer, uint64_t now_ms)
     return pacer->logic_ms;
 }
 
-uint64_t
-ToriRS_Pacer_WaitDeadline(
-    struct ToriRS_Pacer const* pacer, uint64_t frame_start_ms, uint64_t now_ms)
+int
+ToriRS_Pacer_DrawDue(struct ToriRS_Pacer* pacer, uint64_t frame_start_ms)
 {
     assert(pacer);
-    assert(pacer->period_ms > 0);
+    if( frame_start_ms < pacer->next_draw_ms && !pacer->draw_owed )
+        return 0;
+    pacer->draw_taken = 1;
+    pacer->draw_owed = 0;
+    return 1;
+}
 
+/* A period after the last picture was due, or after this one began when that
+ * has passed already. */
+static uint64_t
+pacer_scheduled(struct ToriRS_Pacer const* pacer, uint64_t frame_start_ms)
+{
+    uint64_t const period = (uint64_t)ToriRS_Pacer_DrawPeriodMs(pacer);
+    uint64_t const next = pacer->next_draw_ms + period;
+    return next > frame_start_ms ? next : frame_start_ms + period;
+}
+
+static uint64_t
+pacer_next_draw(
+    struct ToriRS_Pacer const* pacer, uint64_t frame_start_ms, uint64_t now_ms)
+{
     if( pacer->kind == TORIRS_PACER_DEADLINE )
-        return frame_start_ms + (uint64_t)ToriRS_Pacer_DrawPeriodMs(pacer);
+        return pacer_scheduled(pacer, frame_start_ms);
 
     /* A duration, not a deadline: the reference sleeps `del` regardless of how
      * long the iteration took, which is precisely why it cannot recover the
@@ -449,11 +467,9 @@ ToriRS_Pacer_WaitDeadline(
      * which is the flat-out regime this exists to leave.
      */
     {
-        int const draw = ToriRS_Pacer_DrawPeriodMs(pacer);
-        if( draw > pacer->period_ms )
+        if( ToriRS_Pacer_DrawPeriodMs(pacer) > pacer->period_ms )
         {
-            uint64_t const deadline =
-                frame_start_ms + (uint64_t)draw;
+            uint64_t const deadline = pacer_scheduled(pacer, frame_start_ms);
             if( deadline > now_ms )
                 return deadline;
         }
@@ -461,6 +477,21 @@ ToriRS_Pacer_WaitDeadline(
     if( pacer->del_ms <= 0 )
         return now_ms;
     return now_ms + (uint64_t)pacer->del_ms;
+}
+
+uint64_t
+ToriRS_Pacer_WaitDeadline(
+    struct ToriRS_Pacer* pacer, uint64_t frame_start_ms, uint64_t now_ms)
+{
+    assert(pacer);
+    assert(pacer->period_ms > 0);
+    if( frame_start_ms >= pacer->next_draw_ms )
+    {
+        pacer->draw_owed = !pacer->draw_taken;
+        pacer->next_draw_ms = pacer_next_draw(pacer, frame_start_ms, now_ms);
+    }
+    pacer->draw_taken = 0;
+    return pacer->next_draw_ms;
 }
 
 uint64_t

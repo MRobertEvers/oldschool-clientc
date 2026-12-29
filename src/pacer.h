@@ -139,6 +139,14 @@ struct ToriRS_Pacer
 
     int last_logic_ticks;
 
+    /* When the next picture is due: what ToriRS_Pacer_WaitDeadline said last.
+     * 0 before the first wait. */
+    uint64_t next_draw_ms;
+    /* This iteration's picture was drawn; one that was due had nothing new to
+     * show, and is drawn as soon as something is. */
+    int draw_taken;
+    int draw_owed;
+
     /* ToriRS_Pacer_LockedDeadline's schedule: when the last frame was due to
      * end. 0 before the first locked frame. */
     uint64_t locked_due_ms;
@@ -195,9 +203,23 @@ uint64_t ToriRS_Pacer_BeginFrame(struct ToriRS_Pacer* pacer, uint64_t now_ms);
  * GameShell sleeps at the TOP of its loop and we wait at the bottom. The cycle
  * is the same either way, and the rate estimate is sampled at the same point
  * -- the top of the iteration -- in both.
+ *
+ * What it returns is also when the next PICTURE is due (ToriRS_Pacer_DrawDue):
+ * one time for both, or a turn can wake for a picture that the gate then calls
+ * early, and the wait after it makes that picture a whole period late. So an
+ * iteration that began before its picture was due -- a wait ended by an
+ * answer -- is told the same time again. Pictures of a capped screen are a
+ * period apart on a schedule: one that ran late is followed by a shorter wait,
+ * and more than a period late starts the schedule afresh. Asked once an
+ * iteration, and also by one that will not wait.
  */
 uint64_t ToriRS_Pacer_WaitDeadline(
-    struct ToriRS_Pacer const* pacer, uint64_t frame_start_ms, uint64_t now_ms);
+    struct ToriRS_Pacer* pacer, uint64_t frame_start_ms, uint64_t now_ms);
+
+/* The iteration that began at `frame_start_ms` has something to draw: is its
+ * picture due? Judged by when it began, not by how long its work took before
+ * it got to the picture. */
+int ToriRS_Pacer_DrawDue(struct ToriRS_Pacer* pacer, uint64_t frame_start_ms);
 
 /*
  * End of an iteration of a FRAME-LOCKED client (App_FrameLocked: every frame

@@ -380,6 +380,97 @@ test_adapt_heavy_scene_does_not_flap(void)
     TEST_ASSERT(at20 * 10 < frames, "and spends under 10% of its frames at 20 ms");
 }
 
+/*
+ * A capped screen: iterations of the given work, each waiting to the deadline
+ * unless an answer ends its wait after `nap_ms`. Every one reaches its picture
+ * with all its work done, as the loop does. Returns the longest time between
+ * two pictures.
+ */
+static int
+longest_gap(
+    int cap_fps, int const* work_ms, int const* nap_ms, int count, int* pictures)
+{
+    struct ToriRS_Pacer pacer;
+    uint64_t now = 100000;
+    uint64_t drawn = 0;
+    int longest = 0;
+
+    ToriRS_Pacer_Init(&pacer, TORIRS_PACER_GAMESHELL, 20, 1);
+    ToriRS_Pacer_SetCapFps(&pacer, cap_fps);
+    *pictures = 0;
+    for( int i = 0; i < count; i++ )
+    {
+        uint64_t const start = now;
+        uint64_t until;
+        ToriRS_Pacer_BeginFrame(&pacer, now);
+        now += (uint64_t)work_ms[i];
+        if( ToriRS_Pacer_DrawDue(&pacer, start) )
+        {
+            if( drawn && (int)(now - drawn) > longest )
+                longest = (int)(now - drawn);
+            drawn = now;
+            (*pictures)++;
+        }
+        until = ToriRS_Pacer_WaitDeadline(&pacer, start, now);
+        if( nap_ms[i] && now + (uint64_t)nap_ms[i] < until )
+            until = now + (uint64_t)nap_ms[i];
+        now = until > now ? until : now;
+    }
+    return longest;
+}
+
+/* Judged by the clock after the work, an iteration a millisecond shorter than
+ * the last was "early", was left out, and slept a whole period more: ten of
+ * these forty, 100 ms apart at 20 fps. */
+static void
+test_a_shorter_frame_is_not_early(void)
+{
+    int work[40];
+    int const nap[40] = { 0 };
+    int pictures;
+    for( int i = 0; i < 40; i++ )
+        work[i] = i % 4 == 1 ? 20 : 18 - i % 2;
+    TEST_ASSERT(longest_gap(20, work, nap, 40, &pictures) <= 53, "3 ms of difference is 3 ms");
+    TEST_ASSERT(pictures == 40, "every iteration draws");
+    /* One that does not fit is followed by a shorter wait: the schedule holds. */
+    for( int i = 0; i < 40; i++ )
+        work[i] = i == 10 ? 70 : 18;
+    TEST_ASSERT(longest_gap(20, work, nap, 40, &pictures) == 102, "one of 70 ms");
+    TEST_ASSERT(pictures == 40, "and none left out after it");
+}
+
+/* Waits ended early by answers: the picture still comes when it was due. */
+static void
+test_an_answer_moves_no_picture(void)
+{
+    int work[300];
+    int nap[300];
+    int pictures;
+    for( int i = 0; i < 300; i++ )
+    {
+        work[i] = 3;
+        nap[i] = 1 + i * 7 % 30;
+    }
+    TEST_ASSERT(longest_gap(20, work, nap, 300, &pictures) <= 50 + 3, "never more than an iteration late");
+    TEST_ASSERT(pictures > 60, "about 20 a second");
+}
+
+/* A picture that was due and had nothing new in it is drawn when there is. */
+static void
+test_a_picture_with_nothing_new_stays_due(void)
+{
+    struct ToriRS_Pacer pacer;
+    ToriRS_Pacer_Init(&pacer, TORIRS_PACER_DEADLINE, 20, 0);
+    TEST_ASSERT(ToriRS_Pacer_DrawDue(&pacer, 1000), "the first is due");
+    TEST_ASSERT(ToriRS_Pacer_WaitDeadline(&pacer, 1000, 1002) == 1020, "a period later");
+    TEST_ASSERT(!ToriRS_Pacer_DrawDue(&pacer, 1017), "a refresh before that is early");
+    TEST_ASSERT(ToriRS_Pacer_WaitDeadline(&pacer, 1017, 1018) == 1020, "and changes nothing");
+    TEST_ASSERT(ToriRS_Pacer_WaitDeadline(&pacer, 1033, 1034) == 1040, "one that draws nothing");
+    TEST_ASSERT(ToriRS_Pacer_DrawDue(&pacer, 1037), "leaves its picture to the next");
+    TEST_ASSERT(ToriRS_Pacer_WaitDeadline(&pacer, 1037, 1038) == 1040, "on the same schedule");
+    TEST_ASSERT(ToriRS_Pacer_DrawDue(&pacer, 1050), "which goes on");
+}
+
 int
 main(void)
 {
@@ -394,6 +485,9 @@ main(void)
     test_gameshell_mindel_floor();
     test_adapt_recovers_after_burst();
     test_adapt_heavy_scene_does_not_flap();
+    test_a_shorter_frame_is_not_early();
+    test_an_answer_moves_no_picture();
+    test_a_picture_with_nothing_new_stays_due();
 
     if( failures )
     {
