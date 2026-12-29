@@ -629,6 +629,7 @@ struct ToriRSChromeTheme const torirs_chrome_theme_graphite = {
     .row_h_base = 28,
     .menu_text_shadowed = 0,
     .flat_controls = 1,
+    .dropdown_label_above = 1,
     .corner = 7,
     .switches = 1,
     .text_hover = 0xFFFFFF,
@@ -1572,6 +1573,9 @@ dbg_row_label_w(struct ToriRSChrome const* ui, struct ToriRSChromeWidget const* 
  * width where the caption fits beside the box, stacking it is a second
  * treatment for no reason a reader of the page can see.
  *
+ * A theme may ask it of every dropdown (`dropdown_label_above`): a box in what
+ * the caption leaves of a narrow pane cuts its options short.
+ *
  * Only the three kinds that put a BOX in the label row's right-hand column
  * answer yes. A checkbox or a list row draws its name in the space the control
  * does not use and has no column to overrun.
@@ -1584,6 +1588,8 @@ dbg_row_label_stacked(struct ToriRSChrome const* ui, struct ToriRSChromeWidget c
     if( w->kind != TORIRS_CHROME_W_TEXTINPUT && w->kind != TORIRS_CHROME_W_DROPDOWN &&
         w->kind != TORIRS_CHROME_W_COLORPICK )
         return 0;
+    if( w->kind == TORIRS_CHROME_W_DROPDOWN && !w->menu_mode && ui->theme.dropdown_label_above )
+        return 1;
     return ToriRSChrome_MeasureTextQ(ui->theme.font_row, ui->scale_q, w->label) +
                DBG_ROW_NAME_GAP >
            dbg_row_label_w(ui, w);

@@ -1005,6 +1005,11 @@ struct ToriRSChromeTheme
     int corner;
     /** `flat_controls` only: a boolean is a sliding switch, not a box. */
     int switches;
+    /** A labelled dropdown has a line of its own, its label above it, whatever
+     *  the label's length: beside the label a narrow pane leaves the field, and
+     *  the list that opens from it, a third too little for its options' names.
+     *  0: only a label too long for the label column goes above its field. */
+    int dropdown_label_above;
 
     /* ---- colours the draw code used to borrow (2026-11-09) ----------------
      *

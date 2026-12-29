@@ -1973,6 +1973,48 @@ test_debug_overlay_label_column_follows_panel(void)
 }
 
 /*
+ * The plugin window's look puts every labelled dropdown under its label, a
+ * short label's too, over the whole row; the other looks keep one that fits
+ * beside it. "Renderer" beside its field cut "OpenGL ES 3 (Sailing OSRS)" to
+ * "OpenGL ES" on a phone (2026-12-29).
+ */
+static void
+test_debug_overlay_dropdown_label_above(void)
+{
+    static char const* const RENDERERS[] = { "Software", "OpenGL ES 3 (Sailing OSRS)" };
+
+    for( int graphite = 0; graphite < 2; graphite++ )
+    {
+        int panel;
+        int drop;
+        int bare;
+        int label_y = -1;
+        int value_y = -1;
+        int value_x = -1;
+        int label_x = -1;
+
+        ToriRSChrome_Init(&g_ui);
+        ToriRSChrome_SetTheme(&g_ui, graphite ? &torirs_chrome_theme_graphite : &torirs_chrome_theme_osrs);
+        panel = ToriRSChrome_PanelAdd(&g_ui, TORIRS_CHROME_PANEL_WINDOW, 0, 0, 320, "Settings");
+        drop = ToriRSChrome_Dropdown(&g_ui, panel, "Renderer", RENDERERS, 2, 1);
+        bare = ToriRSChrome_Dropdown(&g_ui, panel, "", RENDERERS, 1, 0);
+        TEST_ASSERT(drop >= 0 && bare >= 0, "the rows were created");
+        ToriRSChrome_Build(&g_ui);
+        TEST_ASSERT(dbg_test_text_prim("Renderer", &label_x, &label_y), "the label is drawn");
+        if( !graphite )
+        {
+            TEST_ASSERT(g_ui.widgets[drop].h == g_ui.widgets[bare].h, "elsewhere a label that fits shares the line");
+            continue;
+        }
+        TEST_ASSERT(
+            dbg_test_text_prim("OpenGL ES 3 (Sailing OSRS)", &value_x, &value_y), "the whole value is drawn");
+        TEST_ASSERT(value_y > label_y, "under its label");
+        TEST_ASSERT(value_x < label_x + 40, "from the row's left edge");
+        TEST_ASSERT(g_ui.widgets[drop].h == 2 * g_ui.widgets[bare].h, "a row two lines tall");
+    }
+}
+
+/*
  * An open list FOLDS UP INTO THE SURFACE rather than off the bottom of it.
  *
  * Photographed defect: the last row of the fullscreen Feature Flags page
@@ -2684,6 +2726,7 @@ test_debug_overlay(void)
     test_debug_overlay_button_disabled();
     test_debug_overlay_custom_region();
     test_debug_overlay_label_column_follows_panel();
+    test_debug_overlay_dropdown_label_above();
     test_debug_overlay_dropdown_folds_into_surface();
     test_debug_overlay_layers();
     test_debug_overlay_wheel_over_slider();
