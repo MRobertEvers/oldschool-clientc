@@ -96,6 +96,9 @@ ScriptrunCore_MapLocAt(
     return MAP_LOC;
 }
 
+/* The scene column whose tiles are a bridge (a loc packet means the level above there); -1: none. */
+static int s_bridge_x = -1;
+
 int
 ScriptrunCore_LocCacheLevel(
     struct ScriptrunCore const* core,
@@ -104,9 +107,8 @@ ScriptrunCore_LocCacheLevel(
     int zone_level)
 {
     (void)core;
-    (void)sx;
     (void)sz;
-    return zone_level;
+    return sx == s_bridge_x ? zone_level + 1 : zone_level;
 }
 
 /* Every loc is a plain one (no models, no chain) but NO_CONFIG_LOC, which the
@@ -309,6 +311,70 @@ test_a_zone_reset_and_a_newer_change_cancel_a_merge(void)
     bot_free();
 }
 
+/* What a zone packet cancels is what asking for each of the zone's keys finds: 8 x 8 tiles, 4
+ * layers, a change and a merge, at the level a loc packet means on the tile. The set is
+ * promised, not the order: a cancelled row applies nothing. */
+static void
+test_a_zone_reset_cancels_what_every_key_of_the_zone_finds(void)
+{
+    enum { ROWS = 600, ZX = 16, ZZ = 24 };
+    static int const shapes[4] = { 0, 4, 10, 22 }; /* a wall, wall decor, scenery, ground decor */
+    static struct RS_Continuation* expected[ROWS];
+    static struct RS_Continuation* others[ROWS];
+    struct RS_LocHost host;
+    struct RS_Pending* pending;
+    int expected_count = 0;
+    int others_count = 0;
+    uint32_t rnd = 12345;
+
+    printf("scriptrun tasks: a zone reset cancels what asking for each of its keys finds\n");
+    bot_new();
+    host = ScriptrunTasks_LocHost(s_core->tasks);
+    pending = host.pending;
+    s_bridge_x = ZX + 3;
+    tick(10);
+    for( int i = 0; i < ROWS; i++ )
+    {
+        int v[5];
+        for( int k = 0; k < 5; k++ )
+        {
+            rnd = rnd * 1103515245u + 12345u;
+            v[k] = (int)((rnd >> 16) & 0x7fff);
+        }
+        /* The zone and a tile round it, two levels. */
+        RS_LocMergeContinuation(
+            &host, 0, ZX - 1 + v[0] % 10, ZZ - 1 + v[1] % 10, v[2] % 3, shapes[v[3] % 4], 500, 600);
+    }
+    for( struct RS_Continuation* t = RS_Pending_Next(pending, NULL); t; t = RS_Pending_Next(pending, t) )
+        others[others_count++] = t;
+    CHECK(others_count > 300, "many are pending");
+    for( int dz = 0; dz < 8; dz++ )
+        for( int dx = 0; dx < 8; dx++ )
+            for( int layer = 0; layer < 4; layer++ )
+                for( int kind = RS_CONTINUATION_LOC_CHANGE; kind <= RS_CONTINUATION_LOC_MERGE; kind++ )
+                {
+                    int const level = ScriptrunCore_LocCacheLevel(s_core, ZX + dx, ZZ + dz, 1);
+                    struct RS_Continuation* const t = RS_Pending_Find(
+                        pending, kind,
+                        RS_PendingKey_View(0, ZX + dx, ZZ + dz, level, layer, host.ops->view_gen(host.ctx, 0)));
+                    if( t )
+                        expected[expected_count++] = t;
+                }
+    CHECK(expected_count > 50, "and many of them in the zone");
+    CHECK(RS_LocTasks_CancelZone(&host, 0, ZX, ZZ, 1) == expected_count, "as many are cancelled");
+    for( int i = 0; i < expected_count; i++ )
+        CHECK(expected[i]->task.cancelled, "each that a key finds is cancelled");
+    for( int i = 0; i < others_count; i++ )
+        expected_count -= others[i]->task.cancelled ? 1 : 0;
+    CHECK(expected_count == 0, "and no other");
+    CHECK(RS_LocTasks_CancelZone(&host, 0, ZX, ZZ, 1) == 0, "a second time there is nothing");
+    s_bridge_x = -1;
+    ScriptrunTasks_Pump(s_core->tasks);
+    CHECK(s_placed_count == 0, "a cancelled merge places nothing");
+    tick_end();
+    bot_free();
+}
+
 static void
 test_a_zone_reset_puts_the_map_back_key_by_key(void)
 {
@@ -381,6 +447,7 @@ main(void)
     test_a_merge_hides_at_start_and_restores_at_end();
     test_a_rebuild_drops_a_pending_merge();
     test_a_zone_reset_and_a_newer_change_cancel_a_merge();
+    test_a_zone_reset_cancels_what_every_key_of_the_zone_finds();
     test_a_zone_reset_puts_the_map_back_key_by_key();
     test_a_loc_the_cache_cannot_serve_is_dropped();
     test_freeing_the_bot_frees_a_waiting_merge();

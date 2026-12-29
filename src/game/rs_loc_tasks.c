@@ -580,24 +580,23 @@ RS_LocTasks_CancelZone(
 
     assert(host);
     gen = host->ops->view_gen(host->ctx, view);
-    for( int dz = 0; dz < 8; dz++ )
+    /* By what is pending and not by the zone's 256 keys: a zone packet comes for some
+     * sixty zones at a time, and few of them have anything pending. */
+    for( struct RS_Continuation* t = RS_Pending_Next(host->pending, NULL); t;
+         t = RS_Pending_Next(host->pending, t) )
     {
-        for( int dx = 0; dx < 8; dx++ )
-        {
-            int const x = base_x + dx;
-            int const z = base_z + dz;
-            /* The level a loc packet means on this tile (zone_loc_tile_at's
-             * bridge climb), which is what the key was made with. */
-            int const level = host->ops->cache_level(host->ctx, view, x, z, zone_level);
-
-            for( int layer = 0; layer < 4; layer++ )
-            {
-                struct RS_PendingKey key = RS_PendingKey_View(view, x, z, level, layer, gen);
-
-                cancelled += RS_Pending_CancelKey(host->pending, RS_CONTINUATION_LOC_CHANGE, key);
-                cancelled += RS_Pending_CancelKey(host->pending, RS_CONTINUATION_LOC_MERGE, key);
-            }
-        }
+        if( t->kind != RS_CONTINUATION_LOC_CHANGE && t->kind != RS_CONTINUATION_LOC_MERGE )
+            continue;
+        if( t->key.id != view || t->key.gen != gen )
+            continue;
+        if( t->key.x < base_x || t->key.x >= base_x + 8 || t->key.z < base_z || t->key.z >= base_z + 8 )
+            continue;
+        /* The level a loc packet means on this tile (zone_loc_tile_at's
+         * bridge climb), which is what the key was made with. */
+        if( t->key.level !=
+            (uint8_t)host->ops->cache_level(host->ctx, view, t->key.x, t->key.z, zone_level) )
+            continue;
+        cancelled += RS_Pending_CancelKey(host->pending, t->kind, t->key);
     }
     if( cancelled > 0 )
         host_changed(host);
