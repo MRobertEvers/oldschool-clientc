@@ -1,14 +1,20 @@
 #include "plugin/plugin_boot_config.h"
 
 #include <assert.h>
+#include <stdlib.h>
+#include <string.h>
 
 void
-PluginBootConfig_SetUserPlugins(
+PluginBootConfig_Decide(
     struct PluginBootConfig* cfg,
-    int on)
+    int manifest_none,
+    int manifest_on,
+    char const* env,
+    int compat)
 {
     assert(cfg);
-    cfg->user_plugins = on;
+    cfg->none = env ? strcmp(env, "none") == 0 : manifest_none != 0;
+    cfg->user_plugins = !cfg->none && !compat && (env ? atoi(env) != 0 : manifest_on != 0);
 }
 
 int

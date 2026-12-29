@@ -49,11 +49,22 @@ struct PluginBootConfig
     bool feature_boot_valid;
 };
 
-/** The user plugins switch, nonzero for on. Stored as given. */
+/**
+ * What of the plugin layer this boot makes, decided before any of it is.
+ *
+ * `none`: the host runs empty. User plugins off: there is nothing to show, so
+ * no plugin window, compositor or platform chrome is made and no frame looks
+ * for one; the client's own nxt-* builtins run, which have no page. The
+ * manifest says which, TORIRS_PLUGINS (`env`, or NULL) overrides it, and
+ * compatibility mode has no user plugins whatever they say.
+ */
 void
-PluginBootConfig_SetUserPlugins(
+PluginBootConfig_Decide(
     struct PluginBootConfig* cfg,
-    int on);
+    int manifest_none,
+    int manifest_on,
+    char const* env,
+    int compat);
 
 int
 PluginBootConfig_UserPlugins(struct PluginBootConfig const* cfg);

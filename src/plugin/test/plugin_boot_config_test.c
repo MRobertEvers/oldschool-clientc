@@ -37,15 +37,45 @@ test_switch_and_path(void)
     TEST_ASSERT(PluginBootConfig_PrefsPath(&cfg) == NULL, "zeroed: persistence off");
     TEST_ASSERT(!PluginBootConfig_FeaturesCaptured(&cfg), "zeroed: no snapshot");
 
-    PluginBootConfig_SetUserPlugins(&cfg, 1);
+    PluginBootConfig_Decide(&cfg, 0, 1, NULL, 0);
     PluginBootConfig_SetPrefsPath(&cfg, path);
     TEST_ASSERT(PluginBootConfig_UserPlugins(&cfg) == 1, "user plugins on");
     TEST_ASSERT(PluginBootConfig_PrefsPath(&cfg) == path, "the path stated");
 
-    PluginBootConfig_SetUserPlugins(&cfg, 0);
+    PluginBootConfig_Decide(&cfg, 0, 0, NULL, 0);
     PluginBootConfig_SetPrefsPath(&cfg, NULL);
     TEST_ASSERT(PluginBootConfig_UserPlugins(&cfg) == 0, "user plugins off again");
     TEST_ASSERT(PluginBootConfig_PrefsPath(&cfg) == NULL, "persistence off again");
+}
+
+static void
+test_decide(void)
+{
+    static const struct
+    {
+        int none;
+        int on;
+        char const* env;
+        int compat;
+        int want_none;
+        int want_on;
+    } k_cases[] = {
+        { 0, 1, NULL, 0, 0, 1 },   { 0, 0, NULL, 0, 0, 0 },   { 1, 0, NULL, 0, 1, 0 },
+        { 0, 1, "0", 0, 0, 0 },    { 0, 0, "1", 0, 0, 1 },    { 0, 1, "none", 0, 1, 0 },
+        /* The environment is asked last: it brings plugins back too. */
+        { 1, 0, "1", 0, 0, 1 },    { 0, 1, NULL, 1, 0, 0 },   { 0, 1, "1", 1, 0, 0 },
+    };
+
+    for( size_t i = 0; i < sizeof(k_cases) / sizeof(k_cases[0]); i++ )
+    {
+        struct PluginBootConfig cfg;
+
+        memset(&cfg, 0, sizeof(cfg));
+        PluginBootConfig_Decide(
+            &cfg, k_cases[i].none, k_cases[i].on, k_cases[i].env, k_cases[i].compat);
+        TEST_ASSERT(cfg.none == (k_cases[i].want_none != 0), "none");
+        TEST_ASSERT(PluginBootConfig_UserPlugins(&cfg) == k_cases[i].want_on, "user plugins");
+    }
 }
 
 static void
@@ -85,6 +115,7 @@ int
 main(void)
 {
     test_switch_and_path();
+    test_decide();
     test_first_capture_wins();
     if( g_failures )
     {

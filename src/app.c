@@ -241,24 +241,11 @@ App_Init(
      * chrome compositor are never made at all (app->plugin_win and
      * app->chrome_compositor stay NULL), and the host runs empty. */
     {
-        char const* plugins_env = getenv("TORIRS_PLUGINS");
-        app->plugin_boot.none = cfg->plugins == APP_PLUGINS_NONE;
-        if( plugins_env )
-            app->plugin_boot.none = strcmp(plugins_env, "none") == 0;
-        /* And whether the USER plugins run, for the same reason: with them
-         * off there is nothing to show, so no plugin window, compositor or
-         * platform chrome is made and no frame looks for one. The host still
-         * runs the client's own nxt-* builtins, which have no page. */
-        {
-            bool const compat = torirs_env_compat() && atoi(torirs_env_compat()) != 0;
-            int want = cfg->plugins >= 0;
+        bool const compat = torirs_env_compat() && atoi(torirs_env_compat()) != 0;
 
-            if( plugins_env && !app->plugin_boot.none )
-                want = atoi(plugins_env) != 0;
-            if( compat || app->plugin_boot.none )
-                want = 0;
-            PluginBootConfig_SetUserPlugins(&app->plugin_boot, want);
-        }
+        PluginBootConfig_Decide(
+            &app->plugin_boot, cfg->plugins == APP_PLUGINS_NONE, cfg->plugins >= 0,
+            getenv("TORIRS_PLUGINS"), compat);
     }
     /* The developer chrome, only on a revision that states one ([memory]
      * debug=1), its tables sized by debug_widgets/debug_prims and made when it

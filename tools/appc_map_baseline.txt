@@ -468,4 +468,5 @@ src/replay/replay_world_apply.c
 # Lowered to 1202 the same day: the queues are made and freed in
 # src/app/work/app_work_init.c.
 # Lowered to 1200: the landing queue is one of the four, made and freed with them.
-app.c-lines: 1200
+# Lowered to 1196: whether plugins run is plugin_boot_config.c's to decide.
+app.c-lines: 1196

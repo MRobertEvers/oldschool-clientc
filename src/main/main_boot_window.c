@@ -32,17 +32,17 @@ touch_overlay_owns_point(
 /**
  * Is the native chrome what this client gets when nobody named a presentation?
  *
- * Everywhere but in low memory mode (the owner, 2026-12-28), which keeps what
- * it had. And not in an Android app older than this library, which has no Java
+ * Everywhere but in low memory mode (the owner, 2026-12-28), the device's or
+ * the manifest's lowmem=1, which keeps what it had. And not in an Android app older than this library, which has no Java
  * half to open a surface with: the launcher takes the library from the server
  * and the app from its store.
  */
 static int
-main_native_chrome_default(struct PlatformWindow* platform)
+main_native_chrome_default(struct App const* app, struct PlatformWindow* platform)
 {
     char const* const low_memory = torirs_env_low_memory();
 
-    if( low_memory && atoi(low_memory) != 0 )
+    if( app->lowmem.on || (low_memory && atoi(low_memory) != 0) )
         return 0;
 #if defined(TORIRS_PLATFORM_ANDROID)
     return PlatformAndroidChrome_AppHasSurfaces(platform);
@@ -430,7 +430,7 @@ MainBoot_Window(struct MainHost* host)
             /* This platform's own surfaces over the chrome protocol
              * (docs/CHROME_PROTOCOL.md). */
             if( want && want[0] ? strcmp(want, "native") == 0
-                                : !chosen && main_native_chrome_default(host->platform) )
+                                : !chosen && main_native_chrome_default(&host->app, host->platform) )
             {
                 struct ToriRSChromeNativeWindow const window = {
                     .window = host->platform,
