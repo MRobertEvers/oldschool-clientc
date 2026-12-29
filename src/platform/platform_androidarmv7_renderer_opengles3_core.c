@@ -1273,8 +1273,7 @@ es3_upload_group(
     struct ES3ModelGroup* group)
 {
     uint32_t vertex_count;
-    uint32_t first = 0u;
-    uint32_t end;
+    struct TRSPK_VBOSpan span = { 0u, 0u };
 
     assert(renderer);
     assert(group);
@@ -1321,56 +1320,51 @@ es3_upload_group(
      * back. */
     assert(group == &renderer->groups[TRSPK_VBO_GROUP_STATIC]);
     trspk_bake_pages_trim(&renderer->bake, (vertex_count + TRSPK_PAGE_VERTICES - 1u) >> TRSPK_PAGE_SHIFT);
-    end = vertex_count;
-    if( group->vbo_cpu->dirty_end > group->vbo_cpu->dirty_first )
+    for( uint32_t at = 0u; trspk_vbo_next_dirty(group->vbo_cpu, at, &span); at = span.end )
     {
-        first = group->vbo_cpu->dirty_first;
-        end = group->vbo_cpu->dirty_end;
-        if( end > vertex_count )
-            end = vertex_count;
-        if( first > end )
-            first = end;
-    }
-    while( first < end )
-    {
-        uint32_t const page = first >> TRSPK_PAGE_SHIFT;
-        uint32_t const page_first = page << TRSPK_PAGE_SHIFT;
-        uint32_t const page_used = vertex_count - page_first < TRSPK_PAGE_VERTICES ? vertex_count - page_first
-                                                                                  : TRSPK_PAGE_VERTICES;
-        uint32_t span_first = first;
-        uint32_t span_end = end - page_first < TRSPK_PAGE_VERTICES ? end : page_first + TRSPK_PAGE_VERTICES;
-        uint32_t previous = 0u;
-        bool fresh = false;
-        GLuint const buffer = (GLuint)trspk_bake_page_write(&renderer->bake, page, &previous, &fresh);
-        uint32_t const next = span_end;
-        if( !buffer )
-            return false;
-        if( fresh )
+        uint32_t first = span.first;
+        uint32_t const end = span.end;
+        while( first < end )
         {
-            /* A page buffer new to the page holds none of it. */
-            span_first = page_first;
-            span_end = page_first + page_used;
+            uint32_t const page = first >> TRSPK_PAGE_SHIFT;
+            uint32_t const page_first = page << TRSPK_PAGE_SHIFT;
+            uint32_t const page_used = vertex_count - page_first < TRSPK_PAGE_VERTICES ? vertex_count - page_first
+                                                                                      : TRSPK_PAGE_VERTICES;
+            uint32_t span_first = first;
+            uint32_t span_end = end - page_first < TRSPK_PAGE_VERTICES ? end : page_first + TRSPK_PAGE_VERTICES;
+            uint32_t previous = 0u;
+            bool fresh = false;
+            GLuint const buffer = (GLuint)trspk_bake_page_write(&renderer->bake, page, &previous, &fresh);
+            uint32_t const next = span_end;
+            if( !buffer )
+                return false;
+            if( fresh )
+            {
+                /* A page buffer new to the page holds none of it. */
+                span_first = page_first;
+                span_end = page_first + page_used;
+            }
+            else if( previous )
+            {
+                /* What the write does not cover, from the buffer it replaces. */
+                uint32_t const stride = renderer->group_vertex_size;
+                glBindBuffer(GL_COPY_READ_BUFFER, (GLuint)previous);
+                glBindBuffer(GL_COPY_WRITE_BUFFER, buffer);
+                if( span_first > page_first )
+                    glCopyBufferSubData(
+                        GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, (GLsizeiptr)((size_t)(span_first - page_first) * stride));
+                if( span_end < page_first + page_used )
+                    glCopyBufferSubData(
+                        GL_COPY_READ_BUFFER,
+                        GL_COPY_WRITE_BUFFER,
+                        (GLintptr)((size_t)(span_end - page_first) * stride),
+                        (GLintptr)((size_t)(span_end - page_first) * stride),
+                        (GLsizeiptr)((size_t)(page_first + page_used - span_end) * stride));
+            }
+            es3_bind_array_buffer(renderer, buffer);
+            es3_buffer_sub_vbo(GL_ARRAY_BUFFER, group->vbo_cpu, span_first, span_end, page_first);
+            first = next;
         }
-        else if( previous )
-        {
-            /* What the write does not cover, from the buffer it replaces. */
-            uint32_t const stride = renderer->group_vertex_size;
-            glBindBuffer(GL_COPY_READ_BUFFER, (GLuint)previous);
-            glBindBuffer(GL_COPY_WRITE_BUFFER, buffer);
-            if( span_first > page_first )
-                glCopyBufferSubData(
-                    GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, (GLsizeiptr)((size_t)(span_first - page_first) * stride));
-            if( span_end < page_first + page_used )
-                glCopyBufferSubData(
-                    GL_COPY_READ_BUFFER,
-                    GL_COPY_WRITE_BUFFER,
-                    (GLintptr)((size_t)(span_end - page_first) * stride),
-                    (GLintptr)((size_t)(span_end - page_first) * stride),
-                    (GLsizeiptr)((size_t)(page_first + page_used - span_end) * stride));
-        }
-        es3_bind_array_buffer(renderer, buffer);
-        es3_buffer_sub_vbo(GL_ARRAY_BUFFER, group->vbo_cpu, span_first, span_end, page_first);
-        first = next;
     }
     trspk_vbo_clear_dirty(group->vbo_cpu);
     return true;
@@ -1549,14 +1543,12 @@ es3_compact_static_group(struct TRSPK_Renderer_ES3* renderer)
     arena = renderer->groups[TRSPK_VBO_GROUP_STATIC].arena;
     if( !arena )
         return;
-    /* The cap on cached poses -- every frame of a region's animated scenery
-     * otherwise stays baked for the region's life -- once a frame, right before
-     * the gc that reclaims what it evicts (trspk_pose_cache_trim). */
+    /* The cap on baked poses, once a frame, right before the gc that reclaims what it
+     * evicts and what a loc left when it moved on (trspk_pose_cache_trim,
+     * trspk_pose_replace). */
     trspk_pose_table_tick(&renderer->poses);
     (void)trspk_pose_cache_trim(&renderer->poses, arena, TRSPK_POSE_CACHE_LOW_VERTICES);
-    /* A compaction a page of vertices a frame (trspk_modelarena_gc_budget):
-     * a pose-cache trim's re-sent 12-17 MB in one frame. */
-    result = trspk_modelarena_gc_budget(arena, TRSPK_MODELARENA_GC_STEP_VERTICES);
+    result = trspk_modelarena_gc(arena);
     if( result.did_compact )
         es3_rebuild_static_pose_table(renderer);
 }
@@ -1882,6 +1874,7 @@ es3_bake_pose_vertices_os1(
  */
 uint32_t
 es3_arena_reserve(
+    struct TRSPK_Renderer_ES3* renderer,
     struct ES3ModelGroup* group,
     int element_id,
     int anim_index,
@@ -1909,11 +1902,7 @@ es3_arena_reserve(
     arena_element_id = element_id >= 0 ? element_id : 0;
     arena_pose_id = pose_id * TRSPK_POSE_TRACK_COUNT + anim_index;
     if( update_pose_table && element_id >= 0 )
-    {
-        uint32_t old_slot = trspk_modelarena_find(group->arena, arena_element_id, arena_pose_id);
-        if( old_slot != TRSPK_MODELSLOT_NULL_IDX )
-            trspk_modelarena_unload(group->arena, old_slot);
-    }
+        trspk_pose_replace(&renderer->poses, group->arena, element_id, anim_index, pose_id);
     slot_index = trspk_modelarena_load(group->arena, arena_element_id, arena_pose_id, vertex_count);
     model_slot = trspk_modelarena_get(group->arena, slot_index);
     if( !model_slot )
@@ -1955,7 +1944,7 @@ es3_bake_into_arena_os1(
 {
     struct ToriDraw_Position const placed =
         update_pose_table ? trspk_retained_place(renderer->bake.zones, world_position) : *world_position;
-    uint32_t const vertex_base = es3_arena_reserve(group, element_id, anim_index,
+    uint32_t const vertex_base = es3_arena_reserve(renderer, group, element_id, anim_index,
         pose_id, trspk_toridraw_face_count(model_handle), update_pose_table);
     if( vertex_base == UINT32_MAX ||
         !es3_bake_pose_vertices_os1(renderer, group->vbo_cpu, &group->triangles, vertex_base,

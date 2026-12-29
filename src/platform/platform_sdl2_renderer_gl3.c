@@ -3270,9 +3270,8 @@ gl3_compact_static_group(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     struct GL3ModelGroup* g = &renderer->groups[TRSPK_VBO_GROUP_STATIC];
     if( !g->arena )
         return;
-    /* The cap on cached poses -- every frame of a region's animated scenery
-     * otherwise stays baked for the region's life -- right before the gc that
-     * reclaims what it evicts (trspk_pose_cache_trim). */
+    /* The cap on baked poses, right before the gc that reclaims what it evicts and what
+     * a loc left when it moved on (trspk_pose_cache_trim, trspk_pose_replace). */
     trspk_pose_table_tick(&renderer->poses);
     (void)trspk_pose_cache_trim(&renderer->poses, g->arena, TRSPK_POSE_CACHE_VERTICES);
     if( !trspk_modelarena_gc(g->arena).did_compact )
@@ -3310,21 +3309,12 @@ gl3_upload_group(struct GL3ModelGroup* g)
     if( !g->reset_each_frame && !trspk_vbo_is_dirty(g->vbo_cpu) )
         return true;
 
-    /* Only the span the bakes since the last upload marked (TRSPK_VBO's
-     * dirty_first/dirty_end). The per-frame group and a GPU buffer about to
-     * be replaced go whole. */
-    uint32_t upload_from = 0u;
-    uint32_t upload_end = vert_count;
-    if( !g->reset_each_frame && g->vbo_cpu->dirty_end > g->vbo_cpu->dirty_first )
-    {
-        upload_from = g->vbo_cpu->dirty_first;
-        if( g->vbo_cpu->dirty_end < upload_end )
-            upload_end = g->vbo_cpu->dirty_end;
-    }
+    /* Only the spans the bakes since the last upload marked (trspk_vbo_next_dirty). The
+     * per-frame group and a GPU buffer about to be replaced go whole. */
+    if( g->reset_each_frame || vert_count > g->gpu_capacity )
+        trspk_vbo_set_dirty(g->vbo_cpu);
     if( vert_count > g->gpu_capacity )
     {
-        upload_from = 0u;
-        upload_end = vert_count;
         uint32_t cap = g->gpu_capacity ? g->gpu_capacity : TRSPK_GL3_GPU_VBO_INIT;
         while( cap < vert_count )
             cap *= 2u;
@@ -3350,24 +3340,21 @@ gl3_upload_group(struct GL3ModelGroup* g)
         }
     }
 
-    if( upload_from >= upload_end )
-    {
-        trspk_vbo_clear_dirty(g->vbo_cpu);
-        return true;
-    }
     glBindBuffer(GL_ARRAY_BUFFER, g->vbo_gpu);
     /* A page's run at a time (core/trspk_vbo.h): the buffer holds vertex i at
      * byte i * stride, so the runs land where one copy would have put them. */
-    for( uint32_t from = upload_from; from < upload_end; )
-    {
-        uint32_t const run = trspk_vbo_run(g->vbo_cpu, from, upload_end);
-        glBufferSubData(
-            GL_ARRAY_BUFFER,
-            (GLintptr)((size_t)from * g->vbo_cpu->stride),
-            (GLsizeiptr)((size_t)run * g->vbo_cpu->stride),
-            trspk_vbo_at(g->vbo_cpu, from));
-        from += run;
-    }
+    struct TRSPK_VBOSpan span = { 0u, 0u };
+    for( uint32_t at = 0u; trspk_vbo_next_dirty(g->vbo_cpu, at, &span); at = span.end )
+        for( uint32_t from = span.first; from < span.end; )
+        {
+            uint32_t const run = trspk_vbo_run(g->vbo_cpu, from, span.end);
+            glBufferSubData(
+                GL_ARRAY_BUFFER,
+                (GLintptr)((size_t)from * g->vbo_cpu->stride),
+                (GLsizeiptr)((size_t)run * g->vbo_cpu->stride),
+                trspk_vbo_at(g->vbo_cpu, from));
+            from += run;
+        }
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     trspk_vbo_clear_dirty(g->vbo_cpu);
     return true;
@@ -4420,6 +4407,7 @@ gl3_bake_pose_vertices_os1(
  * UINT32_MAX when there is none to give. */
 uint32_t
 gl3_arena_reserve(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct GL3ModelGroup* g,
     int element_id,
     int anim_index,
@@ -4438,11 +4426,7 @@ gl3_arena_reserve(
     arena_pose_id = pose_id * TRSPK_POSE_TRACK_COUNT + anim_index;
 
     if( update_pose_table )
-    {
-        const uint32_t existing_slot = trspk_modelarena_find(g->arena, element_id, arena_pose_id);
-        if( existing_slot != TRSPK_MODELSLOT_NULL_IDX )
-            trspk_modelarena_unload(g->arena, existing_slot);
-    }
+        trspk_pose_replace(&renderer->poses, g->arena, element_id, anim_index, pose_id);
     const uint32_t slot_index =
         trspk_modelarena_load(g->arena, element_id, arena_pose_id, (uint32_t)face_count * 3u);
     const struct TRSPK_ModelSlot* model_slot = trspk_modelarena_get(g->arena, slot_index);
@@ -4479,7 +4463,7 @@ gl3_bake_into_arena_os1(
     struct ToriDraw_Position const placed =
         update_pose_table ? trspk_retained_place(renderer->bake.zones, world_position) : *world_position;
     uint32_t const base = gl3_arena_reserve(
-        g, element_id, anim_index, pose_id, trspk_toridraw_face_count(model_handle),
+        renderer, g, element_id, anim_index, pose_id, trspk_toridraw_face_count(model_handle),
         update_pose_table);
     if( base == UINT32_MAX )
         return UINT32_MAX;
@@ -5016,9 +5000,10 @@ gl3_end_3d_upload(struct ToriPlatformSDL2_Renderer_GL3* renderer)
         uint64_t const t0 = GL3_TICKS(renderer);
         uint32_t const cap0 = g->gpu_capacity;
         bool const dirty = g->vbo_cpu && trspk_vbo_is_dirty(g->vbo_cpu);
-        uint32_t const span = g->vbo_cpu && g->vbo_cpu->dirty_end > g->vbo_cpu->dirty_first
-                                  ? g->vbo_cpu->dirty_end - g->vbo_cpu->dirty_first
-                                  : (g->vbo_cpu ? g->vbo_cpu->vertex_count : 0u);
+        uint32_t span = 0u;
+        struct TRSPK_VBOSpan part = { 0u, 0u };
+        for( uint32_t at = 0u; g->vbo_cpu && trspk_vbo_next_dirty(g->vbo_cpu, at, &part); at = part.end )
+            span += part.end - part.first;
         /* The retained group is drawn every frame: a pose baked into it (an
          * animated loc, a changed loc) is a write into a drawn buffer.
          * Counted (core/trspk_bake.h); its own page buffers are not done yet. */

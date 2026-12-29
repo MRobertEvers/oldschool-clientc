@@ -66,13 +66,10 @@ trspk_pose_table_tick(struct TRSPK_PoseTable* table)
  * forgotten -- until a quarter under the cap. A pose drawn this frame or the
  * last is never taken. A slot the table does not name is the oldest there is.
  *
- * What it caps: every animation frame of every animated loc in a region,
- * baked once into the static arena the first time it is drawn and kept for
- * the region's life (es3_*_bake_track_pose) -- 3-4 million vertices in
- * Zanaris, 156 MB of pages and a 222 MB GL buffer (2026-11-28). An evicted
- * pose is baked again the next time it is drawn, as any pose the table does
- * not hold is. Nothing moves here: the holes go at the next gc, between
- * frames, which is also why a range a draw of this frame already named stays
+ * What it caps: a region's animated and changed locs, one baked pose each
+ * (trspk_pose_replace). An evicted pose is baked again the next time it is drawn, as any
+ * pose the table does not hold is. Nothing moves here: the holes go at the next gc,
+ * between frames, which is also why a range a draw of this frame already named stays
  * whole. Run it right before that gc. Returns the slots evicted.
  */
 uint32_t
@@ -80,6 +77,23 @@ trspk_pose_cache_trim(
     struct TRSPK_PoseTable* table,
     struct TRSPK_ModelArena* arena,
     uint64_t max_vertices);
+
+/*
+ * A loc keeps ONE baked pose: the one it was last drawn in. Called before pose `pose_id`
+ * of the track is baked: what the arena holds of the track goes, slot and pose, but not a
+ * pose this frame has drawn (its draws name the slot), which goes with the next.
+ *
+ * Not its whole cycle: the wheat field south of Varrock is 235 locs of 26 poses, ten
+ * times what the cap holds, so each pose thrown out was the one wanted next. A pose costs
+ * 0.16 ms to make again (Moto X), and a loc changes it a few times a second.
+ */
+void
+trspk_pose_replace(
+    struct TRSPK_PoseTable* table,
+    struct TRSPK_ModelArena* arena,
+    int element_id,
+    int anim_index,
+    int pose_id);
 
 void
 trspk_pose_table_init(struct TRSPK_PoseTable* table);

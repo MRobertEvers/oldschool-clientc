@@ -1180,9 +1180,7 @@ static bool
 es2_upload_group(struct TRSPK_Renderer_ES2* renderer, struct ES2ModelGroup* group)
 {
     uint32_t vertex_count;
-    uint32_t first = 0u;
-    uint32_t end;
-    size_t byte_count;
+    struct TRSPK_VBOSpan span = { 0u, 0u };
 
     assert(renderer);
     assert(group);
@@ -1208,7 +1206,6 @@ es2_upload_group(struct TRSPK_Renderer_ES2* renderer, struct ES2ModelGroup* grou
         /* Rebuilt wholesale every frame, so it goes into this frame's buffer
          * of the dynamic stream set (see ES2_FRAMES_IN_FLIGHT). */
         uint32_t offset;
-        byte_count = (size_t)vertex_count * sizeof(struct TRSPK_VertexGLES2V16);
         offset = es2_stream_set_append_vbo(
             &renderer->dynamic_stream,
             renderer->frame_slot,
@@ -1240,22 +1237,9 @@ es2_upload_group(struct TRSPK_Renderer_ES2* renderer, struct ES2ModelGroup* grou
     }
     /* Upload only what changed. The static group is one buffer holding every
      * retained model, and its flag is set by any one of them re-baking; the
-     * bake records which vertices it wrote, and this sends that span. */
-    end = vertex_count;
-    if( group->vbo_cpu->dirty_end > group->vbo_cpu->dirty_first )
-    {
-        first = group->vbo_cpu->dirty_first;
-        end = group->vbo_cpu->dirty_end;
-        if( end > vertex_count )
-            end = vertex_count;
-        if( first > end )
-            first = end;
-    }
-    byte_count = (size_t)(end - first) * sizeof(struct TRSPK_VertexGLES2V16);
-    if( byte_count > 0u )
-    {
-        es2_buffer_sub_vbo(GL_ARRAY_BUFFER, group->vbo_cpu, 0u, first, end);
-    }
+     * bake records which vertices it wrote, and this sends those spans. */
+    for( uint32_t at = 0u; trspk_vbo_next_dirty(group->vbo_cpu, at, &span); at = span.end )
+        es2_buffer_sub_vbo(GL_ARRAY_BUFFER, group->vbo_cpu, 0u, span.first, span.end);
     trspk_vbo_clear_dirty(group->vbo_cpu);
     return true;
 }
@@ -1431,9 +1415,7 @@ es2_compact_static_group(struct TRSPK_Renderer_ES2* renderer)
     arena = renderer->groups[TRSPK_VBO_GROUP_STATIC].arena;
     if( !arena )
         return;
-    /* A compaction a page of vertices a frame (trspk_modelarena_gc_budget):
-     * a pose-cache trim's re-sent 12-17 MB in one frame. */
-    result = trspk_modelarena_gc_budget(arena, TRSPK_MODELARENA_GC_STEP_VERTICES);
+    result = trspk_modelarena_gc(arena);
     if( result.did_compact )
         es2_rebuild_static_pose_table(renderer);
 }
@@ -1734,15 +1716,7 @@ es2_bake_into_arena(
     if( update_pose_table && element_id < 0 )
         update_pose_table = false;
     if( update_pose_table )
-    {
-        uint32_t old_slot = trspk_modelarena_find(group->arena, arena_element_id, arena_pose_id);
-        if( old_slot != TRSPK_MODELSLOT_NULL_IDX )
-        {
-            trspk_modelarena_unload(group->arena, old_slot);
-            if( group == &renderer->groups[TRSPK_VBO_GROUP_STATIC] )
-                es2_compact_static_group(renderer);
-        }
-    }
+        trspk_pose_replace(&renderer->poses, group->arena, element_id, anim_index, pose_id);
     slot_index = trspk_modelarena_load(group->arena, arena_element_id, arena_pose_id, vertex_count);
     model_slot = trspk_modelarena_get(group->arena, slot_index);
     if( !model_slot ||
@@ -3377,15 +3351,15 @@ es2_frame_surface_begin(struct TRSPK_Renderer_ES2* renderer, bool allow_offscree
     es2_update_letterbox(renderer, allow_offscreen);
     es2_state_reset(renderer);
     es2_stream_sets_begin_frame(renderer);
-    /* The cap on cached poses -- every frame of a region's animated scenery
-     * otherwise stays baked for the region's life -- once a frame, before any
-     * command reads the pose table, and the gc that reclaims what it took. */
+    /* The cap on baked poses (trspk_pose_cache_trim), once a frame, before any command
+     * reads the pose table, and the gc that reclaims what it took and what a loc left
+     * when it moved on (trspk_pose_replace). */
     if( renderer->groups[TRSPK_VBO_GROUP_STATIC].arena )
     {
         trspk_pose_table_tick(&renderer->poses);
-        if( trspk_pose_cache_trim(
-                &renderer->poses, renderer->groups[TRSPK_VBO_GROUP_STATIC].arena, TRSPK_POSE_CACHE_LOW_VERTICES) )
-            es2_compact_static_group(renderer);
+        (void)trspk_pose_cache_trim(
+            &renderer->poses, renderer->groups[TRSPK_VBO_GROUP_STATIC].arena, TRSPK_POSE_CACHE_LOW_VERTICES);
+        es2_compact_static_group(renderer);
     }
     return true;
 }

@@ -57,6 +57,13 @@
 #define TRSPK_POSE_MAX_VERTICES 65535u
 #define TRSPK_VBO_SMALL_BYTES ((size_t)256u * 1024u)
 
+/* Vertices [first, end); first >= end: none. */
+struct TRSPK_VBOSpan
+{
+    uint32_t first;
+    uint32_t end;
+};
+
 struct TRSPK_VBO
 {
     uint32_t vertex_count;
@@ -67,13 +74,15 @@ struct TRSPK_VBO
     /* Which vertices changed since the last upload.
      *
      * The dirty FLAG says the buffer needs uploading; this says how much
-     * of it. A retained buffer holds every static model in the scene, so
-     * one loc morphing used to re-copy the whole thing -- megabytes to
-     * the GPU because a door opened. Half-open [first, end); first >= end
-     * means nothing is dirty, and a caller that cannot say which range it
-     * touched marks the whole buffer, which is exactly the old behaviour. */
-    uint32_t dirty_first;
-    uint32_t dirty_end;
+     * of it: a span a page (trspk_vbo_next_dirty), because a retained buffer
+     * holds every static model in the scene, and is written in two places at once:
+     * at its end, by a bake, and wherever its holes are being closed. A caller that
+     * cannot say which range it touched marks the whole buffer. */
+    struct TRSPK_VBOSpan* dirty;
+    uint32_t dirty_capacity;
+    /* Pages at `dirty` that may hold a span. */
+    uint32_t dirty_pages;
+    bool dirty_whole;
 
     /* Bytes per vertex: trspk_vbo_vertex_size(format). */
     uint32_t stride;
@@ -282,42 +291,31 @@ static inline void
 trspk_vbo_set_dirty(struct TRSPK_VBO* vbo)
 {
     trspk_flags_set(&vbo->flags, TRSPK_VBO_FLAG_DIRTY);
-    vbo->dirty_first = 0u;
-    vbo->dirty_end = vbo->capacity;
+    vbo->dirty_whole = true;
 }
 
-/* Mark [first, first + count) dirty, widening whatever is already marked.
- * Several models can bake between two uploads, so the range is a union and
- * never a replacement. */
-static inline void
+/* Mark [first, first + count) dirty, widening what is marked of its pages. */
+void
 trspk_vbo_mark_dirty_range(
     struct TRSPK_VBO* vbo,
     uint32_t first,
-    uint32_t count)
-{
-    uint32_t end = first + count;
+    uint32_t count);
 
-    if( count == 0u )
-        return;
-    if( !trspk_flags_test(vbo->flags, TRSPK_VBO_FLAG_DIRTY) )
-    {
-        vbo->dirty_first = first;
-        vbo->dirty_end = end;
-        trspk_flags_set(&vbo->flags, TRSPK_VBO_FLAG_DIRTY);
-        return;
-    }
-    if( first < vbo->dirty_first )
-        vbo->dirty_first = first;
-    if( end > vbo->dirty_end )
-        vbo->dirty_end = end;
-}
+/* The first dirty vertices at or after `from`, and before vertex_count; spans of pages
+ * that meet are one. False: no more. Each once:
+ *     for( at = 0u; trspk_vbo_next_dirty(vbo, at, &span); at = span.end ) */
+bool
+trspk_vbo_next_dirty(
+    const struct TRSPK_VBO* vbo,
+    uint32_t from,
+    struct TRSPK_VBOSpan* out);
 
 static inline void
 trspk_vbo_clear_dirty(struct TRSPK_VBO* vbo)
 {
     trspk_flags_clear(&vbo->flags, TRSPK_VBO_FLAG_DIRTY);
-    vbo->dirty_first = 0u;
-    vbo->dirty_end = 0u;
+    vbo->dirty_whole = false;
+    vbo->dirty_pages = 0u;
 }
 
 static inline void

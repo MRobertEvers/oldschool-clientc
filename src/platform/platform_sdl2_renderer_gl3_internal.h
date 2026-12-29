@@ -909,6 +909,7 @@ gl3_bake_face(
     float* out_depth_bias);
 uint32_t
 gl3_arena_reserve(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct GL3ModelGroup* g,
     int element_id,
     int anim_index,

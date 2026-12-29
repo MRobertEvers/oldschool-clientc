@@ -1699,6 +1699,7 @@ es3_bake_pose_vertices_os1(
  */
 uint32_t
 es3_arena_reserve(
+    struct TRSPK_Renderer_ES3* renderer,
     struct ES3ModelGroup* group,
     int element_id,
     int anim_index,

@@ -4357,7 +4357,7 @@ static bool
 d3d9_upload_group(struct ToriPlatformWin32_Renderer_D3D9* renderer, struct D3D9ModelGroup* group)
 {
     uint32_t vertex_count;
-    UINT byte_count;
+    struct TRSPK_VBOSpan span = { 0u, 0u };
     void* locked = NULL;
     HRESULT hr;
     if( !renderer->device || !group->vbo_cpu )
@@ -4406,37 +4406,21 @@ d3d9_upload_group(struct ToriPlatformWin32_Renderer_D3D9* renderer, struct D3D9M
 
     /* Upload only what changed.
      *
-     * The static group is one buffer holding every retained model in the
-     * scene, and its dirty flag is set by any one of them re-baking -- so a
-     * single loc morphing used to re-copy the entire scene to the GPU. The
-     * bake records which vertices it wrote; this sends that span and no more.
+     * The static group is one buffer holding every retained model in the scene, and its
+     * dirty flag is set by any one of them re-baking. The bake records which vertices it
+     * wrote; this sends those spans and no more, a Lock each.
      *
      * The DYNAMIC group is exempt: D3DLOCK_DISCARD hands back a fresh buffer
      * whose other contents are undefined, so a partial write there would
      * leave garbage. It is re-baked wholesale every frame anyway. */
+    if( group->reset_each_frame )
+        trspk_vbo_set_dirty(group->vbo_cpu);
+    for( uint32_t at = 0u; trspk_vbo_next_dirty(group->vbo_cpu, at, &span); at = span.end )
     {
-        uint32_t first = 0u;
-        uint32_t end = vertex_count;
-
-        if( !group->reset_each_frame && group->vbo_cpu->dirty_end > group->vbo_cpu->dirty_first )
-        {
-            first = group->vbo_cpu->dirty_first;
-            end = group->vbo_cpu->dirty_end;
-            if( end > vertex_count )
-                end = vertex_count;
-            if( first > end )
-                first = end;
-        }
-        byte_count = (UINT)((end - first) * sizeof(struct TRSPK_VertexD3D9));
-        if( byte_count == 0u )
-        {
-            trspk_vbo_clear_dirty(group->vbo_cpu);
-            return true;
-        }
         hr = IDirect3DVertexBuffer9_Lock(
             group->vbo_gpu,
-            (UINT)(first * sizeof(struct TRSPK_VertexD3D9)),
-            byte_count,
+            (UINT)(span.first * sizeof(struct TRSPK_VertexD3D9)),
+            (UINT)((span.end - span.first) * sizeof(struct TRSPK_VertexD3D9)),
             &locked,
             group->reset_each_frame ? D3DLOCK_DISCARD : 0u);
         if( FAILED(hr) )
@@ -4444,7 +4428,7 @@ d3d9_upload_group(struct ToriPlatformWin32_Renderer_D3D9* renderer, struct D3D9M
             d3d9_log_hr("Lock(vertex buffer)", hr);
             return false;
         }
-        d3d9_copy_vbo(locked, group->vbo_cpu, first, end);
+        d3d9_copy_vbo(locked, group->vbo_cpu, span.first, span.end);
         IDirect3DVertexBuffer9_Unlock(group->vbo_gpu);
     }
     trspk_vbo_clear_dirty(group->vbo_cpu);
@@ -4534,10 +4518,9 @@ d3d9_compact_static_group(struct ToriPlatformWin32_Renderer_D3D9* renderer)
         d3d9_rebuild_static_pose_table(renderer);
 }
 
-/* The cap on cached poses -- every frame of a region's animated scenery
- * otherwise stays baked for the region's life -- once a frame, before any
- * command reads the pose table, and the gc that reclaims what it took
- * (trspk_pose_cache_trim). */
+/* The cap on baked poses (trspk_pose_cache_trim), once a frame, before any command
+ * reads the pose table, and the gc that reclaims what it took and what this lane's
+ * locs left when they moved on (trspk_pose_replace). */
 static void
 d3d9_trim_static_group(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
@@ -4547,8 +4530,8 @@ d3d9_trim_static_group(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     if( !arena )
         return;
     trspk_pose_table_tick(&renderer->poses);
-    if( trspk_pose_cache_trim(&renderer->poses, arena, TRSPK_POSE_CACHE_VERTICES) )
-        d3d9_compact_static_group(renderer);
+    (void)trspk_pose_cache_trim(&renderer->poses, arena, TRSPK_POSE_CACHE_VERTICES);
+    d3d9_compact_static_group(renderer);
 }
 
 static bool
@@ -4771,16 +4754,7 @@ d3d9_bake_into_arena(
     if( update_pose_table && element_id < 0 )
         update_pose_table = false;
     if( update_pose_table )
-    {
-        uint32_t old_slot =
-            trspk_modelarena_find(group->arena, arena_element_id, arena_pose_id);
-        if( old_slot != TRSPK_MODELSLOT_NULL_IDX )
-        {
-            trspk_modelarena_unload(group->arena, old_slot);
-            if( group == &renderer->groups[TRSPK_VBO_GROUP_STATIC] )
-                d3d9_compact_static_group(renderer);
-        }
-    }
+        trspk_pose_replace(&renderer->poses, group->arena, element_id, anim_index, pose_id);
     slot_index = trspk_modelarena_load(
         group->arena, arena_element_id, arena_pose_id, vertex_count);
     model_slot = trspk_modelarena_get(group->arena, slot_index);

@@ -240,6 +240,39 @@ trspk_pose_table_remove_track(
     table->elements[element_idx].tracks[anim_index].pose_count = 0u;
 }
 
+void
+trspk_pose_replace(
+    struct TRSPK_PoseTable* table,
+    struct TRSPK_ModelArena* arena,
+    int element_id,
+    int anim_index,
+    int pose_id)
+{
+    uint32_t element_idx;
+    struct TRSPK_PoseTrack* track;
+    assert(table);
+    assert(arena);
+    assert(element_id >= 0);
+    assert(anim_index >= 0);
+    assert(anim_index < TRSPK_POSE_TRACK_COUNT);
+    assert(pose_id >= 0);
+    element_idx = (uint32_t)ToriDraw_ElementIndexOfRaw(element_id);
+    if( element_idx >= table->element_count )
+        return;
+    track = &table->elements[element_idx].tracks[anim_index];
+    for( uint32_t pose = 0u; pose < track->pose_count; pose++ )
+    {
+        uint32_t slot;
+        if( track->vertex_base[pose] == TRSPK_POSE_VERTEX_BASE_INVALID ||
+            (pose != (uint32_t)pose_id && track->stamp[pose] == table->now) )
+            continue;
+        slot = trspk_modelarena_find(arena, element_id, (int)pose * TRSPK_POSE_TRACK_COUNT + anim_index);
+        if( slot != TRSPK_MODELSLOT_NULL_IDX )
+            trspk_modelarena_unload(arena, slot);
+        track->vertex_base[pose] = TRSPK_POSE_VERTEX_BASE_INVALID;
+    }
+}
+
 /* Ages are counted to this many frames; anything older is as old. */
 #define TRSPK_POSE_AGE_BUCKETS 256u
 

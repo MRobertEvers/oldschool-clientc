@@ -218,6 +218,84 @@ trspk_vbo_growby(
     trspk_vbo_mark_dirty_range(vbo, old_count, amount);
 }
 
+void
+trspk_vbo_mark_dirty_range(
+    struct TRSPK_VBO* vbo,
+    uint32_t first,
+    uint32_t count)
+{
+    uint32_t end;
+    uint32_t page_end;
+    assert(vbo);
+    assert(first <= UINT32_MAX - count);
+    if( count == 0u )
+        return;
+    trspk_flags_set(&vbo->flags, TRSPK_VBO_FLAG_DIRTY);
+    if( vbo->dirty_whole )
+        return;
+    end = first + count;
+    page_end = ((end - 1u) >> TRSPK_PAGE_SHIFT) + 1u;
+    if( page_end > vbo->dirty_capacity )
+    {
+        uint32_t capacity = vbo->dirty_capacity ? vbo->dirty_capacity : 8u;
+        while( capacity < page_end )
+            capacity *= 2u;
+        vbo->dirty = (struct TRSPK_VBOSpan*)TRSPK_REALLOC(vbo->dirty, (size_t)capacity * sizeof(*vbo->dirty));
+        assert(vbo->dirty);
+        vbo->dirty_capacity = capacity;
+    }
+    for( ; vbo->dirty_pages < page_end; vbo->dirty_pages++ )
+        vbo->dirty[vbo->dirty_pages] = (struct TRSPK_VBOSpan){ 0u, 0u };
+    for( uint32_t page = first >> TRSPK_PAGE_SHIFT; page < page_end; page++ )
+    {
+        struct TRSPK_VBOSpan* const span = &vbo->dirty[page];
+        uint32_t const page_first = page << TRSPK_PAGE_SHIFT;
+        uint32_t const from = first > page_first ? first : page_first;
+        uint32_t const to = end - page_first < TRSPK_PAGE_VERTICES ? end : page_first + TRSPK_PAGE_VERTICES;
+        if( span->first >= span->end )
+            *span = (struct TRSPK_VBOSpan){ from, to };
+        else
+        {
+            span->first = from < span->first ? from : span->first;
+            span->end = to > span->end ? to : span->end;
+        }
+    }
+}
+
+bool
+trspk_vbo_next_dirty(
+    const struct TRSPK_VBO* vbo,
+    uint32_t from,
+    struct TRSPK_VBOSpan* out)
+{
+    assert(vbo);
+    assert(out);
+    if( from >= vbo->vertex_count || !trspk_vbo_is_dirty(vbo) )
+        return false;
+    *out = (struct TRSPK_VBOSpan){ from, vbo->vertex_count };
+    if( vbo->dirty_whole )
+        return true;
+    out->end = from;
+    for( uint32_t page = from >> TRSPK_PAGE_SHIFT; page < vbo->dirty_pages; page++ )
+    {
+        struct TRSPK_VBOSpan const* const span = &vbo->dirty[page];
+        uint32_t const first = span->first > from ? span->first : from;
+        uint32_t const end = span->end < vbo->vertex_count ? span->end : vbo->vertex_count;
+        if( first >= end )
+        {
+            if( out->end > out->first )
+                break;
+            continue;
+        }
+        if( out->end == out->first )
+            out->first = first;
+        else if( first != out->end )
+            break;
+        out->end = end;
+    }
+    return out->end > out->first;
+}
+
 uint32_t
 trspk_vbo_place(
     struct TRSPK_VBO* vbo,
@@ -327,6 +405,9 @@ trspk_vbo_release(struct TRSPK_VBO* vbo)
         TRSPK_FREE(vbo->pages);
     }
     TRSPK_FREE(vbo->small);
+    TRSPK_FREE(vbo->dirty);
+    vbo->dirty = NULL;
+    vbo->dirty_capacity = 0u;
     vbo->pages = NULL;
     vbo->page_count = 0u;
     vbo->page_table_capacity = 0u;

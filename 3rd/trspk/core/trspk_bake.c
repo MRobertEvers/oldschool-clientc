@@ -106,7 +106,7 @@ trspk_bake_page_write(
     assert(bake);
     assert(out_previous);
     assert(out_fresh);
-    /* The pose cache's cap and its arena's compaction (trspk_modelarena_gc_budget) keep
+    /* The pose cache's cap and its arena's compaction (trspk_modelarena_gc) keep
      * the static group far under this. Past it this would write over the pool, so a
      * build without asserts stops here too. */
     if( page >= TRSPK_BAKE_POSE_PAGE_MAX )

@@ -115,74 +115,174 @@ marks_whole(const struct TRSPK_ModelArena* arena)
     return 1;
 }
 
-/* A compaction a step at a time (trspk_modelarena_gc_budget): each step moves
- * about its budget, the arena is whole after every step, the next step goes on
- * though the holes are under a quarter by then, and the end is the packing one
- * whole gc makes. Run twice, stepped and whole, from the same arena. */
+/* The holes wait until they are more than what lives, and are then all closed. */
 static void
-test_stepped_compaction(void)
+test_compaction_waits(void)
 {
-    uint32_t end_whole = 0u;
-    printf("  stepped compaction\n");
-    for( int stepped = 0; stepped < 2; stepped++ )
+    struct TRSPK_VBO* vbo = trspk_vbo_create(1024u, TRSPK_VERTEX_FORMAT_D3D9);
+    struct TRSPK_Triangles triangles;
+    struct TRSPK_ModelArena* arena;
+    uint32_t ids[400];
+    printf("  compaction waits\n");
+    memset(&triangles, 0, sizeof(triangles));
+    arena = trspk_modelarena_create(vbo, &triangles, TRSPK_PAGE_VERTICES, 64u);
+    for( int i = 0; i < 400; i++ )
     {
-        struct TRSPK_VBO* svbo = trspk_vbo_create(1024u, TRSPK_VERTEX_FORMAT_D3D9);
-        struct TRSPK_Triangles stri;
-        struct TRSPK_ModelArena* sarena;
-        uint32_t ids[400];
-        int steps = 0;
-        int whole_each = 1;
-        int over = 0;
-        memset(&stri, 0, sizeof(stri));
-        sarena = trspk_modelarena_create(svbo, &stri, TRSPK_PAGE_VERTICES, 64u);
-        /* Past a page, so the quarter rule is in play: 400 slots of 600. */
-        for( int i = 0; i < 400; i++ )
-        {
-            ids[i] = trspk_modelarena_load(sarena, i, 0, 600u);
-            mark_slot(sarena, ids[i]);
-        }
-        /* A third of them go, spread through the arena: past the quarter. */
-        for( int i = 0; i < 400; i += 3 )
-            trspk_modelarena_unload(sarena, ids[i]);
-        if( !stepped )
-        {
-            (void)trspk_modelarena_gc(sarena);
-            end_whole = sarena->write_cursor;
-            check(marks_whole(sarena) && !sarena->compacting, "a whole gc packs and keeps every slot's data");
-        }
-        else
-        {
-            do
-            {
-                uint32_t bases[400];
-                uint32_t moved = 0u;
-                for( uint32_t i = 0u; i < sarena->slot_count; i++ )
-                    bases[i] = sarena->slots[i].vertex_base;
-                (void)trspk_modelarena_gc_budget(sarena, 6000u);
-                for( uint32_t i = 0u; i < sarena->slot_count; i++ )
-                    if( trspk_modelslot_is_alive(&sarena->slots[i]) && sarena->slots[i].vertex_base != bases[i] )
-                        moved += sarena->slots[i].vertex_count;
-                over += moved > 6000u + 600u ? 1 : 0;
-                whole_each &= marks_whole(sarena);
-                steps++;
-            } while( sarena->compacting && steps < 1000 );
-            check(steps > 3, "the compaction took several steps");
-            check(over == 0, "no step moved more than its budget and one slot");
-            check(whole_each, "every step left every live slot's data whole");
-            check(!sarena->compacting && sarena->orphaned_vertices == 0u, "the last step ended the compaction");
-            check(sarena->write_cursor == end_whole, "the stepped end packs as a whole gc does");
-            /* Nothing left to move: a further gc moves nothing. */
-            check(!trspk_modelarena_gc_budget(sarena, 6000u).did_compact, "a packed arena does not move");
-        }
-        trspk_modelarena_free(sarena);
-        trspk_triangles_free(&stri);
-        trspk_vbo_free(svbo);
+        ids[i] = trspk_modelarena_load(arena, i, 0, 600u);
+        mark_slot(arena, ids[i]);
     }
+    for( int i = 0; i < 400; i += 3 )
+        trspk_modelarena_unload(arena, ids[i]);
+    check(!trspk_modelarena_gc(arena).did_compact, "a third of it holes: nothing moves");
+    for( int i = 1; i < 400; i += 3 )
+        trspk_modelarena_unload(arena, ids[i]);
+    check(trspk_modelarena_gc(arena).did_compact, "two thirds: it is packed");
+    check(marks_whole(arena) && arena->orphaned_vertices == 0u, "and every live slot's data is whole");
+    check(arena->write_cursor <= arena->live_vertices + 2u * 600u, "with no hole left");
+    check(!trspk_modelarena_gc(arena).did_compact, "a packed arena does not move");
+    trspk_modelarena_free(arena);
+    trspk_triangles_free(&triangles);
+    trspk_vbo_free(vbo);
+}
+
+/* What a VBO says is dirty: every vertex marked, few that were not, each once, in order. */
+static void
+test_dirty_spans(void)
+{
+    enum { PAGES = 7, VERTICES = PAGES * TRSPK_PAGE_VERTICES };
+    struct TRSPK_VBO* vbo = trspk_vbo_create(1024u, TRSPK_VERTEX_FORMAT_GLES2_OS1);
+    uint8_t* marked = (uint8_t*)calloc(VERTICES, 1u);
+    struct TRSPK_VBOSpan span = { 0u, 0u };
+    int missed = 0;
+    int twice = 0;
+    printf("  dirty spans\n");
+    for( int i = 0; i < PAGES; i++ )
+        trspk_vbo_growby(vbo, TRSPK_PAGE_VERTICES);
+    check(trspk_vbo_next_dirty(vbo, 0u, &span) && span.first == 0u && span.end == vbo->vertex_count, "all of it is new, one span");
+    trspk_vbo_clear_dirty(vbo);
+    check(!trspk_vbo_next_dirty(vbo, 0u, &span), "cleared: none");
+    srand(7);
+    for( int round = 0; round < 200; round++ )
+    {
+        uint64_t sent = 0u;
+        uint64_t most = 0u;
+        uint32_t last = 0u;
+        memset(marked, 0, VERTICES);
+        for( int m = 0; m < 1 + round % 5; m++ )
+        {
+            uint32_t const count = 1u + (uint32_t)rand() % (round % 7 == 0 ? 2u * TRSPK_PAGE_VERTICES : 900u);
+            uint32_t const first = (uint32_t)rand() % (VERTICES - count);
+            trspk_vbo_mark_dirty_range(vbo, first, count);
+            memset(marked + first, 1, count);
+        }
+        for( uint32_t at = 0u; trspk_vbo_next_dirty(vbo, at, &span); at = span.end )
+        {
+            twice += span.first < last || span.end <= span.first;
+            last = span.end;
+            sent += span.end - span.first;
+            memset(marked + span.first, 0, span.end - span.first);
+        }
+        for( uint32_t v = 0u; v < VERTICES; v++ )
+            missed += marked[v];
+        /* A span a page: no more than the pages that were touched. */
+        for( uint32_t page = 0u; page < vbo->dirty_pages; page++ )
+            most += vbo->dirty[page].end > vbo->dirty[page].first ? vbo->dirty[page].end - vbo->dirty[page].first : 0u;
+        twice += sent != most;
+        trspk_vbo_clear_dirty(vbo);
+    }
+    check(missed == 0, "every marked vertex is in a span");
+    check(twice == 0, "each once, and no more than its page's span");
+    trspk_vbo_mark_dirty_range(vbo, 10u, 5u);
+    trspk_vbo_mark_dirty_range(vbo, 6u * TRSPK_PAGE_VERTICES + 100u, 804u);
+    check(trspk_vbo_next_dirty(vbo, 0u, &span) && span.first == 10u && span.end == 15u, "a write at the start");
+    check(trspk_vbo_next_dirty(vbo, span.end, &span) && span.end - span.first == 804u, "and one at the end send nothing between");
+    trspk_vbo_set_dirty(vbo);
+    check(trspk_vbo_next_dirty(vbo, 0u, &span) && span.first == 0u && span.end == vbo->vertex_count, "all of it");
+    free(marked);
+    trspk_vbo_free(vbo);
+}
+
+/* A loc has one baked pose: its cycle leaves the arena with one slot, whatever its
+ * length, and a pose drawn in this frame stays until the next bake. */
+static void
+test_one_pose_a_loc(void)
+{
+    enum { LOCS = 235, DRAWN = 130, CYCLE = 26, VERTICES = 804, FRAMES = 400 };
+    struct TRSPK_VBO* vbo = trspk_vbo_create(1024u, TRSPK_VERTEX_FORMAT_GLES2_OS1);
+    struct TRSPK_Triangles triangles;
+    struct TRSPK_ModelArena* arena;
+    struct TRSPK_PoseTable table;
+    uint32_t span = 0u;
+    uint32_t base = 0u;
+    int baked = 0;
+    int changes = 0;
+    int slots = 0;
+    int whole = 1;
+    printf("  one baked pose a loc\n");
+    memset(&triangles, 0, sizeof(triangles));
+    memset(&table, 0, sizeof(table));
+    arena = trspk_modelarena_create(vbo, &triangles, TRSPK_PAGE_VERTICES, 64u);
+    trspk_pose_table_init(&table);
+    for( int frame = 0; frame < FRAMES; frame++ )
+    {
+        trspk_pose_table_tick(&table);
+        (void)trspk_pose_cache_trim(&table, arena, TRSPK_POSE_CACHE_LOW_VERTICES);
+        if( trspk_modelarena_gc(arena).did_compact )
+        {
+            trspk_pose_table_clear(&table);
+            for( uint32_t i = 0u; i < arena->slot_count; i++ )
+                if( trspk_modelslot_is_alive(&arena->slots[i]) )
+                    trspk_pose_table_relocate(&table, arena->slots[i].element_id, 0,
+                        arena->slots[i].pose_id / TRSPK_POSE_TRACK_COUNT, arena->slots[i].vertex_base);
+        }
+        for( int d = 0; d < DRAWN; d++ )
+        {
+            /* Each moves on every fifth frame, all at their own time. */
+            int const loc = (d + frame / 50) % LOCS;
+            int const pose = ((frame + loc) / 5) % CYCLE;
+            changes += (frame + loc) % 5 == 0;
+            if( trspk_pose_table_get(&table, loc, 0, pose, &base) )
+                continue;
+            trspk_pose_replace(&table, arena, loc, 0, pose);
+            {
+                uint32_t const slot = trspk_modelarena_load(arena, loc, pose * TRSPK_POSE_TRACK_COUNT, VERTICES);
+                mark_slot(arena, slot);
+                trspk_pose_table_set(&table, loc, 0, pose, arena->slots[slot].vertex_base);
+            }
+            baked++;
+        }
+        span = arena->write_cursor > span ? arena->write_cursor : span;
+        whole &= frame % 40 != 0 || marks_whole(arena);
+    }
+    for( uint32_t i = 0u; i < arena->slot_count; i++ )
+        slots += trspk_modelslot_is_alive(&arena->slots[i]);
+    printf("    %d bakes for %d changes, %d slots, %u vertices at most\n", baked, changes, slots, (unsigned)span);
+    check(baked <= changes + LOCS, "a pose is baked when it changes, and not otherwise");
+    check(slots <= LOCS, "one slot a loc");
+    check(span <= 2u * LOCS * VERTICES + DRAWN * VERTICES, "the arena is no longer than they need");
+    check(whole, "every slot's data stays whole");
+    /* Two poses of one loc in one frame: both stand. */
+    {
+        uint32_t other = 0u;
+        trspk_pose_table_tick(&table);
+        for( int pose = 100; pose < 102; pose++ )
+        {
+            trspk_pose_replace(&table, arena, 0, 0, pose);
+            trspk_pose_table_set(&table, 0, 0, pose,
+                arena->slots[trspk_modelarena_load(arena, 0, pose * TRSPK_POSE_TRACK_COUNT, VERTICES)].vertex_base);
+        }
+        check(trspk_pose_table_get(&table, 0, 0, 100, &base) && trspk_pose_table_get(&table, 0, 0, 101, &other) &&
+                base != other,
+            "a pose this frame has drawn is not written over");
+    }
+    trspk_pose_table_free(&table);
+    trspk_modelarena_free(arena);
+    trspk_triangles_free(&triangles);
+    trspk_vbo_free(vbo);
 }
 
 /* A field of swaying locs: every frame each of them is baked in its next pose, and its
- * oldest one goes. More is loaded and unloaded a frame than a step moves; the arena
- * stays within twice what lives in it all the same, and whole. */
+ * oldest one goes. The arena stays within twice what lives in it, and whole. */
 static void
 test_compaction_keeps_up(void)
 {
@@ -204,7 +304,7 @@ test_compaction_keeps_up(void)
                 trspk_modelarena_unload(arena, trspk_modelarena_find(arena, loc, frame - KEPT));
             mark_slot(arena, trspk_modelarena_load(arena, loc, frame, VERTICES));
         }
-        (void)trspk_modelarena_gc_budget(arena, TRSPK_MODELARENA_GC_STEP_VERTICES);
+        (void)trspk_modelarena_gc(arena);
         bounded &= arena->write_cursor <= TRSPK_PAGE_VERTICES || arena->write_cursor <= arena->live_vertices * 2u;
         whole &= frame % 50 != 0 || marks_whole(arena);
         span = arena->write_cursor > span ? arena->write_cursor : span;
@@ -229,6 +329,8 @@ main(void)
     int p;
 
     printf("trspk-modelarena-index\n");
+    test_dirty_spans();
+    test_one_pose_a_loc();
     test_compaction_keeps_up();
 
     vbo = trspk_vbo_create(1024u, TRSPK_VERTEX_FORMAT_D3D9);
@@ -300,6 +402,12 @@ main(void)
         struct TRSPK_ModelArenaGCResult gc;
 
         for( e = 0; e < ELEMENTS; e += 7 )
+            for( p = 0; p < POSES; p++ )
+                slots[e][p] = trspk_modelarena_load(arena, e, p, 3u);
+        /* And all of them once more: now the ranges are more than what lives. */
+        for( e = 0; e < ELEMENTS; e++ )
+            trspk_modelarena_unload_element(arena, e);
+        for( e = 0; e < ELEMENTS; e++ )
             for( p = 0; p < POSES; p++ )
                 slots[e][p] = trspk_modelarena_load(arena, e, p, 3u);
         for( i = 0u; i < arena->slot_count; ++i )
@@ -418,7 +526,7 @@ main(void)
         trspk_pose_table_free(&table);
     }
 
-    test_stepped_compaction();
+    test_compaction_waits();
 
     if( g_failures )
     {
