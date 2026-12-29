@@ -1465,7 +1465,8 @@ that layout. A lane on another format refuses the flag at parse time.
 
 ### ANDROID-GLES2-002 - The dual-core lane runs the world's model stage on the second core
 
-- **Status:** Opt-in contract
+- **Status:** Deprecated 2026-12-28. The code is kept and built only by
+  `GLES_DUALCORE=1`; its flags run the single-core renderer, and the setting has no row
 - **Applies to:** Android `--gles2-dualcore` / `--gles2-dualcore-zbuffer`
   (`TORIRS_HAVE_GLES2_DUALCORE`, the android lane only)
 - **Behavior:** The GLES2 renderer (ANDROID-GLES2-001), unchanged, driven
@@ -1541,7 +1542,8 @@ that layout. A lane on another format refuses the flag at parse time.
 
 ### ANDROID-GLES3-DUALCORE-001 - The GLES3 painter on the same dual-core lane
 
-- **Status:** Opt-in contract
+- **Status:** Deprecated 2026-12-28. The code is kept and built only by
+  `GLES_DUALCORE=1`; its flags run the single-core renderer, and the setting has no row
 - **Applies to:** Android kind 11 (the GLES3 painter) under `--gles3-dualcore`,
   or with the saved Dual-core setting on (device option 37,
   `RS_CS2_DEVICEOPTION_DUAL_CORE`; Client Settings' "Dual-core renderer" row, shown

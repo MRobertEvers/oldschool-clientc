@@ -21,10 +21,20 @@ main_print_usage(char const* program)
         "[--opengl3|--opengl3-zbuffer|--opengl3-os235sailing|--opengl3-os241tfa|--webgl1|--webgl1-zbuffer|"
         "--webgl2|--webgl2-zbuffer|--webgl2-os235sailing|--webgl2-os241tfa|--gles2|--gles2-zbuffer|--gles3|--gles3-zbuffer|"
         "--gles3-os235sailing|--gles3-os241tfa|"
-        "--gles2-dualcore|--gles2-dualcore-zbuffer|--gles3-dualcore|"
         "--d3d9|--d3d9-zbuffer|--d3d9-os235sailing|--d3d9-os241tfa|--soft3d|--soft3d-zbuffer|--soft3d-rszbuffer]\n",
         program);
 }
+
+#if (defined(TORIRS_HAVE_GLES2) && !defined(TORIRS_HAVE_GLES2_DUALCORE)) ||                         \
+    (defined(TORIRS_HAVE_GLES3) && !defined(TORIRS_HAVE_GLES3_DUALCORE))
+/* A phone may still have one of these flags in its extra_args.txt: it gets the renderer
+ * the flag names, on one core. */
+static void
+main_args_dualcore_deprecated(char const* flag)
+{
+    TORIRS_ERR("torirs: %s is deprecated: running the single-core renderer\n", flag);
+}
+#endif
 
 /* Apply one argv layer. Manifest-provided tokens are applied first and the
  * process argv second; every layer gets fresh positional slots, so an explicit
@@ -476,16 +486,21 @@ MainArgs_ParseLayer(
             return 0;
 #endif
         }
+        /* Deprecated (platform.mk, GLES_DUALCORE). */
         if( strcmp(argv[argi], "--gles2-dualcore") == 0 ||
             strcmp(argv[argi], "--gles2-dualcore-zbuffer") == 0 )
         {
             int const zbuffer = strcmp(argv[argi], "--gles2-dualcore-zbuffer") == 0;
             (void)zbuffer;
+#if defined(TORIRS_HAVE_GLES2)
 #if defined(TORIRS_HAVE_GLES2_DUALCORE)
+            state->gles2_dualcore = 1;
+#else
+            main_args_dualcore_deprecated(argv[argi]);
+#endif
             state->use_gles2 = 1;
             state->renderer_flag = 1;
             state->gles2_zbuffer = zbuffer;
-            state->gles2_dualcore = 1;
             /* The launch tries GLES3 before GLES2: a manifest's --gles3 must
              * not outrank the command line's --gles2-dualcore. */
             state->use_gles3 = 0;
@@ -506,13 +521,17 @@ MainArgs_ParseLayer(
         }
         if( strcmp(argv[argi], "--gles3-dualcore") == 0 )
         {
-            /* The GLES3 PAINTER through the dual-core lane. The depth and OSRS
+            /* Deprecated. The GLES3 PAINTER through the dual-core lane. The depth and OSRS
              * renderers have no adapter (platform_androidarmv7_renderer_opengles3_dualcore.h). */
+#if defined(TORIRS_HAVE_GLES3)
 #if defined(TORIRS_HAVE_GLES3_DUALCORE)
+            state->gles3_dualcore = 1;
+#else
+            main_args_dualcore_deprecated(argv[argi]);
+#endif
             state->use_gles3 = 1;
             state->renderer_flag = 1;
             state->gles3_zbuffer = 0;
-            state->gles3_dualcore = 1;
             state->use_gles2 = 0;
             state->gles2_zbuffer = 0;
             state->gles2_dualcore = 0;

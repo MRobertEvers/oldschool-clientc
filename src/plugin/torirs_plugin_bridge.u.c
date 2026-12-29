@@ -3769,6 +3769,13 @@ _Static_assert(
 _Static_assert((int)TORIRS_RENDERER_COUNT == (int)TORIRS_RENDERER_KIND_COUNT, "renderer ids");
 _Static_assert((int)RS_CS2_RENDERER_MAX == (int)TORIRS_RENDERER_KIND_COUNT, "option 36 stores kind + 1");
 
+/* The deprecated dual-core lane is in this build (platform.mk, GLES_DUALCORE). */
+#if defined(TORIRS_HAVE_GLES2_DUALCORE) || defined(TORIRS_HAVE_GLES3_DUALCORE)
+#define BRIDGE_DUALCORE_LANE 1
+#else
+#define BRIDGE_DUALCORE_LANE 0
+#endif
+
 static int
 app_plugin_display_setting(
     void* user,
@@ -3848,6 +3855,9 @@ app_plugin_display_setting(
         max = 1;
         break;
     case TORIRS_DISPLAY_DUAL_CORE:
+        /* Deprecated: a build without the lane has nothing for it to switch. */
+        if( !BRIDGE_DUALCORE_LANE )
+            return 0;
         value = RS_CS2Host_GetOption(&app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_DUAL_CORE);
         min = 0;
         max = 1;
@@ -4002,7 +4012,7 @@ app_plugin_display_setting_set(void* user, int setting, int value)
         app->host.renderer_page_request = 0;
         break;
     case TORIRS_DISPLAY_DUAL_CORE:
-        if( value != 0 && value != 1 )
+        if( !BRIDGE_DUALCORE_LANE || (value != 0 && value != 1) )
             return 0;
         option = RS_CS2_DEVICEOPTION_DUAL_CORE;
         break;
