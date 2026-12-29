@@ -25,11 +25,11 @@
  *
  *   make -C src test-task-deferred
  */
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/asset_load_task.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <signal.h>

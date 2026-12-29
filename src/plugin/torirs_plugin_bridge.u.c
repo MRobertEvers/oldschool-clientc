@@ -3521,8 +3521,6 @@ app_plugin_feature_repush(struct App* app)
 
     RS_Audio_SetFeatures(&app->audio, &app->features);
     ToriRS_FeatureFacts_LightFromTable(&app->feature_facts, &app->features);
-    app->bridge.npc_light_uses_type_ambient_contrast =
-        ToriRS_FeatureFacts_NpcTypeAmbientContrast(&app->feature_facts);
     app->bridge.player_head_light_ambient =
         ToriRS_FeatureFacts_PlayerHeadAmbient(&app->feature_facts);
     RedrawRequest_Raise(&app->redraw_request);

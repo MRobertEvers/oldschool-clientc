@@ -1,7 +1,7 @@
 #ifndef SRC_APP_H
 #define SRC_APP_H
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/cache_mounts.h"
 #include "engine/cache_provider.h"
 #include "engine/entity_spotanim.h"
@@ -123,7 +123,7 @@
 #include "revconfig/revconfig_profile.h"
 #include "revconfig/revconfig_load.h"
 #include "revconfig/revconfig_refs.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 #include "engine/world_builder/rebuild_frame_stats.h"
 #include "task/workers/task_workers.h"
 #include "engine/world_builder/world_ask.h"

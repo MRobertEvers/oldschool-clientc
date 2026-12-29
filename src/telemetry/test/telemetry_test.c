@@ -23,7 +23,7 @@
  *   make -C src test-telemetry
  */
 #include "telemetry/telemetry.h"
-#include "task_runner_telemetry.h"
+#include "task/task_runner_telemetry.h"
 #include "perf/long_frame.h"
 
 #include <stdio.h>

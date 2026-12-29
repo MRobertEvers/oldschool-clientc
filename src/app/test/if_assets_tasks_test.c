@@ -34,7 +34,7 @@
 #include "app.h"
 #include "app/app_internal.h"
 #include "app/test/test_continuations.h"
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"
 #include "engine/uitree_scene_bridge.h"
@@ -43,6 +43,9 @@
 #include "world/world.h"
 #include "game/rs_entity_sync.h"
 #include "mem/torirs_mem.h"
+#include "engine/toridraw_model_from_torirs.h"
+#include "toridraw_light_model.h"
+#include "toridraw_model.h"
 #include "toridraw_scene.h"
 #include "render/overlay_stage.h"
 #include "game/rs_healthbar.h"
@@ -323,6 +326,93 @@ test_npc_head_wants_textures(void)
     TEST_ASSERT(!App_IfModelPending(&fx.app, com), "a forgotten head cancels its task");
     pump(&fx);
     TEST_ASSERT(head_of(&fx, com) == NULL, "and nothing comes back for it");
+    fixture_free(&fx);
+}
+
+/* An npc's head is lit as every interface model is, not as its body: the
+ * type's own ambient and contrast are the world's (deob class308.method7279;
+ * bridge_light_npc_head). Lit as the body, the faces under Romeo's jaw drew a
+ * dotted dark line along it that RuneLite does not have (2026-12-28). */
+static void
+test_npc_head_has_the_interface_light(void)
+{
+    struct Fixture fx;
+    struct ToriRS_Npctype* npc;
+    struct ToriRS_Model* model;
+    struct ToriDraw_ModelHandle scene = { 0 };
+    struct ToriDraw_ModelHandle body = { 0 };
+    struct ToriDraw_ModelHandle head;
+    int const x[4] = { 0, 60, -50, 5 };
+    int const y[4] = { -90, 0, 0, 0 };
+    int const z[4] = { 0, -40, -45, 70 };
+    int const faces[4][3] = { { 0, 1, 2 }, { 0, 3, 1 }, { 0, 2, 3 }, { 1, 3, 2 } };
+    int as_scene = 0;
+    int as_body = 0;
+
+    printf("TEST: an npc head has the interface light\n");
+    fixture_init(&fx);
+    model = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*model));
+    assert(model);
+    model->vertex_count = 4;
+    model->face_count = 4;
+#define ARRAY(field, n)                                                                            \
+    model->field = ToriMem_Calloc(ToriMem_Assets(), (n), sizeof(*model->field));                   \
+    assert(model->field)
+    ARRAY(vertices_x, 4);
+    ARRAY(vertices_y, 4);
+    ARRAY(vertices_z, 4);
+    ARRAY(face_indices_a, 4);
+    ARRAY(face_indices_b, 4);
+    ARRAY(face_indices_c, 4);
+    ARRAY(face_colors, 4);
+    ARRAY(face_colors_a, 4);
+    ARRAY(face_colors_b, 4);
+    ARRAY(face_colors_c, 4);
+#undef ARRAY
+    for( int i = 0; i < 4; i++ )
+    {
+        model->vertices_x[i] = x[i];
+        model->vertices_y[i] = y[i];
+        model->vertices_z[i] = z[i];
+        model->face_indices_a[i] = faces[i][0];
+        model->face_indices_b[i] = faces[i][1];
+        model->face_indices_c[i] = faces[i][2];
+        model->face_colors[i] = 4550;
+    }
+    scene.kind = body.kind = TORIDRAWMK_MODEL;
+    scene.u.model.model = ToriDraw_ModelFromToriRS(model);
+    body.u.model.model = ToriDraw_ModelFromToriRS(model);
+    CacheProvider_ModelAdd(&fx.provider, 71, model);
+
+    npc = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*npc));
+    assert(npc);
+    npc->transform_varbit = -1;
+    npc->transform_varp = -1;
+    npc->ambient = 40;
+    npc->contrast = 250;
+    npc->heads_count = 1;
+    npc->heads = ToriMem_Alloc(ToriMem_Assets(), sizeof(*npc->heads));
+    assert(npc->heads);
+    npc->heads[0] = 71;
+    CacheProvider_NpctypeAdd(&fx.provider, 501, npc);
+
+    head = ToriDraw_SceneModelGet(
+        fx.app.scene, UITreeSceneBridge_EnsureNpcHead(&fx.app.bridge, 501));
+    TEST_ASSERT(head.kind == TORIDRAWMK_MODEL, "the head is made");
+    ToriDraw_LightModelScene(scene, 0, 0);
+    ToriDraw_LightModelActor(body, npc->contrast, npc->ambient);
+    for( int f = 0; f < 4; f++ )
+    {
+        struct ToriDraw_Model const* h = head.u.model.model;
+        as_scene += h->face_colors_a[f] == scene.u.model.model->face_colors_a[f] &&
+                    h->face_colors_b[f] == scene.u.model.model->face_colors_b[f];
+        as_body += h->face_colors_a[f] == body.u.model.model->face_colors_a[f] &&
+                   h->face_colors_b[f] == body.u.model.model->face_colors_b[f];
+    }
+    TEST_ASSERT(as_scene == 4, "lit as an interface model");
+    TEST_ASSERT(as_body < 4, "and not as the npc's body");
+    ToriDraw_ModelFree(scene.u.model.model);
+    ToriDraw_ModelFree(body.u.model.model);
     fixture_free(&fx);
 }
 
@@ -1597,6 +1687,7 @@ main(void)
      * models are then blocks of ToriMem_LibToriDraw(), which A3 counts. */
     ToriMem_InstallToriDraw();
     test_obj_wants_its_count_variant();
+    test_npc_head_has_the_interface_light();
     test_npc_head_wants_textures();
     test_model_task_checks_its_head();
     test_icons_wanted_on_change();

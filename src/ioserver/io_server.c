@@ -65,7 +65,7 @@
 #include "torirsserver/torirs_server_savefile.h"
 
 #include "bootmanifest/bootmanifest.h"
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "platform/io_wire.h"
 #include "platform/platform_x_io.h"
 #include "platform/platform_x_io_ondemand.h"

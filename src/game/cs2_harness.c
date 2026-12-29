@@ -26,7 +26,7 @@
 
 #include "cs2vm2/cs2vm2.h"
 #include "game/rs_cs2_dispatch.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 
 #include <ctype.h>
 #include <stdio.h>

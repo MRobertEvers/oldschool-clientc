@@ -6,8 +6,8 @@
  * PLAYER_INFO packet (cold cache -> yields) enqueued between two VARP writes,
  * and asserts the writes land in wire order.
  */
-#include "asyncio.h"
-#include "task_runner.h"
+#include "task/asyncio.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <stdio.h>

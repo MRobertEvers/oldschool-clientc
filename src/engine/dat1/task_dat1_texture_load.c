@@ -5,7 +5,7 @@
 #include "engine/dat1/dat1_buildcache.h"
 #include "engine/texture_palette_bake.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "toridraw_types.h"
 
 #include <assert.h>

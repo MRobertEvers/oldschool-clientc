@@ -10,7 +10,7 @@
  * touches a file itself.
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "editor/editor_prefs.h"
 
 /** What the load task hands back; the caller keeps it alive until `done`. */

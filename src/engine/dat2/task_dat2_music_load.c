@@ -6,7 +6,7 @@
 #include "engine/dat2/dat2_tasks.h"
 #include "engine/torirs_sound_from_rscache.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "task/workers/task_workers.h"
 #include "task/kinds/task_sample_decode.h"
 #include "task/kinds/task_song_unpack.h"

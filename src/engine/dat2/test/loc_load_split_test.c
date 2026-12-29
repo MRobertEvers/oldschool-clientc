@@ -21,14 +21,14 @@
  *
  *   make -C src test-loc-load-split   (run from src/, the cache at ..)
  */
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "task/workers/task_workers.h"
 #include "engine/cache_provider.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_group_cache.h"
 #include "engine/dat2/dat2_tasks.h"
 #include "platform/platform_x_io.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <stdio.h>

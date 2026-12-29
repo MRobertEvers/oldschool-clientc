@@ -25,8 +25,8 @@
  * The clock is the test's: a counter each task advances by what its work
  * "costs", so the slicing is exact rather than timing-dependent.
  */
-#include "asyncio.h"
-#include "task_runner.h"
+#include "task/asyncio.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <stdio.h>

@@ -21,7 +21,7 @@
 #include "app.h"
 #include "app/app_internal.h"
 #include "app/test/test_continuations.h"
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "audio/torirs_music.h"
 #include "engine/asset_requests.h"
 #include "engine/cache_provider.h"

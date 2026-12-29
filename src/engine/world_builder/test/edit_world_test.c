@@ -27,7 +27,7 @@
  * Read-only on both trees.
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "editor/editor.h"
 #include "editor/editor_cmd.h"
 #include "editor/editor_derive.h"
@@ -57,7 +57,7 @@
 #include "painters/painters.h"
 #include "painters/painters_i.h"
 #include "platform/platform_x_io.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 #include "torirsmaped/torirs_maped.h"
 #include "varp/varp_manager.h"
 #include "world/world.h"

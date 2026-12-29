@@ -1789,8 +1789,13 @@ ToriDraw_KernelGetSoftwareForWorkers(int workers)
     assert(workers > 0);
 #if TORIDRAW_FRAME_COVERAGE
     if( !ToriDraw_RasterGetCompat() && !ToriDraw_RasterGetSegment() )
-        return workers == 1 ? ToriDraw_KernelGetSoftwareReverse()
-                            : ToriDraw_KernelGetSoftwareBands();
+    {
+        if( workers > 1 )
+            return ToriDraw_KernelGetSoftwareBands();
+#if !defined(__arm__)
+        return ToriDraw_KernelGetSoftwareReverse();
+#endif
+    }
 #endif
     return ToriDraw_KernelGetStock();
 }

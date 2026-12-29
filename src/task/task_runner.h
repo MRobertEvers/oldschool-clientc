@@ -2,10 +2,10 @@
 #define SRC_TASK_RUNNER_H
 
 #include "telemetry/telemetry.h"
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "perf/long_frame.h"
 #include "platform/platform_io.h"
-#include "task_runner_telemetry.h"
+#include "task/task_runner_telemetry.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -572,7 +572,7 @@ TaskRunner_PumpBegin(struct TaskRunner* runner)
 }
 
 /* What the runner measures (TASK_PROFILING): empty without the switch. */
-#include "task_runner_profiling.h"
+#include "task/task_runner_profiling.h"
 
 
 /*

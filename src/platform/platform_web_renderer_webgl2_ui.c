@@ -3173,14 +3173,18 @@ es3_widget_model_output_vertex(
     if( transform->orthographic )
     {
         float scale = (float)(transform->zoom2d > 100 ? transform->zoom2d : 100);
-        out->x = origin_x + source->cx * (float)transform->zoom3d / scale;
-        out->y = origin_y + source->cy * (float)transform->zoom3d / scale;
+        out->x = origin_x +
+            ToriDraw_WidgetModelScreenOffset(source->cx, transform->zoom3d, scale);
+        out->y = origin_y +
+            ToriDraw_WidgetModelScreenOffset(source->cy, transform->zoom3d, scale);
         out->w = 1.0f;
     }
     else
     {
-        out->x = origin_x + source->cx * (float)transform->zoom3d / source->cz;
-        out->y = origin_y + source->cy * (float)transform->zoom3d / source->cz;
+        out->x = origin_x +
+            ToriDraw_WidgetModelScreenOffset(source->cx, transform->zoom3d, source->cz);
+        out->y = origin_y +
+            ToriDraw_WidgetModelScreenOffset(source->cy, transform->zoom3d, source->cz);
         /* The view depth: the UI program multiplies x and y back up by it, so
          * the divide the hardware performs is this one and the varyings come
          * out perspective-correct. */

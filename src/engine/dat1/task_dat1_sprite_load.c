@@ -6,7 +6,7 @@
 #include "engine/torirs_sprite_from_rscache.h"
 #include "engine/torirs_types.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>

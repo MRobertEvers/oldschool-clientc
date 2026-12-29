@@ -1,7 +1,7 @@
 #ifndef TASK_STATIC_SPRITES_LOAD_H
 #define TASK_STATIC_SPRITES_LOAD_H
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 
 struct CacheProvider;
 struct UITreeSceneBridge;

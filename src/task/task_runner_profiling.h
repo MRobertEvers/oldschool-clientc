@@ -17,8 +17,8 @@
 #error "task_runner_profiling.h is included by task_runner.h"
 #endif
 
-#include "task_order.h"
-#include "task_profiling.h"
+#include "task/task_order.h"
+#include "task/task_profiling.h"
 
 #include <stdint.h>
 

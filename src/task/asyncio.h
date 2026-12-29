@@ -10,8 +10,8 @@
 #include "task/task_step.h"
 #include <3rd/minipt.h>
 
-#include "task_profiling.h"
-#include "task_trigger.h"
+#include "task/task_profiling.h"
+#include "task/task_trigger.h"
 
 #include <assert.h>
 #include <stdio.h>

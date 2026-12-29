@@ -5,7 +5,7 @@
  * what app/work/app_landing_queue.c does with a ledger. */
 
 #include "game/rs_continuation.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 
 static inline void
 TestContinuations_BetweenTurns(struct TaskRunner* landing)

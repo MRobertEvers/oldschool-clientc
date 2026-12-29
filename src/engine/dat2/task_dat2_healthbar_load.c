@@ -6,7 +6,7 @@
 #include "engine/store_read.h"
 #include "game/rs_healthbar.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "datatypes/dat2_config_healthbar.h"
 
 #include <assert.h>

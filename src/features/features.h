@@ -555,6 +555,8 @@ struct ToriRS_FeatureTable
      * 100/101) and always uses the actor profile alone (the 2004 lane). 1, as
      * rev 239 does (deob class405's model build): ambient += npctype.ambient,
      * contrast += npctype.contrast (decoder already pre-scales contrast by 5).
+     * The world's body only: a head in an interface never takes them
+     * (uitree_scene_bridge.c, bridge_light_npc_head).
      */
     int npc_light_uses_type_ambient_contrast;
     /**

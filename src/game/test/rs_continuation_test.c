@@ -18,13 +18,13 @@
  * Run: make -C src test-continuation
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/asset_requests.h"
 #include "game/rs_continuation.h"
 #include "game/rs_pending.h"
 #include "ledger/ledger.h"
 #include "mem/torirs_mem.h"
-#include "task_runner.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <stdio.h>

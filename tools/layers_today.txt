@@ -124,7 +124,7 @@ src/platform/platform_worker_host.c > src/task/workers/task_carrier_platform.h
 src/platform/platform_worker_thread.c > src/task/kinds/task_kinds.h
 src/revconfig/revconfig.c > src/ui/torirs_chrome_inkwell.h
 src/revconfig/revconfig_load.c > src/platform/platform_window.h
-src/task_runner.h > src/platform/platform_io.h
+src/task/task_runner.h > src/platform/platform_io.h
 src/ui/canvas_scale.h > src/platform/client_scale.h
 src/ui/chrome_compositor.h > src/render/panel_overlay_stage.h
 src/ui/dev_overlay.h > src/editor/editor_preview_camera.h

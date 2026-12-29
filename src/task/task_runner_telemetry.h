@@ -1,7 +1,7 @@
 #ifndef SRC_TASK_RUNNER_TELEMETRY_H
 #define SRC_TASK_RUNNER_TELEMETRY_H
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "telemetry/telemetry.h"
 
 #include <assert.h>

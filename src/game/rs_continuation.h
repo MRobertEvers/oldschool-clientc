@@ -41,7 +41,7 @@
  * game/test/rs_continuation_test.c.
  */
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "engine/asset_requests.h"
 #include "game/rs_pending.h"
 

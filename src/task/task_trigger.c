@@ -7,9 +7,9 @@
  * a count is a plain int in its owner's struct, so the tasks parked on one
  * are found by its address, hashed.
  */
-#include "task_trigger.h"
+#include "task/task_trigger.h"
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 
 #include <assert.h>
 #include <stdio.h>

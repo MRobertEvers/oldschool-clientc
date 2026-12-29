@@ -1,8 +1,8 @@
 #ifndef CACHE_PROVIDER_H
 #define CACHE_PROVIDER_H
 
-#include "asyncio.h"
-#include "task_trigger.h"
+#include "task/asyncio.h"
+#include "task/task_trigger.h"
 #include "torirs_types.h"
 #include "engine/cache_provider_obj_index.h"
 #include "engine/torirs_lru.h"

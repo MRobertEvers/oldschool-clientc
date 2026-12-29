@@ -1,7 +1,7 @@
 #ifndef TASK_INTERFACE_OPEN_H
 #define TASK_INTERFACE_OPEN_H
 
-#include "asyncio.h"
+#include "task/asyncio.h"
 #include "inv/inv_manager.h"
 
 struct CacheProvider;

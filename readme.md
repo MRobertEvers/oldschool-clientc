@@ -131,7 +131,7 @@ can run without a new picture.
 | Game and world | `src/game`, `src/world` | what is true: positions, menus, chat, collision | |
 | World stream | `src/worldstream` | which part of a new area is made, sent, shown or freed next | |
 | Ledger | `src/ledger` | whether this frame has room for one more piece of work | |
-| Queues | `src/asyncio.h`, `src/task_*`, `src/task` | which waiting task goes next | the tasks |
+| Queues | `src/task` (`asyncio.h`, `task_runner.h`) | which waiting task goes next | the tasks |
 | Loaders | `src/engine`, `src/task/kinds` | | turn cache files into models, sounds and zones, here or on a worker thread |
 | Renderer | `src/render`, `src/platform/*renderer*`, `3rd/trspk` | how to draw; which old GPU buffers to give up | draws the frame it is given; bakes and sends the part it is told |
 | Platform | the rest of `src/platform` | | window, sockets, files, sound, threads |

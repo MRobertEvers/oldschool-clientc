@@ -147,7 +147,7 @@ directly by `make -C src test-audio` with no device at all.
 
 ## The IO queue
 
-[`src/asyncio.h`](../src/asyncio.h) defines the only thing the client can ask a
+[`src/task/asyncio.h`](../src/task/asyncio.h) defines the only thing the client can ask a
 host for. Seven kinds:
 
 | kind | payload | notes |

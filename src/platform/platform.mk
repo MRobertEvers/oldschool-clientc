@@ -451,7 +451,7 @@ else ifeq ($(PLATFORM),web)
   # QUEUE, not to any platform: a second non-C executor would need the same
   # numbers, and putting it beside the platform that reads it today would make
   # the next one copy it.
-  PLATFORM_EXTRA_SRCS := asyncio_abi.c
+  PLATFORM_EXTRA_SRCS := task/asyncio_abi.c
   # No JS5 here: the producer is JavaScript (src/web/torirs_js5.js), and so
   # is the dat1 one. Nothing in this module speaks either protocol.
   JS5_SRCS          :=

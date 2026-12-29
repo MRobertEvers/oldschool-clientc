@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two order traces (src/task_order.h), or two directories of them.
+"""Compare two order traces (src/task/task_order.h), or two directories of them.
 
     python3 tools/task_order_diff.py <a> <b> [--exact] [--ignore PREFIX ...]
 

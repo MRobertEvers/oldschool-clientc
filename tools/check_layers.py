@@ -39,9 +39,7 @@ LAYERS = [
     ("parts that know none of the others", "world worldstream painters zonelight cs2vm2 cs1vm input audio net js5 cfgstore "
                                            "revconfig cache"),
     ("what everything stands on", "mem log telemetry perf clock cmd io features modelfacts task ledger varp varc inv "
-                                  "asyncio.h asyncio_abi.c pacer.c pacer.h task_order.h task_profiling.h task_runner.h "
-                                  "task_runner_profiling.h task_runner_telemetry.h task_trigger.c task_trigger.h torirs_env.h "
-                                  "torirs_env_values.c torirs_env_values.h torirs_viewport_letterbox.h"),
+                                  "pacer.c pacer.h torirs_env.h torirs_env_values.c torirs_env_values.h torirs_viewport_letterbox.h"),
 ]
 NOT_THE_CLIENT = set("torirsserver torirsmaped torirspack ioserver websiteserver accountserver hiscoresserver daemon devstore "
                      "scriptrun serverscript content web test".split())

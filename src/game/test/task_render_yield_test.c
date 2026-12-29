@@ -13,8 +13,8 @@
  * These tests pin both halves -- that an ordinary yield still settles straight
  * through, and that a render yield stops the settle with its request intact.
  */
-#include "asyncio.h"
-#include "task_runner.h"
+#include "task/asyncio.h"
+#include "task/task_runner.h"
 
 #include <assert.h>
 #include <stdio.h>

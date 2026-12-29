@@ -4,6 +4,7 @@
 #include "toridraw_types.h"
 #include "graphics/shared_tables.h"
 
+#include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -43,6 +44,29 @@ ToriDraw_WidgetModelTransformInit(
     int model_center_y,
     bool orthographic,
     bool fixed_zoom);
+
+/*
+ * Where a widget-model vertex lands on the canvas, as a whole number of layout
+ * pixels from the model's origin, rounded toward zero as the reference client
+ * rounds it. `camera` is the vertex's camera-space x or y, `depth` what divides
+ * it (its camera z, or the 2D zoom of an orthographic model).
+ *
+ * A renderer that hands triangles to a GPU must place its vertices here and not
+ * at the fractional position. The face sort drops back faces by the winding of
+ * these whole-pixel positions, so a sliver that is flat on the pixel grid is
+ * dropped; its neighbours meet only while they are drawn on that same grid.
+ * Drawn at the fractional position they leave the sliver's hole open, and the
+ * chatbox shows through an npc's face.
+ */
+static inline float
+ToriDraw_WidgetModelScreenOffset(
+    float camera,
+    int zoom3d,
+    float depth)
+{
+    assert(depth > 0.0f);
+    return (float)(int)((double)camera * zoom3d / depth);
+}
 
 /** Orthographic sprite extents + blit offsets; perspective path does not need them. */
 bool
