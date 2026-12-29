@@ -134,9 +134,8 @@ struct UITreeSceneBridge
     struct HMap* obj_model_map;
 
     /** Effective lighting behaviour after era + `[render:light]` merge.
-     *  Copied from App at init so the bridge can light NPC/player heads
-     *  without an App* in hand. */
-    int npc_light_uses_type_ambient_contrast;
+     *  Copied from App at init so the bridge can light the player's head
+     *  without an App* in hand. (An npc's head has one lighting.) */
     int player_head_light_ambient;
 };
 

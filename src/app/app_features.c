@@ -409,8 +409,6 @@ app_features_init(
             ToriDraw_LightSetProfiles(
                 actor_override ? &actor : NULL, scene_override ? &scene : NULL);
     }
-    app->bridge.npc_light_uses_type_ambient_contrast =
-        ToriRS_FeatureFacts_NpcTypeAmbientContrast(&app->feature_facts);
     app->bridge.player_head_light_ambient =
         ToriRS_FeatureFacts_PlayerHeadAmbient(&app->feature_facts);
 }

@@ -1629,6 +1629,23 @@ UITreeSceneBridge_BuildInterfacePlayerModel(
 
 #define BRIDGE_NPC_HEAD_PARTS_MAX 16
 
+/*
+ * An npc's head in an interface is lit as every interface model is: ambient 64,
+ * contrast 768, from (-50, -10, -50), whatever its type's own ambient and
+ * contrast are (deob class308.method7279, kinds 2 and 6; rev 242 class350 the
+ * same). Those two are the BODY's, which the world lights from (-30, -50, -30)
+ * (class405.method9245).
+ *
+ * Lit as the body, the faces under the jaw were near black where the reference
+ * draws them in the skin's own shade, and the few pixels of them that show
+ * along the jaw's edge read as a crack between the head and the neck.
+ */
+static void
+bridge_light_npc_head(struct ToriDraw_ModelHandle hnd)
+{
+    ToriDraw_LightModelScene(hnd, 0, 0);
+}
+
 int
 UITreeSceneBridge_EnsureNpcHead(
     struct UITreeSceneBridge* bridge,
@@ -1724,12 +1741,7 @@ UITreeSceneBridge_EnsureNpcHead(
     memset(&hnd, 0, sizeof(hnd));
     hnd.kind = TORIDRAWMK_MODEL;
     hnd.u.model.model = merged;
-    /* Client-TS IfType.getTempModel lights every IF model (incl. NPC heads)
-     * with the scene regime. xrsps ChatheadFactory uses actor + type offsets. */
-    if( bridge->npc_light_uses_type_ambient_contrast )
-        ToriDraw_LightModelActor(hnd, npc->contrast, npc->ambient);
-    else
-        ToriDraw_LightModelScene(hnd, 0, 0);
+    bridge_light_npc_head(hnd);
 
     scene_id = (int)(UITREE_SCENE_NPC_HEAD_BASE | (unsigned)npc_id);
     ToriDraw_SceneModelAdd(bridge->scene, scene_id, hnd);
@@ -1832,10 +1844,7 @@ UITreeSceneBridge_EnsureNpcHeadCustom(
     memset(&hnd, 0, sizeof(hnd));
     hnd.kind = TORIDRAWMK_MODEL;
     hnd.u.model.model = merged;
-    if( bridge->npc_light_uses_type_ambient_contrast )
-        ToriDraw_LightModelActor(hnd, npc->contrast, npc->ambient);
-    else
-        ToriDraw_LightModelScene(hnd, 0, 0);
+    bridge_light_npc_head(hnd);
     scene_id = (int)(UITREE_SCENE_NPC_HEAD_CUSTOM_BASE | (serial & UITREE_SCENE_NPC_HEAD_CUSTOM_MASK));
     ToriDraw_SceneModelAdd(bridge->scene, scene_id, hnd);
     bridge_map_put(bridge, bridge->npc_head_map, key, scene_id);
