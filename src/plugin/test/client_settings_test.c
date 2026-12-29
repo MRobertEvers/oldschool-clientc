@@ -793,7 +793,7 @@ main(void)
             "a pick the lane cannot start is refused and logged");
     }
 
-    /* Android: Default names the GPU painter it stands for on this device,
+    /* Android: Default names the GPU renderer it stands for on this device,
      * a pick of Software is stored as one, and Default again clears it. */
     fake.display[TORIRS_DISPLAY_RENDERER_REFUSED] = 0;
     fake.display[TORIRS_DISPLAY_RENDERER] = 0;

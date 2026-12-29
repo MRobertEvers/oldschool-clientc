@@ -47,8 +47,8 @@ the client.
   one and no saved pick, a launch starts "the most modern depth buffer renderer
   appropriate for the platform": WebGL 2 z-buffer in a browser, OpenGL 3
   z-buffer on macOS and Linux, Direct3D 9 z-buffer on Windows 10/11 (that lane
-  has no GL). Windows XP keeps Soft3D and Android keeps the GPU painter (ES 3,
-  else ES 2). A headless run (`SDL_VIDEODRIVER=dummy` or `offscreen`, or
+  has no GL), and since 2026-12-29 OpenGL ES 3 z-buffer on Android (a device
+  without ES 3 keeps the ES 2 painter). Windows XP keeps Soft3D. A headless run (`SDL_VIDEODRIVER=dummy` or `offscreen`, or
   `TORIRS_PRESENT_BMP`) keeps Soft3D: nothing is presented, and the headless
   goldens are Soft3D's.
 - **Where:** `renderer_launch_lane_default` in `src/render/renderer_launch.c`,

@@ -97,11 +97,13 @@ renderer_launch_lane_default(struct ToriRS_RendererLaunchAsk const* ask)
 
     if( ask->lane == TORIRS_RENDERER_LANE_ANDROID )
     {
-        /* The GPU painter (owner, 2026-12-03: "GPU Painter"). ES 3 only where
-         * the device says it has it: on one that does not, asking for an ES 3
-         * context first is a failed start in every launch's log. */
-        if( ask->gles3_offered && renderer_launch_has(ask->built, TORIRS_RENDERER_KIND_GLES3) )
-            return TORIRS_RENDERER_KIND_GLES3;
+        /* The z-buffer (owner, 2026-12-29), as on the other lanes: the painter
+         * goes from zone to zone in the order of depth, a vertex buffer each,
+         * 660 times a frame from far away against the z-buffer's 98. ES 3 only
+         * where the device says it has it: on one that does not, asking for an
+         * ES 3 context first is a failed start in every launch's log. */
+        if( ask->gles3_offered && renderer_launch_has(ask->built, TORIRS_RENDERER_KIND_GLES3_DEPTH) )
+            return TORIRS_RENDERER_KIND_GLES3_DEPTH;
         if( renderer_launch_has(ask->built, TORIRS_RENDERER_KIND_GLES2) )
             return TORIRS_RENDERER_KIND_GLES2;
         return TORIRS_RENDERER_KIND_SOFTWARE;

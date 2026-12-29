@@ -664,7 +664,7 @@ cs_renderer_now(struct ToriRS_Api* api, char* out, size_t out_size)
  *
  * Default (value 0) is not a renderer of its own: it is "whatever this launch
  * would pick with no pick saved" -- the launch flag's, else the lane's default
- * (Android: the GPU painter) -- and it is named after the renderer it stands
+ * (render/renderer_launch.h) -- and it is named after the renderer it stands
  * for on this device. Choosing it clears the saved pick; the next launch with
  * no flag starts the lane's default.
  */

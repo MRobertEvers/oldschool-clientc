@@ -205,7 +205,7 @@ MainBoot_Window(struct MainHost* host)
          * The renderer this launch starts, decided before the window exists
          * (render/renderer_launch.h has the rule and its test): the flag, else
          * a saved pick the first window can be made for (Android), else the
-         * lane's default -- the GPU painter on Android, Soft3D elsewhere. On a
+         * lane's default. On a
          * lane whose window is made for one present for good the first surface
          * must already be the right one, or a fresh install restarts on its
          * first launch.

@@ -60,14 +60,14 @@ android(int flag_kind, int saved_pick, int gles3)
 }
 
 static void
-test_android_default_is_the_gpu_painter(void)
+test_android_default_is_the_depth_renderer(void)
 {
     struct ToriRS_RendererLaunchAsk ask = android(-1, 0, 1);
     enum ToriRS_RendererLaunchFrom from = TORIRS_RENDERER_LAUNCH_FROM_FLAG;
 
-    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_GLES3, "ES3 device: the ES3 painter");
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_GLES3_DEPTH, "ES3 device: ES3 z-buffer");
     TEST_ASSERT(from == TORIRS_RENDERER_LAUNCH_FROM_DEFAULT, "and it is the default, not a pick");
-    TEST_ASSERT(ToriRS_RendererLaunchDefault(&ask) == TORIRS_RENDERER_KIND_GLES3, "Default names the ES3 painter");
+    TEST_ASSERT(ToriRS_RendererLaunchDefault(&ask) == TORIRS_RENDERER_KIND_GLES3_DEPTH, "Default names it");
 
     ask = android(-1, 0, 0);
     TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_GLES2, "no ES3: the ES2 painter");
@@ -90,11 +90,11 @@ test_android_saved_pick_wins_over_the_default(void)
 
     TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_SOFTWARE, "a saved Software wins");
     TEST_ASSERT(from == TORIRS_RENDERER_LAUNCH_FROM_SAVED, "as the pick");
-    TEST_ASSERT(ToriRS_RendererLaunchDefault(&ask) == TORIRS_RENDERER_KIND_GLES3,
-        "Default still names the painter under a saved pick");
+    TEST_ASSERT(ToriRS_RendererLaunchDefault(&ask) == TORIRS_RENDERER_KIND_GLES3_DEPTH,
+        "Default still names the z-buffer under a saved pick");
 
-    ask = android(-1, TORIRS_RENDERER_KIND_GLES3_DEPTH + 1, 1);
-    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_GLES3_DEPTH, "a saved ES3 depth");
+    ask = android(-1, TORIRS_RENDERER_KIND_GLES3 + 1, 1);
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_GLES3, "a saved ES3 painter");
     /* Saved ES3 on a device that says it has no ES3: the pick is still tried
      * (the fallback chain catches it), it is the player's. */
     ask = android(-1, TORIRS_RENDERER_KIND_GLES3 + 1, 0);
@@ -103,11 +103,11 @@ test_android_saved_pick_wins_over_the_default(void)
 
     /* A value past the last kind (a newer build's renderer): the default. */
     ask = android(-1, TORIRS_RENDERER_KIND_COUNT + 1, 1);
-    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_GLES3, "unknown pick: the default");
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_GLES3_DEPTH, "unknown pick: the default");
     TEST_ASSERT(from == TORIRS_RENDERER_LAUNCH_FROM_DEFAULT, "as the default");
     /* A pick this build did not build (WebGL2 in an Android store). */
     ask = android(-1, TORIRS_RENDERER_KIND_WEBGL2 + 1, 1);
-    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_GLES3, "unbuilt pick: the default");
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_GLES3_DEPTH, "unbuilt pick: the default");
 }
 
 static void
@@ -204,7 +204,7 @@ test_headless_runs_keep_soft3d(void)
     /* Android has no headless driver: its default does not move. */
     ask = android(-1, 0, 1);
     ask.headless = true;
-    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_GLES3, "Android: the ES3 painter");
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_GLES3_DEPTH, "Android: ES3 z-buffer");
 }
 
 static void
@@ -356,7 +356,7 @@ test_low_memory_draws_in_software(void)
 int
 main(void)
 {
-    test_android_default_is_the_gpu_painter();
+    test_android_default_is_the_depth_renderer();
     test_android_saved_pick_wins_over_the_default();
     test_flag_always_wins();
     test_other_lanes_default_to_their_depth_renderer();

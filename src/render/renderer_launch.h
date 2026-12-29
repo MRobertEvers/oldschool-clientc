@@ -29,9 +29,10 @@
  *        Windows XP       Soft3D, unchanged: its D3D9 is the fixed-function
  *                         pipeline on old hardware, and its profiles pin
  *                         --soft3d
- *        Android          the GPU painter (owner, 2026-12-03) -- OpenGL ES 3
- *                         where the device reports ES 3.0, OpenGL ES 2
- *                         otherwise; not moved to a depth kind unverified
+ *        Android          OpenGL ES 3 z-buffer (--gles3-zbuffer; owner,
+ *                         2026-12-29) where the device reports ES 3.0; the
+ *                         OpenGL ES 2 painter otherwise, not moved to a depth
+ *                         kind unverified
  *      and Soft3D for a headless run (SDL's dummy or offscreen driver, or a
  *      run that asks for the software present's photograph): nothing is
  *      presented there, and the headless tests and goldens are Soft3D's.
@@ -57,7 +58,7 @@ enum ToriRS_RendererLane
      *  flag when its device check chose one (src/web/torirs_host.js
      *  rendererMemory). */
     TORIRS_RENDERER_LANE_WEB,
-    /** Android: the GPU painter. */
+    /** Android: OpenGL ES 3 z-buffer, else the OpenGL ES 2 painter. */
     TORIRS_RENDERER_LANE_ANDROID,
     /** Windows 10/11 (PLATFORM=win64): Direct3D 9 z-buffer, the saved pick live. */
     TORIRS_RENDERER_LANE_WINDOWS,
