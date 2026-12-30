@@ -1344,7 +1344,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	ui/uitree_hovertext.c ui/uitree_debug_overlay.c ui/uitree_snapshot.c \
 	ui/torirs_chrome_exec.c ui/torirs_chrome_exec_kind.c ui/torirs_chrome_shell.c \
 	ui/torirs_chrome_panel_draw.c ui/torirs_chrome_bake.c \
-	ui/torirs_chrome_rail.c \
+	ui/torirs_chrome_rail.c ui/torirs_chrome_items.c \
 	ui/torirs_chrome_inkwell.c \
 	ui/torirs_chrome_mirror.c \
 	engine/torirs_debug_font_baked.c engine/torirs_chrome_skin_baked.c engine/torirs_chrome_skin_tiers.c \
@@ -3635,7 +3635,8 @@ test-plugin-geometry: $(OBJ_DIR)
 .PHONY: test-plugin-panel
 test-plugin-panel: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/plugin_panel_test$(PLATFORM_EXE_SUFFIX) \
-		plugin/test/plugin_panel_test.c plugin/plugin_panel.c ui/uitree_debug_overlay.c $(TORIMEM_SRCS) $(LDFLAGS)
+		plugin/test/plugin_panel_test.c plugin/plugin_panel.c \
+		ui/torirs_chrome_items.c ui/torirs_chrome_rail.c ui/uitree_debug_overlay.c $(TORIMEM_SRCS) $(LDFLAGS)
 	./$(OBJ_DIR)/plugin_panel_test$(PLATFORM_EXE_SUFFIX)
 
 # The pending frame captures: the slot a request takes, the .png a bare name

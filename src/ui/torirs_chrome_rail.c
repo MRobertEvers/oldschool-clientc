@@ -1,6 +1,7 @@
 #include "torirs_chrome_rail.h"
 
 #include "torirs_chrome_exec.h"
+#include "torirs_chrome_shell.h"
 
 #include <assert.h>
 #include <string.h>
@@ -79,6 +80,36 @@ ToriRSChromeRailSnapshot_AddManage(
 }
 
 void
+ToriRSChromeRailSnapshot_AddItem(
+    struct ToriRSChromeRailSnapshot* snapshot,
+    int item,
+    char const* title,
+    char const* glyph,
+    int is_button,
+    int on,
+    int attention)
+{
+    struct ToriRSChromeRailEntry* entry;
+
+    assert(snapshot);
+    assert(item > 0);
+    assert(title);
+    assert(glyph);
+    assert(snapshot->item_count < TORIRS_CHROME_RAIL_ITEM_MAX);
+    entry = &snapshot->entries[snapshot->entry_count++];
+    snapshot->item_count++;
+    memset(entry, 0, sizeof(*entry));
+    entry->kind = TORIRS_CHROME_RAIL_ENTRY_ITEM;
+    entry->plugin_index = TORIRS_CHROME_SHELL_PAGE_ITEM(item);
+    entry->attention = attention ? 1 : 0;
+    entry->item = item;
+    entry->is_button = is_button ? 1 : 0;
+    entry->on = on ? 1 : 0;
+    rail_copy(entry->title, sizeof(entry->title), title);
+    rail_copy(entry->glyph, sizeof(entry->glyph), glyph);
+}
+
+void
 ToriRSChromeRailSync_Init(struct ToriRSChromeRailSync* sync)
 {
     assert(sync);
@@ -93,6 +124,7 @@ rail_snapshot_same(
     /* Registry revision covers entry shape and metadata. The remaining fields
      * move independently as the shared shell is selected/collapsed. */
     return a->registry_revision == b->registry_revision &&
+           a->items_revision == b->items_revision &&
            a->selection_generation == b->selection_generation &&
            a->page_generation == b->page_generation &&
            a->active_plugin == b->active_plugin &&

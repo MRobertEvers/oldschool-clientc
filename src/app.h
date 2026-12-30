@@ -1838,6 +1838,14 @@ App_ChromeCheckStyle(struct App const* app);
 void
 App_SetPlatformBus(struct App* app, struct ToriRS_CmdBus* bus);
 
+/**
+ * Where a system that is not a plugin puts a button, a toggle or a view on the
+ * plugin chrome (ui/torirs_chrome_items.h). NULL where no rail can show one:
+ * plugins off, or a presentation older than the chrome protocol.
+ */
+struct ToriRSChromeItems*
+App_ChromeItems(struct App* app);
+
 void
 App_SetPluginChromeExec(
     struct App* app, struct ToriRSChromeExec const* exec, int kind, int explicit_choice);

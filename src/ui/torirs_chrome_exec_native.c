@@ -69,7 +69,7 @@
 #define NATIVE_IMAGE_SCENE 0x02000000u
 
 #define NATIVE_INPUT_MAX 32
-#define NATIVE_SELECT_MAX 8
+#define NATIVE_INTENT_MAX 8
 
 /** A cell of the rail that is not a plugin. */
 enum NativeCell
@@ -97,6 +97,10 @@ struct NativeExec
     int rail_scroll;
     int rail_hover;
     int rail_pressed;
+    /** A finger on the rail: where it has scrolled to, and that it does. */
+    int rail_finger;
+    int rail_finger_y;
+    int rail_scrolling;
     uint32_t rail_press_generation;
     int rail_dirty;
     /** Which plugins have an icon on the platform. The pixels are not kept:
@@ -104,9 +108,9 @@ struct NativeExec
     unsigned char rail_icon_known[TORIRS_CHROME_RAIL_ENTRY_MAX];
     int rail_lost;
 
-    struct ToriRSChromeRailIntent selects[NATIVE_SELECT_MAX];
-    int select_count;
-    uint64_t select_sequence;
+    struct ToriRSChromeRailIntent intents[NATIVE_INTENT_MAX];
+    int intent_count;
+    uint64_t intent_sequence;
 
     /** begin() has been called and end() has not. */
     int open;
@@ -236,6 +240,23 @@ native_rail_rows(struct NativeExec const* n, int h)
     return rows < 1 ? 1 : rows;
 }
 
+/** Which entry stands in a row, NATIVE_CELL_NONE for no one. While they all fit,
+ *  the client's own items stand at the foot, apart from the plugins; a rail too
+ *  short for that is one list, and scrolls. */
+static int
+native_rail_entry_at(struct NativeExec const* n, int row, int rows)
+{
+    int const items = n->rail.entry_count - n->rail.item_count;
+    int const gap = rows - n->rail.entry_count;
+
+    if( gap <= 0 )
+        return row + n->rail_scroll < n->rail.entry_count ? row + n->rail_scroll
+                                                          : NATIVE_CELL_NONE;
+    if( row < items )
+        return row;
+    return row >= items + gap ? row - gap : NATIVE_CELL_NONE;
+}
+
 static int
 native_rail_scroll_max(struct NativeExec const* n, int h)
 {
@@ -261,9 +282,9 @@ native_rail_cell_at(struct NativeExec const* n, int x, int y)
     if( y < top )
         return NATIVE_CELL_NONE;
     row = (y - top) / cell;
-    if( row >= native_rail_rows(n, h) || row + n->rail_scroll >= n->rail.entry_count )
+    if( row >= native_rail_rows(n, h) )
         return NATIVE_CELL_NONE;
-    return row + n->rail_scroll;
+    return native_rail_entry_at(n, row, native_rail_rows(n, h));
 }
 
 static void
@@ -301,17 +322,18 @@ native_paint_rail(struct NativeExec* n)
     ToriRSChromePaint_Fill(&n->paint, 0, 0, w, h, 0, NATIVE_C_RAIL);
     for( int row = 0; row < native_rail_rows(n, h); row++ )
     {
-        int const index = row + n->rail_scroll;
+        int const index = native_rail_entry_at(n, row, native_rail_rows(n, h));
         int const x = (w - plate) / 2;
         int const y = native_rail_top(n) + row * cell + (cell - plate) / 2;
         struct ToriRSChromeRailEntry const* entry;
         int on;
         int hover;
 
-        if( index >= n->rail.entry_count )
-            break;
+        if( index == NATIVE_CELL_NONE )
+            continue;
         entry = &n->rail.entries[index];
-        on = n->rail.expanded && entry->plugin_index == n->rail.selected_entry;
+        on = entry->on ||
+             (n->rail.expanded && entry->plugin_index == n->rail.selected_entry);
         hover = index == n->rail_hover;
         if( on || hover )
             ToriRSChromePaint_Fill(
@@ -329,8 +351,9 @@ native_paint_rail(struct NativeExec* n)
                 on      ? NATIVE_C_ON_ACCENT
                 : hover ? NATIVE_C_INK_HOVER
                         : NATIVE_C_INK,
-                entry->kind == TORIRS_CHROME_RAIL_ENTRY_MANAGE ? TORIRS_CHROME_ICON_GRID
-                                                               : TORIRS_CHROME_ICON_LAYERS);
+                entry->kind == TORIRS_CHROME_RAIL_ENTRY_ITEM     ? entry->glyph
+                : entry->kind == TORIRS_CHROME_RAIL_ENTRY_MANAGE ? TORIRS_CHROME_ICON_GRID
+                                                                 : TORIRS_CHROME_ICON_LAYERS);
         if( entry->attention || entry->badge[0] )
             ToriRSChromePaint_Fill(
                 &n->paint, x + plate - dot - native_px(n, 3), y + native_px(n, 3), dot, dot, dot,
@@ -349,6 +372,7 @@ native_paint_rail(struct NativeExec* n)
     ToriRSChromeLink_SetPicture(&n->link, n->rail_surface, &n->paint);
 }
 
+/** A press of a cell: opens or closes its page, or is its item's to answer. */
 static void
 native_select(struct NativeExec* n, int entry, uint32_t generation)
 {
@@ -357,14 +381,19 @@ native_select(struct NativeExec* n, int entry, uint32_t generation)
     if( entry < 0 || entry >= n->rail.entry_count || generation == 0 )
         return;
     /* Selection is desired state: the newest one takes the last place. */
-    if( n->select_count == NATIVE_SELECT_MAX )
-        n->select_count--;
-    intent = &n->selects[n->select_count++];
+    if( n->intent_count == NATIVE_INTENT_MAX )
+        n->intent_count--;
+    intent = &n->intents[n->intent_count++];
     memset(intent, 0, sizeof(*intent));
     intent->kind = TORIRS_CHROME_RAIL_INTENT_SELECT;
     intent->plugin_index = n->rail.entries[entry].plugin_index;
+    if( n->rail.entries[entry].is_button )
+    {
+        intent->kind = TORIRS_CHROME_RAIL_INTENT_PRESS;
+        intent->plugin_index = n->rail.entries[entry].item;
+    }
     intent->selection_generation = generation;
-    intent->sequence = ++n->select_sequence;
+    intent->sequence = ++n->intent_sequence;
 }
 
 /** Press the page last shown, or the list of plugins: opens it, and closes it
@@ -381,6 +410,15 @@ native_select_last(struct NativeExec* n)
 }
 
 /* ---- which surfaces ------------------------------------------------------ */
+
+/** The rail is called what the pointer is on, which an executor may show. */
+static char const*
+native_rail_title(struct NativeExec const* n)
+{
+    return n->rail_hover >= 0 && n->rail_hover < n->rail.entry_count
+               ? n->rail.entries[n->rail_hover].title
+               : "Plugins";
+}
 
 static void
 native_want(
@@ -498,7 +536,7 @@ native_arrange_desk(struct NativeExec* n, struct ToriRSChromeSurfaceWant* wants,
     n->handle_surface = 0;
     native_want(
         n, wants, count, &n->rail_surface, TORIRS_CHROME_ROLE_RAIL, facts->window_w - rail, 0,
-        rail, facts->window_h, "Plugins");
+        rail, facts->window_h, native_rail_title(n));
     /* A page changes its kind of surface: another surface, another id. */
     if( n->page_is_window != window )
         n->page_surface = 0;
@@ -703,11 +741,26 @@ native_page_report(struct NativeExec* n, struct ToriRSChromeReport const* r)
 static void native_set_popped(struct NativeExec* n, int popped);
 
 static void
+native_rail_scroll_by(struct NativeExec* n, int rows)
+{
+    int next = n->rail_scroll + rows;
+    int max;
+    int w;
+    int h;
+
+    if( !ToriRSChromeLink_SurfaceSize(&n->link, n->rail_surface, &w, &h) )
+        return;
+    max = native_rail_scroll_max(n, h);
+    next = next > max ? max : next;
+    next = next < 0 ? 0 : next;
+    n->rail_dirty |= next != n->rail_scroll;
+    n->rail_scroll = next;
+}
+
+static void
 native_rail_report(struct NativeExec* n, struct ToriRSChromeReport const* r)
 {
     int const at = native_rail_cell_at(n, r->x, r->y);
-    int w;
-    int h;
 
     if( r->button != 0 )
         return;
@@ -716,6 +769,24 @@ native_rail_report(struct NativeExec* n, struct ToriRSChromeReport const* r)
     case TORIRS_CHROME_INPUT_DOWN:
         n->rail_pressed = at;
         n->rail_press_generation = n->rail.selection_generation;
+        n->rail_finger = native_touch(n);
+        n->rail_finger_y = r->y;
+        n->rail_scrolling = 0;
+        break;
+    case TORIRS_CHROME_INPUT_MOVE:
+        if( n->rail_finger )
+        {
+            int const cell = native_px(n, NATIVE_CELL_H);
+            int const rows = (n->rail_finger_y - r->y) / cell;
+
+            if( abs(r->y - n->rail_finger_y) >= native_px(n, NATIVE_SLOP) )
+                n->rail_scrolling = 1;
+            if( n->rail_scrolling )
+                n->rail_pressed = NATIVE_CELL_NONE;
+            n->rail_finger_y -= rows * cell;
+            if( rows )
+                native_rail_scroll_by(n, rows);
+        }
         break;
     case TORIRS_CHROME_INPUT_UP:
         if( at != NATIVE_CELL_NONE && at == n->rail_pressed )
@@ -728,19 +799,13 @@ native_rail_report(struct NativeExec* n, struct ToriRSChromeReport const* r)
                 native_select_last(n);
         }
         n->rail_pressed = NATIVE_CELL_NONE;
+        n->rail_finger = 0;
         break;
     case TORIRS_CHROME_INPUT_SCROLL:
-        if( ToriRSChromeLink_SurfaceSize(&n->link, n->rail_surface, &w, &h) )
-        {
-            int next = n->rail_scroll + (r->amount > 0 ? 1 : -1);
-
-            next = next < 0 ? 0 : next;
-            next = next > native_rail_scroll_max(n, h) ? native_rail_scroll_max(n, h) : next;
-            n->rail_dirty |= next != n->rail_scroll;
-            n->rail_scroll = next;
-        }
+        native_rail_scroll_by(n, r->amount > 0 ? 1 : -1);
         return;
     case TORIRS_CHROME_INPUT_CANCEL:
+        n->rail_finger = 0;
         n->rail_pressed = NATIVE_CELL_NONE;
         break;
     default:
@@ -1069,10 +1134,10 @@ native_rail_poll(void* user, struct ToriRSChromeRailIntent* out, int max)
         return 0;
     /* Asked every frame, page or no page: this is the frame's one pump. */
     native_pump(n);
-    count = n->select_count < max ? n->select_count : max;
-    memcpy(out, n->selects, (size_t)count * sizeof(*out));
-    n->select_count -= count;
-    memmove(n->selects, n->selects + count, (size_t)n->select_count * sizeof(*out));
+    count = n->intent_count < max ? n->intent_count : max;
+    memcpy(out, n->intents, (size_t)count * sizeof(*out));
+    n->intent_count -= count;
+    memmove(n->intents, n->intents + count, (size_t)n->intent_count * sizeof(*out));
     return count;
 }
 
@@ -1265,6 +1330,7 @@ ToriRSChromeExec_Native(struct ToriRSChromeNativeWindow const* window)
     exec.rail_sync = native_rail_sync;
     exec.rail_icon = native_rail_icon;
     exec.rail_poll = native_rail_poll;
+    exec.rail_items = 1;
     exec.take_rail_snapshot_request = native_take_rail_lost;
     exec.surface_size = native_surface_size;
     exec.surface_input = native_surface_input;

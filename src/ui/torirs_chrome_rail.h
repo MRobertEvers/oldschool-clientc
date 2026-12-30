@@ -15,6 +15,8 @@
 
 /* All 32 plugin slots plus the permanent built-in Manage Plugins entry. */
 #define TORIRS_CHROME_RAIL_ENTRY_MAX 33
+/** Buttons, toggles and views of the client's own (ui/torirs_chrome_items.h). */
+#define TORIRS_CHROME_RAIL_ITEM_MAX 8
 #define TORIRS_CHROME_RAIL_TITLE_MAX 64
 #define TORIRS_CHROME_RAIL_ICON_MAX 64
 #define TORIRS_CHROME_RAIL_BADGE_MAX 24
@@ -26,6 +28,8 @@ struct ToriRSChromeRailEntry
 {
     /** enum ToriRSChromeRailEntryKind. */
     int kind;
+    /** What a SELECT names: a plugin, TORIRS_CHROME_SHELL_PAGE_MANAGE, or an
+     *  item's TORIRS_CHROME_SHELL_PAGE_ITEM. */
     int plugin_index;
     /** Copied for protocol compatibility; shell allocation is fixed-width. */
     int preferred_width;
@@ -33,12 +37,21 @@ struct ToriRSChromeRailEntry
     char title[TORIRS_CHROME_RAIL_TITLE_MAX];
     char icon_asset[TORIRS_CHROME_RAIL_ICON_MAX];
     char badge[TORIRS_CHROME_RAIL_BADGE_MAX];
+    /* ITEM only. */
+    int item;
+    /** A press is a PRESS of the item, and no page opens. */
+    int is_button;
+    /** A toggle that is on: drawn as an open page's cell is. */
+    int on;
+    /** Its character in the chrome's icon face. */
+    char glyph[2];
 };
 
 enum ToriRSChromeRailEntryKind
 {
     TORIRS_CHROME_RAIL_ENTRY_MANAGE = 1,
     TORIRS_CHROME_RAIL_ENTRY_PLUGIN,
+    TORIRS_CHROME_RAIL_ENTRY_ITEM,
 };
 
 /** A complete, immutable-at-the-boundary view of the one shared rail. */
@@ -54,8 +67,12 @@ struct ToriRSChromeRailSnapshot
     /** Plugin index or TORIRS_CHROME_SHELL_PAGE_MANAGE. */
     int selected_entry;
     int expanded;
+    /** The last `item_count` of the entries are ITEMs. */
     int entry_count;
-    struct ToriRSChromeRailEntry entries[TORIRS_CHROME_RAIL_ENTRY_MAX];
+    int item_count;
+    uint32_t items_revision;
+    struct ToriRSChromeRailEntry
+        entries[TORIRS_CHROME_RAIL_ENTRY_MAX + TORIRS_CHROME_RAIL_ITEM_MAX];
 };
 
 /** One revisioned icon payload. A 0x0 payload explicitly selects fallback. */
@@ -74,6 +91,9 @@ enum ToriRSChromeRailIntentKind
     TORIRS_CHROME_RAIL_INTENT_SELECT = 1,
     /** The presenter allocated (or hid) the active page. */
     TORIRS_CHROME_RAIL_INTENT_LAYOUT,
+    /** An item's button was pressed. `plugin_index` is the item's id, which is
+     *  never used again, so no generation fences it. */
+    TORIRS_CHROME_RAIL_INTENT_PRESS,
 };
 
 /**
@@ -137,6 +157,16 @@ int ToriRSChromeRailSnapshot_AddManage(
     struct ToriRSChromeRailSnapshot* snapshot,
     int manage_sentinel,
     char const* title);
+
+/** Items come after every other entry. `item` is its id. */
+void ToriRSChromeRailSnapshot_AddItem(
+    struct ToriRSChromeRailSnapshot* snapshot,
+    int item,
+    char const* title,
+    char const* glyph,
+    int is_button,
+    int on,
+    int attention);
 
 void ToriRSChromeRailSync_Init(struct ToriRSChromeRailSync* sync);
 

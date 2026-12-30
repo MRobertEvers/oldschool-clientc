@@ -40,7 +40,7 @@ uint32_t
 ToriRSChromeShell_Select(struct ToriRSChromeShell* shell, int plugin)
 {
     assert(shell);
-    if( plugin < TORIRS_CHROME_SHELL_PAGE_MANAGE )
+    if( plugin < TORIRS_CHROME_SHELL_PAGE_MANAGE && !TORIRS_CHROME_SHELL_ITEM_OF(plugin) )
         plugin = TORIRS_CHROME_SHELL_PAGE_NONE;
     if( shell->active_plugin == plugin &&
         (plugin == TORIRS_CHROME_SHELL_PAGE_NONE || shell->expanded) )

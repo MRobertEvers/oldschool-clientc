@@ -13,7 +13,7 @@ ifeq ($(PLATFORM),android)
 SRCS += platform/platform_android_chrome.c
 endif
 ifeq ($(PLATFORM),web)
-SRCS += platform/platform_web_chrome.c
+SRCS += platform/platform_web_chrome.c platform/platform_web_items.c
 PLATFORM_LDFLAGS += --js-library $(SRC_DIR)/platform/platform_web_chrome.js
 # A link input, as the other two are (the link rule's own list).
 PLATFORM_WORKER_JS_LIBRARY += $(SRC_DIR)/platform/platform_web_chrome.js
@@ -33,6 +33,15 @@ test-chrome-link: $(OBJ_DIR)
 		$(CHROME_LINK_SRCS) ui/uitree_debug_overlay.c \
 		ui/test/torirs_chrome_link_test.c $(TORIMEM_SRCS) $(LDFLAGS)
 	./$(OBJ_DIR)/chrome_link_test
+
+# The client's own buttons and views, on the rail an executor is given.
+.PHONY: test-chrome-items
+test-chrome-items: $(OBJ_DIR)
+	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/chrome_items_test ui/test/torirs_chrome_items_test.c \
+		$(CHROME_LINK_SRCS) ui/torirs_chrome_exec_native.c ui/torirs_chrome_items.c \
+		ui/torirs_chrome_rail.c ui/torirs_chrome_shell.c ui/uitree_debug_overlay.c \
+		$(TORIMEM_SRCS) $(LDFLAGS)
+	./$(OBJ_DIR)/chrome_items_test
 
 CHROME_RASTER_TEST_SRCS = $(CHROME_RASTER_SRCS) ui/torirs_chrome_picture.c ui/torirs_chrome_bake.c \
 	ui/uitree_debug_overlay.c engine/torirs_debug_font_baked.c \

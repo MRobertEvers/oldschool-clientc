@@ -2461,6 +2461,8 @@
     document.getElementById('btn-memtrace-view').onclick = memtraceOpenViewer;
     document.getElementById('btn-memtrace-download').onclick = memtraceDownload;
     controls.hidden = false;
+    // The same two on the plugin chrome's rail (platform_web_items.c).
+    globalThis.torirsMemtrace = { view: memtraceOpenViewer, save: memtraceDownload };
     log('memtrace: heap tracing is on — "heap profile" opens the viewer');
   }
 

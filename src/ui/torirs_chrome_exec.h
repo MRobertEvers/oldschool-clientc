@@ -607,6 +607,9 @@ struct ToriRSChromeExec
         void* user, struct ToriRSChromeRailSnapshot const* snapshot);
     int (*rail_icon)(void* user, struct ToriRSChromeRailIcon const* icon);
     int (*rail_poll)(void* user, struct ToriRSChromeRailIntent* out, int max);
+    /** This rail draws ITEM entries and reports PRESS. Without it the snapshot
+     *  has none. */
+    int rail_items;
 
     /** Optional web-canvas sink for a complete dirty custom-region frame.
      * Called only after the batch containing its WIDGET_ADD has ended. */

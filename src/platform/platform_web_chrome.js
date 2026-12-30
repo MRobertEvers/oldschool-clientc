@@ -35,7 +35,6 @@ mergeInto(LibraryManager.library, {
       this.dpr = 0;
       this.origin = { left: 0, top: 0 };
       this.windowW = 0;
-      this.drawer = false;
       this.app = document.getElementById('torirs-app') || document.body;
       if (this.touch) {
         this.host = document.createElement('div');
@@ -253,7 +252,6 @@ mergeInto(LibraryManager.library, {
 
     wants: function (ptr, count) {
       const wanted = new Set();
-      let page = null;
       for (let i = 0; i < count; i++) { wanted.add(HEAP32[(ptr >> 2) + i * this.WANT]); }
       for (const s of [...this.surfaces.values()]) {
         if (wanted.has(s.id)) { continue; }
@@ -272,7 +270,7 @@ mergeInto(LibraryManager.library, {
           }
           s = this.open(id, role, UTF8ToString((at + 7) << 2));
         }
-        if (role === this.PAGE) { page = s; }
+        if (role === this.RAIL) { this.titled(s, UTF8ToString((at + 7) << 2)); }
         const resized = s.w !== w || s.h !== h;
         if (!resized && s.x === x && s.y === y) { continue; }
         s.x = x; s.y = y; s.w = w; s.h = h;
@@ -280,17 +278,13 @@ mergeInto(LibraryManager.library, {
         this.place(s);
         if (resized) { this.say(fresh ? this.MSG_OPENED : this.MSG_RESIZED, id, 0, null, w, h, 0); }
       }
-      if (this.touch) { this.drawerFor(page); }
     },
 
-    /* The page's own view controls come and go with the plugin page, clear of
-     * it when it is on their side. */
-    drawerFor: function (page) {
-      const right = page && page.x * 2 > this.windowW ? (this.windowW - page.x) / this.dpr : 0;
-      document.documentElement.style.setProperty('--torirs-drawer-width', right + 'px');
-      if (this.drawer === !!page) { return; }
-      this.drawer = !!page;
-      if (typeof globalThis.torirsPageDrawer === 'function') { globalThis.torirsPageDrawer(this.drawer); }
+    /* The rail is called what the pointer is on: the browser's own tooltip. */
+    titled: function (s, title) {
+      if (s.el.title === title) { return; }
+      s.el.title = title;
+      s.el.setAttribute('aria-label', title);
     },
 
     /* ---- painting ------------------------------------------------------- */

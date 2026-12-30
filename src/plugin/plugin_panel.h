@@ -30,6 +30,7 @@
 #include "plugin/torirs_plugin_host_types.h"
 #include "plugin/torirs_plugin_types.h"
 #include "ui/torirs_chrome_exec.h"
+#include "ui/torirs_chrome_items.h"
 #include "ui/torirs_chrome_shell.h"
 #include "ui/uitree_debug_overlay.h"
 
@@ -63,6 +64,9 @@ enum PluginPanelRowKind
     PLUGIN_PANEL_ROW_PANEL_WIDGET,
     PLUGIN_PANEL_ROW_SAVE,
     PLUGIN_PANEL_ROW_REVERT,
+    /** A control of a view of the client's own: `cfg_index` is the number the
+     *  view gave it. */
+    PLUGIN_PANEL_ROW_ITEM,
 };
 
 /** One tracked chrome widget on the page. */
@@ -115,6 +119,13 @@ struct PluginPanel
     /** Persistent navigation bridge. Unlike `sync` this is never shut down
      * when the selected page collapses. */
     struct ToriRSChromeRailSync rail;
+    /** The client's own buttons and views; NULL until a system asks for it
+     *  (App_ChromeItems). */
+    struct ToriRSChromeItems* items;
+    /** The view the window shows, 0 while it shows the roster or a plugin, and
+     *  the one its widgets were built for. */
+    int item;
+    int built_item;
     /** Latest presenter-owned page allocation, generation fenced. */
     struct ToriRSChromeRailIntent rail_layout;
     int rail_has_layout;
@@ -217,7 +228,7 @@ struct PluginPanel
 struct PluginPanel*
 PluginPanel_Create(void);
 
-/** Release the panel and its custom-well pixels. NULL is accepted. */
+/** Release the panel, its custom-well pixels and its items. NULL is accepted. */
 void
 PluginPanel_Free(struct PluginPanel* panel);
 

@@ -15,6 +15,8 @@ enum AppPluginRailRouteAction
     APP_PLUGIN_RAIL_ROUTE_CLOSE,
     APP_PLUGIN_RAIL_ROUTE_MANAGE,
     APP_PLUGIN_RAIL_ROUTE_PAGE,
+    /** A view of the client's own. */
+    APP_PLUGIN_RAIL_ROUTE_ITEM,
 };
 
 struct AppPluginRailRouteInput
@@ -40,6 +42,10 @@ struct AppPluginRailDrainResult
 {
     int have_select;
     int have_layout;
+    /** Items whose button was pressed, in order: each press is something the
+     *  person did, not a state to be in. */
+    int press_count;
+    int presses[TORIRS_CHROME_RAIL_ITEM_MAX];
     struct ToriRSChromeRailIntent select;
     struct ToriRSChromeRailIntent layout;
 };
@@ -72,6 +78,12 @@ AppPluginRailRoute_Drain(
         {
             struct ToriRSChromeRailIntent const* intent = &batch[i];
 
+            if( intent->kind == TORIRS_CHROME_RAIL_INTENT_PRESS )
+            {
+                if( out->press_count < TORIRS_CHROME_RAIL_ITEM_MAX )
+                    out->presses[out->press_count++] = intent->plugin_index;
+                continue;
+            }
             if( intent->selection_generation != selection_generation )
                 continue;
             if( intent->kind == TORIRS_CHROME_RAIL_INTENT_LAYOUT )
@@ -107,6 +119,10 @@ AppPluginRailRoute_Decide(struct AppPluginRailRouteInput const* input)
                        input->shell_selection == TORIRS_CHROME_SHELL_PAGE_MANAGE
                    ? APP_PLUGIN_RAIL_ROUTE_CLOSE
                    : APP_PLUGIN_RAIL_ROUTE_MANAGE;
+    if( TORIRS_CHROME_SHELL_ITEM_OF(input->destination) )
+        return input->panel_visible && input->shell_selection == input->destination
+                   ? APP_PLUGIN_RAIL_ROUTE_CLOSE
+                   : APP_PLUGIN_RAIL_ROUTE_ITEM;
     if( input->destination < 0 || !input->destination_has_page )
         return APP_PLUGIN_RAIL_ROUTE_NONE;
     if( input->panel_visible && input->shell_selection == input->destination &&

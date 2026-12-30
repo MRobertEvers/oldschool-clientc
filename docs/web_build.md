@@ -448,11 +448,12 @@ IO log beside the canvas.
 
 ### View controls
 
-Two toggles in the page header, both of which only scale the canvas *element*:
+Two toggles, both of which only scale the canvas *element*. They are at the foot of the plugin rail (`platform_web_items.c`). Where
+there is no such rail -- plugins off, low memory mode, the map editor -- they are
+in the page's header, which full canvas folds into a tab in the corner.
 
 - **full canvas** — hides the IO log and client log panels and grows the canvas
-  to the window. The header shrinks to a faded strip in the top-right corner so
-  the toggles stay reachable; point at it to bring it back. The choice is kept
+  to the window. The header goes, or shrinks to that tab. The choice is kept
   in `localStorage`, and `?fullcanvas=0` / `?fullcanvas=1` overrides it for one
   load.
 - **fullscreen** — the browser Fullscreen API on the page (not on the canvas

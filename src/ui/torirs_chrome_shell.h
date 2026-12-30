@@ -25,6 +25,10 @@ enum ToriRSChromeShellMode
 /** Selection keys reserved by the shell; plugin indices are non-negative. */
 #define TORIRS_CHROME_SHELL_PAGE_NONE (-1)
 #define TORIRS_CHROME_SHELL_PAGE_MANAGE (-2)
+/** The page of a view of the client's own, by its id (ui/torirs_chrome_items.h),
+ *  and the id again: 0 for a page that is not one. */
+#define TORIRS_CHROME_SHELL_PAGE_ITEM(item) (-16 - (item))
+#define TORIRS_CHROME_SHELL_ITEM_OF(page) ((page) < -16 ? -16 - (page) : 0)
 
 struct ToriRSChromeShellRect
 {
@@ -77,7 +81,7 @@ struct ToriRSChromeShell
 void
 ToriRSChromeShell_Init(struct ToriRSChromeShell* shell, int preferred_panel_w);
 
-/** Select and expand exactly one plugin or PAGE_MANAGE. PAGE_NONE forgets it. */
+/** Select and expand exactly one plugin, PAGE_MANAGE or PAGE_ITEM. PAGE_NONE forgets it. */
 uint32_t
 ToriRSChromeShell_Select(struct ToriRSChromeShell* shell, int plugin);
 

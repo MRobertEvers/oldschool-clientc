@@ -826,6 +826,17 @@ App_SetPlatformBus(struct App* app, struct ToriRS_CmdBus* bus)
     app->platform_bus = bus;
 }
 
+struct ToriRSChromeItems*
+App_ChromeItems(struct App* app)
+{
+    assert(app);
+    if( !app->plugin_win || !app->plugin_win->exec_pending.rail_items )
+        return NULL;
+    if( !app->plugin_win->items )
+        app->plugin_win->items = ToriRSChromeItems_New();
+    return app->plugin_win->items;
+}
+
 void
 App_SetPluginChromeExec(
     struct App* app,

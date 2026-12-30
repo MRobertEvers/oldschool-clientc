@@ -384,6 +384,16 @@ if (new URLSearchParams(window.location.search).get('shell') === 'editor') {
   body.fullcanvas #torirs-app.torirs-chrome-exclusive > header.drawer-closed { padding: 0.25rem 0.4rem; }
   body.fullcanvas #torirs-app.torirs-chrome-exclusive > header.drawer-closed #viewctl { display: flex; }
   body.fullcanvas #torirs-app.torirs-chrome-exclusive > header.drawer-closed #memtrace:not([hidden]) { display: flex; }
+  /* The client has these on its plugin rail (torirsPageView): the page's own
+     go, and in full canvas the strip in the corner with them. */
+  html.torirs-view-on-rail #viewctl,
+  html.torirs-view-on-rail #memtrace,
+  html.torirs-view-on-rail body.fullcanvas header { display: none; }
+  /* With the log panels up the page is as tall as the window and they scroll
+     in it: a rail as long as the logs had its foot, and the way back to full
+     canvas, below the screen. */
+  html.torirs-view-on-rail body:not(.fullcanvas) #torirs-app { height: 100vh; min-height: 0; }
+  html.torirs-view-on-rail body:not(.fullcanvas) #game-region { overflow: auto; }
   /* What the fullscreen button says where a page cannot go fullscreen (an
      iPhone): open the game from the Home Screen instead. */
   #fullscreen-hint {
@@ -705,16 +715,47 @@ if (new URLSearchParams(window.location.search).get('shell') === 'editor') {
     canvas.style.imageRendering = filter === 0 ? 'pixelated' : 'auto';
   };
 
+  // These controls on the client's plugin rail (platform_web_items.c). It calls
+  // onRail once its rail is up; from then on it is told the state whenever that
+  // changes, and the page's own strip is gone. Without a rail (plugins off, low
+  // memory mode, a client that never loaded) nobody calls and the strip stays.
+  let rail = null;
+  let railSaid = -1;
+  // enum WebPageView (platform_web_items.c).
+  const viewState = () => (body.classList.contains('fullcanvas') ? 1 : 0) |
+      (fullscreenElement() ? 2 : 0) | (btnFull.hidden || btnFull.disabled ? 0 : 4);
+  function tellRail() {
+    const state = viewState();
+    if (!rail || state === railSaid) { return; }
+    railSaid = state;
+    rail(state);
+  }
+  globalThis.torirsPageView = {
+    onRail(told) {
+      rail = told;
+      document.documentElement.classList.add('torirs-view-on-rail');
+      fit();
+      return railSaid = viewState();
+    },
+    offRail() {
+      rail = null;
+      document.documentElement.classList.remove('torirs-view-on-rail');
+      fit();
+    },
+    fullCanvas: () => { toggleFullCanvas(); },
+    fullscreen: () => { toggleFullscreen(); },
+  };
+
   function setFullCanvas(on) {
     body.classList.toggle('fullcanvas', on);
     btnCanvas.setAttribute('aria-pressed', on ? 'true' : 'false');
     try { window.localStorage.setItem(STORE_KEY, on ? '1' : '0'); } catch (e) { /* private mode */ }
     fit();
+    tellRail();
   }
 
-  btnCanvas.onclick = () => {
-    setFullCanvas(!body.classList.contains('fullcanvas'));
-  };
+  const toggleFullCanvas = () => { setFullCanvas(!body.classList.contains('fullcanvas')); };
+  btnCanvas.onclick = toggleFullCanvas;
 
   function setDrawerOpen(open) {
     header.classList.toggle('drawer-closed', !open);
@@ -730,7 +771,10 @@ if (new URLSearchParams(window.location.search).get('shell') === 'editor') {
   // controls with the plugin drawer (torirs_chrome.js).
   globalThis.torirsPageDrawer = open => { setDrawerOpen(open); };
 
-  btnFull.onclick = () => {
+  let toggleFullscreen = () => {
+    // On a phone the tap that pressed this may have asked already
+    // (hideBrowserBars): once is enough, and twice would leave again.
+    if (Date.now() - autoAsked < 600) { return; }
     // The application root, not the canvas: rail, active plugin pane and the
     // way back out must stay in the same fullscreen presentation.
     const leaving = !!fullscreenElement();
@@ -739,6 +783,7 @@ if (new URLSearchParams(window.location.search).get('shell') === 'editor') {
     const p = leaving ? exitFullscreen() : requestFullscreen(app);
     if (p && p.catch) { p.catch(() => { /* denied or unsupported */ }); }
   };
+  btnFull.onclick = () => { toggleFullscreen(); };
 
   // A phone hides its browser bars (address bar, navigation bar) only for
   // fullscreen, and a page may ask for that only inside a tap. So the first
@@ -748,6 +793,7 @@ if (new URLSearchParams(window.location.search).get('shell') === 'editor') {
   // area, and a home-screen launch drops the bars instead.
   const mobileDevice = !!(globalThis.torirsMobileDevice && globalThis.torirsMobileDevice.mobile);
   let autoFullscreen = mobileDevice;
+  let autoAsked = 0;
   function hideBrowserBars() {
     if (!autoFullscreen || fullscreenElement()) { return; }
     /* Not while the device check (torirs_devicecheck.js) is up: it is outside
@@ -757,6 +803,7 @@ if (new URLSearchParams(window.location.search).get('shell') === 'editor') {
     if (document.getElementById('device-check')) { return; }
     const fn = app.requestFullscreen || app.webkitRequestFullscreen;
     if (!fn) { return; }
+    autoAsked = Date.now();
     try {
       const p = fn.call(app, { navigationUI: 'hide' });
       if (p && p.catch) { p.catch(() => { /* denied: the next tap tries again */ }); }
@@ -773,6 +820,7 @@ if (new URLSearchParams(window.location.search).get('shell') === 'editor') {
   function syncFullscreenButton() {
     btnFull.setAttribute('aria-pressed', fullscreenElement() ? 'true' : 'false');
     fit();
+    tellRail();
   }
 
   document.addEventListener('fullscreenchange', syncFullscreenButton);
@@ -790,7 +838,7 @@ if (new URLSearchParams(window.location.search).get('shell') === 'editor') {
       // video fullscreen; the Home Screen is the way to lose the bars.
       const hint = document.getElementById('fullscreen-hint');
       btnFull.title = 'How to play without the browser bars on this device.';
-      btnFull.onclick = () => { hint.hidden = !hint.hidden; };
+      toggleFullscreen = () => { hint.hidden = !hint.hidden; };
       document.getElementById('btn-fullscreen-hint-close').onclick = () => { hint.hidden = true; };
     } else {
       btnFull.disabled = true;

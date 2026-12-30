@@ -143,17 +143,40 @@ app_plugin_editor_page(struct App const* app)
     return PluginHost_IndexOf(app->plugins, TORIRS_PLUGIN_CLIENT_SETTINGS.id);
 }
 
+/** The rail's cell the window's page belongs to. A generated settings face is
+ *  Manage's: @see app_plugin_page_show. */
+static int
+app_plugin_page_destination(struct App const* app)
+{
+    if( app->plugin_win->item )
+        return TORIRS_CHROME_SHELL_PAGE_ITEM(app->plugin_win->item);
+    return g_plugin_page >= 0 && g_plugin_page_view == APP_PLUGIN_VIEW_PAGE
+               ? g_plugin_page
+               : TORIRS_CHROME_SHELL_PAGE_MANAGE;
+}
+
+/** Tell the client's own views which of them is on the screen. */
 static void
-app_plugin_page_select(struct App* app, int page, int view)
+app_plugin_items_shown(struct App* app)
+{
+    if( app->plugin_win->items )
+        ToriRSChromeItems_Show(
+            app->plugin_win->items, app->plugin_win->visible ? app->plugin_win->item : 0);
+}
+
+/** `item`: a view of the client's own, and then `page` is -1; else 0. */
+static void
+app_plugin_page_show(struct App* app, int page, int view, int item)
 {
     assert(app);
+    assert(!item || page < 0);
 
     /* The map editor's plugin window is the client settings and nothing
      * else: the roster (page -1), whether asked by the rail's stone, the
      * page's Back or a vanished page, lands on that one settings face
      * (owner, 2026-11-02: "the plugin chrome should only allow editing the
      * client settings and should go straight there"). */
-    if( page < 0 )
+    if( page < 0 && !item )
     {
         int const editor_page = app_plugin_editor_page(app);
         if( editor_page >= 0 )
@@ -232,6 +255,7 @@ app_plugin_page_select(struct App* app, int page, int view)
             &app->plugin_win->sync, PluginHost_PanelSelectionGeneration(app->plugins));
 
     g_plugin_page = page;
+    app->plugin_win->item = item;
     /* The shell stores a RAIL destination, not merely the plugin whose data
      * backs the page. A generated settings face belongs to Manage even though
      * `g_plugin_page` still names the plugin being configured. Keeping the
@@ -239,10 +263,8 @@ app_plugin_page_select(struct App* app, int page, int view)
      * close toggle while the settings face was visible, so clicking XP never
      * navigated to the tracker. */
     ToriRSChromeShell_Select(
-        &app->plugin_win->shell,
-        page >= 0 && view == APP_PLUGIN_VIEW_PAGE
-            ? page
-            : TORIRS_CHROME_SHELL_PAGE_MANAGE);
+        &app->plugin_win->shell, app_plugin_page_destination(app));
+    app_plugin_items_shown(app);
     /*
      * Announce the new page identity NOW, before this frame's page transaction.
      *
@@ -263,6 +285,12 @@ app_plugin_page_select(struct App* app, int page, int view)
             app->plugins ? PluginHost_PanelActive(app->plugins) : -2,
             app->plugins ? PluginHost_PanelView(app->plugins) : -2,
             app->plugins && page >= 0 ? (int)PluginHost_PanelHasPage(app->plugins, page) : -2);
+}
+
+static void
+app_plugin_page_select(struct App* app, int page, int view)
+{
+    app_plugin_page_show(app, page, view, 0);
 }
 
 /*
@@ -422,6 +450,8 @@ app_plugin_panel_track_semantic(
 struct PluginPanelKeptFocus
 {
     int plugin;
+    /** A control of a view of the client's own, -1 for none. */
+    int control;
     int caret;
     char widget_id[TORIRS_PLUGIN_WIDGET_ID_MAX];
 };
@@ -441,6 +471,7 @@ app_plugin_panel_focus_save(struct App* app, struct PluginPanelKeptFocus* kept)
     assert(app);
     assert(kept);
     kept->plugin = -1;
+    kept->control = -1;
     kept->caret = 0;
     kept->widget_id[0] = '\0';
     ui = &app->plugin_win->ui;
@@ -449,6 +480,12 @@ app_plugin_panel_focus_save(struct App* app, struct PluginPanelKeptFocus* kept)
     for( int i = 0; i < app->plugin_win->row_count; i++ )
     {
         struct PluginPanelRow const* row = &app->plugin_win->rows[i];
+        if( row->widget == ui->focus && row->kind == PLUGIN_PANEL_ROW_ITEM )
+        {
+            kept->control = row->cfg_index;
+            kept->caret = ui->widgets[ui->focus].caret;
+            return;
+        }
         if( row->widget != ui->focus || row->kind != PLUGIN_PANEL_ROW_PANEL_WIDGET ||
             !app_plugin_panel_focus_is_text(row->widget_kind) || !row->widget_id[0] )
             continue;
@@ -465,6 +502,14 @@ app_plugin_panel_focus_restore(struct App* app, struct PluginPanelKeptFocus cons
 {
     assert(app);
     assert(kept);
+    for( int i = 0; kept->control >= 0 && i < app->plugin_win->row_count; i++ )
+    {
+        struct PluginPanelRow const* row = &app->plugin_win->rows[i];
+        if( row->kind != PLUGIN_PANEL_ROW_ITEM || row->cfg_index != kept->control )
+            continue;
+        (void)ToriRSChrome_FocusWidget(&app->plugin_win->ui, row->widget, kept->caret);
+        return;
+    }
     if( kept->plugin < 0 )
         return;
     for( int i = 0; i < app->plugin_win->row_count; i++ )
@@ -1395,6 +1440,12 @@ app_plugin_panel_patch_semantic(
 }
 
 static void
+app_plugin_item_track(void* owner, int widget, int control)
+{
+    app_plugin_panel_track(owner, widget, -1, PLUGIN_PANEL_ROW_ITEM, control, NULL);
+}
+
+static void
 app_plugin_panel_sync(struct App* app)
 {
     int count;
@@ -1424,6 +1475,11 @@ app_plugin_panel_sync(struct App* app)
             app_plugin_panel_place(app);
     }
 
+    /* A view that was taken off the rail while it was open. */
+    if( app->plugin_win->item &&
+        !ToriRSChromeItems_IsView(app->plugin_win->items, app->plugin_win->item) )
+        app_plugin_page_select(app, -1, APP_PLUGIN_VIEW_SETTINGS);
+
     count = PluginHost_Count(app->plugins);
     panel_active = PluginHost_PanelActive(app->plugins);
     panel_generation = PluginHost_PanelSelectionGeneration(app->plugins);
@@ -1437,7 +1493,9 @@ app_plugin_panel_sync(struct App* app)
         panel_generation = PluginHost_PanelSelectionGeneration(app->plugins);
     }
     panel_model_rev = PluginHost_PanelModelRevision(app->plugins);
-    rev = 0;
+    rev = app->plugin_win->item
+              ? (int)ToriRSChromeItems_ViewRevision(app->plugin_win->items, app->plugin_win->item)
+              : 0;
     if( PluginPanel_BuiltFor(app->plugin_win, count, rev, panel_generation) &&
         (g_plugin_page >= 0 ||
          PluginPanel_BuiltForRegistry(
@@ -1520,7 +1578,9 @@ app_plugin_panel_sync(struct App* app)
      * is no tab strip to say it any more. */
     ToriRSChrome_PanelSetTitle(
         &app->plugin_win->ui, app->plugin_win->panel,
-        g_plugin_page < 0
+        app->plugin_win->item
+            ? ToriRSChromeItems_ViewTitle(app->plugin_win->items, app->plugin_win->item)
+        : g_plugin_page < 0
             ? "Plugins"
             : panel_active == g_plugin_page
                   ? PluginHost_PanelTitle(app->plugins, g_plugin_page)
@@ -1545,13 +1605,16 @@ app_plugin_panel_sync(struct App* app)
      */
     /* The field being typed into, on the same page and face only: a
      * different page has no field of this plugin's to go back to. */
-    struct PluginPanelKeptFocus kept_focus = { .plugin = -1 };
-    if( g_plugin_page >= 0 && g_plugin_page_built == g_plugin_page &&
+    struct PluginPanelKeptFocus kept_focus = { .plugin = -1, .control = -1 };
+    if( (g_plugin_page >= 0 || app->plugin_win->item) &&
+        app->plugin_win->built_item == app->plugin_win->item &&
+        g_plugin_page_built == g_plugin_page &&
         g_plugin_page_view_built == g_plugin_page_view )
         app_plugin_panel_focus_save(app, &kept_focus);
     {
         int const keep_scroll =
-            g_plugin_page == g_plugin_page_scrolled
+            g_plugin_page == g_plugin_page_scrolled &&
+                    app->plugin_win->built_item == app->plugin_win->item
                 ? ToriRSChrome_PanelScroll(&app->plugin_win->ui, app->plugin_win->panel)
                 : 0;
         ToriRSChrome_PanelClearWidgets(&app->plugin_win->ui, app->plugin_win->panel);
@@ -1590,9 +1653,21 @@ app_plugin_panel_sync(struct App* app)
      * must live exactly as long as the row set they belong to. */
     PluginPanel_ChoicesClear(app->plugin_win);
 
-    /* ---- the roster page -------------------------------------------------- */
+    /* ---- a view of the client's own ----------------------------------------- */
+    if( app->plugin_win->item )
+    {
+        struct ToriRSChromeItemPage page = {
+            .ui = &app->plugin_win->ui,
+            .panel = app->plugin_win->panel,
+            .track = app_plugin_item_track,
+            .owner = app,
+        };
 
-    if( g_plugin_page < 0 )
+        ToriRSChromeItems_Build(app->plugin_win->items, app->plugin_win->item, &page);
+    }
+
+    /* ---- the roster page -------------------------------------------------- */
+    else if( g_plugin_page < 0 )
     {
         /*
          * Two passes, essential rows first.
@@ -1933,13 +2008,14 @@ app_plugin_panel_sync(struct App* app)
     PluginPanel_BuiltStamp(
         app->plugin_win,
         count,
-        0,
+        rev,
         PluginHost_PanelModelRevision(app->plugins),
         PluginHost_PanelSelectionGeneration(app->plugins),
         PluginHost_PanelRegistryRevision(app->plugins));
     PluginHost_PanelChangesAcknowledge(
         app->plugins, app->plugin_win->built_generation);
     g_plugin_page_built = g_plugin_page;
+    app->plugin_win->built_item = app->plugin_win->item;
     g_plugin_page_view_built = g_plugin_page_view;
     g_plugin_fullscreen_built = g_plugin_fullscreen;
 }
@@ -2226,6 +2302,19 @@ app_plugin_panel_apply(struct App* app, int widget)
         return;
     }
 
+    case PLUGIN_PANEL_ROW_ITEM:
+    {
+        struct ToriRSChromeItemEvent const event = {
+            .item = app->plugin_win->built_item,
+            .control = row->cfg_index,
+            .ui = &app->plugin_win->ui,
+            .widget = widget,
+        };
+
+        ToriRSChromeItems_Event(app->plugin_win->items, &event);
+        return;
+    }
+
     case PLUGIN_PANEL_ROW_SAVE:
         app_plugin_panel_save(app, row->plugin);
         return;
@@ -2412,10 +2501,7 @@ app_plugin_window_set_open(struct App* app, int open)
                 (void)PluginHost_PanelSelectView(app->plugins, g_plugin_page, want);
         }
         ToriRSChromeShell_Select(
-            &app->plugin_win->shell,
-            g_plugin_page >= 0 && g_plugin_page_view == APP_PLUGIN_VIEW_PAGE
-                ? g_plugin_page
-                : TORIRS_CHROME_SHELL_PAGE_MANAGE);
+            &app->plugin_win->shell, app_plugin_page_destination(app));
     }
     else
         ToriRSChromeShell_Collapse(&app->plugin_win->shell);
@@ -2457,6 +2543,7 @@ app_plugin_window_set_open(struct App* app, int open)
          * reads.
          */
         ToriRSChromeSync_Shutdown(&app->plugin_win->sync);
+    app_plugin_items_shown(app);
 }
 
 /** Copy every registered plugin destination into the platform-neutral rail. */
@@ -2509,10 +2596,7 @@ app_plugin_rail_snapshot(
     /* An editor window's rail is that one stone: it opens the client
      * settings directly (app_plugin_page_select), and no plugin page is
      * offered beside the editor's own dock (owner, 2026-11-02). */
-    if( app_plugin_editor_page(app) >= 0 )
-        return;
-
-    count = PluginHost_Count(app->plugins);
+    count = app_plugin_editor_page(app) >= 0 ? 0 : PluginHost_Count(app->plugins);
     for( int plugin = 0; plugin < count; plugin++ )
     {
         /* Essential entries are client settings reached through the roster,
@@ -2531,6 +2615,8 @@ app_plugin_rail_snapshot(
             "",
             PluginHost_PanelWantsAttention(app->plugins, plugin));
     }
+    if( app->plugin_win->items )
+        ToriRSChromeItems_Snapshot(app->plugin_win->items, snapshot);
 }
 
 /**
@@ -2556,6 +2642,7 @@ app_plugin_rail_key(struct App* app)
     RAIL_KEY(PluginHost_PanelView(app->plugins));
     RAIL_KEY(g_plugin_page_view);
     RAIL_KEY(app_plugin_editor_page(app));
+    RAIL_KEY(app->plugin_win->items ? ToriRSChromeItems_Revision(app->plugin_win->items) : 0);
     for( int plugin = 0; plugin < count; plugin++ )
     {
         RAIL_KEY(PluginHost_PanelIconRevision(app->plugins, plugin));
@@ -2696,6 +2783,18 @@ app_plugin_rail_select(struct App* app, int destination)
             app_plugin_window_set_open(app, 1);
         return;
     }
+    if( route == APP_PLUGIN_RAIL_ROUTE_ITEM )
+    {
+        int const item = TORIRS_CHROME_SHELL_ITEM_OF(destination);
+
+        /* Pressed, and gone before the press was heard. */
+        if( !app->plugin_win->items || !ToriRSChromeItems_IsView(app->plugin_win->items, item) )
+            return;
+        app_plugin_page_show(app, -1, APP_PLUGIN_VIEW_SETTINGS, item);
+        if( !app->plugin_win->visible )
+            app_plugin_window_set_open(app, 1);
+        return;
+    }
     if( route == APP_PLUGIN_RAIL_ROUTE_PAGE )
     {
         app_plugin_page_select(app, destination, APP_PLUGIN_VIEW_PAGE);
@@ -2718,6 +2817,8 @@ app_plugin_rail_drain(struct App* app)
         app->plugin_win->rail_layout = drained.layout;
         app->plugin_win->rail_has_layout = 1;
     }
+    for( int i = 0; app->plugin_win->items && i < drained.press_count; i++ )
+        ToriRSChromeItems_Press(app->plugin_win->items, drained.presses[i]);
 
     if( !drained.have_select || !app->plugins ||
         drained.select.selection_generation != app->plugin_win->shell.selection_generation )

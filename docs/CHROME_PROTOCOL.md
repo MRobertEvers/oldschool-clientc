@@ -156,6 +156,44 @@ selection. Where typing needs a real field (a phone's keyboard, an IME) the
 executor puts one there and sends back `TEXT` with the whole new contents.
 Elsewhere it ignores `EDIT` and sends keys.
 
+## Items: the client's own buttons and views
+
+A system that is not a plugin puts a button, a toggle or a view on the rail
+through `ui/torirs_chrome_items.h`, and is called when the person uses it. They
+stand at the foot of the rail, or at the end of its list when it is too short
+for everything. No executor knows of them: they are cells of the rail's picture.
+
+```c
+struct ToriRSChromeItems* items = App_ChromeItems(app); /* NULL: no such rail */
+struct ToriRSChromeItemDef const def = {
+    .kind = TORIRS_CHROME_ITEM_TOGGLE,   /* or _BUTTON */
+    .title = "Fullscreen",
+    .icon = TORIRS_CHROME_ICON_MAXIMISE,
+    .user = me,
+    .pressed = my_pressed,               /* (user, item) */
+};
+int item = ToriRSChromeItems_Add(items, &def);
+ToriRSChromeItems_SetOn(items, item, 1); /* the owner says it; a press does not */
+```
+
+A `_VIEW` has a page in the plugin window instead of `pressed`:
+
+- `build(user, page)` declares it with the toolkit's own widgets, and gives a
+  number to each it wants to hear of:
+  `ToriRSChromeItemPage_Control(page, MY_SAVE, ToriRSChrome_Button(page->ui, page->panel, "Save"))`.
+- `event(user, event)` has that number, and the widget to ask what it holds.
+- `shown(user, item, 1 or 0)`, optional: the page came up or went away.
+- `ToriRSChromeItems_Changed(items, item)` has it built again; the scroll and the
+  field being typed in are kept.
+
+`SetHidden`, `SetAttention` and `Remove` do what they say. With plugins off, in
+low memory mode and in the older presentations `App_ChromeItems` is NULL, and the
+system keeps whatever way in it had. A still frame reads one more integer.
+
+The first users are the web page's own controls (`platform_web_items.c`): full
+canvas, fullscreen and, in a `MEMTRACE=1` build, the heap profile, which is a view.
+The rail's title is what the pointer is on, and the web shows it as a tooltip.
+
 ## Asks
 
 `CLIPBOARD_READ`, `FILE_PICK`, `FILE_SAVE`, `OPEN_URL`. Only things that cannot
@@ -239,6 +277,8 @@ loads; the old bundle used to load at every start.
 - `ui/test/torirs_chrome_link_test.c` drives the C side with an executor that
   opens late, refuses, closes in the middle of a press, resizes, repeats old
   messages and restarts.
+- `ui/test/torirs_chrome_items_test.c` (`make test-chrome-items`) presses the
+  client's own items on a painted rail, long and short.
 - `ui/test/torirs_chrome_raster_test.c` draws one page at nine scales with the
   portable painter and, on macOS, with Core Graphics, and compares them. It
   found icons standing left of their middle on macOS and Android.

@@ -1,5 +1,8 @@
 #include "main/main_internal.h"
 #include "ui/torirs_chrome_exec_native.h"
+#if defined(TORIRS_PLATFORM_WEB)
+#include "platform/platform_web_items.h"
+#endif
 #include "ui/torirs_chrome_bake.h"
 #include "ui/uitree_debug_overlay.h"
 
@@ -9,6 +12,9 @@ void
 MainTeardown_Shutdown(struct MainHost* host, struct App* a)
 {
     assert(host);
+#if defined(TORIRS_PLATFORM_WEB)
+    PlatformWebItems_Close();
+#endif
     App_Shutdown(a);
     /* The App and its side-apps borrowed the config's binding arrays. */
     BootManifest_ConfigRelease(&host->cfg);

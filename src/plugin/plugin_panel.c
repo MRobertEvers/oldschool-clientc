@@ -40,6 +40,7 @@ PluginPanel_Free(struct PluginPanel* panel)
     if( !panel )
         return;
     ToriRSChrome_Free(&panel->ui);
+    ToriRSChromeItems_Free(panel->items);
     ToriMem_Free(ToriMem_Plugins(), panel->custom_pixels);
     panel->custom_pixels = NULL;
     panel->custom_pixel_capacity = 0;

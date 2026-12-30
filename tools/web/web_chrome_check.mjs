@@ -104,6 +104,14 @@ async function boot(name) {
       for (let i = 0; i < ms; i += 100) { const v = await f(await t.surfaces()); if (v) { return v; } await sleep(100); }
       return null;
     },
+    /* A cell of the rail, by its character in the icon face. */
+    cell: (s, icon) => s.rail && s.rail.texts.find(x => x.text === icon),
+    header: () => page.evaluate(() => {
+      const seen = id => document.getElementById(id).getClientRects().length > 0;
+      return { strip: seen('btn-drawer'), buttons: seen('btn-fullcanvas') || seen('btn-fullscreen'),
+        full: document.body.classList.contains('fullcanvas'),
+        screen: !!document.fullscreenElement };
+    }),
     text: (s, what) => s.page && s.page.texts.find(x => x.text.startsWith(what)),
     keyboard: () => page.evaluate(() => {
       const k = document.getElementById('torirs-keyboard');
@@ -135,8 +143,32 @@ async function settings(t, tap) {
   return { x: row.x + 60, y: row.y + 28 };
 }
 
+/* TORIRS_CHROME_ICON_TOOL_RECT and _MAXIMISE: platform_web_items.c. */
+const FULL_CANVAS = '#';
+const FULLSCREEN = 'B';
+
+/** Until the page's own view of itself is `want`. */
+const shows = (t, want) => t.until(async () => {
+  const now = await t.header();
+  return Object.keys(want).every(k => now[k] === want[k]);
+}, 3000);
+
+/** Scroll the rail with a finger until the last of its cells is there. */
+async function toItems(t, drag) {
+  for (let i = 0; i < 6; i++) {
+    const s = await t.surfaces();
+    if (t.cell(s, FULLSCREEN)) { return s; }
+    await drag(s.rail.x + s.rail.w / 2, 250, s.rail.x + s.rail.w / 2, 100);
+    await sleep(200);
+  }
+  return null;
+}
+
 const RUN = {
   async lowmem(t) {
+    const h = await t.header();
+    t.check(h.strip && !(await t.page.evaluate(() => document.documentElement.classList.contains('torirs-view-on-rail'))),
+      'and the page keeps its own view controls', h);
     t.check(Object.keys(await t.surfaces()).length === 0, 'low memory mode keeps the chrome it had');
   },
   async desk(t) {
@@ -145,6 +177,39 @@ const RUN = {
     const game = await page.evaluate(() => document.getElementById('canvas').getBoundingClientRect().right);
     let s = await t.surfaces();
     t.check(s.rail.x >= game && s.rail.x + s.rail.w === 1400, 'the rail stands beside the game', [game, s.rail]);
+    let h = await t.header();
+    t.check(!h.strip && !h.buttons && h.full, "the page's own strip is gone", h);
+    const canvasCell = t.cell(s, FULL_CANVAS), screenCell = t.cell(s, FULLSCREEN);
+    t.check(canvasCell && screenCell && canvasCell.y > 700 && screenCell.y > canvasCell.y, 'its controls stand at the foot of the rail', s.rail.texts);
+    await page.mouse.move(canvasCell.x + 5, canvasCell.y);
+    t.check(await t.until(() => page.evaluate(() => !!document.querySelector('canvas[title="Full canvas"]')), 2000), 'the pointer on one is told what it is');
+    await click(canvasCell.x + 5, canvasCell.y);
+    t.check(await shows(t, { full: false, buttons: false }), 'full canvas is switched off there');
+    await sleep(500);
+    await t.shot('windowed');
+    s = await t.surfaces();
+    t.check(t.cell(s, FULL_CANVAS).y < 850, 'and its button is still on the screen', t.cell(s, FULL_CANVAS));
+    await click(t.cell(s, FULL_CANVAS).x + 5, t.cell(s, FULL_CANVAS).y);
+    t.check(await shows(t, { full: true }), 'and on again');
+    await sleep(500);
+    s = await t.surfaces();
+    await click(t.cell(s, FULLSCREEN).x + 5, t.cell(s, FULLSCREEN).y);
+    t.check(await shows(t, { screen: true }), 'fullscreen is switched on there');
+    await sleep(500);
+    t.check(!!t.cell(await t.surfaces(), FULLSCREEN), 'and the rail is still up');
+    await t.shot('fullscreen');
+    /* As Escape does: without the button. The next press must turn it on. */
+    await page.evaluate(() => document.exitFullscreen());
+    t.check(await shows(t, { screen: false }), 'the browser leaves fullscreen by itself');
+    await sleep(500);
+    s = await t.surfaces();
+    await click(t.cell(s, FULLSCREEN).x + 5, t.cell(s, FULLSCREEN).y);
+    t.check(await shows(t, { screen: true }), 'and the button turns it on again');
+    await sleep(500);
+    s = await t.surfaces();
+    await click(t.cell(s, FULLSCREEN).x + 5, t.cell(s, FULLSCREEN).y);
+    t.check(await shows(t, { screen: false }), 'and off');
+    await sleep(500);
     const field = await settings(t, click);
     await click(field.x, field.y);
     await page.keyboard.type('7');
@@ -164,6 +229,8 @@ const RUN = {
     const tap = async (x, y) => { await page.touchscreen.tap(x, y); await sleep(250); };
     let s = await t.surfaces();
     t.check(s.rail && s.rail.x === 0 && s.rail.w === 59 && !s.handle, 'the rail is in the margin without the notch', s.rail);
+    const h = await t.header();
+    t.check(!h.strip && !h.buttons, "the page's own strip is gone", h);
     const field = await settings(t, tap);
     await tap(field.x, field.y);
     t.check(await t.until(() => t.keyboard(), 2000), "a field asks for the phone's keyboard");
@@ -178,6 +245,19 @@ const RUN = {
     s = await t.until(x => x.rail.x === 785 && x.page.x + x.page.w === 785 && x, 3000);
     t.check(!!s, 'the rail changes sides with the notch');
     await t.shot('turned');
+    /* WebKit here has no touch drag to send: a wheel, which is the same list. */
+    for (let i = 0; i < 12 && !t.cell(await t.surfaces(), FULLSCREEN); i++) {
+      await page.evaluate(() => {
+        const el = [...document.querySelectorAll('canvas[data-torirs-keys]')].find(e => e.torirsSurface.role === 0);
+        el.dispatchEvent(new WheelEvent('wheel', { deltaY: 40, bubbles: true, cancelable: true }));
+      });
+      await sleep(150);
+    }
+    const cell = t.cell(await t.surfaces(), FULLSCREEN);
+    t.check(!!cell, 'fullscreen is on the rail');
+    await tap(cell.x + 5, cell.y);
+    t.check(await t.until(() => page.evaluate(() => !document.getElementById('fullscreen-hint').hidden), 2000), 'and says how, where the browser cannot');
+    await t.shot('hint');
   },
   async android(t) {
     const cdp = await t.ctx.newCDPSession(t.page);
@@ -200,6 +280,21 @@ const RUN = {
     s = await t.until(x => { alone += x.rail && !x.page ? 1 : 0; return x.rail && !x.handle && t.text(x, 'Tile Indicator (C)') && x; }, 4000);
     t.check(!!s, 'a tap opens the plugin list in its place');
     t.check(alone === 0, 'and never the rail without a page', alone);
+    t.check(!(await t.header()).strip, "the page's own strip does not come with it");
+    s = await toItems(t, drag);
+    t.check(!!s, "a finger scrolls the rail to the page's controls", (await t.surfaces()).rail.texts);
+    await t.shot('items');
+    /* Any tap has put a phone in fullscreen by now; its button leaves, for good. */
+    t.check(await shows(t, { screen: true }), 'a tap hid the browser bars');
+    await tap(t.cell(s, FULLSCREEN).x + 5, t.cell(s, FULLSCREEN).y);
+    t.check(await shows(t, { screen: false }), 'the button leaves fullscreen');
+    await sleep(800);
+    s = await toItems(t, drag);
+    await tap(t.cell(s, FULLSCREEN).x + 5, t.cell(s, FULLSCREEN).y);
+    t.check(await shows(t, { screen: true }), 'and one press goes back');
+    await sleep(800);
+    for (let i = 0; i < 6; i++) { s = await t.surfaces(); await drag(s.rail.x + 22, 100, s.rail.x + 22, 250); }
+    s = await t.surfaces();
     const before = t.text(s, 'Loot Tracker').y;
     await drag(s.page.x + 80, 300, s.page.x + 80, 150);
     t.check(await t.until(x => { const r = t.text(x, 'Loot Tracker'); return r && before - r.y > 60; }, 2000), 'a finger scrolls the list');
