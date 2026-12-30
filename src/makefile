@@ -347,23 +347,40 @@ endif
 #              and the intrusive list have asserting *At() accessors alongside
 #              the NULL-returning *Get().
 #
-# LTO IS OFF ON THE WEB LANE, and not as a preference.
+# A PROFILE (PGO), on every lane that has one. tools/pgo/$(PGO_LANE).profdata is
+# what a training run counted: how often each function and branch ran, and
+# where indirect calls went (tools/pgo/README.md: which lanes have one, when
+# and how to make it again). An OPT=1 clang build reads it when it is there;
+# PGO=0 builds without. A profile belongs to one compiler family and one
+# platform, so a lane without a file is built as before. A function changed
+# since then is built without its counts, never wrongly. A file's own functions
+# are named by the file's base name (-static-func-full-module-prefix=false), so
+# a profile matches in any checkout folder. GCC keeps its counts in another
+# form (.gcda): no GCC lane reads one yet.
 #
-# emcc resolves --js-library dependencies after LTO codegen has run. Two of
-# ours (platform/platform_web_io.js) pull ntohs and htonl, so wasm-ld reaches
-# for libc *late* -- and with -flto it reaches into the LTO sysroot, whose
-# members are bitcode. That is the one thing it cannot accept at that point:
+# THE WEB LANE, both together: main-thread time a frame, WebGL2 z-buffer,
+# replays the profile was not trained on, camera turning, i7-1165G7, Chrome 155
+# (2026-12-30): the profile alone -3.7%, LTO alone -4.7%, both -12.0%; the
+# software renderer about -2% with both.
 #
-#   wasm-ld: error: .../lib/wasm32-emscripten/lto/libc.a(ntohs.o):
-#            attempt to add bitcode file after LTO (ntohs)
-#
-# It names neither our code nor the flag that caused it, and it is not
-# recoverable from inside the build: dropping the flag at link alone is not
-# enough, because -flto in CFLAGS is what selects the bitcode sysroot in the
-# first place. So both go, together, for PLATFORM=web only.
-#
-# What that costs is cross-TU inlining on the wasm module. What it buys is a
-# web lane that links -- it did not, before this.
+# WEB_LTO=0 turns the web lane's LTO off. emcc resolves --js-library
+# dependencies after LTO codegen has run, and platform/platform_web_io.js needs
+# ntohs and htonl: named only then, wasm-ld is handed libc's bitcode copy too
+# late ("attempt to add bitcode file after LTO (ntohs)"). `-u` names both at the
+# start of the link. Not with MEMTRACE=1 (--wrap of the allocator), and neither
+# LTO nor a profile with WEB_JS=1 (no wasm).
+ifneq ($(filter 1,$(WEB_JS) $(MEMTRACE)),)
+WEB_LTO = 0
+endif
+ifeq ($(WEB_JS),1)
+PGO = 0
+endif
+WEB_LTO ?= 1
+PGO ?= 1
+ifeq ($(WEB_LTO),1)
+WEB_LTO_CFLAGS  = -flto
+WEB_LTO_LDFLAGS = -flto -Wl,-u,ntohs -Wl,-u,htonl
+endif
 #
 # THE LINK IS LTO CODEGEN, NOT THE LINKER. Measured 2026-10-19 on the
 # torirs OPT=1 EMBED_SERVER=1 link: ld itself is 0.18 s on macOS (ld-prime,
@@ -399,8 +416,8 @@ LTO_CACHE_LDFLAGS =
 LTO_CACHE_LINK   =
 ifeq ($(OPT),1)
 ifeq ($(PLATFORM),web)
-OPT_RELEASE_CFLAGS  = -DNDEBUG
-OPT_RELEASE_LDFLAGS =
+OPT_RELEASE_CFLAGS  = -DNDEBUG $(WEB_LTO_CFLAGS)
+OPT_RELEASE_LDFLAGS = $(WEB_LTO_LDFLAGS)
 else ifneq ($(and $(filter macos,$(PLATFORM)),$(LTO_CC_IS_CLANG)),)
 OPT_RELEASE_CFLAGS  = -DNDEBUG -flto=thin
 OPT_RELEASE_LDFLAGS = -flto=thin
@@ -463,6 +480,19 @@ endif
 else
 OPT_RELEASE_CFLAGS  =
 OPT_RELEASE_LDFLAGS =
+endif
+
+# The profile (above): web, android_<abi>, macos_<arch>, linux_<arch>.
+PGO_LANE := $(PLATFORM)$(if $(filter android,$(PLATFORM)),_$(ANDROID_ABI))$(if $(filter macos linux,$(PLATFORM)),_$(shell uname -m))
+PGO_PROFILE :=
+ifeq ($(OPT)$(PGO),11)
+ifneq ($(filter web,$(PLATFORM))$(LTO_CC_IS_CLANG),)
+PGO_PROFILE := $(wildcard $(REPO_ROOT)/tools/pgo/$(PGO_LANE).profdata)
+endif
+endif
+ifneq ($(PGO_PROFILE),)
+OPT_RELEASE_CFLAGS += -fprofile-use=$(PGO_PROFILE) -mllvm -static-func-full-module-prefix=false \
+	-Wno-profile-instr-out-of-date -Wno-profile-instr-unprofiled -Wno-profile-instr-missing -Wno-backend-plugin
 endif
 
 # The optimized XP deliverable is a deployment binary, not a profiling build.
@@ -1939,6 +1969,8 @@ endif
 # on every run, so the answer is always "out of date".)
 .PHONY: web-module web-module-drop
 ifeq ($(PLATFORM),web)
+# A new profile is new code from the same sources.
+$(OBJS) $(if $(filter web,$(PLATFORM)),$(WEB_WORKER_TARGET)): $(PGO_PROFILE)
 all:
 	@trap : INT HUP; $(MAKE) --no-print-directory web-module || { $(MAKE) --no-print-directory web-module-drop; exit 1; }
 web-module: $(OBJ_DIR) $(TARGET)
@@ -2077,7 +2109,7 @@ $(WEB_TASK_TEST_TARGET): $(WEB_TASK_TEST_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_A
 web-module: $(WEB_WORKER_TARGET)
 $(WEB_WORKER_TARGET): $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) $(WEB_WORKER_JS_LIBRARY) $(WEB_WORKER_STAMP_JS) | $(OBJ_DIR)
 	@mkdir -p $(dir $@)
-	$(CC) $(filter-out -flto -flto=thin -flto=auto,$(CFLAGS)) -o $@ $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) \
+	$(CC) $(CFLAGS) $(WEB_LTO_LDFLAGS) -o $@ $(WEB_WORKER_SRCS) $(WEB_WORKER_OBJS) $(WEB_WORKER_ARCHIVE) \
 		$(WEB_WORKER_LDFLAGS)
 endif
 
