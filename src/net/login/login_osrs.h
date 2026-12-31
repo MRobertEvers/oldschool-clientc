@@ -25,11 +25,11 @@
  * reads from the same file.
  */
 
+/* The messages themselves are login_osrs_messages.h's: this is the machine that
+ * drives them. */
+#include "login_osrs_messages.h"
 #include "login_vtable.h"
 
 extern struct NetLoginVTable const g_login_osrs_vtable;
-
-void
-login_osrs_set_uid192(uint8_t const* data);
 
 #endif
