@@ -14,7 +14,7 @@ kernel32.dll: GetFileInformationByHandle GetFileSize GetFileTime GetFullPathName
 kernel32.dll: GetModuleFileNameA GetModuleFileNameW GetModuleHandleA GetProcAddress GetProcessAffinityMask
 kernel32.dll: GetProcessTimes GetSystemInfo GetSystemTimeAdjustment GetSystemTimeAsFileTime GetTempPathW
 kernel32.dll: CreateProcessA GetVersionExA SetErrorMode
-kernel32.dll: GetProcessHeaps HeapLock HeapUnlock HeapWalk
+kernel32.dll: GetProcessHeaps HeapAlloc HeapCreate HeapFree HeapLock HeapReAlloc HeapUnlock HeapWalk
 kernel32.dll: GetThreadContext GetThreadPriority GetThreadTimes GetTickCount GlobalAlloc GlobalFree GlobalLock
 kernel32.dll: GlobalMemoryStatusEx GlobalUnlock InitializeCriticalSection LeaveCriticalSection LoadLibraryA
 kernel32.dll: MapViewOfFile MoveFileExA MoveFileExW MulDiv MultiByteToWideChar OpenProcess OutputDebugStringA
