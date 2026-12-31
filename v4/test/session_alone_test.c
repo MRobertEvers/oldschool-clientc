@@ -1,8 +1,8 @@
 /*
  * The Session by itself: no GameCore, no Task, no Revision, no socket. This test is the server at
- * the other end, and takes the login's steps as game/login.c does. It is linked with session/ alone
- * and what that needs. The world's RSA key here changes nothing, so the server can read what is
- * said. With real recordings: session_test.c.
+ * the other end, and takes the login's steps as game/login_osrs.c does. It is linked with session/
+ * alone and what that needs. The world's RSA key here changes nothing, so the server can read what
+ * is said. With real recordings: session_test.c.
  */
 #include "cmd/cmdbus.h"
 #include "mem/torirs_mem.h"
@@ -168,7 +168,7 @@ ask_for_login(int seed[4])
     CHECK(count == 9);
     CHECK(answer.kind == LOGIN_OSRS_ANSWER_SESSION_ID);
     Session_DropLoginBytes(g_session, answer.used);
-    Session_SendLoginRequest(g_session, answer.session_id);
+    Session_SendOsrsLoginRequest(g_session, answer.session_id);
     listen();
     CHECK(g_heard.count == 3 + (request[1] << 8 | request[2]));
     CHECK(read_int(request + 3) == CLIENT_VERSION);
@@ -197,6 +197,7 @@ enter_game(
     int const seed[4])
 {
     struct LoginOsrsAnswer answer;
+    struct SessionAccepted accepted;
     int count;
 
     start_ciphers(seed);
@@ -204,7 +205,14 @@ enter_game(
     answer = login_osrs_read_answer(Session_LoginBytes(g_session, &count), count);
     CHECK(count == bytes_count);
     CHECK(!Session_IsInGame(g_session));
-    Session_EnterGame(g_session, &answer);
+    accepted = (struct SessionAccepted){
+        .bytes = answer.used,
+        .taken_up_again = answer.kind == LOGIN_OSRS_ANSWER_RECONNECT_OK,
+        .player = { answer.local_index, answer.staff_mod_level, answer.member != 0 },
+        .player_info = answer.player_info,
+        .player_info_bytes = answer.player_info_len,
+    };
+    Session_EnterGame(g_session, &accepted);
     CHECK(Session_IsInGame(g_session));
     CHECK(!Session_IsLoggingIn(g_session));
     CHECK(Session_TakeEvent(g_session) == SESSION_LOGGED_IN);

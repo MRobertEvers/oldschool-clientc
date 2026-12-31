@@ -16,9 +16,10 @@ import sys
 from layers import MAY
 
 # v3's files, all that they pull in included, on 2026-12-30.
+# (revision and session: two more on 2026-12-31, for v3's older logins and their messages are two files each now.)
 MOST = {
     "configs": 230, "device": 4, "interface": 19, "maploading": 1, "minimap": 9, "overlays": 6, "painter": 20,
-    "plugins": 35, "revision": 82, "scene": 198, "scheduler": 187, "scripts": 9, "session": 21, "sound": 2, "timing": 1,
+    "plugins": 35, "revision": 84, "scene": 198, "scheduler": 187, "scripts": 9, "session": 23, "sound": 2, "timing": 1,
     "title": 15, "worker": 89, "world": 27, "worldbuilder": 61, "worldmap": 2,
 }
 

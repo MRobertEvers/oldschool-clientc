@@ -13,7 +13,7 @@
 #include "game/input_part.h"
 #include "game/interface_changes.h"
 #include "game/loading_box.h"
-#include "game/login_part.h"
+#include "game/login.h"
 #include "game/minimap_changes.h"
 #include "game/overlays_changes.h"
 #include "game/phone_part.h"
@@ -39,6 +39,7 @@
 #include "overlays/overlays.h"
 #include "scene/scene.h"
 #include "scripts/scripts.h"
+#include "task/task_trigger.h"
 #include "timing/frame_timing.h"
 #include "title/title.h"
 #include "ui/inv_drag.h"
@@ -102,7 +103,16 @@ struct GameCore
     struct Revision* revision;
     struct Configs* configs;
     struct Session* session;
-    struct LoginPart login; /* login_part.h */
+    /* login.h */
+    struct
+    {
+        struct ToriRS_Task* task; /* NULL: nobody is logging in */
+        /* It waits for this: bytes have come, or the link is closed. */
+        struct ToriRS_Trigger link_event;
+        struct ToriRS_TriggerOwner server; /* who fires it */
+        uint64_t paused_until;             /* a step: then the Task dials again */
+        int seconds_shown;                 /* by the title. -1: it does not count them */
+    } login;
     struct VarPManager varps;
     struct RS_PlayerStats stats;
     struct InvManager invs;

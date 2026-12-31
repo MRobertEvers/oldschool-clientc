@@ -25,6 +25,11 @@ void
 GameCore_ShowLoginMessage(
     struct GameCore* core,
     int event); /* enum SessionEvent */
+/* The player has only just left another world, and the login waits. -1: it goes on. */
+void
+GameCore_ShowLoginPause(
+    struct GameCore* core,
+    int seconds);
 /* What the player wants of it (TITLE_LOG_IN and the four behind it). */
 void
 GameCore_HandlePlayerRequest(

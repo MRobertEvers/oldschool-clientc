@@ -1,10 +1,11 @@
-/* The login, from the dial to the game stream, as one Task: login_step says it all in its order. */
+/* The login (login.h): how it begins and is given up, and what its three Tasks share. */
+#include "game/login.h"
+
 #include "game/core.h"
-#include "game/login_part.h"
 #include "log/torirs_log.h"
-#include "mem/torirs_mem.h"
+#include "net/login/login_lc.h"
+#include "net/login/login_os1.h"
 #include "net/login/login_osrs.h"
-#include "net/pow_sha256.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
 #include "session/session.h"
@@ -15,222 +16,84 @@
 
 enum
 {
-    /* Of a proof of work's candidates, in one piece: 0.8 ms on a Moto X, 0.1 ms on a Mac. A real
-     * server's takes 260,000 of them on average. */
-    CANDIDATES = 512
+    STEPS_PER_SECOND = 1000 / TIMING_STEP_MS
 };
 
-struct Task_Login
+/* ---- for the Tasks ---- */
+
+void
+GameCore_DialLogin(
+    struct GameCore* core,
+    struct SessionAccount* account)
 {
-    struct ToriRS_Task task;
-    struct pt pt;
-    struct GameCore* core;
-    struct SessionAccount account; /* no user: a session that was lost is dialled again */
-    uint64_t session_id;
-    /* The last one. LOGIN_OSRS_ANSWER_NEEDS_MORE: the link was closed before it was all here. */
-    struct LoginOsrsAnswer answer;
-    struct pow_sha256_search search;
-    bool solved;
-    uint64_t solution;
-};
-
-/* ---- the steps ---- */
-
-static void
-dial(struct Task_Login* self)
-{
-    struct Session* const session = self->core->session;
-
-    if( self->account.user[0] )
-        Session_Dial(session, &self->account);
+    if( account->user[0] )
+        Session_Dial(core->session, account);
     else
-        Session_DialAgain(session);
-    memset(&self->account, 0, sizeof(self->account)); /* the network keeps them, for the redial */
+        Session_DialAgain(core->session);
+    memset(account, 0, sizeof(*account));
 }
 
-static void
-send_hello(struct Task_Login* self)
+void
+GameCore_AcceptLogin(
+    struct GameCore* core,
+    struct SessionAccepted const* accepted)
 {
-    uint8_t bytes[LOGIN_OSRS_WRITTEN_MAX];
-
-    Session_SendLoginBytes(self->core->session, bytes, login_osrs_write_hello(bytes));
-}
-
-/* False: it is not all here, and more can come. */
-static bool
-read_session_id(struct Task_Login* self)
-{
-    struct Session* const session = self->core->session;
-    int count;
-    uint8_t const* const bytes = Session_LoginBytes(session, &count);
-
-    self->answer = login_osrs_read_session_id(bytes, count);
-    if( self->answer.kind == LOGIN_OSRS_ANSWER_NEEDS_MORE )
-        return !Session_IsLoggingIn(session);
-    self->session_id = self->answer.session_id;
-    Session_DropLoginBytes(session, self->answer.used);
-    return true;
-}
-
-/* As read_session_id. A search begins here, for its salt is among the bytes. */
-static bool
-read_answer(struct Task_Login* self)
-{
-    struct Session* const session = self->core->session;
-    struct LoginOsrsAnswer* const answer = &self->answer;
-    int count;
-    uint8_t const* const bytes = Session_LoginBytes(session, &count);
-
-    *answer = login_osrs_read_answer(bytes, count);
-    if( answer->kind == LOGIN_OSRS_ANSWER_NEEDS_MORE )
-        return !Session_IsLoggingIn(session);
-    if( answer->kind != LOGIN_OSRS_ANSWER_PROOF_OF_WORK )
-        return true;
-    self->search.next = 0;
-    if( answer->work.type == 0 )
-        pow_sha256_search_begin(
-            &self->search,
-            answer->work.version,
-            answer->work.difficulty,
-            answer->work.salt,
-            (size_t)answer->work.salt_len);
-    self->solved = false;
-    Session_DropLoginBytes(session, answer->used);
-    return true;
-}
-
-static bool
-must_try_more(struct Task_Login const* self)
-{
-    return !self->solved && self->answer.work.type == 0 &&
-           self->search.next < LOGIN_OSRS_POW_MAX_ATTEMPTS &&
-           Session_IsLoggingIn(self->core->session);
-}
-
-static void
-try_candidates(struct Task_Login* self)
-{
-    self->solved = pow_sha256_search_try(&self->search, CANDIDATES, &self->solution);
-}
-
-static void
-send_proof_of_work(struct Task_Login* self)
-{
-    uint8_t bytes[LOGIN_OSRS_WRITTEN_MAX];
-
-    TORIRS_LOG(
-        "login: a proof of work of %d bits, found at %llu\n",
-        self->answer.work.difficulty,
-        (unsigned long long)self->solution);
-    Session_SendLoginBytes(
-        self->core->session, bytes, login_osrs_write_proof_of_work(self->solution, bytes));
-}
-
-/* What the title says is by the number: the server's, or that there was no connection. */
-static void
-report_failure(struct Task_Login* self)
-{
-    struct LoginOsrsAnswer const* const answer = &self->answer;
-    struct Revision const* const revision = self->core->revision;
-    bool const closed = !Session_IsLoggingIn(self->core->session);
-    int reply = SESSION_REPLY_NO_CONNECTION;
-
-    switch( closed && answer->kind != LOGIN_OSRS_ANSWER_REFUSED ? LOGIN_OSRS_ANSWER_NEEDS_MORE
-                                                                : answer->kind )
-    {
-    case LOGIN_OSRS_ANSWER_REFUSED:
-        reply = answer->code;
-        if( reply == OSRS_LOGINRES_CLIENT_OUT_OF_DATE )
-            TORIRS_ERR(
-                "login: refused, game updated: this client is %s/%s; the world's own log says "
-                "what it is\n",
-                revision->protocol->name,
-                revision->pack[0] ? revision->pack : OSRS_LOGIN_PACK_NONE);
-        break;
-    case LOGIN_OSRS_ANSWER_NO_SESSION:
-        TORIRS_ERR("login: the server takes no login, status %d\n", answer->code);
-        break;
-    case LOGIN_OSRS_ANSWER_PROOF_OF_WORK:
-        TORIRS_ERR(
-            "login: a proof of work was not solved: type %d, version %d, %d bits, %llu tries\n",
-            answer->work.type,
-            answer->work.version,
-            answer->work.difficulty,
-            (unsigned long long)self->search.next);
-        break;
-    case LOGIN_OSRS_ANSWER_TOO_LARGE:
-        TORIRS_ERR("login: answer %d has %d bytes: too many\n", answer->code, answer->used);
-        break;
-    default:
-        TORIRS_LOG("login: the link was closed\n");
-        break;
-    }
-    Session_FailLogin(self->core->session, reply);
-}
-
-static void
-finish_login(struct Task_Login* self)
-{
-    struct Session* const session = self->core->session;
-    bool const accepted = self->answer.kind == LOGIN_OSRS_ANSWER_OK ||
-                          self->answer.kind == LOGIN_OSRS_ANSWER_RECONNECT_OK;
-
-    if( !accepted )
-        report_failure(self);
-    else if( Session_IsLoggingIn(session) )
-        Session_EnterGame(session, &self->answer);
+    if( Session_IsLoggingIn(core->session) )
+        Session_EnterGame(core->session, accepted);
     else /* and closed at once */
-        Session_FailLogin(session, SESSION_REPLY_NO_CONNECTION);
+        Session_FailLogin(core->session, SESSION_REPLY_NO_CONNECTION);
 }
 
-#define AWAIT_LINK_EVENT(self)                                                                     \
-    TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, &self->core->login.link_event)
-
-static enum ToriRS_TaskStep
-login_step(
-    struct ToriRS_Task* task,
-    struct ToriRS_Pass* pass)
+bool
+GameCore_LoginMayDialAgain(struct GameCore const* core)
 {
-    struct Task_Login* const self = (struct Task_Login*)task;
+    return !Session_Reconnecting(core->session);
+}
 
-    PT_BEGIN(&self->pt);
-    dial(self);
-    send_hello(self); /* the link keeps it until it is up */
-    while( !read_session_id(self) )
-        AWAIT_LINK_EVENT(self);
-    if( self->answer.kind == LOGIN_OSRS_ANSWER_SESSION_ID )
+void
+GameCore_PauseLogin(
+    struct GameCore* core,
+    int seconds,
+    bool left_another_world)
+{
+    assert(seconds >= 0);
+    TORIRS_LOG("login: the server wants the client to come again in %d s\n", seconds);
+    Session_GiveUpLogin(core->session);
+    core->login.paused_until = core->steps + (uint64_t)seconds * STEPS_PER_SECOND;
+    core->login.seconds_shown = left_another_world ? seconds : -1;
+}
+
+bool
+GameCore_IsLoginPaused(struct GameCore* core)
+{
+    uint64_t const until = core->login.paused_until;
+    bool const paused = core->steps < until;
+    int const seconds = paused ? (int)((until - core->steps - 1) / STEPS_PER_SECOND) : -1;
+
+    if( core->login.seconds_shown != seconds && core->login.seconds_shown >= 0 )
     {
-        TASK_YIELD_IF_SPENT(self);
-        Session_SendLoginRequest(self->core->session, self->session_id);
-        while( !read_answer(self) )
-            AWAIT_LINK_EVENT(self);
+        core->login.seconds_shown = seconds;
+        GameCore_ShowLoginPause(core, seconds);
     }
-    while( self->answer.kind == LOGIN_OSRS_ANSWER_PROOF_OF_WORK )
-    {
-        while( must_try_more(self) )
-        {
-            TASK_YIELD_IF_SPENT(self);
-            try_candidates(self);
-        }
-        if( !self->solved )
-            break;
-        send_proof_of_work(self);
-        while( !read_answer(self) )
-            AWAIT_LINK_EVENT(self);
-    }
-    finish_login(self);
-    PT_END(&self->pt);
+    return paused;
 }
 
 /* ---- begun and given up ---- */
 
-static void
-login_free(struct ToriRS_Task* task)
+/* By the revision's table: the one place where it is asked. */
+static struct ToriRS_Task*
+create_login_task(
+    struct GameCore* core,
+    struct SessionAccount const* account)
 {
-    struct Task_Login* const self = (struct Task_Login*)task;
+    struct NetLoginVTable const* const kind = core->revision->protocol->login;
 
-    self->core->login.task = NULL;
-    ToriMem_Free(ToriMem_Net(), self);
+    if( kind == &g_login_osrs_vtable )
+        return CreateTask_LoginOsrs(core, account);
+    if( kind == &g_login_os1_vtable )
+        return CreateTask_LoginOsrs1(core, account);
+    assert((!kind || kind == &g_login_lc225_vtable) && "there is no fourth kind");
+    return CreateTask_LoginLostCity(core, account);
 }
 
 static void
@@ -238,20 +101,10 @@ start_login(
     struct GameCore* core,
     struct SessionAccount const* account)
 {
-    static struct ToriRS_TaskVTable const k_login = { .step = login_step, .free = login_free };
-    struct Task_Login* const self = ToriMem_Calloc(ToriMem_Net(), 1, sizeof(*self));
-
-    assert(self);
     assert(!core->login.task);
     assert(!Session_IsInGame(core->session));
-    assert(core->revision->protocol->login == &g_login_osrs_vtable && "no other is spoken");
-    self->task.vtable = &k_login;
-    snprintf(self->task.name, sizeof(self->task.name), "Login");
-    self->core = core;
-    self->account = *account;
-    PT_INIT(&self->pt);
-    core->login.task = &self->task;
-    GameCoreScheduler_Start(core->scheduler, &self->task);
+    core->login.task = create_login_task(core, account);
+    GameCoreScheduler_Start(core->scheduler, core->login.task);
 }
 
 static void
@@ -320,11 +173,9 @@ GameCore_IsLoggingIn(struct GameCore const* core)
 void
 GameCore_OpenLogin(struct GameCore* core)
 {
-    struct LoginPart* const part = &core->login;
-
-    ToriRS_TriggerOwner_Init(&part->server, TORIRS_OWNER_EXTERNAL, "the server");
-    ToriRS_Trigger_Init(&part->link_event, "bytes, or another state of the link");
-    ToriRS_Trigger_Prime(&part->link_event, &part->server);
+    ToriRS_TriggerOwner_Init(&core->login.server, TORIRS_OWNER_EXTERNAL, "the server");
+    ToriRS_Trigger_Init(&core->login.link_event, "bytes, or another state of the link");
+    ToriRS_Trigger_Prime(&core->login.link_event, &core->login.server);
 }
 
 void
@@ -341,11 +192,9 @@ GameCore_HandleNetCommand(
     void const* payload,
     int bytes)
 {
-    struct LoginPart* const part = &core->login;
-
     Session_HandleNetCommand(core->session, type, payload, bytes);
-    if( !part->task )
+    if( !core->login.task )
         return;
-    ToriRS_Trigger_Fire(&part->link_event);
-    ToriRS_Trigger_Prime(&part->link_event, &part->server);
+    ToriRS_Trigger_Fire(&core->login.link_event);
+    ToriRS_Trigger_Prime(&core->login.link_event, &core->login.server);
 }

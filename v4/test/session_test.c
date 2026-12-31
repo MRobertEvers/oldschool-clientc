@@ -523,27 +523,24 @@ test_backstop(void)
     OK("the backstop: a tick without an end goes in its 30th cycle");
 }
 
-/* A revision that sends no SERVER_TICK_END: v3's rs289, whose login is another, which v4 does not
- * speak. */
+/* A revision that sends no SERVER_TICK_END: rs289, with its own login. */
 static void
 test_no_tick_ends(void)
 {
     struct Rig* r = rig_new("manifests/manifest_rs289lc.ini");
-    struct SessionAccount const account = { "replay", "replay", false };
-    static int32_t const seed[4] = { 0 }; /* no request was sent */
-    struct LoginOsrsAnswer const accepted = { .kind = LOGIN_OSRS_ANSWER_OK, .used = 1 };
-    uint8_t const ok = 2;
+    uint8_t const seed[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
+    uint8_t const ok[3] = { 2, 0, 1 };
 
     CHECK(Session_Network(r->session)->rev->packetin_wire(PKT_NAME_SERVER_TICK_END) < 0);
-    Session_Dial(r->session, &account);
-    serve(&r->server);
-    r->server.client_seed = seed;
-    r->server.logged_in_as = 16;
+    log_in(r);
+    serve(&r->server); /* the answer to the hello */
+    send_bytes(&r->server, seed, (int)sizeof(seed));
+    frames(r, 1);
+    r->server.logged_in_as = 16; /* its request is another one: `serve` need not read it */
     start_ciphers(&r->server);
-    send_bytes(&r->server, &ok, 1);
-    server_give(&r->server, 1);
-    Session_EnterGame(r->session, &accepted);
-    take(r);
+    send_bytes(&r->server, ok, (int)sizeof(ok));
+    frames(r, 1);
+    CHECK(Session_IsInGame(r->session));
     CHECK(r->logins == 1);
     r->count = 0;
     for( int i = 1; i <= 3; i++ )

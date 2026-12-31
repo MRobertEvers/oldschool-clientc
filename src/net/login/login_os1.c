@@ -1,32 +1,16 @@
 /* The osrs1 login driver: login_os1.h states the wire. */
 #include "login_os1.h"
 
-#include "login_lc.h" /* LOGINPROTO_SUCCESS / _ERROR / _AWAIT_* */
 #include "log/torirs_log.h"
+#include "login_lc.h" /* LOGINPROTO_SUCCESS / _ERROR / _AWAIT_* */
+#include "login_os1_messages.h"
+#include "login_osrs_messages.h" /* login_osrs_seed_ciphers */
 #include "mem/torirs_mem.h"
 #include "net/net.h"
 
 #include <assert.h>
-#include <rsbuffer.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <xteas.h>
-
-/* The archives' CRCs as the master index states them, which the block carries
- * in archive order. Nothing in this tree's servers checks them; a boot that
- * has read the 255/255 index may state them (login_os1_set_archive_crcs). */
-static int32_t g_login_os1_crc[LOGIN_OS1_ARCHIVE_COUNT];
-
-void
-login_os1_set_archive_crcs(int32_t const* crcs);
-
-void
-login_os1_set_archive_crcs(int32_t const* crcs)
-{
-    assert(crcs);
-    memcpy(g_login_os1_crc, crcs, sizeof(g_login_os1_crc));
-}
 
 enum LoginOs1State
 {
@@ -39,8 +23,10 @@ enum LoginOs1State
     LOGIN_OS1_ERR,
 };
 
-/* staffmodlevel, playermod, the slot (2), members. */
+/* Behind the reply byte: of a 2 staffmodlevel, playermod, the slot (2) and
+ * members; of a 21 the wait. */
 #define LOGIN_OS1_TAIL_BYTES 5
+#define LOGIN_OS1_HOP_BYTES 1
 
 struct LoginOs1
 {
@@ -52,32 +38,26 @@ struct LoginOs1
     int reply_code;
     int local_index;
 
+    /* An answer, from its reply byte on. */
     uint8_t in[8];
     int in_len;
 
-    uint8_t out[1024];
+    uint8_t out[LOGIN_OS1_WRITTEN_MAX];
     int out_len;
     int out_off;
 };
-
-static void
-login_os1_default_seed(int32_t* seed)
-{
-    /* Client.loginPoll: four of (int)(Math.random() * 99999999). */
-    for( int i = 0; i < 4; i++ )
-        seed[i] = rand() % 99999999;
-}
 
 /* How many bytes the machine waits for: recv takes no more, since the byte
  * after the last one is the game stream's. */
 static int
 login_os1_wanted(struct LoginOs1 const* h)
 {
-    if( h->state == LOGIN_OS1_AWAIT_INIT || h->state == LOGIN_OS1_AWAIT_REPLY ||
-        h->state == LOGIN_OS1_AWAIT_HOP )
+    if( h->state == LOGIN_OS1_AWAIT_INIT || h->state == LOGIN_OS1_AWAIT_REPLY )
         return 1 - h->in_len;
+    if( h->state == LOGIN_OS1_AWAIT_HOP )
+        return 1 + LOGIN_OS1_HOP_BYTES - h->in_len;
     if( h->state == LOGIN_OS1_AWAIT_TAIL )
-        return LOGIN_OS1_TAIL_BYTES - h->in_len;
+        return 1 + LOGIN_OS1_TAIL_BYTES - h->in_len;
     return 0;
 }
 
@@ -100,108 +80,26 @@ login_os1_new(
     h->local_index = -1;
     snprintf(h->username, sizeof(h->username), "%s", username);
     snprintf(h->password, sizeof(h->password), "%s", password);
-    if( net->seed_fn )
-    {
-        /* The injected source fills two words, as the classic driver's does;
-         * this wire has no server seed, so the other two are derived. */
-        net->seed_fn(net->seed_user, h->seed);
-        h->seed[2] = h->seed[0] ^ 0x5bd1e995;
-        h->seed[3] = h->seed[1] ^ 0x1b873593;
-    }
-    else
-        login_os1_default_seed(h->seed);
+    login_os1_make_seed(net, h->seed);
     return h;
-}
-
-/* RSA, as Packet.rsaenc writes it: p2(len) then BigInteger.toByteArray.
- * Returns the bytes written to `dst`, or 0 when the block would not encrypt. */
-static int
-login_os1_rsaenc(
-    struct LoginOs1* h,
-    uint8_t const* plain,
-    int plain_len,
-    uint8_t* dst,
-    int cap)
-{
-    uint8_t enc[520];
-    int8_t temp[512];
-    int enclen;
-    int lead;
-
-    assert(plain_len <= (int)sizeof(temp));
-    memcpy(temp, plain, (size_t)plain_len);
-    enclen = rsa_crypt(&h->net->rsa, temp, plain_len, enc + 1, (int)sizeof(enc) - 1);
-    if( enclen <= 0 )
-        return 0;
-    /* Positive in two's complement: a set top bit takes a 0 byte in front. */
-    lead = (enc[1] & 0x80) ? 1 : 0;
-    enc[0] = 0;
-    if( 2 + lead + enclen > cap )
-        return 0;
-    dst[0] = (uint8_t)((enclen + lead) >> 8);
-    dst[1] = (uint8_t)(enclen + lead);
-    memcpy(dst + 2, enc + 1 - lead, (size_t)(enclen + lead));
-    return 2 + lead + enclen;
 }
 
 static int
 login_os1_build(struct LoginOs1* h)
 {
-    uint8_t rsabuf[256];
-    uint8_t rsaout[520];
-    uint8_t body[512];
-    struct RSCache_Buffer rbuf;
-    struct RSCache_Buffer bbuf;
-    struct RSCache_Buffer obuf;
-    int rsalen;
-    int32_t seed_in[4];
+    struct LoginOs1Request request = login_os1_request_from(h->net);
 
-    RSCache_BufferInit(&rbuf, rsabuf, sizeof(rsabuf));
-    p1(&rbuf, LOGIN_OS1_RSA_MAGIC);
-    for( int i = 0; i < 4; i++ )
-        p4_1234(&rbuf, h->seed[i]);
-    p8_12345678(&rbuf, (int64_t)0);
-    pjstr(&rbuf, h->password);
-    rsalen = login_os1_rsaenc(h, rsabuf, (int)rbuf.position, rsaout, (int)sizeof(rsaout));
-    if( rsalen <= 0 )
-        return 0;
-
-    RSCache_BufferInit(&bbuf, body, sizeof(body));
-    pjstr(&bbuf, h->username);
-    p1(&bbuf, h->net->lowmem ? 1 : 0);
-    for( int i = 0; i < LOGIN_OS1_UID_BYTES; i++ )
-        p1(&bbuf, 0);
-    for( int i = 0; i < LOGIN_OS1_ARCHIVE_COUNT; i++ )
-        p4_1234(&bbuf, g_login_os1_crc[i]);
-    /* tinyenc: whole 8-byte blocks, any tail left in the clear. */
-    xteas_encrypt((char*)body, (int)bbuf.position, h->seed);
-
-    RSCache_BufferInit(&obuf, h->out, sizeof(h->out));
-    p1(&obuf, h->net->reconnect && h->net->rev->reconnect_kind == NET_RECONNECT_CREDS
-                  ? LOGIN_OS1_OP_GAMERECONNECT
-                  : LOGIN_OS1_OP_GAMELOGIN);
-    p2_12(&obuf, 4 + rsalen + (int)bbuf.position);
-    p4_1234(&obuf, h->net->rev->client_version);
-    pdata(&obuf, rsaout, rsalen);
-    pdata(&obuf, body, bbuf.position);
-    h->out_len = (int)obuf.position;
+    request.username = h->username;
+    request.password = h->password;
+    request.seed = h->seed;
+    h->out_len = login_os1_write_request(&request, h->out);
     h->out_off = 0;
-
-    isaac_seed(h->net->random_out, (int*)h->seed, 4);
-    for( int i = 0; i < 4; i++ )
-        seed_in[i] = h->seed[i] + 50;
-    isaac_seed(h->net->random_in, (int*)seed_in, 4);
+    if( h->out_len == 0 )
+        return 0;
+    login_osrs_seed_ciphers(h->seed, h->net->random_out, h->net->random_in);
     memcpy(h->net->prev_seed, h->seed, sizeof(h->seed));
     h->net->has_prev_seed = 1;
     return 1;
-}
-
-static void
-login_os1_stage_init(struct LoginOs1* h)
-{
-    h->out[0] = LOGIN_OS1_OP_INIT;
-    h->out_len = 1;
-    h->out_off = 0;
 }
 
 static int
@@ -261,27 +159,66 @@ login_os1_refuse(
     return LOGINPROTO_ERROR;
 }
 
+/* The answer to the request, as far as it is here. */
+static int
+login_os1_take_answer(struct LoginOs1* h)
+{
+    struct LoginOs1Answer const answer = login_os1_read_answer(h->in, h->in_len);
+
+    if( answer.kind == LOGIN_OS1_ANSWER_NEEDS_MORE )
+    {
+        if( h->in_len > 0 && h->in[0] == LOGIN_OS1_REPLY_OK )
+            h->state = LOGIN_OS1_AWAIT_TAIL;
+        else if( h->in_len > 0 )
+        {
+            /* Known before the wait is: the server may hang up in between. */
+            h->reply_code = h->in[0];
+            h->state = LOGIN_OS1_AWAIT_HOP;
+        }
+        return LOGINPROTO_AWAIT_RECV;
+    }
+    if( answer.kind == LOGIN_OS1_ANSWER_OK )
+    {
+        h->local_index = answer.local_index;
+        h->net->local_index = answer.local_index;
+        h->net->staff_mod_level = answer.staff_mod_level;
+        h->net->member = answer.member;
+        h->state = LOGIN_OS1_DONE;
+        return LOGINPROTO_SUCCESS;
+    }
+    if( answer.kind == LOGIN_OS1_ANSWER_RECONNECT_OK && h->net->reconnect )
+    {
+        /* reconnectDone: the session goes on; no slot is restated. */
+        h->state = LOGIN_OS1_DONE;
+        return LOGINPROTO_SUCCESS;
+    }
+    /* A HOP and a RETRY too: whether to wait and to dial again is the caller's,
+     * which sees the code. */
+    return login_os1_refuse(h, answer.code);
+}
+
 static int
 login_os1_poll(void* handle)
 {
     struct LoginOs1* h = handle;
-    int reply;
+    struct LoginOs1Answer answer;
 
     assert(h);
     if( h->state == LOGIN_OS1_SEND_INIT )
     {
-        login_os1_stage_init(h);
+        h->out_len = login_os1_write_hello(h->out);
+        h->out_off = 0;
         h->state = LOGIN_OS1_AWAIT_INIT;
         return LOGINPROTO_AWAIT_SEND;
     }
     if( h->state == LOGIN_OS1_AWAIT_INIT )
     {
-        if( h->in_len < 1 )
+        answer = login_os1_read_hello_answer(h->in, h->in_len);
+        if( answer.kind == LOGIN_OS1_ANSWER_NEEDS_MORE )
             return LOGINPROTO_AWAIT_RECV;
-        reply = h->in[0];
         h->in_len = 0;
-        if( reply != 0 )
-            return login_os1_refuse(h, reply);
+        if( answer.kind == LOGIN_OS1_ANSWER_REFUSED )
+            return login_os1_refuse(h, answer.code);
         if( !login_os1_build(h) )
         {
             TORIRS_ERR("loginproto: osrs1 login block did not encrypt\n");
@@ -291,50 +228,9 @@ login_os1_poll(void* handle)
         h->state = LOGIN_OS1_AWAIT_REPLY;
         return LOGINPROTO_AWAIT_SEND;
     }
-    if( h->state == LOGIN_OS1_AWAIT_REPLY )
-    {
-        if( h->in_len < 1 )
-            return LOGINPROTO_AWAIT_RECV;
-        reply = h->in[0];
-        h->in_len = 0;
-        if( reply == LOGIN_OS1_REPLY_OK )
-        {
-            h->state = LOGIN_OS1_AWAIT_TAIL;
-            return LOGINPROTO_AWAIT_RECV;
-        }
-        if( reply == LOGIN_OS1_REPLY_RECONNECTED && h->net->reconnect )
-        {
-            /* reconnectDone: the session goes on; no slot is restated. */
-            h->state = LOGIN_OS1_DONE;
-            return LOGINPROTO_SUCCESS;
-        }
-        if( reply == LOGIN_OS1_REPLY_HOP )
-        {
-            h->reply_code = reply;
-            h->state = LOGIN_OS1_AWAIT_HOP;
-            return LOGINPROTO_AWAIT_RECV;
-        }
-        return login_os1_refuse(h, reply);
-    }
-    if( h->state == LOGIN_OS1_AWAIT_HOP )
-    {
-        if( h->in_len < 1 )
-            return LOGINPROTO_AWAIT_RECV;
-        /* The client waits (byte + 3) seconds and tries again; that wait is
-         * the caller's, which sees the code. */
-        return login_os1_refuse(h, LOGIN_OS1_REPLY_HOP);
-    }
-    if( h->state == LOGIN_OS1_AWAIT_TAIL )
-    {
-        if( h->in_len < LOGIN_OS1_TAIL_BYTES )
-            return LOGINPROTO_AWAIT_RECV;
-        h->net->staff_mod_level = h->in[0];
-        h->local_index = (h->in[2] << 8) | h->in[3];
-        h->net->member = h->in[4];
-        h->net->local_index = h->local_index;
-        h->state = LOGIN_OS1_DONE;
-        return LOGINPROTO_SUCCESS;
-    }
+    if( h->state == LOGIN_OS1_AWAIT_REPLY || h->state == LOGIN_OS1_AWAIT_HOP ||
+        h->state == LOGIN_OS1_AWAIT_TAIL )
+        return login_os1_take_answer(h);
     if( h->state == LOGIN_OS1_DONE )
         return LOGINPROTO_SUCCESS;
     return LOGINPROTO_ERROR;

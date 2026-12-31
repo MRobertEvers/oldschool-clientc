@@ -1,7 +1,8 @@
 /*
- * The login (game/login.c) against a made-up server, one step at a time: `make -C v4 test-login`.
- * Every answer that there is, a link that closes in every state, a player who gives up in every
- * state, and the proof of work, which a server of ours never asks for.
+ * The login (game/login_osrs.c) against a made-up server, one step at a time: `make -C v4
+ * test-login`. Every answer that there is, a link that closes in every state, a player who gives up
+ * in every state, and the proof of work, which a server of ours never asks for. The two older
+ * logins: login_older_test.c.
  */
 #include "bootmanifest/bootmanifest.h"
 #include "game/core.h"
@@ -535,6 +536,51 @@ test_taken_up_again(struct Server* server)
     OK("a lost link: the old seed, and RECONNECT_OK with a table of players and a tick behind it");
 }
 
+/* 2004's server names the seconds, and the title counts them. The client is of another revision but
+ * for its login. */
+static void
+test_left_another_world(struct Server* server)
+{
+    static uint8_t const before[17] = { 0 };
+    static uint8_t const hop[2] = { 21, 2 };
+    struct GameCore* const core = server->core;
+    struct Revision* const revision = core->revision;
+    struct GameProtoRevTable const* const own = revision->protocol;
+    char line[64];
+
+    revision->protocol = GameProtoRev_ByName("rs289");
+    Session_SetRevision(core->session, revision->protocol, revision->pack);
+    GameCore_LogIn(core, NAME, PASSWORD);
+    frames(core, 1);
+    link_status(server, TORIRS_NET_STATUS_CONNECTED);
+    frames(core, 1);
+    answer(server, before, (int)sizeof(before));
+    listen_to(server);
+    CHECK(g_heard.bytes[0] == 16);
+    answer(server, hop, (int)sizeof(hop));
+    for( int seconds = 2; seconds >= 0; seconds-- )
+    {
+        frames(core, seconds == 2 ? 10 : 50);
+        CHECK(shows(core, "You have only just left another world."));
+        snprintf(line, sizeof(line), "transferred in: %d seconds", seconds);
+        CHECK(shows(core, line));
+    }
+    listen_to(server);
+    CHECK(g_heard.dialled == 0);
+    frames(core, 45);
+    CHECK(!shows(core, "another world"));
+    CHECK(shows(core, "onnecting"));
+    listen_to(server);
+    CHECK(g_heard.dialled == 1);
+    press(core, TORIRS_OSRSKEY_ESCAPE);
+    CHECK(!GameCore_IsLoggingIn(core));
+    CHECK(!shows(core, "onnecting"));
+    listen_to(server);
+    revision->protocol = own;
+    Session_SetRevision(core->session, own, revision->pack);
+    OK("just left another world (2004): the title counts the seconds, and it is dialled again");
+}
+
 /* As on a phone: this machine's clock runs so many times faster. */
 static void
 test_picture_goes_on(struct Server* server)
@@ -686,6 +732,7 @@ main(void)
     test_given_up_everywhere(&server);
     test_taken_up_again(&server);
     test_no_solution(&server);
+    test_left_another_world(&server);
     GameCore_Free(core);
     server_stop(&server);
 

@@ -3,6 +3,8 @@
 #include "cmd/cmdbus.h"
 #include "game/rs_server_tick.h"
 #include "mem/torirs_mem.h"
+#include "net/login/login_lc_messages.h"
+#include "net/login/login_os1_messages.h"
 #include "net/login/login_osrs_messages.h"
 #include "net/login/login_vtable.h"
 #include "net/net.h"
@@ -54,14 +56,14 @@ struct Session
     int login_count;
     int login_capacity;
     int32_t seed[4];                        /* that the last request said */
-    struct LoginOsrsAnswer const* accepted; /* while Session_EnterGame runs */
+    struct SessionAccepted const* accepted; /* while Session_EnterGame runs */
 
     /* Not told yet, in this order: a session is dialled again only after it was lost. */
     bool logged_in;
     enum SessionEvent lost;
     bool dial_again;
 
-    bool is_new;    /* the one that was dialled last asked for no old session */
+    bool is_new;    /* Session_IsNewLogin */
     bool key_shown; /* the server has seen the old session's key in this login */
     int game_streams;
     /* Bytes of the game stream came since the last cycle. */
@@ -99,8 +101,8 @@ login_take_answer(
     struct Session const* const s = session;
 
     assert(s->accepted);
-    assert(count >= s->accepted->used);
-    return s->accepted->used;
+    assert(count >= s->accepted->bytes);
+    return s->accepted->bytes;
 }
 
 static int
@@ -135,7 +137,7 @@ login_player_info(
 {
     struct Session const* const s = session;
 
-    *count = s->accepted->player_info_len;
+    *count = s->accepted->player_info_bytes;
     return s->accepted->player_info;
 }
 
@@ -414,13 +416,22 @@ take_network_changes(struct Session* s)
         close_tick(s);
 }
 
+/* The login that was dialled asks for the session that was lost. */
+static bool
+asks_for_lost_session(struct Session const* s)
+{
+    if( s->net.rev->reconnect_kind == NET_RECONNECT_CREDS )
+        return s->net.reconnect != 0;
+    return login_osrs_can_present_seed(&s->net);
+}
+
 static void
 begin_login(struct Session* s)
 {
     TORI_TELEM_LINE(DEBUG_TRACE, "session: log in to %s\n", s->host);
     s->login_count = 0;
     s->key_shown = false;
-    s->is_new = !login_osrs_can_present_seed(&s->net);
+    s->is_new = !asks_for_lost_session(s);
     s->net.conn_status = TORIRS_NET_STATUS_CONNECTING; /* what it was is the last link's */
 }
 
@@ -447,6 +458,8 @@ Session_DialAgain(struct Session* s)
     int dialled;
 
     assert(s);
+    if( !Session_Reconnecting(s) )
+        ToriRS_Network_Hop(&s->net); /* its word for a new login */
     dialled = ToriRS_Network_Reconnect(&s->net);
     assert(dialled && "somebody was logged in");
     (void)dialled;
@@ -511,14 +524,23 @@ Session_SendLoginBytes(
         ToriRS_Network_SendRaw(&s->net, bytes, count);
 }
 
+static void
+send_request(
+    struct Session* s,
+    uint8_t const* bytes,
+    int count)
+{
+    assert(count > 0 && "the world's RSA key encrypts");
+    Session_SendLoginBytes(s, bytes, count);
+}
+
 void
-Session_SendLoginRequest(
+Session_SendOsrsLoginRequest(
     struct Session* s,
     uint64_t session_id)
 {
     struct LoginOsrsRequest request;
     uint8_t bytes[LOGIN_OSRS_WRITTEN_MAX];
-    int count;
 
     assert(s);
     login_osrs_make_seed(&s->net, s->seed);
@@ -528,32 +550,72 @@ Session_SendLoginRequest(
     s->key_shown = login_osrs_can_present_seed(&s->net);
     if( s->key_shown )
         request.prev_seed = s->net.prev_seed;
-    count = login_osrs_write_request(&request, bytes);
-    assert(count > 0 && "the world's RSA key encrypts");
-    Session_SendLoginBytes(s, bytes, count);
+    send_request(s, bytes, login_osrs_write_request(&request, bytes));
+}
+
+void
+Session_SendOsrs1LoginRequest(struct Session* s)
+{
+    struct LoginOs1Request request;
+    uint8_t bytes[LOGIN_OS1_WRITTEN_MAX];
+
+    assert(s);
+    login_os1_make_seed(&s->net, s->seed);
+    request = login_os1_request_from(&s->net);
+    request.seed = s->seed;
+    send_request(s, bytes, login_os1_write_request(&request, bytes));
+}
+
+void
+Session_SendLostCityHello(struct Session* s)
+{
+    uint8_t bytes[LOGIN_LC_WRITTEN_MAX];
+
+    assert(s);
+    Session_SendLoginBytes(s, bytes, login_lc_write_hello(s->net.username, bytes));
+}
+
+void
+Session_SendLostCityLoginRequest(
+    struct Session* s,
+    uint64_t server_seed)
+{
+    struct LoginLcRequest request;
+    uint8_t bytes[LOGIN_LC_WRITTEN_MAX];
+
+    assert(s);
+    login_lc_make_own_seed(&s->net, s->seed);
+    login_lc_take_server_seed(server_seed, s->seed);
+    request = login_lc_request_from(&s->net);
+    request.seed = s->seed;
+    send_request(s, bytes, login_lc_write_request(&request, bytes));
 }
 
 void
 Session_EnterGame(
     struct Session* s,
-    struct LoginOsrsAnswer const* answer)
+    struct SessionAccepted const* accepted)
 {
     struct ToriRS_Network* const net = &s->net;
 
     assert(s);
-    assert(answer);
-    assert(answer->kind == LOGIN_OSRS_ANSWER_OK || answer->kind == LOGIN_OSRS_ANSWER_RECONNECT_OK);
+    assert(accepted);
+    assert(accepted->bytes > 0);
     assert(Session_IsLoggingIn(s));
     memcpy(net->prev_seed, s->seed, sizeof(net->prev_seed));
     net->has_prev_seed = 1;
-    if( answer->kind == LOGIN_OSRS_ANSWER_OK )
+    /* By its key a session is taken up again or refused. The older kinds ask for it, and are let in
+     * either way. */
+    if( net->rev->reconnect_kind == NET_RECONNECT_CREDS )
+        s->is_new = !accepted->taken_up_again;
+    if( !accepted->taken_up_again )
     {
-        net->local_index = answer->local_index;
-        net->staff_mod_level = answer->staff_mod_level;
-        net->member = answer->member;
+        net->local_index = accepted->player.slot;
+        net->staff_mod_level = accepted->player.staff_mod_level;
+        net->member = accepted->player.member;
     }
-    login_osrs_seed_ciphers(s->seed, net->random_out, net->random_in);
-    s->accepted = answer;
+    login_osrs_seed_ciphers(s->seed, net->random_out, net->random_in); /* alike in all three */
+    s->accepted = accepted;
     ToriRS_Network_HandleCmd(net, TORIRS_CMD_NET_RECV, s->login_bytes, s->login_count);
     s->accepted = NULL;
     s->login_count = 0;

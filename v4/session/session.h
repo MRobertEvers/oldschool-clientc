@@ -9,7 +9,7 @@
  *     Session_TakeEvent        until SESSION_NOTHING
  *     Session_NextPacket       until false
  *
- * THE LOGIN is not done here: it takes long, so it is a Task of GameCore's (game/login.c). Between
+ * THE LOGIN is not done here: it takes long, so it is a Task of GameCore's (game/login.h). Between
  * Session_Dial and Session_EnterGame what the server sends is not read, but kept for that Task. The
  * seeds and the keys stay here, and from Session_Dial on the account too.
  *
@@ -30,7 +30,6 @@
 
 struct GameProtoRevTable;
 struct Isaac;
-struct LoginOsrsAnswer;
 struct RevPacket;
 struct Session;
 struct ToriRS_Network;
@@ -65,7 +64,7 @@ struct SessionRecords
  * nothing of it, and an end of the session leaves it. */
 struct SessionPlayer
 {
-    int slot;            /* -1: nobody has logged in */
+    int slot; /* -1: nobody has logged in; in 2004 a packet says it (SessionRecords.pid) */
     int staff_mod_level; /* 2: a moderator */
     bool member;
 };
@@ -125,7 +124,10 @@ Session_NextPacket(
     struct Session* s,
     struct RevPacket* out);
 
-/* ---- the login's steps (game/login.c) ---- */
+/* ---- the login's steps (game/login.h) ----
+ *
+ * There are three kinds of login, and what the client says in each is its own. Their other steps
+ * are the same. */
 
 struct SessionAccount
 {
@@ -138,8 +140,8 @@ void
 Session_Dial(
     struct Session* s,
     struct SessionAccount const* account);
-/* The same account. A session whose link was lost is taken up again by its old seed, if there still
- * is one; a hop is a new login. */
+/* The same account. While a link is lost (Session_Reconnecting) that session is asked for again:
+ * see the requests below. Else it is a new login, and so is a hop. */
 void
 Session_DialAgain(struct Session* s);
 /* False again as soon as the link is closed. */
@@ -161,19 +163,42 @@ Session_SendLoginBytes(
     struct Session* s,
     uint8_t const* bytes,
     int count);
-/* The account and this client, with a new seed for the ciphers; `session_id`: the server's. A lost
- * session shows its old seed in place of the password. With the RSA step in it, 0.7 ms on a Moto X.
- */
+/* The requests: the account and this client, with a new seed for the ciphers. With the RSA step in
+ * it, 0.7 ms on a Moto X.
+ *
+ * Old School's, from osrs222 on. `session_id`: the server's. A lost session shows its old seed in
+ * place of the password, once: when a server has seen it, the next attempt is a new login. */
 void
-Session_SendLoginRequest(
+Session_SendOsrsLoginRequest(
     struct Session* s,
     uint64_t session_id);
-/* `answer`, an OK or a RECONNECT_OK, is the first of the bytes that were not dropped. What is
- * behind it is the beginning of the game stream. SESSION_LOGGED_IN follows. */
+/* Old School's of February 2013, and 2004's. A lost session is asked for by another opcode, with
+ * the password as ever: so it is asked for in every attempt, and the answer says whether the server
+ * still had it. */
+void
+Session_SendOsrs1LoginRequest(struct Session* s);
+void
+Session_SendLostCityHello(struct Session* s); /* not in rs225. It says a part of the name */
+void
+Session_SendLostCityLoginRequest(
+    struct Session* s,
+    uint64_t server_seed);
+/* The answer of a server that lets the player in. */
+struct SessionAccepted
+{
+    int bytes;           /* how long it is */
+    bool taken_up_again; /* the lost session goes on. Nothing is said of the player */
+    struct SessionPlayer player;
+    /* osrs222 and later, of a session that goes on: the player table, among the login's bytes. */
+    uint8_t const* player_info;
+    int player_info_bytes;
+};
+/* The answer is the first of the bytes that were not dropped. What is behind it is the beginning of
+ * the game stream. SESSION_LOGGED_IN follows. */
 void
 Session_EnterGame(
     struct Session* s,
-    struct LoginOsrsAnswer const* answer);
+    struct SessionAccepted const* accepted);
 /* There was no connection, or it was closed: no code of a server's. */
 #define SESSION_REPLY_NO_CONNECTION (-100)
 /* `reply`: the server's code, or SESSION_REPLY_NO_CONNECTION. SESSION_LOST_REFUSED follows; but if
@@ -201,7 +226,7 @@ Session_ServerLogout(
 bool
 Session_IsInGame(struct Session const* s);
 /* The game stream is a new session's: also after a lost link, if the server had forgotten the old
- * one. It says everything anew. */
+ * one. It says everything anew. While a login is on its way: it asks for no lost session. */
 bool
 Session_IsNewLogin(struct Session const* s);
 bool

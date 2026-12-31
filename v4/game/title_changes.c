@@ -149,3 +149,22 @@ GameCore_ShowLoginMessage(
         break;
     }
 }
+
+/* The words are the clients' own, 2004's and 2013's. */
+void
+GameCore_ShowLoginPause(
+    struct GameCore* core,
+    int seconds)
+{
+    char line[64];
+
+    if( !Title_IsOpen(&core->title) )
+        return;
+    if( seconds < 0 )
+    {
+        Title_Say(&core->title, -1, NULL, words(core, "connecting"), NULL);
+        return;
+    }
+    snprintf(line, sizeof(line), "Your profile will be transferred in: %d seconds.", seconds);
+    Title_Say(&core->title, -1, "You have only just left another world.", line, NULL);
+}
