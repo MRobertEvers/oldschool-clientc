@@ -128,6 +128,19 @@ load_step(
     PT_END(&self->pt);
 }
 
+/* v3 leaves its table of where each frame is as it was, and its loader takes what is in there for a
+ * frame that is in memory. */
+static void
+free_animation_files(struct Dat1BuildCache* cache)
+{
+    dat1_buildcache_animbaseframes_cleanup(cache);
+    if( cache->anim_frame_dir )
+        memset(
+            cache->anim_frame_dir,
+            0,
+            (size_t)cache->anim_frame_dir_cap * sizeof(*cache->anim_frame_dir));
+}
+
 static void
 load_free(struct ToriRS_Task* task)
 {
@@ -137,7 +150,7 @@ load_free(struct ToriRS_Task* task)
     StoreRead_End(&self->read);
     assert(loaders->animation_loads > 0);
     if( --loaders->animation_loads == 0 )
-        dat1_buildcache_animbaseframes_cleanup((struct Dat1BuildCache*)self->provider);
+        free_animation_files((struct Dat1BuildCache*)self->provider);
     ToriMem_Free(ToriMem_Assets(), task);
 }
 
