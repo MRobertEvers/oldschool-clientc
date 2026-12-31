@@ -645,7 +645,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
 +    if( GameCore_IsLoggingIn(core) )
 +        (void)run_tasks(core, 0);
      Device_End(&core->device);
-     GameCore_GivePickersInput(core);
+     GameCore_HandleSettingsPickersInput(core);
      GameCore_Pick(core);
 --- a/session/session.c
 +++ b/session/session.c

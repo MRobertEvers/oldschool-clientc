@@ -27,7 +27,7 @@ enum WorldClickKind
     WORLD_CLICK_ITEM,
     WORLD_CLICK_GROUND,
     WORLD_CLICK_BOAT,
-    WORLD_CLICK_HEADING /* of his own boat */
+    WORLD_CLICK_HEADING /* of the player's own boat */
 };
 
 struct WorldClick
@@ -41,7 +41,7 @@ struct WorldClick
     int map_x; /* the corner of that map, in the world */
     int map_z;
     bool is_on_deck; /* the server finds the way there alone, and says itself where the flag goes */
-    /* An npc, a player, a loc, an item: where he goes with the same click. */
+    /* An npc, a player, a loc, an item: where the player goes with the same click. */
     struct WorldGoal goal;
     struct WorldGoal beside; /* an item that lies on a table: if the first cannot be reached */
     /* What is used on it; `with.obj` -1: a spell. Not `armed`: it is done with bare hands. */
@@ -49,7 +49,7 @@ struct WorldClick
     struct InterfaceCell with;
 };
 struct WorldClick
-Pointer_ReadWorldRow(
+Pointer_ResolveWorldRow(
     struct Pointer const* p,
     struct Interface* ui,
     struct GameWorld* world,
@@ -63,10 +63,10 @@ WorldClick_CanWalkTo(
     struct GameWorld* world,
     int x,
     int z);
-/* No further than so many tiles from him, which is as far as the revision lets a click on the
- * ground go. 0: any. */
+/* No further than so many tiles from the player, which is as far as the revision lets a click on
+ * the ground go. 0: any. */
 void
-WorldClick_KeepNear(
+WorldClick_ClampWalkDistance(
     struct GameWorld* world,
     int most,
     int* x,
@@ -79,12 +79,12 @@ struct MiniMapClick
     int at_x; /* in the round map, from its middle */
     int at_y;
     int yaw;    /* that it is turned by */
-    int from_x; /* where he stands, in fine units of the map */
+    int from_x; /* where the player stands, in fine units of the map */
     int from_z;
 };
 /* False: it does not lie there, or it may not be used for walking now. */
 bool
-WorldClick_ReadMiniMap(
+WorldClick_ReadMiniMapClick(
     struct GameWorld* world,
     struct MinimapView const* view,
     int x,

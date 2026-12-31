@@ -73,7 +73,7 @@ read_loc(
 }
 
 struct WorldClick
-Pointer_ReadWorldRow(
+Pointer_ResolveWorldRow(
     struct Pointer const* p,
     struct Interface* ui,
     struct GameWorld* world,
@@ -143,7 +143,7 @@ WorldClick_CanWalkTo(
 }
 
 void
-WorldClick_KeepNear(
+WorldClick_ClampWalkDistance(
     struct GameWorld* world,
     int most,
     int* x,
@@ -171,7 +171,7 @@ WorldClick_KeepNear(
 }
 
 bool
-WorldClick_ReadMiniMap(
+WorldClick_ReadMiniMapClick(
     struct GameWorld* world,
     struct MinimapView const* view,
     int x,

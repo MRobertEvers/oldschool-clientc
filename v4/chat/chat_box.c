@@ -2,6 +2,7 @@
 
 #include "input/torirs_input.h"
 #include "input/torirs_keymap.h"
+#include "revision/text_markup.h"
 
 #include <assert.h>
 #include <ctype.h>
@@ -316,31 +317,6 @@ Chat_WriteSentence(
     shown[i] = '\0';
 }
 
-void
-Chat_WritePlain(
-    char const* text,
-    char* shown,
-    size_t size)
-{
-    size_t length = 0;
-
-    assert(text);
-    assert(shown);
-    assert(size > 0);
-    for( ; *text; text++ )
-    {
-        char const letter[2] = { *text };
-        char const* const piece = *text == '<' ? "<lt>" : letter;
-        size_t const more = strlen(piece);
-
-        if( length + more >= size )
-            break;
-        memcpy(shown + length, piece, more);
-        length += more;
-    }
-    shown[length] = '\0';
-}
-
 /* What is typed is the last piece of its line. */
 static void
 write_typed_plain(struct UIChatViewLine* line)
@@ -349,7 +325,7 @@ write_typed_plain(struct UIChatViewLine* line)
     struct UIChatViewSpan* const typed = &line->spans[line->span_count - 1];
 
     assert(line->span_count > 0);
-    Chat_WritePlain(typed->text, plain, sizeof(plain));
+    TextMarkup_EscapeAll(typed->text, plain, sizeof(plain));
     snprintf(typed->text, sizeof(typed->text), "%s", plain);
 }
 

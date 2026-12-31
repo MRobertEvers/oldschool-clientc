@@ -1,6 +1,7 @@
 /* What is said over the heads in 2004: words that would lie over others stand above those, and some
  * move (Client.java entityOverlays, PixFont.java). */
 #include "overlays/overlays_own.h"
+#include "revision/text_markup.h"
 #include "toridraw_font.h"
 
 #include <assert.h>
@@ -17,6 +18,17 @@ enum
     TOUCHES = 2
 };
 
+static int
+measure_plain_text(
+    struct ToriDraw_Font* font,
+    char const* text)
+{
+    char escaped[TEXT_MARKUP_ESCAPED_SIZE(sizeof(((struct OldSpeech*)0)->text))];
+
+    TextMarkup_EscapeAll(text, escaped, sizeof(escaped));
+    return ToriDraw2D_MeasureString(font, escaped);
+}
+
 void
 Overlays_SpeakOld(
     struct Overlays* o,
@@ -32,7 +44,7 @@ Overlays_SpeakOld(
     *s = (struct OldSpeech){
         .x = a->head.x,
         .y = a->head.y,
-        .half_width = ToriDraw2D_MeasureString(font->font, a->said) / 2,
+        .half_width = measure_plain_text(font->font, a->said) / 2,
         .height = font->font->line_height,
         .colour = o->look->plain_speech ? OVERLAY_YELLOW : a->said_colour,
         .effect = effect,
@@ -109,7 +121,7 @@ put_twice(
             .clip_h = clip.h,
         };
 
-        snprintf(item.text, sizeof(item.text), "%s", text);
+        TextMarkup_EscapeAll(text, item.text, sizeof(item.text));
         Overlays_AddOnTop(o, &item);
     }
 }
@@ -143,12 +155,12 @@ put_letters(
     struct OldSpeech const* s)
 {
     struct ToriDraw_Font* const font = o->look->bold.font;
-    int x = s->x - ToriDraw2D_MeasureString(font, s->text) / 2;
+    int x = s->x - measure_plain_text(font, s->text) / 2;
 
     for( int i = 0; s->text[i]; i++ )
     {
         char const letter[2] = { s->text[i], '\0' };
-        int const width = ToriDraw2D_MeasureString(font, letter);
+        int const width = measure_plain_text(font, letter);
         int right;
         int down;
 
@@ -165,7 +177,7 @@ put_scrolling(
     struct Overlays* o,
     struct OldSpeech const* s)
 {
-    int const width = ToriDraw2D_MeasureString(o->look->bold.font, s->text);
+    int const width = measure_plain_text(o->look->bold.font, s->text);
     int const gone = s->gone * (width + 2 * SCROLL_HALF) / SAID_CYCLES;
 
     put_twice(

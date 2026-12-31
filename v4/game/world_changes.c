@@ -11,6 +11,7 @@
 #include "game/core.h"
 #include "game/entity_info_scratch.h"
 #include "game/entity_looks.h"
+#include "game/old_chat_lines.h"
 #include "game/rs_entity_apply.h"
 #include "game/rs_healthbar.h"
 #include "game/rs_hitsplat.h"
@@ -497,9 +498,7 @@ GameCore_ApplyPlayers(
     }
     in = apply_in(core, &host);
     RS_EntityApply_PlayerInfo(&in, ops, count);
-    for( int i = 0; core->old_players && i < core->old_players->said_count; i++ )
-        GameCore_MakePlayerSay(
-            core, core->old_players->said[i].player, core->old_players->said[i].text);
+    GameCore_ShowPublicChat(core);
     EntityInfoScratch_Release(&core->info_lists.player, &list);
     GameCore_TellScriptsPlayerMoved(core);
     GameCore_HandleWorldEvents(core);

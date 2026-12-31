@@ -1,4 +1,4 @@
-#include "pickers/pickers.h"
+#include "settingspickers/settings_pickers.h"
 
 #include "input/torirs_input.h"
 #include "mem/torirs_mem.h"
@@ -28,7 +28,7 @@ struct Windows
     int prim_count;
 };
 
-struct Pickers
+struct SettingsPickers
 {
     struct Windows* windows;                     /* NULL: none is open */
     int pictures[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* 0: not set */
@@ -58,17 +58,17 @@ give_back(
     ToriMem_Free(ToriMem_Ui(), block);
 }
 
-struct Pickers*
-Pickers_New(void)
+struct SettingsPickers*
+SettingsPickers_New(void)
 {
-    struct Pickers* const p = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*p));
+    struct SettingsPickers* const p = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*p));
 
     assert(p);
     return p;
 }
 
 static void
-close_windows(struct Pickers* p)
+close_windows(struct SettingsPickers* p)
 {
     if( !p->windows )
         return;
@@ -79,7 +79,7 @@ close_windows(struct Pickers* p)
 }
 
 void
-Pickers_Free(struct Pickers* p)
+SettingsPickers_Free(struct SettingsPickers* p)
 {
     if( !p )
         return;
@@ -89,7 +89,7 @@ Pickers_Free(struct Pickers* p)
 
 /* As v3 makes the windows of its canvas (app_debug_overlay_init), at the interface's own size. */
 static struct Windows*
-open_windows(struct Pickers* p)
+open_windows(struct SettingsPickers* p)
 {
     struct Windows* const windows = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*windows));
     struct ToriRSChromeSkin_Sprite const* const body =
@@ -116,7 +116,7 @@ open_windows(struct Pickers* p)
 /* ---- what is drawn ---- */
 
 static void
-put_pictures(struct Pickers* p)
+put_pictures(struct SettingsPickers* p)
 {
     struct Windows* const windows = p->windows;
 
@@ -128,7 +128,7 @@ put_pictures(struct Pickers* p)
 /* `anew`: v3 has built its list already. False: it is as it was. */
 static bool
 take_list(
-    struct Pickers* p,
+    struct SettingsPickers* p,
     bool anew)
 {
     struct Windows* const windows = p->windows;
@@ -146,8 +146,8 @@ take_list(
 }
 
 int
-Pickers_NextMissingPicture(
-    struct Pickers const* p,
+SettingsPickers_NextMissingPicture(
+    struct SettingsPickers const* p,
     int slot)
 {
     int next = -1;
@@ -165,8 +165,8 @@ Pickers_NextMissingPicture(
 }
 
 void
-Pickers_SetPicture(
-    struct Pickers* p,
+SettingsPickers_SetPicture(
+    struct SettingsPickers* p,
     int slot,
     int picture)
 {
@@ -180,8 +180,8 @@ Pickers_SetPicture(
 }
 
 int
-Pickers_List(
-    struct Pickers const* p,
+SettingsPickers_List(
+    struct SettingsPickers const* p,
     struct ToriRSChromePrim const** prims)
 {
     assert(p);
@@ -193,8 +193,8 @@ Pickers_List(
 /* ---- they open ---- */
 
 void
-Pickers_OpenColour(
-    struct Pickers* p,
+SettingsPickers_OpenColour(
+    struct SettingsPickers* p,
     struct UITree const* tree,
     struct RS_CS2SettingsColourRequest const* request)
 {
@@ -205,15 +205,15 @@ Pickers_OpenColour(
     assert(request);
     windows = p->windows ? p->windows : open_windows(p);
     UISettingsPickers_OpenColour(&windows->v3, &windows->ui, tree, request);
-    if( Pickers_IsOpen(p) )
+    if( SettingsPickers_IsOpen(p) )
         (void)take_list(p, true);
     else
         close_windows(p);
 }
 
 void
-Pickers_OpenNumber(
-    struct Pickers* p,
+SettingsPickers_OpenNumber(
+    struct SettingsPickers* p,
     struct UITree const* tree,
     struct RS_CS2SettingsNumberRequest const* request)
 {
@@ -224,14 +224,14 @@ Pickers_OpenNumber(
     assert(request);
     windows = p->windows ? p->windows : open_windows(p);
     UISettingsPickers_OpenNumber(&windows->v3, &windows->ui, tree, request);
-    if( Pickers_IsOpen(p) )
+    if( SettingsPickers_IsOpen(p) )
         (void)take_list(p, true);
     else
         close_windows(p);
 }
 
 bool
-Pickers_IsOpen(struct Pickers const* p)
+SettingsPickers_IsOpen(struct SettingsPickers const* p)
 {
     assert(p);
     return p->windows && (UISettingsPickers_ColourVisible(&p->windows->v3) ||
@@ -332,7 +332,7 @@ note_choice(
     int varp,
     int value)
 {
-    struct Pickers* const p = user;
+    struct SettingsPickers* const p = user;
 
     if( p->choice_count > 0 && p->choices[p->choice_count - 1].varp == varp )
         p->choice_count--; /* Enter, and then "Done": the last word counts */
@@ -341,14 +341,14 @@ note_choice(
     p->choices[p->choice_count++].value = value;
 }
 
-struct PickersTaken
-Pickers_HandleInput(
-    struct Pickers* p,
+struct SettingsPickersTaken
+SettingsPickers_HandleInput(
+    struct SettingsPickers* p,
     struct UITree const* tree,
     struct LibToriRS_Input const* input,
     uint64_t now_ms)
 {
-    struct PickersTaken taken = { 0 };
+    struct SettingsPickersTaken taken = { 0 };
     struct Windows* const windows = p->windows;
 
     assert(p);
@@ -364,7 +364,7 @@ Pickers_HandleInput(
         UISettingsPickers_ColourTick(&windows->v3, &windows->ui, tree, note_choice, p) != 0;
     taken.changed |=
         UISettingsPickers_NumberTick(&windows->v3, &windows->ui, tree, note_choice, p) != 0;
-    if( Pickers_IsOpen(p) )
+    if( SettingsPickers_IsOpen(p) )
         taken.changed |= take_list(p, taken.changed);
     else
         close_windows(p);
@@ -372,8 +372,8 @@ Pickers_HandleInput(
 }
 
 bool
-Pickers_TakeChoice(
-    struct Pickers* p,
+SettingsPickers_TakeChoice(
+    struct SettingsPickers* p,
     int* varp,
     int* value)
 {

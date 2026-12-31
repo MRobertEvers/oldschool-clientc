@@ -51,7 +51,7 @@ struct PickView
 void
 Picked_Clear(struct Picked* picked);
 void
-Picked_Find(
+Picked_HitTest(
     struct Picked* picked,
     struct GameWorld* world,
     struct PickView const* view,
@@ -70,15 +70,15 @@ Picked_FindLoc(
  * picked, and are there still, have such a number. Then the rows of the menu that it has made have
  * the EntityIds. */
 void
-Picked_BeginLocs(
+Picked_UseLocPlaces(
     struct Picked const* picked,
     struct GameWorld* world);
 void
-Picked_EndLocs(
+Picked_RestoreLocIds(
     struct Picked const* picked,
     struct GameWorld* world);
 void
-Picked_NameRows(
+Picked_ReplaceMenuLocIds(
     struct Picked const* picked,
     struct UIMinimenu* menu);
 

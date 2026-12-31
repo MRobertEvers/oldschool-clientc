@@ -7,6 +7,7 @@
 #include "engine/store_read.h"
 #include "engine/uitree_builder/uitree_builder_manifest.h"
 #include "game/core.h"
+#include "game/old_chat_lines.h"
 #include "game/rs_social.h"
 #include "game/startup_cache.h"
 #include "mem/torirs_mem.h"
@@ -77,6 +78,7 @@ read_step(
         TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_CONFIGS, 0));
     take_sums(self);
     order_friends(&core->friends);
+    TASK_AWAIT_TASK(self, CreateTask_LoadWordFilter(core));
     /* Varps first: their types make the values anew. */
     TASK_AWAIT_TASK(self, CreateTask_Dat1VarpLoad(Configs_Provider(core->configs), &core->varps));
     TASK_AWAIT_TASK(self, CreateTask_Dat1VarbitLoad(Configs_Provider(core->configs), &core->varps));

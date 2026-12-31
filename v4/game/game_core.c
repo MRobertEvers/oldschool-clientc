@@ -1,5 +1,6 @@
 #include "game/game_core.h"
 
+#include "chat/word_filter.h"
 #include "cmd/cmdbus.h"
 #include "configs/configs.h"
 #include "game/accounts.h"
@@ -16,12 +17,12 @@
 #include "net/proto/proto_adapt.h"
 #include "painter/world_painter.h"
 #include "painters/painters.h"
-#include "pickers/pickers.h"
 #include "pluginpage/plugin_page.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
 #include "session/session.h"
+#include "settingspickers/settings_pickers.h"
 #include "sound/sound.h"
 #include "telemetry/telemetry.h"
 #include "toridraw_model.h"
@@ -186,7 +187,7 @@ GameCore_Free(struct GameCore* core)
 
     GameCore_CloseScripts(core);
     GameCore_CloseTitle(core);
-    Pickers_Free(core->pickers);
+    SettingsPickers_Free(core->settings_pickers);
     GameCore_FreeInterface(core);
     GameCore_FreeLoadingBox(core);
     Sound_Free(core->sound);
@@ -197,6 +198,7 @@ GameCore_Free(struct GameCore* core)
     GameCore_FreeDrawnMaps(core);
     GameWorld_Free(core->world);
     OldPlayers_Free(core->old_players);
+    WordFilter_Free(core->word_filter);
     OldMaps_Free(&core->old_maps);
     Scene_Free(core->scene);     /* the renderer lets go of all it was told */
     ToriDraw_NormalsPoolDrain(); /* that lighting left for the next model */

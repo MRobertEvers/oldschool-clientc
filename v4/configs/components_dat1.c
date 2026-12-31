@@ -15,6 +15,7 @@
 #include "engine/torirs_types.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
+#include "revision/text_markup.h"
 #include "task/asyncio.h"
 #include "ui/ifstore.h"
 
@@ -198,6 +199,35 @@ renumber(
                 c, component->inv_slots->graphic_id[i], component->inv_slots->sprite_ref[i]);
 }
 
+/* `<` is a letter in 2004 (revision/text_markup.h). */
+static void
+escape_angle_brackets(struct ToriRS_Component* component)
+{
+    char texts[2][TORIRS_COMPONENT_TEXT_MAX];
+    struct ToriRS_ComponentStringsIn strings;
+    struct ToriRS_Component const before = *component;
+
+    if( !strchr(component->text, '<') && !strchr(component->active_text, '<') )
+        return;
+    TextMarkup_EscapeAngleBrackets(component->text, texts[0], sizeof(texts[0]));
+    TextMarkup_EscapeAngleBrackets(component->active_text, texts[1], sizeof(texts[1]));
+    strings = (struct ToriRS_ComponentStringsIn){
+        .sprite_ref = before.sprite_ref,
+        .sprite_active_ref = before.sprite_active_ref,
+        .text = texts[0],
+        .active_text = texts[1],
+        .option = before.option,
+        .target_verb = before.target_verb,
+        .target_base = before.target_base,
+    };
+    for( int i = 0; i < TORIRS_MENU_ACTION_SLOTS; i++ )
+        strings.ops[i] = before.ops[i];
+    /* It frees the block that it is given, and all but the two texts are read from that. */
+    component->strings = NULL;
+    ToriRS_ComponentSetStrings(component, &strings);
+    ToriMem_Free(ToriMem_Assets(), before.strings);
+}
+
 struct ToriRS_ComponentPack const*
 Dat1Components_Find(
     struct Configs* c,
@@ -213,7 +243,10 @@ Dat1Components_Find(
     found = Dat1_ComponentPackDecodeResident(c->provider, group);
     assert(found);
     for( int i = 0; i < found->component_count; i++ )
+    {
         renumber(c, &found->components[i]);
+        escape_angle_brackets(&found->components[i]);
+    }
     CacheProvider_ComponentPackAdd(c->provider, group, found);
     return found;
 }

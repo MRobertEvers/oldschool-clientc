@@ -121,7 +121,7 @@ GameCore_AnswerTreeRequest(
     case UITREE_HOST_GET_INKWELL:
         return GameCore_AnswerTreeTap(core, request);
     case UITREE_HOST_GET_DEBUG_OVERLAY: /* v3 keeps its own windows in the same list */
-        return GameCore_AnswerTreePickers(core, request);
+        return GameCore_AnswerTreeSettingsPickers(core, request);
     case UITREE_HOST_GET_CANVAS_OVERLAYS:
         return GameCore_AnswerTreePlugins(core, request);
     case UITREE_HOST_GET_STATIC_SPRITE_SCENE:

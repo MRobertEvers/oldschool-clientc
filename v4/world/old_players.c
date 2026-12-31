@@ -28,19 +28,38 @@ keep(
 }
 
 static void
-hear(
+add_speech(
+    struct OldPlayers* old,
+    struct OldPlayerSpeech speech)
+{
+    if( old->speech_count == old->speech_capacity )
+    {
+        old->speech_capacity = old->speech_capacity ? old->speech_capacity * 2 : 8;
+        old->speeches = ToriMem_Realloc(
+            ToriMem_Session(),
+            old->speeches,
+            (size_t)old->speech_capacity * sizeof(*old->speeches));
+        assert(old->speeches);
+    }
+    old->speeches[old->speech_count++] = speech;
+}
+
+static void
+add_public_chat(
     struct OldPlayers* old,
     int player,
-    char const* text)
+    struct RsprotInfoChat const* chat)
 {
-    if( old->said_count == old->said_capacity )
-    {
-        old->said_capacity = old->said_capacity ? old->said_capacity * 2 : 8;
-        old->said = ToriMem_Realloc(
-            ToriMem_Session(), old->said, (size_t)old->said_capacity * sizeof(*old->said));
-        assert(old->said);
-    }
-    old->said[old->said_count++] = (struct OldPlayerSaid){ .player = player, .text = text };
+    add_speech(
+        old,
+        (struct OldPlayerSpeech){
+            .player = player,
+            .packed_text = chat->data,
+            .packed_size = chat->length,
+            .rank = chat->type,
+            .colour = chat->colour_effect >> 8,
+            .effect = chat->colour_effect & 0xff,
+        });
 }
 
 /* What was said of a newcomer before this packet. NULL: he is none, or it was nothing. */
@@ -112,7 +131,13 @@ read_all(
             break;
         case RSPROT_OP_SAY:
             if( ops[i].say.text )
-                hear(old, player, ops[i].say.text);
+                add_speech(
+                    old,
+                    (struct OldPlayerSpeech){ .player = player, .forced_text = ops[i].say.text });
+            ops[i].kind = RSPROT_OP_NONE;
+            break;
+        case RSPROT_OP_CHAT:
+            add_public_chat(old, player, &ops[i].chat);
             ops[i].kind = RSPROT_OP_NONE;
             break;
         default:
@@ -165,7 +190,7 @@ OldPlayers_Read(
     assert(old);
     assert(players);
     assert(ops);
-    old->said_count = 0;
+    old->speech_count = 0;
     if( count == 0 )
         return 0;
     assert(*ops);
@@ -197,6 +222,6 @@ OldPlayers_Free(struct OldPlayers* old)
     for( int i = 0; i < OLD_PLAYERS_MOST; i++ )
         ToriMem_Free(ToriMem_Session(), old->bytes[i]);
     ToriMem_Free(ToriMem_Session(), old->ops);
-    ToriMem_Free(ToriMem_Session(), old->said);
+    ToriMem_Free(ToriMem_Session(), old->speeches);
     ToriMem_Free(ToriMem_Session(), old);
 }

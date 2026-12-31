@@ -46,7 +46,7 @@ test_canvas(void)
         int width = 0;
         int height = 0;
 
-        Phone_FitCanvas(
+        Phone_ComputeCanvasSize(
             k_canvas[i].width, k_canvas[i].height, k_canvas[i].density, 503, &width, &height);
         if( width != k_canvas[i].canvas_width || height != k_canvas[i].canvas_height )
             printf("%dx%d: %dx%d\n", k_canvas[i].width, k_canvas[i].height, width, height);
@@ -81,7 +81,7 @@ test_keyboard(void)
     CHECK(Phone_SetKeyboardHeight(&p, 200));
     CHECK(!Phone_SetKeyboardHeight(&p, 200));
     CHECK(Phone_IsKeyboardUp(&p));
-    Phone_RepeatKeyboardRequest(&p); /* he put it away himself, and taps once more */
+    Phone_RepeatKeyboardRequest(&p); /* the player put it away, and taps once more */
     CHECK(Phone_TakeKeyboardRequest(&p, true, &shown));
     CHECK(shown);
     CHECK(Phone_TakeKeyboardRequest(&p, false, &shown));
@@ -90,10 +90,12 @@ test_keyboard(void)
     CHECK(Phone_TakeKeyboardRequest(&p, false, &shown));
     CHECK(shown);
 
-    CHECK(Phone_LiftFor(100, 120, 300) == 0); /* it is above the keyboard */
-    CHECK(Phone_LiftFor(280, 300, 300) == 8);
-    CHECK(Phone_LiftFor(480, 500, 300) == 208);
-    CHECK(Phone_LiftFor(20, 500, 300) == 20); /* higher than the screen is high: its top is seen */
+    CHECK(Phone_ComputeKeyboardLift(100, 120, 300) == 0); /* it is above the keyboard */
+    CHECK(Phone_ComputeKeyboardLift(280, 300, 300) == 8);
+    CHECK(Phone_ComputeKeyboardLift(480, 500, 300) == 208);
+    CHECK(
+        Phone_ComputeKeyboardLift(20, 500, 300) ==
+        20); /* higher than the screen is high: its top is seen */
 }
 
 /* So long the picture is seen, in cycles. */
@@ -102,21 +104,21 @@ life_of(
     struct Phone* p,
     int first_frame)
 {
-    struct PhoneTapPicture at;
+    struct PhoneTapSprite at;
     int cycles = 0;
     int frame = first_frame;
 
-    CHECK(Phone_TapPicture(p, 20, true, &at));
+    CHECK(Phone_FindTapSpriteFrame(p, 20, true, &at));
     CHECK(at.frame == first_frame);
     CHECK(at.trans == 0);
-    for( ; Phone_TapPicture(p, 20, true, &at); cycles++ )
+    for( ; Phone_FindTapSpriteFrame(p, 20, true, &at); cycles++ )
     {
         CHECK(at.x == 40);
         CHECK(at.y == 50);
         CHECK(at.frame >= frame);
         CHECK(at.frame < first_frame + 10);
         frame = at.frame;
-        CHECK(Phone_StepTap(p));
+        CHECK(Phone_AdvanceTapMark(p));
     }
     CHECK(frame == first_frame + 9);
     return cycles;
@@ -127,36 +129,36 @@ test_tap(void)
 {
     struct Phone p = make_phone(true);
     struct Phone desk = make_phone(false);
-    struct PhoneTapPicture at;
-    struct PhoneTapWords words;
+    struct PhoneTapSprite at;
+    struct PhoneTapTextBox words;
     int cycles = 0;
 
     CHECK(p.client_type == 7);
     CHECK(desk.client_type == 10);
-    CHECK(!Phone_StepTap(&p));
-    CHECK(!Phone_TapPicture(&p, 20, true, &at));
-    CHECK(!Phone_TapText(&p));
-    Phone_ShowTap(&p, "", 40, 50); /* a walk: the first run of frames, and no words */
-    CHECK(!Phone_TapText(&p));
+    CHECK(!Phone_AdvanceTapMark(&p));
+    CHECK(!Phone_FindTapSpriteFrame(&p, 20, true, &at));
+    CHECK(!Phone_FindTapText(&p));
+    Phone_StartTapMark(&p, "", 40, 50); /* a walk: the first run of frames, and no words */
+    CHECK(!Phone_FindTapText(&p));
     CHECK(life_of(&p, 0) == 10);
-    Phone_ShowTap(&desk, "", 40, 50);
+    Phone_StartTapMark(&desk, "", 40, 50);
     CHECK(life_of(&desk, 0) == 20);
 
-    Phone_ShowTap(&p, "Take Bones", 40, 50);
-    CHECK(strcmp(Phone_TapText(&p), "Take Bones") == 0);
-    words = Phone_PlaceTapText(&p, 60, 30, 800, true);
+    Phone_StartTapMark(&p, "Take Bones", 40, 50);
+    CHECK(strcmp(Phone_FindTapText(&p), "Take Bones") == 0);
+    words = Phone_LayOutTapText(&p, 60, 30, 800, true);
     CHECK(words.x == 55);
     CHECK(words.width == 66);
     CHECK(words.text_x == 88);
     CHECK(words.trans == 0);
-    CHECK(Phone_PlaceTapText(&p, 60, 30, 60, true).x == 40 - 15 - 66); /* no room at the right */
+    CHECK(Phone_LayOutTapText(&p, 60, 30, 60, true).x == 40 - 15 - 66); /* no room at the right */
     CHECK(life_of(&p, 10) == 10);
-    for( cycles = 10; Phone_TapText(&p); cycles++ )
+    for( cycles = 10; Phone_FindTapText(&p); cycles++ )
     {
-        words = Phone_PlaceTapText(&p, 60, 30, 800, true);
+        words = Phone_LayOutTapText(&p, 60, 30, 800, true);
         CHECK((words.trans > 0) == (cycles > 20));
-        CHECK(Phone_PlaceTapText(&p, 60, 30, 800, false).trans == 0);
-        CHECK(Phone_StepTap(&p));
+        CHECK(Phone_LayOutTapText(&p, 60, 30, 800, false).trans == 0);
+        CHECK(Phone_AdvanceTapMark(&p));
     }
     CHECK(cycles == 40);
 }

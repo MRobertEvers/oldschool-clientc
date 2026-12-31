@@ -358,13 +358,13 @@ PlatformX_ReadCommands(struct PlatformX* px)
 }
 
 void
-PlatformX_ShowPluginWindow(
+PlatformX_DrawPluginWindow(
     struct PlatformX* px,
-    struct PluginWindowShown const* shown)
+    struct PluginWindowContent const* shown)
 {
     assert(px);
     if( px->plugin_window )
-        PluginWindow_Show(px->plugin_window, px->bus, shown);
+        PluginWindow_Draw(px->plugin_window, px->bus, shown);
 }
 
 /* A run that nobody watches opens nothing on somebody's screen. */

@@ -8,7 +8,7 @@
  */
 struct PlatformWindow;
 struct PluginWindow;
-struct PluginWindowShown;
+struct PluginWindowContent;
 struct ToriRS_CmdBus;
 struct ToriRSChromeExec;
 
@@ -28,9 +28,9 @@ PluginWindow_CollectInput(
     struct ToriRS_CmdBus* bus);
 /* After the picture. */
 void
-PluginWindow_Show(
+PluginWindow_Draw(
     struct PluginWindow* w,
     struct ToriRS_CmdBus* bus,
-    struct PluginWindowShown const* shown);
+    struct PluginWindowContent const* shown);
 
 #endif

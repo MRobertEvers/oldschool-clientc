@@ -23,8 +23,6 @@ OWN = {
     "device": r"input/ cmd/ perf/frame_clock",
     # What RevConfig says of the nodes, and v3's tree, into which they go.
     "frame": r"engine/uitree_builder/uitree_builder_manifest\.h input/torirs_keymap\.h ui/",
-    # The boats are World's, the varps the server's.
-    "helm": r"game/rs_sailing_hud game/sailing_navigation render/torirs_world_projection revconfig/revconfig_refs\.h varp/varp_manager\.h world/wev\.h world/worldview\.h",
     "interface": r"ui/ engine/uitree_from_component engine/torirs_component cs1vm/cs1_opcode\.h game/rs_clientcode\.h game/rs_session_info\.h game/rs_social\.h",
     # Zones, ids and numbers.
     "maploading": r"",
@@ -37,12 +35,14 @@ OWN = {
     # Its rules of a touch screen, which are plain data.
     "phone": r"cmd/cmdbus\.h platform/text_input_gate\.h platform/device_caps\.h ui/uitree_ink\.h ui/torirs_chrome_inkwell\.h",
     # v3's two windows, which are handed what the scripts' host has written down of a row.
-    "pickers": r"input/torirs_input\.h ui/ game/rs_cs2_host\.h",
+    "settingspickers": r"input/torirs_input\.h ui/ game/rs_cs2_host\.h",
     "plugins": r"plugin/ game/rs_save_debounce ui/uitree_entity_overlay render/panel_overlay_stage render/torirs_polygon",
     # v3's panel, in which a page is made, and the chrome toolkit that it is made of.
     "pluginpage": r"plugin/ sideapp/side_app\.h input/torirs_input\.h perf/frame_clock revconfig/revconfig\.h render/panel_overlay_stage render/redraw_request render/torirs_frame ui/",
     # v3's walk over the tree, and what it keeps of a hand: the interface hands over its tree for that.
     "pointer": r"ui/ input/torirs_input\.h game/rs_clientop\.h game/rs_minimenu_build\.h game/rs_cs2_host\.h revconfig/revconfig\.h render/torirs_pick\.h render/torirs_render\.h painters/painters\.h world/world_pickset\.h world/entity_scenery\.h world/world\.h world/wev\.h ui/minimap_view\.h game/rs_minimap_state\.h",
+    # The boats are World's, the varps the server's.
+    "sailing": r"game/rs_sailing_hud game/sailing_navigation render/torirs_world_projection revconfig/revconfig_refs\.h varp/varp_manager\.h world/wev\.h world/worldview\.h",
     # contour_ground bends a model over heights that it is told, and knows no World.
     "scene": r"audio/ engine/asset_ engine/dat2/ engine/entity_model_build engine/world_builder/contour_ground engine/store_read engine/toridraw_",
     # It runs the queue of reads.

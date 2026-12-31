@@ -74,13 +74,13 @@ struct PluginPage
     bool lost_rail;
     bool lost_page;
     /* ---- what is shown ---- */
-    struct PluginWindowShown shown;
+    struct PluginWindowContent shown;
     struct ToriRSChromeRailIcon* icons; /* only while there are new ones: they are large */
     struct PluginWindowPicture* pictures;
     int picture_cap;
     int picture_next;
     uint32_t page_changes;
-    char copied[TORIRS_CHROME_INPUT_MAX];
+    char clipboard_text[TORIRS_CHROME_INPUT_MAX];
 };
 
 /* ---- what v3's file calls ---- */
@@ -157,7 +157,7 @@ app_chrome_route_input(
 /* ---- keys ---- */
 
 static int
-edit_of(int key)
+find_edit_key(int key)
 {
     switch( key )
     {
@@ -187,18 +187,21 @@ edit_of(int key)
 }
 
 static void
-copy_field(
+request_clipboard_copy(
     struct PluginPage* p,
     struct ToriRSChrome* ui)
 {
     snprintf(
-        p->copied, sizeof(p->copied), "%s", ToriRSChrome_Text(ui, ToriRSChrome_InputFocused(ui)));
-    p->shown.copied = p->copied;
+        p->clipboard_text,
+        sizeof(p->clipboard_text),
+        "%s",
+        ToriRSChrome_Text(ui, ToriRSChrome_InputFocused(ui)));
+    p->shown.clipboard_text = p->clipboard_text;
 }
 
 /* All, copy, cut and paste, in the field that is typed into. */
 static void
-take_chord(
+handle_clipboard_chord(
     struct PluginPage* p,
     struct ToriRSChrome* ui,
     struct LibToriRS_Input* input)
@@ -206,17 +209,17 @@ take_chord(
     if( LibToriRS_Input_IsKeyDown(input, TORIRSK_A) )
         (void)ToriRSChrome_InputSelectAll(ui);
     else if( LibToriRS_Input_IsKeyDown(input, TORIRSK_C) )
-        copy_field(p, ui);
+        request_clipboard_copy(p, ui);
     else if( LibToriRS_Input_IsKeyDown(input, TORIRSK_X) )
     {
         if( ToriRSChrome_InputAllSelected(ui) )
         {
-            copy_field(p, ui);
+            request_clipboard_copy(p, ui);
             (void)ToriRSChrome_KeyEdit(ui, TORIRS_CHROME_KEY_DELETE);
         }
     }
     else if( LibToriRS_Input_IsKeyDown(input, TORIRSK_V) )
-        p->shown.wants_clipboard = true;
+        p->shown.requests_clipboard = true;
 }
 
 static void
@@ -230,11 +233,11 @@ app_chrome_route_keys(
                        !LibToriRS_Input_IsKeyHeld(input, TORIRSK_ALT);
 
     if( chord )
-        take_chord(app->plugin_win->sync.exec.user, ui, input);
+        handle_clipboard_chord(app->plugin_win->sync.exec.user, ui, input);
     for( int i = 0; i < input->key_event_count; i++ )
     {
         struct LibToriRS_KeyEvent const* const key = &input->key_events[i];
-        int const edit = edit_of(key->key_typed);
+        int const edit = find_edit_key(key->key_typed);
 
         if( key->key_pressed >= 32 && key->key_pressed < 127 )
         {
@@ -250,7 +253,7 @@ app_chrome_route_keys(
 
 /* What the plugin has drawn on it, as entries of the page. */
 static int
-add_drawn(
+append_plugin_drawing(
     struct App* app,
     int count)
 {
@@ -295,7 +298,8 @@ app_chrome_plugin_surface_present(struct App* app)
     own = ToriRSChrome_OverlayPrimStart(ui);
     count = ChromeCompositor_SurfaceAppend(
         app->chrome_compositor,
-        add_drawn(app, ChromeCompositor_SurfaceLists(app->chrome_compositor, prims, own)),
+        append_plugin_drawing(
+            app, ChromeCompositor_SurfaceLists(app->chrome_compositor, prims, own)),
         prims + own,
         count - own);
     exec->surface_prims(
@@ -312,16 +316,16 @@ app_chrome_plugin_surface_present(struct App* app)
 
 /* What a plugin draws on its page v3 makes into pixels, for a page in a browser. Here it is in the
  * page's list, and this is never called. */
-#define NEVER_CALLED(frame) ((void)(frame), assert(!"no renderer is here"))
-#define ToriPlatform_Renderer_Soft3D_Init(...) NEVER_CALLED(0)
-#define ToriPlatform_Renderer_Soft3D_Execute(...) NEVER_CALLED(0)
-#define ToriRS_FrameInit(frame) NEVER_CALLED(frame)
-#define ToriRS_FrameSetCanvas(...) NEVER_CALLED(0)
-#define ToriRS_FrameSetEmit(...) NEVER_CALLED(0)
-#define ToriRS_FrameSetScene(...) NEVER_CALLED(0)
-#define ToriRS_FrameBegin(...) NEVER_CALLED(0)
+#define UNREACHABLE_RENDERER(frame) ((void)(frame), assert(!"no renderer is here"))
+#define ToriPlatform_Renderer_Soft3D_Init(...) UNREACHABLE_RENDERER(0)
+#define ToriPlatform_Renderer_Soft3D_Execute(...) UNREACHABLE_RENDERER(0)
+#define ToriRS_FrameInit(frame) UNREACHABLE_RENDERER(frame)
+#define ToriRS_FrameSetCanvas(...) UNREACHABLE_RENDERER(0)
+#define ToriRS_FrameSetEmit(...) UNREACHABLE_RENDERER(0)
+#define ToriRS_FrameSetScene(...) UNREACHABLE_RENDERER(0)
+#define ToriRS_FrameBegin(...) UNREACHABLE_RENDERER(0)
 #define ToriRS_FrameNextCommand(frame, command) ((void)(command), 0)
-#define ToriRS_FrameEnd(...) NEVER_CALLED(0)
+#define ToriRS_FrameEnd(...) UNREACHABLE_RENDERER(0)
 #define ToriDraw_SceneFontGet(...) NULL
 
 /* v3's page in a browser asks whether its server of files is there. */
@@ -338,7 +342,7 @@ is_reachable(void const* server)
 /* ---- what v3 draws on ---- */
 
 static int
-page_begin(void* user)
+open_page(void* user)
 {
     struct PluginPage* const p = user;
 
@@ -348,7 +352,7 @@ page_begin(void* user)
 }
 
 static void
-page_end(void* user)
+close_page(void* user)
 {
     struct PluginPage* const p = user;
 
@@ -359,7 +363,7 @@ page_end(void* user)
 }
 
 static int
-page_size(
+read_page_size(
     void* user,
     int* width,
     int* height)
@@ -374,7 +378,7 @@ page_size(
 }
 
 static int
-page_input(
+take_page_input(
     void* user,
     struct ToriRSChromeSurfaceInput* out)
 {
@@ -387,7 +391,7 @@ page_input(
 }
 
 static void
-note_picture(
+add_picture_once(
     struct PluginPage* p,
     int id)
 {
@@ -405,7 +409,7 @@ note_picture(
 }
 
 static void
-page_list(
+store_page_list(
     void* user,
     struct ToriRSChromePrim const* list,
     int count,
@@ -416,7 +420,7 @@ page_list(
     void* no_user)
 {
     struct PluginPage* const p = user;
-    struct PluginWindowShown* const shown = &p->shown;
+    struct PluginWindowContent* const shown = &p->shown;
 
     shown->page = list;
     shown->page_count = count;
@@ -427,19 +431,19 @@ page_list(
     shown->picture_count = p->picture_next = 0;
     for( int i = 0; i < count; i++ )
         if( list[i].kind == TORIRS_CHROME_PRIM_SPRITE && list[i].sprite_scene_id > 0 )
-            note_picture(p, list[i].sprite_scene_id);
+            add_picture_once(p, list[i].sprite_scene_id);
     shown->pictures = p->pictures;
     p->lost_page = false;
 }
 
 static int
-page_is_lost(void* user)
+is_page_lost(void* user)
 {
     return ((struct PluginPage const*)user)->lost_page;
 }
 
 static int
-rail_list(
+store_rail(
     void* user,
     struct ToriRSChromeRailSnapshot const* rail)
 {
@@ -451,7 +455,7 @@ rail_list(
 }
 
 static int
-rail_icon(
+store_rail_icon(
     void* user,
     struct ToriRSChromeRailIcon const* icon)
 {
@@ -466,7 +470,7 @@ rail_icon(
 }
 
 static int
-rail_presses(
+take_rail_presses(
     void* user,
     struct ToriRSChromeRailIntent* out,
     int most)
@@ -481,7 +485,7 @@ rail_presses(
 }
 
 static int
-rail_was_lost(void* user)
+take_rail_lost(void* user)
 {
     struct PluginPage* const p = user;
     bool const lost = p->lost_rail;
@@ -493,7 +497,7 @@ rail_was_lost(void* user)
 /* ---- */
 
 static void
-fit_scale(struct PluginPage* p)
+apply_display_scale(struct PluginPage* p)
 {
     struct ToriRSChrome* const ui = &p->app->plugin_win->ui;
 
@@ -503,7 +507,7 @@ fit_scale(struct PluginPage* p)
 
 /* An empty window (v3: app_debug_overlay_init, App_SetPluginChromeExec). */
 static void
-configure(
+init_empty_panel(
     struct PluginPanel* panel,
     struct ToriRSChromeExec const* surfaces)
 {
@@ -525,12 +529,12 @@ configure(
 
 /* True: it was pressed. */
 static bool
-show_button(struct PluginPage* p)
+publish_manage_button(struct PluginPage* p)
 {
     struct AppPluginRailDrainResult drained;
     struct ToriRSChromeRailSnapshot rail;
 
-    if( rail_was_lost(p) )
+    if( take_rail_lost(p) )
         ToriRSChromeRailSync_Init(&p->button);
     if( !p->button.primed )
     {
@@ -546,7 +550,7 @@ show_button(struct PluginPage* p)
 }
 
 static void
-let_go(struct PluginPage* p)
+free_panel(struct PluginPage* p)
 {
     struct App* const app = p->app;
 
@@ -569,17 +573,17 @@ PluginPage_New(void)
     assert(p);
     p->surfaces = (struct ToriRSChromeExec){
         .user = p,
-        .begin = page_begin,
-        .end = page_end,
-        .rail_sync = rail_list,
-        .rail_icon = rail_icon,
-        .rail_poll = rail_presses,
+        .begin = open_page,
+        .end = close_page,
+        .rail_sync = store_rail,
+        .rail_icon = store_rail_icon,
+        .rail_poll = take_rail_presses,
         .rail_items = 1,
-        .take_rail_snapshot_request = rail_was_lost,
-        .surface_size = page_size,
-        .surface_input = page_input,
-        .surface_prims = page_list,
-        .surface_stale = page_is_lost,
+        .take_rail_snapshot_request = take_rail_lost,
+        .surface_size = read_page_size,
+        .surface_input = take_page_input,
+        .surface_prims = store_page_list,
+        .surface_stale = is_page_lost,
     };
     ToriRSChromeRailSync_Init(&p->button);
     return p;
@@ -590,7 +594,7 @@ PluginPage_Free(struct PluginPage* p)
 {
     if( !p )
         return;
-    let_go(p);
+    free_panel(p);
     ToriMem_Free(ToriMem_Plugins(), p->input);
     ToriMem_Free(ToriMem_Plugins(), p->icons);
     ToriMem_Free(ToriMem_Plugins(), p->pictures);
@@ -606,7 +610,7 @@ PluginPage_SetPlugins(
     struct App* app;
 
     assert(p);
-    let_go(p);
+    free_panel(p);
     ToriRSChromeRailSync_Init(&p->button);
     if( !plugins )
         return;
@@ -620,7 +624,7 @@ PluginPage_SetPlugins(
      * page is kept in it. */
     app->chrome_compositor = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*app->chrome_compositor));
     assert(app->chrome_compositor);
-    configure(app->plugin_win, &p->surfaces);
+    init_empty_panel(app->plugin_win, &p->surfaces);
 }
 
 /* ---- what was done ---- */
@@ -641,7 +645,7 @@ add_input(
 }
 
 static void
-paste(
+insert_clipboard_text(
     struct PluginPage* p,
     char const* bytes,
     int length)
@@ -685,7 +689,7 @@ PluginPage_HandleCommand(
             memcpy(&p->presses[p->press_count++], payload, sizeof(p->presses[0]));
     }
     else if( type == PLUGIN_WINDOW_PASTED )
-        paste(p, payload, length);
+        insert_clipboard_text(p, payload, length);
     else if( type == PLUGIN_WINDOW_LOST_RAIL )
         p->lost_rail = true;
     else
@@ -696,23 +700,23 @@ PluginPage_HandleCommand(
 
 /* What was new in the last frame has been seen. */
 static void
-begin_frame(struct PluginPage* p)
+clear_one_frame_requests(struct PluginPage* p)
 {
     ToriMem_Free(ToriMem_Plugins(), p->icons);
     p->icons = NULL;
     p->shown.icons = NULL;
     p->shown.icon_count = 0;
-    p->shown.copied = NULL;
-    p->shown.wants_clipboard = false;
+    p->shown.clipboard_text = NULL;
+    p->shown.requests_clipboard = false;
 }
 
 static void
-step_page(
+update_panel(
     struct PluginPage* p,
     struct LibToriRS_Input* input,
     uint64_t step)
 {
-    fit_scale(p);
+    apply_display_scale(p);
     if( p->pressed )
     {
         app_plugin_page_select(p->app, -1, APP_PLUGIN_VIEW_SETTINGS);
@@ -724,7 +728,7 @@ step_page(
 }
 
 bool
-PluginPage_Step(
+PluginPage_Update(
     struct PluginPage* p,
     struct LibToriRS_Input* input,
     uint64_t step)
@@ -733,11 +737,11 @@ PluginPage_Step(
 
     assert(p);
     assert(input);
-    begin_frame(p);
+    clear_one_frame_requests(p);
     if( !p->app )
-        wanted = show_button(p);
+        wanted = publish_manage_button(p);
     else if( PluginHost_Started(p->app->plugins) )
-        step_page(p, input, step);
+        update_panel(p, input, step);
     p->input_count = p->input_taken = 0;
     return wanted;
 }
@@ -750,8 +754,8 @@ PluginPage_HasKeys(struct PluginPage const* p)
            ToriRSChrome_InputFocused(&p->app->plugin_win->ui) >= 0;
 }
 
-struct PluginWindowShown const*
-PluginPage_Shown(struct PluginPage const* p)
+struct PluginWindowContent const*
+PluginPage_GetContent(struct PluginPage const* p)
 {
     assert(p);
     return &p->shown;

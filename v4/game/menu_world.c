@@ -25,22 +25,22 @@
 #define OUT net->rev, net->random_out, buf, sizeof(buf)
 
 static void
-mark(
+show_click_mark(
     struct GameCore* core,
     enum UICrossMode mode,
     char const* words,
     int x,
     int y)
 {
-    Phone_ShowTap(&core->phone, words, x, y);
-    UICross_Show(&core->pointer.mark, mode, x, y);
+    Phone_StartTapMark(&core->phone, words, x, y);
+    UICross_Show(&core->pointer.click_mark, mode, x, y);
     UITree_HostInputsChanged(&core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
 }
 
 /* ---- the way there ---- */
 
 static bool
-runs(struct GameCore const* core)
+is_run_key_held(struct GameCore const* core)
 {
     return Device_IsKeyHeld(&core->device, TORIRSK_CTRL);
 }
@@ -54,7 +54,7 @@ finds_the_way(struct GameCore const* core)
 
 /* False: there is none, and nothing is sent. */
 static bool
-walk_beside(
+send_walk_to_target(
     struct GameCore* core,
     struct WorldGoal const* goal)
 {
@@ -66,7 +66,13 @@ walk_beside(
     SESSION_SEND(
         core->session,
         net_out_move_opclick(
-            OUT, map->_base_tile_x, map->_base_tile_z, way.x, way.z, way.count, runs(core)));
+            OUT,
+            map->_base_tile_x,
+            map->_base_tile_z,
+            way.x,
+            way.z,
+            way.count,
+            is_run_key_held(core)));
     GameCore_SetMapFlag(core, WORLDVIEW_ROOT, way.x[0], way.z[0]);
     return true;
 }
@@ -79,11 +85,11 @@ GameCore_WalkToPlayer(
     struct WorldGoal const goal = GameWorld_PlayerGoal(player);
 
     if( finds_the_way(core) )
-        (void)walk_beside(core, &goal);
+        (void)send_walk_to_target(core, &goal);
 }
 
 static void
-send_walk(
+send_walk_to_ground(
     struct GameCore* core,
     struct WorldClick const* click,
     struct WorldRoute const* way)
@@ -91,13 +97,13 @@ send_walk(
     SESSION_SEND(
         core->session,
         net_out_move_gameclick(
-            OUT, click->map_x, click->map_z, way->x, way->z, way->count, runs(core)));
+            OUT, click->map_x, click->map_z, way->x, way->z, way->count, is_run_key_held(core)));
 }
 
 /* The server knows what is meant by a tile that is clicked from a boat, or on one: at the helm a
  * course, else the rail that is nearest. */
 static bool
-walk(
+walk_to_clicked_ground(
     struct GameCore* core,
     struct WorldClick const* click)
 {
@@ -109,15 +115,16 @@ walk(
 
     if( !is_ashore || click->is_on_deck )
     {
-        send_walk(core, click, &way);
+        send_walk_to_ground(core, click, &way);
         return true;
     }
     if( !WorldClick_CanWalkTo(core->world, x, z) ||
         (finds_the_way(core) && !GameWorld_FindRoute(core->world, &goal, &way)) )
         return false;
     if( !finds_the_way(core) )
-        WorldClick_KeepNear(core->world, core->rules.features.ground_click_clamp_tiles, &x, &z);
-    send_walk(core, click, &way);
+        WorldClick_ClampWalkDistance(
+            core->world, core->rules.features.ground_click_clamp_tiles, &x, &z);
+    send_walk_to_ground(core, click, &way);
     GameCore_SetMapFlag(core, WORLDVIEW_ROOT, way.x[0], way.z[0]);
     return true;
 }
@@ -133,7 +140,7 @@ GameCore_ClickMiniMap(
     struct WorldGoal goal;
     struct WorldRoute way;
 
-    if( !WorldClick_ReadMiniMap(core->world, &core->minimap.view, x, y, &click) ||
+    if( !WorldClick_ReadMiniMapClick(core->world, &core->minimap.view, x, y, &click) ||
         !WorldClick_CanWalkTo(core->world, click.x, click.z) )
         return;
     goal = GameWorld_GroundGoal(click.x, click.z);
@@ -149,7 +156,7 @@ GameCore_ClickMiniMap(
             way.x,
             way.z,
             way.count,
-            runs(core),
+            is_run_key_held(core),
             click.at_x,
             click.at_y,
             click.yaw,
@@ -161,10 +168,10 @@ GameCore_ClickMiniMap(
     GameCore_SetMapFlag(core, WORLDVIEW_ROOT, way.x[0], way.z[0]);
 }
 
-/* He goes there with the same click. Somebody may be elsewhere by the time that he is there: he has
+/* The player goes there with the same click. An npc or a player may be elsewhere by then: they have
  * no flag. */
 static void
-go_there(
+walk_to_target(
     struct GameCore* core,
     struct WorldClick const* click)
 {
@@ -178,14 +185,14 @@ go_there(
             WORLDVIEW_ROOT,
             is_somebody ? -1 : click->goal.x,
             is_somebody ? -1 : click->goal.z);
-    else if( !walk_beside(core, &click->goal) && click->kind == WORLD_CLICK_ITEM )
-        (void)walk_beside(core, &click->beside);
+    else if( !send_walk_to_target(core, &click->goal) && click->kind == WORLD_CLICK_ITEM )
+        (void)send_walk_to_target(core, &click->beside);
 }
 
 /* ---- what is done there: `op` 1 and up, with nothing armed ---- */
 
 static void
-send_npc(
+send_npc_operation(
     struct GameCore* core,
     struct WorldClick const* c,
     int op)
@@ -202,7 +209,7 @@ send_npc(
 }
 
 static void
-send_player(
+send_player_operation(
     struct GameCore* core,
     struct WorldClick const* c,
     int op)
@@ -219,7 +226,7 @@ send_player(
 }
 
 static void
-send_loc(
+send_loc_operation(
     struct GameCore* core,
     struct WorldClick const* c,
     int op)
@@ -237,7 +244,7 @@ send_loc(
 }
 
 static void
-send_item(
+send_item_operation(
     struct GameCore* core,
     struct WorldClick const* c,
     int op)
@@ -256,12 +263,12 @@ send_item(
 
 /* The cache has a script for each kind of thing that is clicked. */
 static void
-tell_scripts(
+queue_click_script(
     struct GameCore* core,
     struct UIMinimenuPick const* pick)
 {
     struct RS_CS2Host const* const host = core->cs2;
-    int const kind = Menu_KindOf(pick);
+    int const kind = Menu_FindScriptKind(pick);
     int const script = kind == RS_CLIENTOP_NPC      ? host->script_onclick_npc
                        : kind == RS_CLIENTOP_LOC    ? host->script_onclick_loc
                        : kind == RS_CLIENTOP_OBJ    ? host->script_onclick_obj
@@ -277,7 +284,7 @@ tell_scripts(
 
 /* The cache of 2004 has the words for a loc and an npc, too. */
 static bool
-examine_here(
+show_examine_text(
     struct GameCore* core,
     struct UIMinimenuOption const* row)
 {
@@ -296,12 +303,12 @@ examine_here(
 
 /* Of a loc and an npc the server says it, if it knows the question. */
 static bool
-examine(
+send_or_show_examine(
     struct GameCore* core,
     struct UIMinimenuOption const* row)
 {
     if( core->protocol->packetout_code(PKTOUT_NAME_OPLOC6) < 0 )
-        return examine_here(core, row);
+        return show_examine_text(core, row);
     if( row->action == REVCONFIG_MINIMENU_OPLOC6 )
         SESSION_SEND(core->session, net_out_oploc6(OUT, row->pick.secondary_id));
     else if( row->action == REVCONFIG_MINIMENU_OPNPC6 )
@@ -323,46 +330,46 @@ GameCore_RunWorldMenuRow(
 
     if( !GameWorld_Map(core->world, row->pick.view_id) )
         return; /* the boat went while the menu was open */
-    if( examine(core, row) )
+    if( send_or_show_examine(core, row) )
         return;
     /* A walk has its mark when it goes. */
     if( row->pick.kind != UI_MINIMENU_PICK_TERRAIN && row->pick.kind != UI_MINIMENU_PICK_HEADING )
     {
-        mark(core, UI_CROSS_INTERACT, row->text, x, y);
-        tell_scripts(core, &row->pick);
+        show_click_mark(core, UI_CROSS_INTERACT, row->text, x, y);
+        queue_click_script(core, &row->pick);
     }
-    click = Pointer_ReadWorldRow(&core->pointer, core->interface, core->world, &row->pick);
+    click = Pointer_ResolveWorldRow(&core->pointer, core->interface, core->world, &row->pick);
     switch( click.kind )
     {
     case WORLD_CLICK_NOTHING:
         break;
     case WORLD_CLICK_GROUND:
-        if( walk(core, &click) )
-            mark(core, UI_CROSS_WALK, "", x, y);
+        if( walk_to_clicked_ground(core, &click) )
+            show_click_mark(core, UI_CROSS_WALK, "", x, y);
         break;
     case WORLD_CLICK_NPC:
-        go_there(core, &click);
-        send_npc(core, &click, op);
+        walk_to_target(core, &click);
+        send_npc_operation(core, &click, op);
         break;
     case WORLD_CLICK_PLAYER:
-        go_there(core, &click);
-        send_player(core, &click, op);
+        walk_to_target(core, &click);
+        send_player_operation(core, &click, op);
         break;
     case WORLD_CLICK_LOC:
-        go_there(core, &click);
-        send_loc(core, &click, op);
+        walk_to_target(core, &click);
+        send_loc_operation(core, &click, op);
         break;
     case WORLD_CLICK_ITEM:
-        go_there(core, &click);
-        send_item(core, &click, op);
+        walk_to_target(core, &click);
+        send_item_operation(core, &click, op);
         break;
     case WORLD_CLICK_BOAT:
         SESSION_SEND(
             core->session, net_out_opworldentity(OUT, row->pick.secondary_id + 1, click.what));
         break;
     case WORLD_CLICK_HEADING:
-        GameCore_SetHeading(core, click.what);
-        mark(core, UI_CROSS_WALK, "", x, y);
+        GameCore_SendHeading(core, click.what);
+        show_click_mark(core, UI_CROSS_WALK, "", x, y);
         break;
     }
 }

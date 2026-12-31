@@ -24,7 +24,7 @@
 
 /* The platform told it once, perhaps before there were scripts. */
 static void
-tell_scripts(struct GameCore* core)
+push_device_facts_to_scripts(struct GameCore* core)
 {
     struct Phone const* const phone = &core->phone;
     struct ToriRS_CmdSafeArea const* const area = &core->features.safe_area;
@@ -79,7 +79,7 @@ GameCore_ChooseClientType(struct GameCore* core)
     Phone_ChooseClient(&core->phone, &facts);
     client = (struct SessionClient){
         .type = core->phone.client_type,
-        .platform = Phone_LoginPlatform(&core->phone),
+        .platform = Phone_FindLoginPlatform(&core->phone),
         .low_memory = core->revision->lowmem.login_flag,
     };
     Session_SetClient(core->session, &client);
@@ -96,7 +96,7 @@ GameCore_TellScriptsClientType(struct GameCore* core)
 
     host->vms->client_type = core->phone.client_type;
     host->vms->on_mobile = mobile;
-    tell_scripts(core);
+    push_device_facts_to_scripts(core);
     GameCore_TellScriptsRendererChoice(core);
     /* Its scripts have no layout for a fixed window. */
     if( mobile )
@@ -158,7 +158,7 @@ GameCore_IsPointOnInterface(
 /* ---- what the platform tells ---- */
 
 static void
-lay_out_anew(struct GameCore* core)
+request_relayout(struct GameCore* core)
 {
     if( !core->interface )
         return;
@@ -175,11 +175,11 @@ GameCore_UpdateSafeArea(struct GameCore* core)
 
     if( !core->cs2 )
         return; /* they read it when they come */
-    tell_scripts(core);
+    push_device_facts_to_scripts(core);
     /* No size changes; but whoever listens for one had asked where it ends. */
     Interface_ListResizeListeners(core->interface, &listeners);
     GameCore_RunComponentsResized(core, listeners.components, listeners.count);
-    lay_out_anew(core);
+    request_relayout(core);
 }
 
 bool
@@ -200,14 +200,14 @@ GameCore_HandlePhoneCommand(
         if( !Phone_SetKeyboardHeight(phone, covered.bottom) )
             return true;
         UITree_LayoutSetSafeBottomInset(covered.bottom);
-        lay_out_anew(core);
+        request_relayout(core);
     }
     else if( type == TORIRS_CMD_DEVICE_STATUS )
     {
         assert(length >= (int)sizeof(phone->status));
         memcpy(&phone->status, payload, sizeof(phone->status));
         phone->has_status = true;
-        tell_scripts(core);
+        push_device_facts_to_scripts(core);
     }
     else
         return false;
@@ -228,7 +228,7 @@ GameCore_TakeKeyboardRequest(
 
 /* Where what is typed into is, without the lift that it has now. */
 static bool
-field_rows(
+find_focused_field_rows(
     struct GameCore const* core,
     int* top,
     int* bottom)
@@ -245,10 +245,10 @@ GameCore_KeepFieldInSight(struct GameCore* core)
     int top;
     int bottom;
 
-    if( Phone_IsKeyboardUp(&core->phone) && field_rows(core, &top, &bottom) )
-        lift = Phone_LiftFor(top, bottom, UITree_LayoutSafeBottomEdge());
+    if( Phone_IsKeyboardUp(&core->phone) && find_focused_field_rows(core, &top, &bottom) )
+        lift = Phone_ComputeKeyboardLift(top, bottom, UITree_LayoutSafeBottomEdge());
     if( UITree_LayoutSetPanY(lift) )
-        lay_out_anew(core);
+        request_relayout(core);
 }
 
 /* ---- the mark of a tap ---- */
@@ -256,8 +256,8 @@ GameCore_KeepFieldInSight(struct GameCore* core)
 void
 GameCore_StepPhone(struct GameCore* core)
 {
-    bool const has_tap = Phone_StepTap(&core->phone);
-    bool const has_row = core->interface && Pointer_StepChosenRow(&core->pointer);
+    bool const has_tap = Phone_AdvanceTapMark(&core->phone);
+    bool const has_row = core->interface && Pointer_AdvanceSelectedRowFade(&core->pointer);
 
     if( !has_tap && !has_row )
         return;
@@ -268,7 +268,7 @@ GameCore_StepPhone(struct GameCore* core)
 /* Which sprite it is the cache's own script says, by the toplevel. NULL: it is not here, or there
  * is none. */
 static union SceneData const*
-tap_sprite(
+find_tap_sprite(
     struct GameCore* core,
     SceneId* id)
 {
@@ -283,11 +283,11 @@ GameCore_AnswerTreeTap(
 {
     struct RS_CS2ClientState const* const client = &core->cs2->client;
     SceneId id;
-    union SceneData const* const data = tap_sprite(core, &id);
-    struct PhoneTapPicture tap;
+    union SceneData const* const data = find_tap_sprite(core, &id);
+    struct PhoneTapSprite tap;
 
     if( !client->show_mouse_cross || !data ||
-        !Phone_TapPicture(&core->phone, data->sprite.count, client->feedback_fade, &tap) )
+        !Phone_FindTapSpriteFrame(&core->phone, data->sprite.count, client->feedback_fade, &tap) )
         return 0;
     *request->u.get_inkwell.out_x = tap.x;
     *request->u.get_inkwell.out_y = tap.y;
@@ -307,16 +307,16 @@ GameCore_DrawTapText(struct GameCore* core)
     SceneId const id = GameCore_LoadFont(core, Revision_FindFont(core->revision, "b12"));
     union SceneData const* const font = Scene_Get(core->scene, id);
     SceneId sprite_id;
-    union SceneData const* const data = tap_sprite(core, &sprite_id);
+    union SceneData const* const data = find_tap_sprite(core, &sprite_id);
     struct UITreeEntityOverlay words = { .kind = UITREE_ENTITY_OVERLAY_TEXT,
                                          .font_id = id,
                                          .color = 0xffffffffu };
-    char const* const text = Phone_TapText(&core->phone);
-    struct PhoneTapWords at;
+    char const* const text = Phone_FindTapText(&core->phone);
+    struct PhoneTapTextBox at;
 
     if( !text || !font || !client->show_mouse_cross || !client->feedback_popup_text )
         return;
-    at = Phone_PlaceTapText(
+    at = Phone_LayOutTapText(
         &core->phone,
         ToriDraw2D_MeasureString(font->font, text),
         data ? data->sprite.frames[0]->width : 0,

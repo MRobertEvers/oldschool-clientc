@@ -21,7 +21,7 @@ _Static_assert(
     "scripts are told of every row that a menu can have");
 
 int
-Menu_KindOf(struct UIMinimenuPick const* pick)
+Menu_FindScriptKind(struct UIMinimenuPick const* pick)
 {
     assert(pick);
     switch( pick->kind )
@@ -42,11 +42,11 @@ Menu_KindOf(struct UIMinimenuPick const* pick)
 }
 
 int
-Menu_TypeOf(
+Menu_FindScriptEntryType(
     struct UIMinimenuPick const* pick,
     bool is_known)
 {
-    int const kind = Menu_KindOf(pick);
+    int const kind = Menu_FindScriptKind(pick);
 
     if( pick->kind == UI_MINIMENU_PICK_UI || pick->kind == UI_MINIMENU_PICK_INV_SLOT )
         return RS_MINIMENU_TYPE_COMPONENT;
@@ -60,16 +60,16 @@ Menu_TypeOf(
 
 /* ---- the scripts' own rows ---- */
 
-struct MenuSubjects
-Menu_ListSubjects(struct UIMinimenu const* menu)
+struct MenuScriptSubjects
+Menu_BeginScriptSubjects(struct UIMinimenu const* menu)
 {
     assert(menu);
-    return (struct MenuSubjects){ .rows = menu->option_count };
+    return (struct MenuScriptSubjects){ .rows = menu->option_count };
 }
 
 bool
-Menu_NextSubject(
-    struct MenuSubjects* subjects,
+Menu_NextScriptSubject(
+    struct MenuScriptSubjects* subjects,
     struct UIMinimenu const* menu,
     struct UIMinimenuPick* pick)
 {
@@ -80,7 +80,7 @@ Menu_NextSubject(
         int kind;
 
         *pick = menu->options[subjects->at++].pick;
-        kind = Menu_KindOf(pick);
+        kind = Menu_FindScriptKind(pick);
         if( kind >= 0 && !(subjects->done & (1u << kind)) )
             return true;
     }
@@ -89,13 +89,13 @@ Menu_NextSubject(
 
 void
 Menu_AddScriptRows(
-    struct MenuSubjects* subjects,
+    struct MenuScriptSubjects* subjects,
     struct UIMinimenu* menu,
     struct RS_ClientOpState const* ops,
     struct UIMinimenuPick const* pick,
     char const* name)
 {
-    int const kind = Menu_KindOf(pick);
+    int const kind = Menu_FindScriptKind(pick);
 
     assert(subjects);
     assert(name);
@@ -119,10 +119,10 @@ Menu_AddScriptRows(
 #define PROPERTY(name) (1u << RS_MINIMENU_PROP_##name)
 
 static unsigned
-properties_of(struct UIMinimenuOption const* row)
+find_row_properties(struct UIMinimenuOption const* row)
 {
     int const action = UIMinimenu_ActionNormalize(row->action);
-    int const kind = Menu_KindOf(&row->pick);
+    int const kind = Menu_FindScriptKind(&row->pick);
     unsigned const entity =
         kind < 0 || kind == RS_CLIENTOP_TILE
             ? 0
@@ -146,7 +146,7 @@ properties_of(struct UIMinimenuOption const* row)
 }
 
 static bool
-holds(
+is_mode_active(
     int mode,
     bool shifted)
 {
@@ -155,22 +155,22 @@ holds(
 }
 
 static bool
-stays(
+is_row_allowed(
     struct UIMinimenuOption const* row,
     unsigned char const* block_modes,
     unsigned char const* add_modes,
     bool shifted)
 {
-    unsigned const properties = properties_of(row);
+    unsigned const properties = find_row_properties(row);
     bool may = properties == 0;
 
     for( int i = 0; i < RS_MINIMENU_PROP_COUNT; i++ )
     {
         if( !(properties & (1u << i)) )
             continue;
-        if( holds(block_modes[i], shifted) )
+        if( is_mode_active(block_modes[i], shifted) )
             return false;
-        may |= holds(add_modes[i], shifted);
+        may |= is_mode_active(add_modes[i], shifted);
     }
     return may;
 }
@@ -188,7 +188,7 @@ Menu_Filter(
     assert(block_modes);
     assert(add_modes);
     for( int i = 0; i < menu->option_count; i++ )
-        if( stays(&menu->options[i], block_modes, add_modes, shifted) )
+        if( is_row_allowed(&menu->options[i], block_modes, add_modes, shifted) )
             menu->options[kept++] = menu->options[i];
     menu->option_count = kept;
 }
@@ -196,7 +196,7 @@ Menu_Filter(
 /* ---- its default row, which is the last ---- */
 
 bool
-Menu_OpensByClick(
+Menu_ShouldOpenOnLeftClick(
     struct UIMinimenu const* menu,
     bool one_button)
 {
@@ -206,7 +206,7 @@ Menu_OpensByClick(
 }
 
 int
-Menu_DefaultHeading(struct UIMinimenu const* menu)
+Menu_FindDefaultHeading(struct UIMinimenu const* menu)
 {
     struct UIMinimenuPick const* const pick =
         menu && menu->option_count > 0 ? &menu->options[menu->option_count - 1].pick : NULL;
@@ -218,7 +218,7 @@ Menu_DefaultHeading(struct UIMinimenu const* menu)
 
 /* The menu has one font, and v3 asks with its name. */
 static int
-width_of(
+measure_menu_text(
     void* font,
     int its_name,
     char const* text)
@@ -228,7 +228,7 @@ width_of(
 }
 
 void
-Pointer_ShowMenu(
+Pointer_OpenMenu(
     struct Pointer* p,
     struct ToriDraw_Font* font,
     bool by_finger,
@@ -246,7 +246,7 @@ Pointer_ShowMenu(
             menu,
             font ? ToriDraw_FontLineBoxHeight(font) : 0,
             by_finger ? UI_MINIMENU_STYLE_TOUCH : UI_MINIMENU_STYLE_DESKTOP,
-            width_of,
+            measure_menu_text,
             font,
             &layout,
             &width) )
@@ -254,7 +254,7 @@ Pointer_ShowMenu(
 }
 
 bool
-Pointer_HideMenu(struct Pointer* p)
+Pointer_CloseMenu(struct Pointer* p)
 {
     assert(p);
     if( !p->interaction.minimenu.visible )
@@ -264,7 +264,7 @@ Pointer_HideMenu(struct Pointer* p)
 }
 
 bool
-Pointer_HasStaleRow(
+Pointer_HasInvalidMenuRow(
     struct Pointer const* p,
     struct Interface* ui,
     struct UITreeHost* asks)
@@ -279,7 +279,7 @@ Pointer_HasStaleRow(
 }
 
 struct UIMinimenuOption
-Pointer_ChooseRow(
+Pointer_SelectMenuRow(
     struct Pointer* p,
     int row,
     bool by_finger)
@@ -295,7 +295,7 @@ Pointer_ChooseRow(
 }
 
 bool
-Pointer_StepChosenRow(struct Pointer* p)
+Pointer_AdvanceSelectedRowFade(struct Pointer* p)
 {
     struct UIMinimenu* const menu = &p->interaction.minimenu;
 

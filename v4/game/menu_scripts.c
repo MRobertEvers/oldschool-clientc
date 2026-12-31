@@ -22,16 +22,16 @@ is_shifted(struct GameCore* core)
 /* ---- the scripts' own rows ("Tag", "Mark tile") ---- */
 
 static void
-add_scripts_rows(
+add_script_rows(
     struct GameCore* core,
     struct UIMinimenu* menu)
 {
-    struct MenuSubjects subjects = Menu_ListSubjects(menu);
+    struct MenuScriptSubjects subjects = Menu_BeginScriptSubjects(menu);
     struct UIMinimenuPick pick;
 
-    while( Menu_NextSubject(&subjects, menu, &pick) )
+    while( Menu_NextScriptSubject(&subjects, menu, &pick) )
     {
-        int const kind = Menu_KindOf(&pick);
+        int const kind = Menu_FindScriptKind(&pick);
         struct RS_ClientOpContext about = { .name = "" };
 
         if( kind == RS_CLIENTOP_TILE || GameCore_FindScriptSubject(core, kind, pick.id, &about) )
@@ -79,19 +79,19 @@ GameCore_FilterMenu(
     /* First: a tile's hang on "Walk here", which may be blocked. A menu that is not opened has them
      * only under the scripts' own shift: a click with the key held still walks. */
     if( shifted && (opening || client->simulated_shift) )
-        add_scripts_rows(core, menu);
+        add_script_rows(core, menu);
     Menu_Filter(menu, client->minimenu_block_mode, client->minimenu_add_mode, shifted);
 }
 
 /* ---- what the pointer is on ---- */
 
 static int
-type_of(
+find_script_entry(
     struct GameCore* core,
     struct UIMinimenuPick const* pick,
     struct RS_ClientOpContext* about)
 {
-    int const kind = Menu_KindOf(pick);
+    int const kind = Menu_FindScriptKind(pick);
 
     *about = (struct RS_ClientOpContext){ .kind = RS_CLIENTOP_TILE,
                                           .script_id = -1,
@@ -100,7 +100,7 @@ type_of(
                                           .count = -1,
                                           .layer = -1,
                                           .coord = -1 };
-    return Menu_TypeOf(
+    return Menu_FindScriptEntryType(
         pick,
         kind >= 0 && kind != RS_CLIENTOP_TILE &&
             GameCore_FindScriptSubject(core, kind, pick->id, about));
@@ -147,7 +147,7 @@ GameCore_TellScriptsMenuEntry(
     /* The last is what a left click does; the first is Cancel. */
     struct UIMinimenuPick const* const pick = count > 1 ? &menu->options[count - 1].pick : &none;
     struct RS_ClientOpContext about;
-    int const type = type_of(core, pick, &about);
+    int const type = find_script_entry(core, pick, &about);
 
     snprintf(
         ops->mouseover_op,
@@ -163,7 +163,7 @@ GameCore_TellScriptsMenuEntry(
     ops->menu_hovered_index = shown->visible ? shown->hovered_option : -1;
     for( int i = 0; i < ops->menu_entry_count; i++ )
     {
-        int const row_type = type_of(core, &rows->options[i].pick, &about);
+        int const row_type = find_script_entry(core, &rows->options[i].pick, &about);
 
         RS_ClientOpMenuEntrySet(ops, i, row_type, &about);
     }

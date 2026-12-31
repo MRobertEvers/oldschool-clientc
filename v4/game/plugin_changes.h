@@ -65,7 +65,7 @@ GameCore_LoadAllPlugins(struct GameCore* core);
 /* Their window beside the game, if this platform has one (pluginpage/): in each GameCore_Step
  * before the game has the hands' input. */
 void
-GameCore_StepPluginWindow(struct GameCore* core);
+GameCore_UpdatePluginWindow(struct GameCore* core);
 /* What was done in it. False: not of these. */
 bool
 GameCore_HandlePluginWindowCommand(

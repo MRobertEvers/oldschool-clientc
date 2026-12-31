@@ -93,7 +93,7 @@ handle_commands(struct GameCore* core)
                      core, (int)header.type, payload, header.length) )
             (void)GameCore_HandlePhoneCommand(core, (int)header.type, payload, header.length);
     Device_End(&core->device);
-    GameCore_GivePickersInput(core);
+    GameCore_HandleSettingsPickersInput(core);
     GameCore_Pick(core);
 }
 
@@ -256,10 +256,10 @@ begin_frame(
      * last picture, such as "put the new map in". */
     run_main_strand(core);
     run_steps(core, began_us);
-    GameCore_StepPluginWindow(core);
+    GameCore_UpdatePluginWindow(core);
     GameCore_Input(core);
     if( core->cs2 )
-        GameCore_OpenPickers(core);
+        GameCore_OpenSettingsPickers(core);
     GameCore_FitCanvas(core);
     GameCore_KeepFieldInSight(core);
     GameCore_PluginsLayout(core);

@@ -50,7 +50,7 @@ make_host(
 /* ---- their window ---- */
 
 static void
-show_in_window(struct GameCore* core)
+attach_plugins_to_window(struct GameCore* core)
 {
     struct Plugins* const p = core->plugins;
 
@@ -62,9 +62,9 @@ show_in_window(struct GameCore* core)
 }
 
 void
-GameCore_StepPluginWindow(struct GameCore* core)
+GameCore_UpdatePluginWindow(struct GameCore* core)
 {
-    if( core->plugin_page && PluginPage_Step(core->plugin_page, core->device.input, core->steps) )
+    if( core->plugin_page && PluginPage_Update(core->plugin_page, core->device.input, core->steps) )
         GameCore_LoadAllPlugins(core);
 }
 
@@ -82,8 +82,8 @@ GameCore_HandlePluginWindowCommand(
     return true;
 }
 
-struct PluginWindowShown const*
-GameCore_PluginWindow(struct GameCore* core)
+struct PluginWindowContent const*
+GameCore_GetPluginWindowContent(struct GameCore* core)
 {
     struct PluginWindowPicture* picture;
 
@@ -94,7 +94,7 @@ GameCore_PluginWindow(struct GameCore* core)
         if( !GameCore_PluginPicture(
                 core, picture->id, &picture->argb, &picture->width, &picture->height) )
             picture->argb = NULL;
-    return PluginPage_Shown(core->plugin_page);
+    return PluginPage_GetContent(core->plugin_page);
 }
 
 /* ---- */
@@ -161,7 +161,7 @@ GameCore_LoadAllPlugins(struct GameCore* core)
     assert(!has_unsaved_settings(core->plugins));
     GameCore_ClosePlugins(core);
     make_host(core, true);
-    show_in_window(core);
+    attach_plugins_to_window(core);
     /* It ends by starting those that are on. Not on the main strand, for it waits; like the rest of
      * the startup. */
     Strand_Post(

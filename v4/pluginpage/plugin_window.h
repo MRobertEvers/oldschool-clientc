@@ -2,7 +2,7 @@
 #define V4_PLUGINPAGE_PLUGIN_WINDOW_H
 
 /*
- * THE WINDOW OF THE PLUGINS BESIDE THE GAME, as data: what is in it (struct PluginWindowShown),
+ * THE WINDOW OF THE PLUGINS BESIDE THE GAME, as data: what is in it (struct PluginWindowContent),
  * and what was done in it (records of the command bus). Neither side calls the other.
  *
  *     the rail   a column of buttons: the list of all plugins, and those that have a page
@@ -26,9 +26,9 @@ struct PluginWindowPicture
     int height;
 };
 
-/* Good until the next GameCore_Step. Whoever draws keeps the two numbers of changes that he has
+/* Good until the next GameCore_Step. Whoever draws keeps the two numbers of changes that were
  * drawn: with the same number everything is as it was. */
-struct PluginWindowShown
+struct PluginWindowContent
 {
     uint32_t rail_change;
     struct ToriRSChromeRailSnapshot rail;
@@ -49,8 +49,8 @@ struct PluginWindowShown
     int picture_count;
 
     /* Once, now. */
-    char const* copied;   /* for the clipboard. NULL: nothing */
-    bool wants_clipboard; /* what is in it: PLUGIN_WINDOW_PASTED */
+    char const* clipboard_text; /* for the clipboard. NULL: nothing */
+    bool requests_clipboard;    /* what is in it: PLUGIN_WINDOW_PASTED */
 };
 
 /* What was done, on the command bus: behind v3's numbers (cmd/cmdbus.h), which end below 128. */

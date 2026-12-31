@@ -32,7 +32,7 @@ static struct Pointer g_pointer;
 static struct LibToriRS_Input g_input;
 
 /* A frame: the pointer is there, and the middle button is held or not. */
-static struct CameraHand
+static struct CameraDrag
 drag(
     int x,
     int y,
@@ -41,7 +41,7 @@ drag(
     bool may_turn)
 {
     bool const was_held = LibToriRS_Input_IsMouseHeld(&g_input, TORIRSM_MIDDLE);
-    struct CameraHand hand;
+    struct CameraDrag hand;
 
     g_input.prev.mouse_x = g_input.curr.mouse_x;
     g_input.prev.mouse_y = g_input.curr.mouse_y;
@@ -50,7 +50,7 @@ drag(
     g_input.curr.mouse_button_down[TORIRSM_MIDDLE] = held && !was_held;
     g_input.curr.mouse_button_up[TORIRSM_MIDDLE] = !held && was_held;
     g_input.mouse_button_held[TORIRSM_MIDDLE] = held;
-    hand = Pointer_TurnCamera(&g_pointer, &g_input, over_world, may_turn, true);
+    hand = Pointer_ReadCameraDrag(&g_pointer, &g_input, over_world, may_turn, true);
     g_input.curr.mouse_wheel_y = 0;
     return hand;
 }
@@ -58,7 +58,7 @@ drag(
 static void
 test_camera(void)
 {
-    struct CameraHand hand;
+    struct CameraDrag hand;
 
     CHECK(!drag(10, 10, false, true, true).turns);
     CHECK(!drag(10, 10, true, true, true).turns); /* the press */
@@ -100,13 +100,13 @@ test_mark(void)
     int answer = -1;
     int steps = 0;
 
-    CHECK(!Pointer_StepMark(&g_pointer));
+    CHECK(!Pointer_AdvanceClickMark(&g_pointer));
     CHECK(ask(UITREE_HOST_GET_CROSS_ACTIVE, &answer));
     CHECK(answer == 0);
-    UICross_Show(&g_pointer.mark, UI_CROSS_INTERACT, 7, 8);
+    UICross_Show(&g_pointer.click_mark, UI_CROSS_INTERACT, 7, 8);
     CHECK(ask(UITREE_HOST_GET_CROSS_ATLAS_FRAME, &answer));
     CHECK(answer == 4);
-    for( ; Pointer_StepMark(&g_pointer); steps++ )
+    for( ; Pointer_AdvanceClickMark(&g_pointer); steps++ )
         ;
     CHECK(steps == 20);
     CHECK(ask(UITREE_HOST_GET_CROSS_ACTIVE, &answer));
@@ -151,7 +151,7 @@ test_leave_out(void)
         out.intents[1] = (struct UIIntent){ .component_id = 6, .is_click = 1 };
         out.intents[2] = (struct UIIntent){ .component_id = 5 };
         out.intents[3] = (struct UIIntent){ .component_id = -1, .is_click = 1 };
-        Pointer_LeaveOutClicks(&out, i ? -1 : 5);
+        Pointer_RemoveClickIntents(&out, i ? -1 : 5);
         CHECK(out.intent_count == 2 - i);
         CHECK(!out.intents[1 - i].is_click);
     }
@@ -177,7 +177,7 @@ test_script_rows(void)
 {
     static struct UIMinimenu menu;
     static struct RS_ClientOpState ops;
-    struct MenuSubjects subjects;
+    struct MenuScriptSubjects subjects;
     struct UIMinimenuPick pick;
     int found = 0;
 
@@ -189,8 +189,8 @@ test_script_rows(void)
     add_row(&menu, "Talk-to Cook", REVCONFIG_MINIMENU_OPNPC1, UI_MINIMENU_PICK_NPC, 70);
     add_row(&menu, "Attack Cook", REVCONFIG_MINIMENU_OPNPC1, UI_MINIMENU_PICK_NPC, 71);
     add_row(&menu, "Trade Cook", REVCONFIG_MINIMENU_OPNPC1, UI_MINIMENU_PICK_NPC, 71);
-    subjects = Menu_ListSubjects(&menu);
-    for( ; Menu_NextSubject(&subjects, &menu, &pick); found++ )
+    subjects = Menu_BeginScriptSubjects(&menu);
+    for( ; Menu_NextScriptSubject(&subjects, &menu, &pick); found++ )
         if( pick.id != 70 ) /* that one has gone since: the next of its kind is asked for */
             Menu_AddScriptRows(
                 &subjects, &menu, &ops, &pick, pick.kind == UI_MINIMENU_PICK_NPC ? "Cook" : "");
@@ -256,27 +256,28 @@ test_menu(void)
     int steps = 0;
 
     add_row(menu, "Cancel", REVCONFIG_MINIMENU_CANCEL, UI_MINIMENU_PICK_NONE, 0);
-    CHECK(Menu_DefaultHeading(NULL) == -1);
-    CHECK(Menu_DefaultHeading(menu) == -1);
+    CHECK(Menu_FindDefaultHeading(NULL) == -1);
+    CHECK(Menu_FindDefaultHeading(menu) == -1);
     add_row(menu, "Set heading", REVCONFIG_MINIMENU_WALK, UI_MINIMENU_PICK_HEADING, 12);
-    CHECK(Menu_DefaultHeading(menu) == 12);
-    CHECK(!Menu_OpensByClick(menu, true)); /* one row is no choice */
+    CHECK(Menu_FindDefaultHeading(menu) == 12);
+    CHECK(!Menu_ShouldOpenOnLeftClick(menu, true)); /* one row is no choice */
     add_row(menu, "Add friend", REVCONFIG_MINIMENU_FRIENDLIST_ADD, UI_MINIMENU_PICK_NONE, 0);
-    CHECK(Menu_OpensByClick(menu, false));
+    CHECK(Menu_ShouldOpenOnLeftClick(menu, false));
     add_row(menu, "Talk-to", REVCONFIG_MINIMENU_OPNPC1, UI_MINIMENU_PICK_NPC, 5);
-    CHECK(!Menu_OpensByClick(menu, false));
-    CHECK(Menu_OpensByClick(menu, true));
+    CHECK(!Menu_ShouldOpenOnLeftClick(menu, false));
+    CHECK(Menu_ShouldOpenOnLeftClick(menu, true));
 
-    CHECK(!Pointer_HideMenu(&g_pointer));
-    Pointer_ShowMenu(&g_pointer, NULL, true, 790, 590, 800, 600);
+    CHECK(!Pointer_CloseMenu(&g_pointer));
+    Pointer_OpenMenu(&g_pointer, NULL, true, 790, 590, 800, 600);
     CHECK(menu->visible);
     CHECK(menu->x + menu->width <= 800);
     CHECK(menu->y + menu->height <= 600);
-    CHECK(!Pointer_StepChosenRow(&g_pointer));
-    chosen = Pointer_ChooseRow(&g_pointer, 3, true);
+    CHECK(!Pointer_AdvanceSelectedRowFade(&g_pointer));
+    chosen = Pointer_SelectMenuRow(&g_pointer, 3, true);
     CHECK(chosen.pick.id == 5);
-    CHECK(Pointer_HideMenu(&g_pointer));
-    while( Pointer_StepChosenRow(&g_pointer) ) /* the finger sees it, though the menu is gone */
+    CHECK(Pointer_CloseMenu(&g_pointer));
+    while( Pointer_AdvanceSelectedRowFade(
+        &g_pointer) ) /* the finger sees it, though the menu is gone */
         steps++;
     CHECK(steps > 0);
 }

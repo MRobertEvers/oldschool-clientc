@@ -442,7 +442,8 @@ frames(int count)
             PluginWindow_CollectInput(g_window, GameCore_CommandBus(g_core));
         run_step(g_core, at, at + 20000);
         if( g_window )
-            PluginWindow_Show(g_window, GameCore_CommandBus(g_core), GameCore_PluginWindow(g_core));
+            PluginWindow_Draw(
+                g_window, GameCore_CommandBus(g_core), GameCore_GetPluginWindowContent(g_core));
         end_frame(g_core, at + 20000);
     }
 }
@@ -1439,16 +1440,16 @@ test_field(int plugin)
     CHECK(is_on_page(FIELD_HAS "34"));
     g_window = NULL;
     press_keys(TORIRSK_CTRL, TORIRSK_V);
-    CHECK(GameCore_PluginWindow(g_core)->wants_clipboard);
-    CHECK(!GameCore_PluginWindow(g_core)->copied);
+    CHECK(GameCore_GetPluginWindowContent(g_core)->requests_clipboard);
+    CHECK(!GameCore_GetPluginWindowContent(g_core)->clipboard_text);
     (void)CmdBus_Push(
         GameCore_CommandBus(g_core), PLUGIN_WINDOW_PASTED, pasted, sizeof(pasted) - 1);
     frames(1);
-    CHECK(!GameCore_PluginWindow(g_core)->wants_clipboard);
+    CHECK(!GameCore_GetPluginWindowContent(g_core)->requests_clipboard);
     press_keys(TORIRSK_CTRL, TORIRSK_C);
-    CHECK(strcmp(GameCore_PluginWindow(g_core)->copied, FIELD_HAS "347") == 0);
+    CHECK(strcmp(GameCore_GetPluginWindowContent(g_core)->clipboard_text, FIELD_HAS "347") == 0);
     frames(1);
-    CHECK(!GameCore_PluginWindow(g_core)->copied);
+    CHECK(!GameCore_GetPluginWindowContent(g_core)->clipboard_text);
     g_window = window;
     OK("a field of the page takes letters and what is pasted, and gives what is copied");
 }
@@ -1493,7 +1494,7 @@ test_window(void)
     g_surface.selects = TORIRS_CHROME_SHELL_PAGE_MANAGE;
     frames(3);
     CHECK(!g_surface.begun);
-    CHECK(!GameCore_PluginWindow(g_core)->open);
+    CHECK(!GameCore_GetPluginWindowContent(g_core)->open);
     g_surface.selects = TORIRS_CHROME_SHELL_PAGE_MANAGE;
     frames(3);
     CHECK(g_surface.begun == 1);

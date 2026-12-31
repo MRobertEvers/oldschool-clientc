@@ -1,7 +1,7 @@
 /*
  * What the player did in this frame (pointer_changes.h). Pointer finds which components that
  * concerns, and answers with intents; here they become scripts to run and packets to send, in the
- * order in which he did it: the menu, the map, a text field, the default row of what was clicked,
+ * order in which it was done: the menu, the map, a text field, the default row of what was clicked,
  * the world; then the components' other hooks, the keys, and the item that is held.
  *
  * A script may take away what the next one was for: so each is looked at again before it runs.
@@ -45,7 +45,7 @@ run_hook(
 }
 
 static bool
-is_there(
+is_node_shown(
     struct GameCore const* core,
     int32_t node,
     uint64_t incarnation)
@@ -82,7 +82,7 @@ run_intent(
     struct GameCore* core,
     struct UIIntent const* intent)
 {
-    struct PointerDeed const deed = Pointer_ReadIntent(core->interface, intent);
+    struct ResolvedIntent const deed = Pointer_ResolveIntent(core->interface, intent);
     struct ScriptsEvent const event = { .op = deed.op,
                                         .mouse_x = deed.x,
                                         .mouse_y = deed.y,
@@ -111,7 +111,7 @@ run_intents(
     struct UIInteractOut const* out)
 {
     for( int i = 0; i < out->intent_count; i++ )
-        if( Pointer_IntentStands(core->interface, &out->intents[i]) )
+        if( Pointer_IsIntentValid(core->interface, &out->intents[i]) )
             run_intent(core, &out->intents[i]);
 }
 
@@ -121,7 +121,7 @@ begin_picked_up_drag(struct GameCore* core)
 {
     struct UIInteractOut out;
 
-    if( Pointer_BeginDragOfScript(
+    if( Pointer_BeginScriptDrag(
             &core->pointer, core->interface, &core->tree_asks, core->device.input, &out) )
         run_intents(core, &out);
 }
@@ -129,16 +129,16 @@ begin_picked_up_drag(struct GameCore* core)
 /* ---- the item that is held ---- */
 
 static void
-drop(
+drop_held_item(
     struct GameCore* core,
     int x,
     int y)
 {
     struct UIInvDrag const held = core->pointer.held;
-    struct HeldItemDrop at;
+    struct ItemDrop at;
     struct ScriptsEvent event;
 
-    if( !Pointer_ReadDrop(&core->pointer, core->interface, &core->tree_asks, x, y, &at) )
+    if( !Pointer_FindItemDrop(&core->pointer, core->interface, &core->tree_asks, x, y, &at) )
         return;
     if( held.source_id >= 0 )
     {
@@ -158,28 +158,28 @@ drop(
 }
 
 static void
-hold(
+update_held_item(
     struct GameCore* core,
     bool taken)
 {
     struct LibToriRS_Input* const in = core->device.input;
     struct Pointer* const pointer = &core->pointer;
     enum HeldItem const is =
-        Pointer_HoldItem(pointer, core->interface, &core->tree_asks, in, taken);
+        Pointer_UpdateHeldItem(pointer, core->interface, &core->tree_asks, in, taken);
 
-    if( is == HELD_NOTHING )
+    if( is == HELD_ITEM_NONE )
         return;
     UITree_HostInputsChanged(
         &core->tree_asks,
         UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER) |
             UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_INVENTORY));
-    if( is == HELD_STILL )
+    if( is == HELD_ITEM_DRAGGING )
         return;
-    if( is == HELD_DROPPED )
-        drop(core, in->curr.mouse_x, in->curr.mouse_y);
-    else if( is == HELD_CLICKED )
+    if( is == HELD_ITEM_DROPPED )
+        drop_held_item(core, in->curr.mouse_x, in->curr.mouse_y);
+    else if( is == HELD_ITEM_CLICKED )
         (void)GameCore_RunDefaultRow(core, pointer->held.grab_x, pointer->held.grab_y, false);
-    Pointer_LetGo(pointer, core->interface);
+    Pointer_ReleaseHeldItem(pointer, core->interface);
 }
 
 /* ---- the clicks ---- */
@@ -191,7 +191,7 @@ click_field(
 {
     struct ScriptsEvent const event = { .op = 1, .key_code = -1 };
     int lost;
-    bool const is_field = Pointer_MoveCaret(core->interface, &core->tree_asks, out, &lost);
+    bool const is_field = Pointer_FocusClickedField(core->interface, &core->tree_asks, out, &lost);
 
     if( lost >= 0 )
         (void)run_hook(
@@ -229,7 +229,7 @@ route_clicks(
     if( menu_free && !click_field(core, out) && !holds && !on_item && on_component &&
         GameCore_RunDefaultRow(core, out->clicked_x, out->clicked_y, false) )
         /* The row ran the component's hook: its intent must not run it once more. */
-        Pointer_LeaveOutClicks(out, out->clicked_com_id);
+        Pointer_RemoveClickIntents(out, out->clicked_com_id);
     if( out->left_click_miss && menu_free && !holds )
     {
         int const x = out->left_click_miss_x;
@@ -243,7 +243,7 @@ route_clicks(
             GameCore_ClearTarget(core);
     }
     if( holds || on_item )
-        Pointer_LeaveOutClicks(out, -1);
+        Pointer_RemoveClickIntents(out, -1);
 }
 
 /* ---- the keys ---- */
@@ -266,7 +266,8 @@ run_key(
                                             .key_code = code,
                                             .key_char = character };
 
-        if( (target->hooks & bit) && is_there(core, target->node_index, target->node_incarnation) )
+        if( (target->hooks & bit) &&
+            is_node_shown(core, target->node_index, target->node_incarnation) )
             (void)run_hook(core, target->node_index, kind, &event);
     }
 }
@@ -279,7 +280,7 @@ type_into_field(
 {
     struct ScriptsEvent const event = { .op = 1, .key_code = -1 };
     struct RS_CS2Host* const host = core->cs2;
-    int const field = Pointer_FieldWithCaret(core->interface);
+    int const field = Pointer_FindFocusedField(core->interface);
     bool const enter = key->key_typed == TORIRS_OSRSKEY_ENTER;
     struct TaskRunner no_queue = { 0 };
     bool taken;
@@ -298,7 +299,7 @@ type_into_field(
         RS_CS2Records_Drop(&host->raised);
     if( !listens )
         return true;
-    if( Pointer_FieldWithCaret(core->interface) == field )
+    if( Pointer_FindFocusedField(core->interface) == field )
         (void)run_hook(
             core, Interface_FindNode(core->interface, field), UITREE_HOOK_ON_INPUT_UPDATE, &event);
     else
@@ -381,7 +382,7 @@ turn_camera(
     bool const arrows = controls & REVCONFIG_CAMERA_CONTROL_ARROW_KEYS;
     /* The revision's list is of a desktop's controls. A finger has no other. */
     bool const by_hand = core->phone.fingers || (controls & REVCONFIG_CAMERA_CONTROL_MMB);
-    struct CameraHand hand;
+    struct CameraDrag hand;
 
     camera->keys = (struct WorldCameraKeys){
         .left = arrows && Device_IsKeyHeld(&core->device, TORIRSK_LEFT),
@@ -390,7 +391,7 @@ turn_camera(
         .down = arrows && Device_IsKeyHeld(&core->device, TORIRSK_DOWN),
     };
     steer_free_camera(core);
-    hand = Pointer_TurnCamera(
+    hand = Pointer_ReadCameraDrag(
         &core->pointer,
         core->device.input,
         over_world,
@@ -417,7 +418,7 @@ watch_idle(struct GameCore* core)
             &d->idle, by_script, d->now_ms, (uint64_t)host->client.idle_timeout_ms) &&
         Session_IsInGame(core->session) )
     {
-        /* He leaves by it: a server that just closes the link is not dialled again (v3; rev-239
+        /* That is a logout: a server that just closes the link is not dialled again (v3; rev-239
          * client.java:9616 opens the same 250 cycles as the button does). */
         Session_Logout(core->session);
         SESSION_SEND(
@@ -432,16 +433,16 @@ GameCore_StepInput(struct GameCore* core)
     if( !core->interface )
         return;
     GameCore_StepPhone(core);
-    if( Pointer_StepMark(&core->pointer) )
+    if( Pointer_AdvanceClickMark(&core->pointer) )
         UITree_HostInputsChanged(
             &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
 }
 
-/* The scripts that he ran just now have made others due, and one may have taken hold of its
+/* The scripts that ran just now have made others due, and one may have taken hold of its
  * component: a press beside the thumb of a scrollbar brings it under the pointer in this
  * picture. */
 static void
-settle(
+run_scripts_due_now(
     struct GameCore* core,
     uint64_t runs)
 {
@@ -453,7 +454,7 @@ settle(
 }
 
 static void
-play(struct GameCore* core)
+handle_game_input(struct GameCore* core)
 {
     uint64_t const runs = core->scripts.runs;
     struct LibToriRS_Input* const in = core->device.input;
@@ -468,7 +469,7 @@ play(struct GameCore* core)
     RS_CS2_SyncKeyState(host, in);
     GameCore_TellScriptsPointer(core);
     begin_picked_up_drag(core);
-    Pointer_ReadInterface(
+    Pointer_UpdateInterface(
         &core->pointer,
         core->interface,
         &core->tree_asks,
@@ -488,13 +489,13 @@ play(struct GameCore* core)
     run_intents(core, &out);
     if( !GameCore_HandleChatBoxInput(core, &out) )
         route_keys(core, &out);
-    settle(core, runs);
+    run_scripts_due_now(core, runs);
     turn_camera(
         core,
         points && !core->pointer.interaction.minimenu.visible &&
             GameCore_IsPointerOverWorld(core, x, y),
         !out.wheel_consumed);
-    hold(core, out.minimenu_consumed_pointer != 0);
+    update_held_item(core, out.minimenu_consumed_pointer != 0);
     GameCore_DragWorldMap(core, out.minimenu_consumed_pointer != 0);
     watch_idle(core);
 }
@@ -507,7 +508,7 @@ GameCore_Input(struct GameCore* core)
     if( Title_IsShown(&core->title) )
         GameCore_HandleTitleInput(core);
     else if( !Title_IsOpen(&core->title) && core->cs2 && Interface_TopGroup(core->interface) >= 0 )
-        play(core);
+        handle_game_input(core);
     else
         core->device.ignored = true;
 }
@@ -521,6 +522,6 @@ GameCore_InitPointerInput(struct GameCore* core)
     Pointer_Reset(&core->pointer, GameCore_FontForComponent(core, font));
     (void)GameCore_LoadFont(core, font); /* that the menu is measured with */
     Pointer_AddMarkNode(core->interface, core->phone.fingers);
-    GameCore_PushPickersNode(core);
+    GameCore_AddSettingsPickersNode(core);
     Pointer_AddMenuNode(&core->pointer, core->interface);
 }

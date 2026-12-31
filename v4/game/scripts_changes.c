@@ -228,7 +228,8 @@ run_machine(
         false; /* as the reference: one by an operation's script is not the picker's */
     h->trace_script_id = script->script_id;
     vm = Scripts_Begin(&core->scripts, script, call, &event, &window);
-    /* What it is given says which row of "All settings" was pressed (GameCore_OpenPickers). */
+    /* What it is given says which row of "All settings" was pressed
+     * (GameCore_OpenSettingsPickers). */
     RS_CS2Host_ScriptStarted(h, CS2VM2_ThreadMain(vm), call->component_id);
     Scripts_Run(&core->scripts, vm, call);
     h->trace_script_id = -1;

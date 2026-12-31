@@ -7,9 +7,10 @@
  * done, as data. What follows of it, a script, a packet, a change of the world, is GameCore's
  * (game/pointer_changes.h).
  *
- *     Pointer_ReadInterface    v3's walk over what is under it: what was clicked, dragged, typed at
- *     Pointer_HoldItem         an item in a cell
- *     Pointer_TurnCamera       the middle button and the wheel, over the world
+ *     Pointer_UpdateInterface    v3's walk over what is under it: what was clicked, dragged, typed
+ *                                at
+ *     Pointer_UpdateHeldItem         an item in a cell
+ *     Pointer_ReadCameraDrag       the middle button and the wheel, over the world
  *
  * AN ITEM IN A CELL is held from the press on. The release says what it was: moved far and long
  * enough, it is dropped on another cell; else it is a click on the cell that was pressed.
@@ -42,7 +43,7 @@ struct Pointer
                                          click runs */
     struct UITargetSelect armed;      /* an item to be used, or a spell */
     struct UIInvDrag held;
-    struct UICross mark; /* of the last click */
+    struct UICross click_mark; /* of the last click */
     struct UIHoverText hover_text;
     struct Picked picked; /* what is under it in the world */
     bool turns_camera;    /* the middle button went down on the world */
@@ -74,7 +75,7 @@ Pointer_AnswerTree(
 
 /* `by_finger`: it moves a list itself. `step`: of 20 ms. */
 void
-Pointer_ReadInterface(
+Pointer_UpdateInterface(
     struct Pointer* p,
     struct Interface* ui,
     struct UITreeHost* asks,
@@ -86,7 +87,7 @@ Pointer_ReadInterface(
 /* A script that a press ran took hold of its component (cc_dragpickup). True: the drag begins, and
  * `out` has what that comes to. */
 bool
-Pointer_BeginDragOfScript(
+Pointer_BeginScriptDrag(
     struct Pointer* p,
     struct Interface* ui,
     struct UITreeHost* asks,
@@ -95,17 +96,17 @@ Pointer_BeginDragOfScript(
 /* Is what it is about still there, and to be seen? A script that ran before it may have taken it
  * away. */
 bool
-Pointer_IntentStands(
+Pointer_IsIntentValid(
     struct Interface* ui,
     struct UIIntent const* intent);
 /* The clicks among them go: `component` -1: all; else those on that one, or on none. */
 void
-Pointer_LeaveOutClicks(
+Pointer_RemoveClickIntents(
     struct UIInteractOut* out,
     int component);
 
 /* What an intent comes to, as the interface is now. */
-struct PointerDeed
+struct ResolvedIntent
 {
     int op; /* 1..10 */
     int x;  /* in the component */
@@ -114,15 +115,15 @@ struct PointerDeed
     struct InterfaceCell to; /* component -1: it was dragged over nothing */
     bool drops;              /* the server hears of `from` and `to` */
 };
-struct PointerDeed
-Pointer_ReadIntent(
+struct ResolvedIntent
+Pointer_ResolveIntent(
     struct Interface* ui,
     struct UIIntent const* intent);
 
 /* The caret goes into the field that was clicked; any other click takes it away. True: a field was
  * clicked. `lost`: that has it no more, -1: none. */
 bool
-Pointer_MoveCaret(
+Pointer_FocusClickedField(
     struct Interface* ui,
     struct UITreeHost* asks,
     struct UIInteractOut const* out,
@@ -130,7 +131,7 @@ Pointer_MoveCaret(
 
 /* The component that is typed into. -1: none. */
 int
-Pointer_FieldWithCaret(struct Interface* ui);
+Pointer_FindFocusedField(struct Interface* ui);
 /* Who has the script of a click on `node`: that one, or the nearest over it that has one. -1:
  * nobody. */
 int32_t
@@ -142,26 +143,26 @@ Pointer_FindClickHook(
 
 enum HeldItem
 {
-    HELD_NOTHING,
-    HELD_STILL,
-    HELD_IS_GONE, /* it was used up or taken, or its interface is gone */
-    HELD_CLICKED, /* let go where it was: Pointer::held has the place of the press */
-    HELD_DROPPED
+    HELD_ITEM_NONE,
+    HELD_ITEM_DRAGGING,
+    HELD_ITEM_GONE,    /* it was used up or taken, or its interface is gone */
+    HELD_ITEM_CLICKED, /* let go where it was: Pointer::held has the place of the press */
+    HELD_ITEM_DROPPED
 };
-/* `taken`: the press was the menu's. After the last three: Pointer_LetGo. */
+/* `taken`: the press was the menu's. After the last three: Pointer_ReleaseHeldItem. */
 enum HeldItem
-Pointer_HoldItem(
+Pointer_UpdateHeldItem(
     struct Pointer* p,
     struct Interface* ui,
     struct UITreeHost* asks,
     struct LibToriRS_Input* input,
     bool taken);
 void
-Pointer_LetGo(
+Pointer_ReleaseHeldItem(
     struct Pointer* p,
     struct Interface* ui);
 
-struct HeldItemDrop
+struct ItemDrop
 {
     struct InterfaceCell from;
     struct InterfaceCell to;     /* an empty cell is a place too */
@@ -172,17 +173,17 @@ struct HeldItemDrop
 };
 /* False: there is no cell, or it is the same one. */
 bool
-Pointer_ReadDrop(
+Pointer_FindItemDrop(
     struct Pointer const* p,
     struct Interface* ui,
     struct UITreeHost* asks,
     int x,
     int y,
-    struct HeldItemDrop* drop);
+    struct ItemDrop* drop);
 
 /* ---- the camera ---- */
 
-struct CameraHand
+struct CameraDrag
 {
     bool turns;
     int yaw; /* by so much */
@@ -191,8 +192,8 @@ struct CameraHand
 };
 /* `may_turn`: the revision or a finger does it so, and no script has the camera. `may_wheel`:
  * nobody else took the wheel. */
-struct CameraHand
-Pointer_TurnCamera(
+struct CameraDrag
+Pointer_ReadCameraDrag(
     struct Pointer* p,
     struct LibToriRS_Input* input,
     bool over_world,
@@ -203,7 +204,7 @@ Pointer_TurnCamera(
 
 /* A step. True: the mark is another now. */
 bool
-Pointer_StepMark(struct Pointer* p);
+Pointer_AdvanceClickMark(struct Pointer* p);
 /* What the pointer is on, in the corner of `world`. `menu` NULL: on nothing. True: it says
  * something else now. */
 bool

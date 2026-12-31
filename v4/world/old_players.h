@@ -8,15 +8,16 @@
  * the client has kept it (Client.java, playerAppearanceBuffer). So it is kept here, by his number,
  * as long as the session lasts, and over a link that was lost.
  *
- * WHAT THE SERVER MAKES A PLAYER SAY is seen over his head; of others it is no line of the chat,
- * but for those that begin with `~`.
+ * WHAT PLAYERS SAY goes through the client's own word filter before anybody sees it. What the
+ * server makes a player say is seen over his head; of others it is no line of the chat, but for
+ * those that begin with `~`.
  *
  * It works on the list that the packet was read into, before anybody applies it:
  *
  *     count = OldPlayers_Read(old, players, player_count, &ops, count);
  *
  * Behind each player who is new is then what the server said of him before; and what is said is in
- * `said` and not in the list.
+ * `speeches` and not in the list.
  */
 #include <stdint.h>
 
@@ -35,13 +36,19 @@ struct OldPlayers
     uint64_t packet;
     struct RsprotInfoOp* ops; /* the list, where it is longer than the one that came */
     int capacity;
-    struct OldPlayerSaid
+    /* In the packet that was read last: the texts are in its bytes. */
+    struct OldPlayerSpeech
     {
-        int player; /* -1: he himself */
-        char const* text;
-    }* said; /* in this packet: its bytes */
-    int said_count;
-    int said_capacity;
+        int player;                 /* his number; -1: the local player */
+        char const* forced_text;    /* the server made him say it. NULL: he said it himself, and: */
+        uint8_t const* packed_text; /* net/wordpack.h */
+        int packed_size;
+        int rank; /* 0: an ordinary player, 1: a player moderator, from 2 on: staff */
+        int colour;
+        int effect;
+    }* speeches;
+    int speech_count;
+    int speech_capacity;
 };
 
 struct OldPlayers*

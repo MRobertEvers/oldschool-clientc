@@ -35,7 +35,7 @@ Pointer_Reset(
     UIInteraction_Init(&p->interaction);
     UITargetSelect_Reset(&p->armed);
     UIInvDrag_Reset(&p->held);
-    UICross_Reset(&p->mark);
+    UICross_Reset(&p->click_mark);
     UIMinimenu_Reset(&p->left_click);
     p->interaction.minimenu.font_id = menu_font;
     p->left_click.font_id = menu_font;
@@ -86,7 +86,7 @@ Pointer_AddMenuNode(
 
 /* v3's walk gives NULL for what it does not ask. */
 static void
-answer_with(
+store_answer(
     int* out,
     int value)
 {
@@ -106,14 +106,14 @@ Pointer_AnswerTree(
     switch( request->kind )
     {
     case UITREE_HOST_GET_CROSS_ACTIVE:
-        *answer = UICross_IsActive(&p->mark);
+        *answer = UICross_IsActive(&p->click_mark);
         return true;
     case UITREE_HOST_GET_CROSS_ATLAS_FRAME:
-        *answer = UICross_AtlasFrame(&p->mark);
+        *answer = UICross_AtlasFrame(&p->click_mark);
         return true;
     case UITREE_HOST_GET_CROSS_POSITION:
-        answer_with(request->u.get_cross_position.out_x, p->mark.x);
-        answer_with(request->u.get_cross_position.out_y, p->mark.y);
+        store_answer(request->u.get_cross_position.out_x, p->click_mark.x);
+        store_answer(request->u.get_cross_position.out_y, p->click_mark.y);
         *answer = 1;
         return true;
     case UITREE_HOST_GET_MINIMENU_VISIBLE:
@@ -129,18 +129,18 @@ Pointer_AnswerTree(
         *answer = UIInvDrag_Ghosting(&p->held, UI_INV_DRAG_LANE_PER_CELL);
         if( !*answer )
             return true;
-        answer_with(request->u.get_inv_drag.out_source_id, p->held.source_id);
-        answer_with(request->u.get_inv_drag.out_slot, p->held.from_slot);
-        answer_with(request->u.get_inv_drag.out_dx, p->held.dx);
-        answer_with(request->u.get_inv_drag.out_dy, p->held.dy);
-        answer_with(request->u.get_inv_drag.out_component_id, p->held.component_id);
+        store_answer(request->u.get_inv_drag.out_source_id, p->held.source_id);
+        store_answer(request->u.get_inv_drag.out_slot, p->held.from_slot);
+        store_answer(request->u.get_inv_drag.out_dx, p->held.dx);
+        store_answer(request->u.get_inv_drag.out_dy, p->held.dy);
+        store_answer(request->u.get_inv_drag.out_component_id, p->held.component_id);
         return true;
     case UITREE_HOST_GET_INV_SELECTION:
         *answer = p->armed.obj.active;
         if( !*answer )
             return true;
-        answer_with(request->u.get_inv_selection.out_component_id, p->armed.obj.component_id);
-        answer_with(request->u.get_inv_selection.out_slot, p->armed.obj.slot);
+        store_answer(request->u.get_inv_selection.out_component_id, p->armed.obj.component_id);
+        store_answer(request->u.get_inv_selection.out_slot, p->armed.obj.slot);
         return true;
     default:
         return false;
@@ -150,7 +150,7 @@ Pointer_AnswerTree(
 /* ---- over the interface ---- */
 
 void
-Pointer_ReadInterface(
+Pointer_UpdateInterface(
     struct Pointer* p,
     struct Interface* ui,
     struct UITreeHost* asks,
@@ -169,7 +169,7 @@ Pointer_ReadInterface(
 }
 
 bool
-Pointer_BeginDragOfScript(
+Pointer_BeginScriptDrag(
     struct Pointer* p,
     struct Interface* ui,
     struct UITreeHost* asks,
@@ -191,7 +191,7 @@ Pointer_BeginDragOfScript(
 }
 
 static bool
-is_there(
+is_node_shown(
     struct Interface const* ui,
     int32_t node,
     uint64_t incarnation)
@@ -200,23 +200,24 @@ is_there(
 }
 
 bool
-Pointer_IntentStands(
+Pointer_IsIntentValid(
     struct Interface* ui,
     struct UIIntent const* intent)
 {
     assert(intent);
-    if( intent->has_node_identity ? !is_there(ui, intent->node_index, intent->node_incarnation)
+    if( intent->has_node_identity ? !is_node_shown(ui, intent->node_index, intent->node_incarnation)
                                   : Interface_FindShownNode(ui, intent->component_id) < 0 )
         return false;
     if( !intent->has_drag_target || intent->drag_target_id < 0 ) /* over nothing: that is one too */
         return true;
     return intent->has_drag_target_identity
-               ? is_there(ui, intent->drag_target_node_index, intent->drag_target_node_incarnation)
+               ? is_node_shown(
+                     ui, intent->drag_target_node_index, intent->drag_target_node_incarnation)
                : Interface_FindShownNode(ui, intent->drag_target_id) >= 0;
 }
 
 void
-Pointer_LeaveOutClicks(
+Pointer_RemoveClickIntents(
     struct UIInteractOut* out,
     int component)
 {
@@ -231,7 +232,7 @@ Pointer_LeaveOutClicks(
 }
 
 static struct InterfaceCell
-cell_of(
+find_component_cell(
     struct Interface* ui,
     int component)
 {
@@ -241,12 +242,12 @@ cell_of(
     return cell;
 }
 
-struct PointerDeed
-Pointer_ReadIntent(
+struct ResolvedIntent
+Pointer_ResolveIntent(
     struct Interface* ui,
     struct UIIntent const* intent)
 {
-    struct PointerDeed deed = {
+    struct ResolvedIntent deed = {
         .op = intent->op_index > 0 ? intent->op_index : 1,
         .from = { .component = -1 },
         .to = { .component = -1, .sub = -1 }
@@ -254,14 +255,14 @@ Pointer_ReadIntent(
 
     assert(intent);
     if( Interface_FindNode(ui, intent->component_id) >= 0 )
-        deed.from = cell_of(ui, intent->component_id);
+        deed.from = find_component_cell(ui, intent->component_id);
     if( intent->has_event_mouse )
     {
         deed.x = intent->event_mouse_x;
         deed.y = intent->event_mouse_y;
     }
     if( intent->has_drag_target && intent->drag_target_id >= 0 )
-        deed.to = cell_of(ui, intent->drag_target_id);
+        deed.to = find_component_cell(ui, intent->drag_target_id);
     deed.drops = intent->is_drag_complete && intent->drag_target_id >= 0 &&
                  intent->drag_target_id != intent->component_id &&
                  (Interface_Events(ui, intent->drag_target_id) & UITREE_FLAG_DRAG_ON);
@@ -269,7 +270,7 @@ Pointer_ReadIntent(
 }
 
 bool
-Pointer_MoveCaret(
+Pointer_FocusClickedField(
     struct Interface* ui,
     struct UITreeHost* asks,
     struct UIInteractOut const* out,
@@ -291,7 +292,7 @@ Pointer_MoveCaret(
 }
 
 int
-Pointer_FieldWithCaret(struct Interface* ui)
+Pointer_FindFocusedField(struct Interface* ui)
 {
     return UITree_InputFocusId(Interface_Tree(ui));
 }
@@ -312,7 +313,7 @@ Pointer_FindClickHook(
 
 /* The item in the cell there, if there is one. */
 static void
-pick_up(
+hold_item_at(
     struct Pointer* p,
     struct Interface* ui,
     struct UITreeHost* asks,
@@ -342,7 +343,7 @@ pick_up(
 
 /* The cell is there, and has that item still. */
 static bool
-still_holds(
+is_held_item_valid(
     struct Pointer const* p,
     struct Interface* ui,
     struct UITreeHost* asks)
@@ -354,11 +355,11 @@ still_holds(
         Interface_FindItemIn(ui, asks, held->component_id, held->from_slot, &node, &grid);
 
     return node >= 0 && node == held->node_index && obj == held->obj_id &&
-           is_there(ui, node, held->node_incarnation);
+           is_node_shown(ui, node, held->node_incarnation);
 }
 
 enum HeldItem
-Pointer_HoldItem(
+Pointer_UpdateHeldItem(
     struct Pointer* p,
     struct Interface* ui,
     struct UITreeHost* asks,
@@ -370,24 +371,24 @@ Pointer_HoldItem(
     if( !UIInvDrag_Armed(&p->held) && !taken && !p->interaction.minimenu.visible &&
         LibToriRS_Input_IsMouseDown(input, TORIRSM_LEFT) )
         /* Where the button went down: the pointer may have moved on in the same frame. */
-        pick_up(
+        hold_item_at(
             p, ui, asks, input->press_origin_x[TORIRSM_LEFT], input->press_origin_y[TORIRSM_LEFT]);
     if( !UIInvDrag_Armed(&p->held) )
-        return HELD_NOTHING;
+        return HELD_ITEM_NONE;
     /* Else what comes into the cell next would hang on the pointer. */
-    if( !still_holds(p, ui, asks) )
-        return HELD_IS_GONE;
+    if( !is_held_item_valid(p, ui, asks) )
+        return HELD_ITEM_GONE;
     if( !input->curr.mouse_button_up[TORIRSM_LEFT] &&
         LibToriRS_Input_IsMouseHeld(input, TORIRSM_LEFT) )
     {
         (void)UIInvDrag_Hold(&p->held, input->curr.mouse_x, input->curr.mouse_y);
-        return HELD_STILL;
+        return HELD_ITEM_DRAGGING;
     }
-    return UIInvDrag_Promoted(&p->held) ? HELD_DROPPED : HELD_CLICKED;
+    return UIInvDrag_Promoted(&p->held) ? HELD_ITEM_DROPPED : HELD_ITEM_CLICKED;
 }
 
 void
-Pointer_LetGo(
+Pointer_ReleaseHeldItem(
     struct Pointer* p,
     struct Interface* ui)
 {
@@ -397,20 +398,20 @@ Pointer_LetGo(
 }
 
 bool
-Pointer_ReadDrop(
+Pointer_FindItemDrop(
     struct Pointer const* p,
     struct Interface* ui,
     struct UITreeHost* asks,
     int x,
     int y,
-    struct HeldItemDrop* drop)
+    struct ItemDrop* drop)
 {
     struct UIInvDrag const* const held = &p->held;
     int32_t node;
 
     assert(p);
     assert(drop);
-    *drop = (struct HeldItemDrop){
+    *drop = (struct ItemDrop){
         .from = { held->component_id, held->from_slot, held->obj_id },
         .place = Interface_FindNode(ui, held->component_id),
         .x = x,
@@ -426,22 +427,22 @@ Pointer_ReadDrop(
 
 /* ---- the camera ---- */
 
-struct CameraHand
-Pointer_TurnCamera(
+struct CameraDrag
+Pointer_ReadCameraDrag(
     struct Pointer* p,
     struct LibToriRS_Input* input,
     bool over_world,
     bool may_turn,
     bool may_wheel)
 {
-    struct CameraHand hand = { .wheel = over_world && may_wheel ? input->curr.mouse_wheel_y : 0 };
+    struct CameraDrag hand = { .wheel = over_world && may_wheel ? input->curr.mouse_wheel_y : 0 };
 
     assert(p);
     /* The press has to be on the world; the drag may leave it. */
     if( may_turn && input->curr.mouse_button_down[TORIRSM_MIDDLE] && over_world )
         p->turns_camera = true;
     else if( may_turn && p->turns_camera )
-        hand = (struct CameraHand){
+        hand = (struct CameraDrag){
             .turns = true,
             .yaw = (input->curr.mouse_x - input->prev.mouse_x) * YAW_A_PIXEL,
             .pitch = (input->curr.mouse_y - input->prev.mouse_y) * PITCH_A_PIXEL,
@@ -456,12 +457,12 @@ Pointer_TurnCamera(
 /* ---- what it leaves behind ---- */
 
 bool
-Pointer_StepMark(struct Pointer* p)
+Pointer_AdvanceClickMark(struct Pointer* p)
 {
     assert(p);
-    if( !UICross_IsActive(&p->mark) )
+    if( !UICross_IsActive(&p->click_mark) )
         return false;
-    UICross_Tick(&p->mark, STEP_MS);
+    UICross_Tick(&p->click_mark, STEP_MS);
     return true;
 }
 

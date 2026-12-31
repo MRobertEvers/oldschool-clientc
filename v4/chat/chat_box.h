@@ -124,19 +124,12 @@ ChatBox_FindSpeaker(
     char name[RS_CHAT_SENDER_LEN],
     int* type);
 
-/* A line as all see it in 2004: in small letters, but for the first one of each sentence. `ends`:
- * the letters behind which another one begins. */
+/* What a player says, as all see it in 2004: in small letters, but for the first one of each
+ * sentence. `ends`: the letters behind which another one begins. */
 void
 Chat_WriteSentence(
     char const* said,
     char const* ends,
-    char* shown,
-    size_t size);
-
-/* `<` begins a tag for whoever draws a text; in 2004 it is a letter like the others. */
-void
-Chat_WritePlain(
-    char const* text,
     char* shown,
     size_t size);
 

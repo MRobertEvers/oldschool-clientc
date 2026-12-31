@@ -114,7 +114,7 @@ GameCore_FitCanvas(struct GameCore* core)
         return;
     core->picture.fixed = core->cs2->window_mode == CS2VM_WINDOW_MODE_FIXED;
     if( core->phone.mobile && !core->picture.fixed )
-        Phone_FitCanvas(
+        Phone_ComputeCanvasSize(
             core->window_width,
             core->window_height,
             core->features.density_percent,

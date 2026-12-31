@@ -9,6 +9,7 @@
 #include "input/torirs_input.h"
 #include "input/torirs_keymap.h"
 #include "mem/torirs_mem.h"
+#include "revision/text_markup.h"
 #include "ui/uitree_chatview.h"
 #include "ui/uitree_host.h"
 
@@ -332,22 +333,29 @@ test_sentences(void)
     CHECK(strcmp(shown, "A? B") == 0);
 }
 
-/* `<` begins a tag for the drawing: of "<OFF>" it would show nothing. */
+/* What is typed has no markup. The fonts would swallow all from `<` on, and "@red@". */
 static void
-test_plain(void)
+test_typed_line_is_escaped(void)
 {
-    char shown[64];
-
-    Chat_WritePlain("a <b> <3", shown, sizeof(shown));
-    CHECK(strcmp(shown, "a <lt>b> <lt>3") == 0);
-    Chat_WritePlain("abc<", shown, 7); /* a tag is there whole, or it is not */
-    CHECK(strcmp(shown, "abc") == 0);
     (void)key(TORIRS_OSRSKEY_ENTER);
-    (void)type("<3 u");
+    (void)type("<3 @red@u");
     ChatBox_Changed(&g_box);
-    CHECK(strcmp(view()->input_line.spans[1].text, "<lt>3 u*") == 0);
+    CHECK(strcmp(view()->input_line.spans[1].text, "<lt>3 <at>red<at>u*") == 0);
     (void)key(TORIRS_OSRSKEY_ENTER);
-    CHECK(strcmp(said().text, "<3 u") == 0);
+    CHECK(strcmp(said().text, "<3 @red@u") == 0);
+}
+
+static void
+test_text_markup_escape(void)
+{
+    char escaped[64];
+
+    TextMarkup_EscapeAll("a <b> @red@c", escaped, sizeof(escaped));
+    CHECK(strcmp(escaped, "a <lt>b> <at>red<at>c") == 0);
+    TextMarkup_EscapeAngleBrackets("@red@< To Lift", escaped, sizeof(escaped));
+    CHECK(strcmp(escaped, "@red@<lt> To Lift") == 0);
+    TextMarkup_EscapeAll("abc<", escaped, 7); /* half an escape is none */
+    CHECK(strcmp(escaped, "abc") == 0);
 }
 
 static void
@@ -383,7 +391,8 @@ main(void)
     test_covered();
     test_who_said_it();
     test_sentences();
-    test_plain();
+    test_typed_line_is_escaped();
+    test_text_markup_escape();
     test_report();
     printf("chat_alone: PASS\n");
     return 0;

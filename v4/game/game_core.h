@@ -44,7 +44,7 @@ struct GameCore;
 struct GameHost;
 struct Picture;
 struct PlatformFeatures;
-struct PluginWindowShown;
+struct PluginWindowContent;
 struct ToriRS_CmdBus;
 struct ToriRS_Network;
 
@@ -134,8 +134,8 @@ GameCore_TakePageToOpen(struct GameCore* core);
 /* What is in the window of the plugins beside the game (pluginpage/plugin_window.h): once a frame,
  * after GameCore_Step; good until the next. NULL: this run has none. What is done in it comes over
  * the command bus. */
-struct PluginWindowShown const*
-GameCore_PluginWindow(struct GameCore* core);
+struct PluginWindowContent const*
+GameCore_GetPluginWindowContent(struct GameCore* core);
 /* A place of the picture is not the world's: something of the interface is over it. */
 bool
 GameCore_IsPointOnInterface(

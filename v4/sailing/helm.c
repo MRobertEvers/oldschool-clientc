@@ -1,4 +1,4 @@
-#include "helm/helm.h"
+#include "sailing/helm.h"
 
 #include "game/sailing_navigation.h"
 #include "render/torirs_world_projection.h"
@@ -23,27 +23,27 @@ enum
 };
 
 void
-Helm_Reset(
-    struct Helm* h,
+SailingHelm_Reset(
+    struct SailingHelm* h,
     struct RevConfigRefs const* refs)
 {
     assert(h);
-    RS_SailingHud_Reset(&h->chosen, refs);
-    h->pointed = -1;
+    RS_SailingHud_Reset(&h->hud, refs);
+    h->hovered_heading = -1;
 }
 
 /* An older cache has no such varbit. */
 static int
-varbit(
+read_varbit(
     struct VarPManager const* varps,
     int id)
 {
     return id >= 0 && id < varps->varbit_count ? VarPManager_GetVarbit(varps, id) : 0;
 }
 
-/* The boat he is on. NULL: he is on none, or on one that another one carries. */
+/* The boat that the player is on. NULL: on none, or on one that another boat carries. */
 static struct Wev const*
-own_boat(struct Wevs* boats)
+find_boarded_boat(struct Wevs* boats)
 {
     int const aboard = Wevs_AboardView(boats);
     struct Wev const* const boat = aboard != WORLDVIEW_ROOT ? Wevs_Get(boats, aboard) : NULL;
@@ -52,46 +52,46 @@ own_boat(struct Wevs* boats)
 }
 
 bool
-Helm_IsHeld(
-    struct Helm const* h,
+SailingHelm_IsPlayerAtHelm(
+    struct SailingHelm const* h,
     struct VarPManager const* varps)
 {
     assert(h);
     assert(varps);
-    return varbit(varps, h->chosen.ids.at_helm_varbit) != 0;
+    return read_varbit(varps, h->hud.ids.at_helm_varbit) != 0;
 }
 
 bool
-Helm_CanSteer(
-    struct Helm const* h,
+SailingHelm_CanSteer(
+    struct SailingHelm const* h,
     struct VarPManager const* varps,
     struct Wevs* boats)
 {
-    struct RS_SailingHudIds const* const ids = &h->chosen.ids;
+    struct RS_SailingHudIds const* const ids = &h->hud.ids;
 
     assert(h);
     assert(boats);
-    if( !own_boat(boats) )
+    if( !find_boarded_boat(boats) )
         return false;
-    if( Helm_IsHeld(h, varps) )
+    if( SailingHelm_IsPlayerAtHelm(h, varps) )
         return true;
-    if( varbit(varps, ids->captain_role_varbit) != ROLE_CAPTAIN )
+    if( read_varbit(varps, ids->captain_role_varbit) != ROLE_CAPTAIN )
         return false;
     for( int i = 0; i < RS_SAILING_HUD_CREW_SLOTS; i++ )
     {
-        int const duty = varbit(varps, ids->crew_duty_varbit[i]);
+        int const duty = read_varbit(varps, ids->crew_duty_varbit[i]);
 
         if( (duty == DUTY_HELM || duty == DUTY_HELM_TOO) &&
-            varbit(varps, ids->crew_roster_varbit[i]) > 0 )
+            read_varbit(varps, ids->crew_roster_varbit[i]) > 0 )
             return true;
     }
     return false;
 }
 
 bool
-Helm_FindHeading(
+SailingHelm_FindHeading(
     struct Wevs* boats,
-    struct HelmView const* view,
+    struct SailingHelmView const* view,
     int x,
     int y,
     int* heading)
@@ -103,7 +103,7 @@ Helm_FindHeading(
     assert(boats);
     assert(view);
     assert(heading);
-    boat = own_boat(boats);
+    boat = find_boarded_boat(boats);
     assert(boat);
     if( !ToriRS_WorldUnprojectPlane(
             view->camera,
@@ -127,31 +127,31 @@ Helm_FindHeading(
 }
 
 void
-Helm_Choose(
-    struct Helm* h,
+SailingHelm_SetSelectedHeading(
+    struct SailingHelm* h,
     int heading,
     uint64_t step)
 {
     assert(h);
-    RS_SailingHud_Select(&h->chosen, heading, step);
+    RS_SailingHud_Select(&h->hud, heading, step);
 }
 
 bool
-Helm_PointAt(
-    struct Helm* h,
+SailingHelm_SetHoveredHeading(
+    struct SailingHelm* h,
     int heading)
 {
-    bool const is_other = heading != h->pointed;
+    bool const is_other = heading != h->hovered_heading;
 
     assert(h);
-    h->pointed = heading;
+    h->hovered_heading = heading;
     return is_other;
 }
 
 /* So far from the boat that it is as far from the middle of the picture, however near the eye
  * is. */
 static int
-arrow_distance(
+compute_arrow_distance(
     struct ToriDraw_Camera const* camera,
     int height)
 {
@@ -165,16 +165,16 @@ arrow_distance(
 }
 
 int
-Helm_ListArrows(
-    struct Helm const* h,
+SailingHelm_ListArrows(
+    struct SailingHelm const* h,
     struct VarPManager const* varps,
     struct Wevs* boats,
     struct ToriDraw_Camera const* camera,
     int view_height,
     uint64_t step,
-    struct HelmArrow arrows[RS_SAILING_HUD_ARROWS])
+    struct SailingArrow arrows[RS_SAILING_HUD_ARROWS])
 {
-    int const chosen = RS_SailingHud_SelectedHeading(&h->chosen, step);
+    int const chosen = RS_SailingHud_SelectedHeading(&h->hud, step);
     int headings[RS_SAILING_HUD_ARROWS];
     struct Wev const* boat;
     int distance;
@@ -183,21 +183,21 @@ Helm_ListArrows(
     assert(h);
     assert(camera);
     assert(arrows);
-    if( (chosen < 0 && h->pointed < 0) || !Helm_CanSteer(h, varps, boats) )
+    if( (chosen < 0 && h->hovered_heading < 0) || !SailingHelm_CanSteer(h, varps, boats) )
         return 0;
-    boat = own_boat(boats);
-    distance = arrow_distance(camera, view_height);
-    headings[RS_SAILING_HUD_ARROW_HOVER] = h->pointed != chosen ? h->pointed : -1;
+    boat = find_boarded_boat(boats);
+    distance = compute_arrow_distance(camera, view_height);
+    headings[RS_SAILING_HUD_ARROW_HOVER] = h->hovered_heading != chosen ? h->hovered_heading : -1;
     headings[RS_SAILING_HUD_ARROW_SELECTED] = chosen;
     for( int which = 0; which < RS_SAILING_HUD_ARROWS; which++ )
     {
         int const angle = headings[which] * 128;
 
-        if( headings[which] < 0 || h->chosen.ids.arrow_model[which] < 0 )
+        if( headings[which] < 0 || h->hud.ids.arrow_model[which] < 0 )
             continue;
-        arrows[count++] = (struct HelmArrow){
+        arrows[count++] = (struct SailingArrow){
             .which = which,
-            .model = h->chosen.ids.arrow_model[which],
+            .model = h->hud.ids.arrow_model[which],
             .x = boat->x - (int)((int64_t)ToriDraw_Sin(angle) * distance / 65536),
             .y = boat->y - ARROW_OVER_WATER,
             .z = boat->z - (int)((int64_t)ToriDraw_Cos(angle) * distance / 65536),

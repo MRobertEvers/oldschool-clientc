@@ -45,23 +45,39 @@ RevisionRules_Server(
 }
 
 /* 225 to 254 have two; 289 and 377 have five. Of those between them nothing is known here. */
+/* 225 to 254 */
+#define TWO_CHAT_EFFECTS                                                                           \
+    .words = { "wave:", "scroll:" }, .shown = { OVERLAY_WAVES, OVERLAY_SCROLLS }, .count = 2,      \
+    .sentence_ends = ".!"
+
 struct OldChatRules const*
 RevisionRules_OldChat(int revision)
 {
-    static struct OldChatRules const k_two = {
-        .words = { "wave:",       "scroll:"       },
-        .shown = { OVERLAY_WAVES, OVERLAY_SCROLLS },
-        .count = 2,
-        .sentence_ends = ".!",
+    static struct OldChatRules const k_225 = {
+        TWO_CHAT_EFFECTS,
+        .first_moderator_rank = 2,
+        .word_filter = WORD_FILTER_REV_225,
     };
-    static struct OldChatRules const k_five = {
+    static struct OldChatRules const k_245 = {
+        TWO_CHAT_EFFECTS,
+        .first_moderator_rank = 1,
+        .word_filter = WORD_FILTER_REV_245,
+    };
+    static struct OldChatRules const k_254 = {
+        TWO_CHAT_EFFECTS,
+        .first_moderator_rank = 1,
+        .word_filter = WORD_FILTER_REV_254,
+    };
+    static struct OldChatRules const k_289 = {
         .words = { "wave:",       "wave2:", "shake:",       "scroll:", "slide:"       },
         .shown = { OVERLAY_WAVES,
                   OVERLAY_WAVES_BOTH_WAYS,  OVERLAY_SHAKES,
                   OVERLAY_SCROLLS,                                     OVERLAY_SLIDES },
         .count = 5,
         .sentence_ends = ".!?",
+        .first_moderator_rank = 1,
+        .word_filter = WORD_FILTER_REV_289,
     };
 
-    return revision <= 254 ? &k_two : &k_five;
+    return revision <= 225 ? &k_225 : revision <= 245 ? &k_245 : revision <= 254 ? &k_254 : &k_289;
 }

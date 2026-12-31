@@ -8,10 +8,10 @@
  * and is told what was done.
  *
  *     PluginPage_HandleCommand   for each record of the bus that is its
- *     PluginPage_Step            once a frame, before the game has the keys
- *     PluginPage_Shown           after that
+ *     PluginPage_Update            once a frame, before the game has the keys
+ *     PluginPage_GetContent           after that
  *
- * While there are no plugins there is one button. Who presses it wants them: PluginPage_Step says
+ * While there are no plugins there is one button. Who presses it wants them: PluginPage_Update says
  * so, and as soon as they have started the page opens.
  */
 #include "pluginpage/plugin_window.h"
@@ -46,15 +46,15 @@ PluginPage_HandleCommand(
 /* `input`: the game's keys, which are a field's of the page while that is typed into; a press in
  * the game ends that. `step`: of 20 ms. True: all plugins are wanted. */
 bool
-PluginPage_Step(
+PluginPage_Update(
     struct PluginPage* p,
     struct LibToriRS_Input* input,
     uint64_t step);
 /* A field of it is typed into: the keyboard is not the game's. */
 bool
 PluginPage_HasKeys(struct PluginPage const* p);
-struct PluginWindowShown const*
-PluginPage_Shown(struct PluginPage const* p);
+struct PluginWindowContent const*
+PluginPage_GetContent(struct PluginPage const* p);
 /* The pictures of a page that is another now, one after the other: they have their numbers, and
  * whoever has pictures fills in the rest. NULL: no more. */
 struct PluginWindowPicture*

@@ -61,7 +61,7 @@ Phone_ChooseClient(
 }
 
 int
-Phone_LoginPlatform(struct Phone const* p)
+Phone_FindLoginPlatform(struct Phone const* p)
 {
     assert(p);
     if( !p->mobile )
@@ -74,7 +74,7 @@ Phone_LoginPlatform(struct Phone const* p)
 /* (v3 adds a strip at the right edge, if there is one when a script sets the scale: which at a
  * login is a column of the welcome screen, and all is smaller by it from then on.) */
 void
-Phone_FitCanvas(
+Phone_ComputeCanvasSize(
     int glass_width,
     int glass_height,
     int density_percent,
@@ -157,7 +157,7 @@ Phone_IsKeyboardUp(struct Phone const* p)
 }
 
 int
-Phone_LiftFor(
+Phone_ComputeKeyboardLift(
     int top,
     int bottom,
     int edge)
@@ -171,7 +171,7 @@ Phone_LiftFor(
 /* ---- the mark of a tap ---- */
 
 void
-Phone_ShowTap(
+Phone_StartTapMark(
     struct Phone* p,
     char const* words,
     int x,
@@ -184,7 +184,7 @@ Phone_ShowTap(
 }
 
 bool
-Phone_StepTap(struct Phone* p)
+Phone_AdvanceTapMark(struct Phone* p)
 {
     assert(p);
     if( !UIInk_IsActive(&p->ink) )
@@ -195,11 +195,11 @@ Phone_StepTap(struct Phone* p)
 
 /* Two cycles for each frame, a finger's tap one. */
 bool
-Phone_TapPicture(
+Phone_FindTapSpriteFrame(
     struct Phone const* p,
     int frames,
     bool fades,
-    struct PhoneTapPicture* out)
+    struct PhoneTapSprite* out)
 {
     struct UIInk const* const ink = &p->ink;
     int const run = frames / 2;
@@ -209,7 +209,7 @@ Phone_TapPicture(
     assert(out);
     if( !UIInk_IsActive(ink) || run < 1 || ink->cycle >= life_ms )
         return false;
-    *out = (struct PhoneTapPicture){
+    *out = (struct PhoneTapSprite){
         .x = ink->x,
         .y = ink->y,
         .frame = (ink->colour == TORIRS_INKWELL_RED ? run : 0) + ink->cycle * run / life_ms,
@@ -219,7 +219,7 @@ Phone_TapPicture(
 }
 
 char const*
-Phone_TapText(struct Phone const* p)
+Phone_FindTapText(struct Phone const* p)
 {
     assert(p);
     return UIInk_IsActive(&p->ink) && p->ink.text[0] && p->ink.cycle / CYCLE_MS < TAP_TEXT_CYCLES
@@ -227,8 +227,8 @@ Phone_TapText(struct Phone const* p)
                : NULL;
 }
 
-struct PhoneTapWords
-Phone_PlaceTapText(
+struct PhoneTapTextBox
+Phone_LayOutTapText(
     struct Phone const* p,
     int text_width,
     int picture_width,
@@ -241,8 +241,8 @@ Phone_PlaceTapText(
     int const half = picture_width / 2;
     int const left = ink->x <= canvas_width / 2 ? ink->x + half : ink->x - half - width;
 
-    assert(Phone_TapText(p));
-    return (struct PhoneTapWords){
+    assert(Phone_FindTapText(p));
+    return (struct PhoneTapTextBox){
         .x = left,
         .y = ink->y,
         .width = width,

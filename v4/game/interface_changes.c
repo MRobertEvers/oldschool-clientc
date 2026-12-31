@@ -8,11 +8,13 @@
 #include "game/core.h"
 #include "game/recipes.h"
 #include "game/scripts_changes.h"
+#include "interface/frame.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
 #include "interface/values.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
+#include "revision/text_markup.h"
 #include "scene/scene.h"
 
 #include <assert.h>
@@ -144,6 +146,22 @@ GameCore_MoveInterface(
 
 /* ---- values: each has its one home, its node ---- */
 
+/* `<` is a letter in it (revision/text_markup.h). */
+static void
+set_text_of_2004(
+    struct GameCore* core,
+    int32_t node,
+    char const* text)
+{
+    size_t const size = TEXT_MARKUP_ESCAPED_SIZE(strlen(text));
+    char* const escaped = ToriMem_Alloc(ToriMem_Session(), size);
+
+    assert(escaped);
+    TextMarkup_EscapeAngleBrackets(text, escaped, size);
+    Interface_SetText(core->interface, node, escaped);
+    ToriMem_Free(ToriMem_Session(), escaped);
+}
+
 void
 GameCore_SetComponentText(
     struct GameCore* core,
@@ -153,7 +171,11 @@ GameCore_SetComponentText(
     int32_t const node = GameCore_FindComponent(core, component);
 
     assert(text);
-    if( node >= 0 )
+    if( node < 0 )
+        return;
+    if( Interface_HasFrame(core->interface) )
+        set_text_of_2004(core, node, text);
+    else
         Interface_SetText(core->interface, node, text);
 }
 

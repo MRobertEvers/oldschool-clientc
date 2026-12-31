@@ -1,9 +1,9 @@
 /*
- * The helm without a game: `make -C v4 test-helm_alone`. Who may say where a boat goes, which way a
- * point of the picture is from it, and the arrows round it.
+ * The helm without a game: `make -C v4 test-sailing_alone`. Who may say where a boat goes, which
+ * way a point of the picture is from it, and the arrows round it.
  */
-#include "helm/helm.h"
 #include "mem/torirs_mem.h"
+#include "sailing/helm.h"
 #include "toridraw.h"
 #include "varp/varp_manager.h"
 #include "world/wev.h"
@@ -40,7 +40,7 @@ enum
     BOAT_Z = 32 * 128
 };
 
-static struct Helm g_helm;
+static struct SailingHelm g_helm;
 static struct VarPManager g_varps;
 static struct Wevs g_boats;
 
@@ -56,14 +56,14 @@ set_up(void)
     VarPManager_Init(&g_varps);
     CHECK(VarPManager_SetVarpTypes(&g_varps, varps, VARBITS));
     CHECK(VarPManager_SetVarbitTypes(&g_varps, varbits, VARBITS));
-    g_helm = (struct Helm){ .pointed = -1, .chosen = { .selected_heading = -1 } };
-    g_helm.chosen.ids = (struct RS_SailingHudIds){
+    g_helm = (struct SailingHelm){ .hovered_heading = -1, .hud = { .selected_heading = -1 } };
+    g_helm.hud.ids = (struct RS_SailingHudIds){
         .at_helm_varbit = HOLDS, .captain_role_varbit = ROLE, .arrow_model = { 100, 200 }
     };
     for( int i = 0; i < RS_SAILING_HUD_CREW_SLOTS; i++ )
     {
-        g_helm.chosen.ids.crew_duty_varbit[i] = DUTY + i;
-        g_helm.chosen.ids.crew_roster_varbit[i] = ROSTER + i;
+        g_helm.hud.ids.crew_duty_varbit[i] = DUTY + i;
+        g_helm.hud.ids.crew_roster_varbit[i] = ROSTER + i;
     }
     Wevs_Init(&g_boats);
     (void)Wevs_Spawn(&g_boats, BOAT, WORLDVIEW_ROOT, &config, 0, BOAT_X, BOAT_Z, 0, 0, 0);
@@ -81,7 +81,7 @@ set(
 static bool
 can_steer(void)
 {
-    return Helm_CanSteer(&g_helm, &g_varps, &g_boats);
+    return SailingHelm_CanSteer(&g_helm, &g_varps, &g_boats);
 }
 
 static void
@@ -95,24 +95,24 @@ test_who(void)
     CHECK(!can_steer());
     Wevs_SetAboardView(&g_boats, BOAT);
     set(HOLDS, 0);
-    CHECK(!Helm_IsHeld(&g_helm, &g_varps));
+    CHECK(!SailingHelm_IsPlayerAtHelm(&g_helm, &g_varps));
     CHECK(!can_steer());
 
     set(DUTY + 2, 3);
     set(ROSTER + 2, 1);
-    CHECK(!can_steer()); /* he is no captain */
+    CHECK(!can_steer()); /* who is no captain */
     set(ROLE, 10);
     CHECK(can_steer());
     set(ROSTER + 2, 0); /* nobody is in that place */
     CHECK(!can_steer());
     set(ROSTER + 2, 1);
-    set(DUTY + 2, 2); /* he does something else */
+    set(DUTY + 2, 2); /* and does something else */
     CHECK(!can_steer());
     set(DUTY + 2, 4);
     CHECK(can_steer());
-    g_helm.chosen.ids.captain_role_varbit = -1; /* an older cache */
+    g_helm.hud.ids.captain_role_varbit = -1; /* an older cache */
     CHECK(!can_steer());
-    g_helm.chosen.ids.captain_role_varbit = ROLE;
+    g_helm.hud.ids.captain_role_varbit = ROLE;
 }
 
 /* From straight above, north is up. */
@@ -134,35 +134,35 @@ test_heading(void)
     };
     struct ToriDraw_Camera const camera = { .projection_scale = 512, .pitch = 512 };
     struct ToriDraw_Position const eye = { .x = BOAT_X - 1280, .y = -3000, .z = BOAT_Z - 2560 };
-    struct HelmView const view = { .camera = &camera,
-                                   .eye = &eye,
-                                   .width = 800,
-                                   .height = 600,
-                                   .corner_x = 1280,
-                                   .corner_z = 2560 };
+    struct SailingHelmView const view = { .camera = &camera,
+                                          .eye = &eye,
+                                          .width = 800,
+                                          .height = 600,
+                                          .corner_x = 1280,
+                                          .corner_z = 2560 };
     int heading = -1;
 
     for( size_t i = 0; i < sizeof(points) / sizeof(points[0]); i++ )
     {
-        CHECK(Helm_FindHeading(&g_boats, &view, points[i].x, points[i].y, &heading));
+        CHECK(SailingHelm_FindHeading(&g_boats, &view, points[i].x, points[i].y, &heading));
         if( heading != points[i].heading )
             printf("%d,%d: %d\n", points[i].x, points[i].y, heading);
         CHECK(heading == points[i].heading);
     }
-    CHECK(!Helm_FindHeading(&g_boats, &view, 400, 300, &heading)); /* the boat itself */
+    CHECK(!SailingHelm_FindHeading(&g_boats, &view, 400, 300, &heading)); /* the boat itself */
 }
 
 static void
 test_arrows(void)
 {
     struct ToriDraw_Camera const camera = { .projection_scale = 512 };
-    struct HelmArrow arrows[RS_SAILING_HUD_ARROWS];
+    struct SailingArrow arrows[RS_SAILING_HUD_ARROWS];
     uint64_t const now = 1000;
 
-    CHECK(Helm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now, arrows) == 0);
-    CHECK(Helm_PointAt(&g_helm, 4));
-    CHECK(!Helm_PointAt(&g_helm, 4));
-    CHECK(Helm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now, arrows) == 1);
+    CHECK(SailingHelm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now, arrows) == 0);
+    CHECK(SailingHelm_SetHoveredHeading(&g_helm, 4));
+    CHECK(!SailingHelm_SetHoveredHeading(&g_helm, 4));
+    CHECK(SailingHelm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now, arrows) == 1);
     CHECK(arrows[0].which == RS_SAILING_HUD_ARROW_HOVER);
     CHECK(arrows[0].model == 100);
     CHECK(
@@ -170,17 +170,17 @@ test_arrows(void)
         BOAT_X - 511); /* west, as near as they come: four tiles, but for v3's sine */
     CHECK(arrows[0].z == BOAT_Z);
     CHECK(arrows[0].yaw == 512);
-    Helm_Choose(&g_helm, 4, now);
-    CHECK(Helm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now, arrows) == 1);
+    SailingHelm_SetSelectedHeading(&g_helm, 4, now);
+    CHECK(SailingHelm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now, arrows) == 1);
     CHECK(arrows[0].which == RS_SAILING_HUD_ARROW_SELECTED);
-    (void)Helm_PointAt(&g_helm, 8);
-    CHECK(Helm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now + 29, arrows) == 2);
+    (void)SailingHelm_SetHoveredHeading(&g_helm, 8);
+    CHECK(SailingHelm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now + 29, arrows) == 2);
     CHECK(arrows[0].which == RS_SAILING_HUD_ARROW_HOVER);
     CHECK(arrows[1].model == 200);
-    CHECK(Helm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now + 30, arrows) == 1);
+    CHECK(SailingHelm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now + 30, arrows) == 1);
     set(HOLDS, 0);
     set(ROLE, 0);
-    CHECK(Helm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now, arrows) == 0);
+    CHECK(SailingHelm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now, arrows) == 0);
 }
 
 int
@@ -193,6 +193,6 @@ main(void)
     test_heading();
     test_arrows();
     VarPManager_Free(&g_varps);
-    printf("helm_alone: PASS\n");
+    printf("sailing_alone: PASS\n");
     return 0;
 }

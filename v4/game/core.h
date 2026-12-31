@@ -17,7 +17,6 @@
 #include "game/entity_info_scratch.h"
 #include "game/frame_changes.h"
 #include "game/game_config.h"
-#include "game/helm_changes.h"
 #include "game/interface_changes.h"
 #include "game/loading_box.h"
 #include "game/login.h"
@@ -39,10 +38,10 @@
 #include "game/rs_social.h"
 #include "game/rs_title_music.h"
 #include "game/rs_ui_slots.h"
+#include "game/sailing_changes.h"
 #include "game/scripts_changes.h"
 #include "game/title_changes.h"
 #include "game/worldmap_changes.h"
-#include "helm/helm.h"
 #include "inv/inv_manager.h"
 #include "library/cache_library.h"
 #include "maploading/map_loading.h"
@@ -53,6 +52,7 @@
 #include "pointer/pointer.h"
 #include "render/viewport_blank.h"
 #include "revconfig/revconfig_profile.h"
+#include "sailing/helm.h"
 #include "scene/scene.h"
 #include "scheduler/io_queue.h"
 #include "scripts/scripts.h"
@@ -82,7 +82,7 @@ struct Interface;
 struct LateGraphic;
 struct LocToCome;
 struct PaintersBuffer;
-struct Pickers;
+struct SettingsPickers;
 struct PktUpdateInvPartialEntry;
 struct PluginPage;
 struct Plugins;
@@ -148,6 +148,7 @@ struct GameCore
     /* A client of 2004 writes these itself (chat_changes.h, old_buttons.h). */
     struct TitleFlames* title_fire; /* title_fire.h. NULL: the title is closed, or has none */
     struct ChatBox chat_box;
+    struct WordFilter* word_filter; /* old_chat_lines.h. NULL: nothing is censored */
     struct OldPlayers* old_players; /* world/old_players.h. NULL: a newer server, or none */
     struct OldMaps old_maps;        /* of 225: which are here */
     struct Report report;
@@ -205,7 +206,7 @@ struct GameCore
     int late_graphic_count;
     int late_graphic_cap;
     struct Boats boats;
-    struct Helm helm;                    /* helm_changes.h */
+    struct SailingHelm sailing_helm;     /* sailing_changes.h */
     struct SceneGround loc_ground;       /* that GameCore_PoseLoc's answer points to */
     struct EntityInfoScratch info_lists; /* what a PLAYER_INFO and an NPC_INFO are read into */
 
@@ -258,8 +259,8 @@ struct GameCore
     uint32_t sound_dice; /* which of a frame's sounds */
     int sound_places;    /* World's count of changes to what sounds by itself, as Sound was told */
 
-    struct RS_Prefs* settings; /* settings_changes.h. NULL: none are kept */
-    struct Pickers* pickers;   /* settings_changes.h. NULL until one was open */
+    struct RS_Prefs* settings;                /* settings_changes.h. NULL: none are kept */
+    struct SettingsPickers* settings_pickers; /* settings_changes.h. NULL until one was open */
     SceneId
         picker_pictures[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* what they are drawn with. 0: not yet */
     struct Plugins* plugins;                            /* plugin_changes.h. NULL: none is on */

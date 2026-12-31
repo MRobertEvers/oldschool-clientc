@@ -19,8 +19,8 @@ GameCore_TellScriptsClientType(struct GameCore* core);
 /* On any machine: what the settings show of the renderer (GameCore_SetFeatures). */
 void
 GameCore_TellScriptsRendererChoice(struct GameCore* core);
-/* Pictures a second, at most: the player's choice, and until he has one the revision's. 0: as many
- * as there are. */
+/* Pictures a second, at most: the player's choice, and until there is one the revision's. 0: as
+ * many as there are. */
 int
 GameCore_MaxFps(struct GameCore const* core);
 

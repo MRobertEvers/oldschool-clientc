@@ -382,12 +382,12 @@ test_clicks(
     CHECK(find_ground(core, &x, &y));
     frame(core, server);
     sent = server->sent_in_game;
-    CHECK(!UICross_IsActive(&core->pointer.mark));
+    CHECK(!UICross_IsActive(&core->pointer.click_mark));
     button(core, server, TORIRSM_LEFT, x, y);
     frame(core, server);
     CHECK(server->sent_in_game - sent >= 7); /* MOVE_GAMECLICK; a keepalive is one byte */
-    CHECK(UICross_IsActive(&core->pointer.mark));
-    CHECK(core->pointer.mark.mode == UI_CROSS_WALK);
+    CHECK(UICross_IsActive(&core->pointer.click_mark));
+    CHECK(core->pointer.click_mark.mode == UI_CROSS_WALK);
     CHECK(core->minimap.view.flag_tile_x >= 0);
     OK("a click on the ground: one packet, its mark, and the flag");
 

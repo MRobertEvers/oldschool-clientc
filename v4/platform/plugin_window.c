@@ -14,9 +14,9 @@ struct PluginWindow
 {
     struct ToriRSChromeExec surfaces;
     bool open;
-    uint32_t rail_drawn; /* PluginWindowShown's changes: these were drawn */
+    uint32_t rail_drawn; /* PluginWindowContent's changes: these were drawn */
     uint32_t page_drawn;
-    struct PluginWindowSize told;
+    struct PluginWindowSize pushed_size;
 };
 
 struct PluginWindow*
@@ -50,7 +50,7 @@ PluginWindow_Free(struct PluginWindow* w)
 /* ---- what was done ---- */
 
 static void
-tell_size(
+push_page_size(
     struct PluginWindow* w,
     struct ToriRS_CmdBus* bus)
 {
@@ -63,9 +63,9 @@ tell_size(
         now.width = width;
         now.height = height;
     }
-    if( memcmp(&now, &w->told, sizeof(now)) != 0 &&
+    if( memcmp(&now, &w->pushed_size, sizeof(now)) != 0 &&
         CmdBus_Push(bus, PLUGIN_WINDOW_RESIZED, &now, sizeof(now)) )
-        w->told = now;
+        w->pushed_size = now;
 }
 
 void
@@ -81,7 +81,7 @@ PluginWindow_CollectInput(
     assert(bus);
     for( int i = 0; i < count; i++ )
         (void)CmdBus_Push(bus, PLUGIN_WINDOW_PRESSED, &presses[i], sizeof(presses[i]));
-    tell_size(w, bus);
+    push_page_size(w, bus);
     if( on->take_rail_snapshot_request && on->take_rail_snapshot_request(on->user) )
         (void)CmdBus_Push(bus, PLUGIN_WINDOW_LOST_RAIL, NULL, 0);
     if( !w->open )
@@ -95,14 +95,14 @@ PluginWindow_CollectInput(
 /* ---- what is shown ---- */
 
 static int
-pixels_of(
+find_picture_pixels(
     void* shown,
     int id,
     uint32_t const** argb,
     int* width,
     int* height)
 {
-    struct PluginWindowShown const* const s = shown;
+    struct PluginWindowContent const* const s = shown;
 
     for( int i = 0; i < s->picture_count; i++ )
         if( s->pictures[i].id == id )
@@ -118,7 +118,7 @@ pixels_of(
 static void
 draw_rail(
     struct PluginWindow* w,
-    struct PluginWindowShown const* shown)
+    struct PluginWindowContent const* shown)
 {
     struct ToriRSChromeExec const* const on = &w->surfaces;
 
@@ -131,7 +131,7 @@ draw_rail(
 static void
 draw_page(
     struct PluginWindow* w,
-    struct PluginWindowShown const* shown)
+    struct PluginWindowContent const* shown)
 {
     struct ToriRSChromeExec const* const on = &w->surfaces;
 
@@ -150,21 +150,21 @@ draw_page(
         shown->page_width,
         shown->page_height,
         shown->page_scale,
-        pixels_of,
+        find_picture_pixels,
         (void*)shown);
 }
 
 static void
-use_clipboard(
+exchange_clipboard(
     struct ToriRS_CmdBus* bus,
-    struct PluginWindowShown const* shown)
+    struct PluginWindowContent const* shown)
 {
     char text[TORIRS_CHROME_INPUT_MAX * 4];
     int length;
 
-    if( shown->copied )
-        (void)PlatformClipboard_SetText(shown->copied);
-    if( !shown->wants_clipboard )
+    if( shown->clipboard_text )
+        (void)PlatformClipboard_SetText(shown->clipboard_text);
+    if( !shown->requests_clipboard )
         return;
     length = PlatformClipboard_GetText(text, sizeof(text));
     if( length > 0 )
@@ -172,15 +172,15 @@ use_clipboard(
 }
 
 void
-PluginWindow_Show(
+PluginWindow_Draw(
     struct PluginWindow* w,
     struct ToriRS_CmdBus* bus,
-    struct PluginWindowShown const* shown)
+    struct PluginWindowContent const* shown)
 {
     assert(w);
     assert(bus);
     assert(shown);
     draw_rail(w, shown);
     draw_page(w, shown);
-    use_clipboard(bus, shown);
+    exchange_clipboard(bus, shown);
 }

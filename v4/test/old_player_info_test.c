@@ -57,6 +57,13 @@ main(void)
     int const none[1] = { -1 };
     int const both[2] = { 5, 9 };
     int const one[1] = { 5 };
+    static uint8_t const packed[2] = { 1, 2 };
+    struct RsprotInfoOp chat[] = {
+        { .kind = RSPROT_OP_ADD_OLD, .who = -1, .value = 1                               },
+        { .kind = RSPROT_OP_CHAT,
+         .who = -1,
+         .chat = { .colour_effect = 3 << 8 | 2, .type = 1, .length = 2, .data = packed } },
+    };
     /* Two come; of the second it is said how he old, and of himself. */
     struct RsprotInfoOp come[] = {
         OP(RSPROT_OP_SET_LOCAL_PLAYER, 0), OP(RSPROT_OP_COUNT_RESET, 0),
@@ -123,13 +130,21 @@ main(void)
 
     ops = speak;
     CHECK(OldPlayers_Read(old, both, 2, &ops, 7) == 7);
-    CHECK(old->said_count == 2);
-    CHECK(old->said[0].player == -1 && strcmp(old->said[0].text, "One") == 0);
-    CHECK(old->said[1].player == 9 && strcmp(old->said[1].text, "Two") == 0);
+    CHECK(old->speech_count == 2);
+    CHECK(old->speeches[0].player == -1 && strcmp(old->speeches[0].forced_text, "One") == 0);
+    CHECK(old->speeches[1].player == 9 && strcmp(old->speeches[1].forced_text, "Two") == 0);
     CHECK(ops[2].kind == RSPROT_OP_NONE && ops[6].kind == RSPROT_OP_NONE);
     ops = &back[3];
     CHECK(OldPlayers_Read(old, both, 2, &ops, 1) == 1);
-    CHECK(old->said_count == 0);
+    CHECK(old->speech_count == 0);
+    ops = chat;
+    CHECK(OldPlayers_Read(old, both, 2, &ops, 2) == 2);
+    CHECK(old->speech_count == 1);
+    CHECK(old->speeches[0].player == 9 && !old->speeches[0].forced_text);
+    CHECK(old->speeches[0].packed_text == packed && old->speeches[0].packed_size == 2);
+    CHECK(old->speeches[0].rank == 1);
+    CHECK(old->speeches[0].colour == 3 && old->speeches[0].effect == 2);
+    CHECK(ops[1].kind == RSPROT_OP_NONE); /* v3 would show it as it came */
     printf("ok   what is said, by whom, and once\n");
 
     OldPlayers_Free(old);

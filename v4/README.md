@@ -34,7 +34,7 @@ picture is made, with what has come by then.
         platform/      the machine: window, files, sockets, renderers
         game/          GameCore: owns every module, and says who does what, and when
         pointer
-        interface chat frame painter worldbuilder sound minimap overlays worldmap helm maploading title pickers plugins pluginpage
+        interface chat frame painter worldbuilder sound minimap overlays worldmap sailing maploading title settingspickers plugins pluginpage
         world scene scripts conditions
         scheduler configs session mapmaking
         timing device canvas phone worker revision compare

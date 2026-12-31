@@ -45,7 +45,7 @@ GameCore_Pick(struct GameCore* core)
         x < view->x || y < view->y || x >= view->x + view->w || y >= view->y + view->h ||
         !find_world(core, &world) )
         return;
-    Picked_Find(
+    Picked_HitTest(
         &core->pointer.picked,
         core->world,
         &(struct PickView){ .scene = core->scene,

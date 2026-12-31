@@ -39,15 +39,15 @@ GameCore_SaveLastSettings(struct GameCore* core);
 
 /* v3's node for them, in every new tree. */
 void
-GameCore_PushPickersNode(struct GameCore* core);
+GameCore_AddSettingsPickersNode(struct GameCore* core);
 /* After the scripts and before the list: a row's button was pressed. */
 void
-GameCore_OpenPickers(struct GameCore* core);
+GameCore_OpenSettingsPickers(struct GameCore* core);
 /* A frame's hands, before anybody else has them. */
 void
-GameCore_GivePickersInput(struct GameCore* core);
+GameCore_HandleSettingsPickersInput(struct GameCore* core);
 int
-GameCore_AnswerTreePickers(
+GameCore_AnswerTreeSettingsPickers(
     struct GameCore* core,
     struct UITreeHostRequest* request);
 

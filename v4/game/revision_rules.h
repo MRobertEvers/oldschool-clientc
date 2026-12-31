@@ -5,6 +5,7 @@
  * What the revision's RevConfig says, in the words of the module that it concerns. RevConfig is
  * read by the Revision and known to GameCore; no other module names it.
  */
+#include "chat/word_filter.h"
 #include "configs/configs.h"
 #include "overlays/overlays.h"
 #include "session/session.h"
@@ -33,6 +34,8 @@ struct OldChatRules
     enum OverlayEffect shown[5];
     int count;
     char const* sentence_ends;
+    int first_moderator_rank; /* 225 shows the lines of rank 1 like anybody's */
+    enum WordFilterRevision word_filter;
 };
 struct OldChatRules const*
 RevisionRules_OldChat(int revision);

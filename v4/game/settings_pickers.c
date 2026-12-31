@@ -1,11 +1,13 @@
-/* The windows in which a colour and a number of "All settings" are chosen (pickers/pickers.h): when
- * they open, what they are drawn with, and what becomes of the choice. */
+/* The windows in which a colour and a number of "All settings" are chosen
+ * (settingspickers/settings_pickers.h): when they open, what they are drawn with, and what becomes
+ * of the choice. */
+#include "settingspickers/settings_pickers.h"
+
 #include "game/client_sprites.h"
 #include "game/core.h"
 #include "game/rs_cs2_host.h"
 #include "game/settings_changes.h"
 #include "interface/interface.h"
-#include "pickers/pickers.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "toridraw_sprite.h"
@@ -16,7 +18,7 @@
 #include <string.h>
 
 void
-GameCore_PushPickersNode(struct GameCore* core)
+GameCore_AddSettingsPickersNode(struct GameCore* core)
 {
     struct UITreeNodeSpec windows = {
         .type = UIELEM_BUILTIN_DEBUG_OVERLAY,
@@ -73,20 +75,20 @@ give_pictures(struct GameCore* core)
     SceneId* const pictures = core->picker_pictures;
     int slot = -1;
 
-    while( (slot = Pickers_NextMissingPicture(core->pickers, slot)) >= 0 )
+    while( (slot = SettingsPickers_NextMissingPicture(core->settings_pickers, slot)) >= 0 )
     {
         if( !pictures[slot] )
             pictures[slot] = lock_picture(core, slot);
         if( !Scene_Get(core->scene, pictures[slot]) )
             continue;
-        Pickers_SetPicture(core->pickers, slot, pictures[slot]);
+        SettingsPickers_SetPicture(core->settings_pickers, slot, pictures[slot]);
         UITree_HostInputsChanged(
             &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_OVERLAYS));
     }
 }
 
 void
-GameCore_OpenPickers(struct GameCore* core)
+GameCore_OpenSettingsPickers(struct GameCore* core)
 {
     struct RS_CS2SettingsColourRequest colour;
     struct RS_CS2SettingsNumberRequest number;
@@ -96,37 +98,42 @@ GameCore_OpenPickers(struct GameCore* core)
     if( wants_colour || wants_number )
     {
         put_fonts(core);
-        if( !core->pickers )
-            core->pickers = Pickers_New();
+        if( !core->settings_pickers )
+            core->settings_pickers = SettingsPickers_New();
     }
     if( wants_colour )
-        Pickers_OpenColour(core->pickers, Interface_Tree(core->interface), &colour);
+        SettingsPickers_OpenColour(
+            core->settings_pickers, Interface_Tree(core->interface), &colour);
     if( wants_number )
-        Pickers_OpenNumber(core->pickers, Interface_Tree(core->interface), &number);
+        SettingsPickers_OpenNumber(
+            core->settings_pickers, Interface_Tree(core->interface), &number);
     if( wants_colour || wants_number )
         UITree_HostInputsChanged(
             &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_OVERLAYS));
-    if( core->pickers )
+    if( core->settings_pickers )
         give_pictures(core);
 }
 
 void
-GameCore_GivePickersInput(struct GameCore* core)
+GameCore_HandleSettingsPickersInput(struct GameCore* core)
 {
-    struct PickersTaken taken;
+    struct SettingsPickersTaken taken;
     int varp;
     int value;
 
-    if( !core->pickers || !core->interface )
+    if( !core->settings_pickers || !core->interface )
         return;
-    taken = Pickers_HandleInput(
-        core->pickers, Interface_Tree(core->interface), core->device.input, core->device.now_ms);
+    taken = SettingsPickers_HandleInput(
+        core->settings_pickers,
+        Interface_Tree(core->interface),
+        core->device.input,
+        core->device.now_ms);
     if( taken.pointer )
         Device_HidePointer(&core->device);
     if( taken.keys )
         Device_HideKeys(&core->device);
     /* The row's own scripts listen for it, and what the setting is for. */
-    while( Pickers_TakeChoice(core->pickers, &varp, &value) )
+    while( SettingsPickers_TakeChoice(core->settings_pickers, &varp, &value) )
         RS_CS2Host_ScriptWriteVarp(core->cs2, varp, value);
     if( taken.changed )
         UITree_HostInputsChanged(
@@ -134,7 +141,7 @@ GameCore_GivePickersInput(struct GameCore* core)
 }
 
 int
-GameCore_AnswerTreePickers(
+GameCore_AnswerTreeSettingsPickers(
     struct GameCore* core,
     struct UITreeHostRequest* request)
 {
@@ -142,10 +149,10 @@ GameCore_AnswerTreePickers(
         Interface_Tree(core->interface), Interface_Tree(core->interface)->debug_overlays.slots[0]);
 
     /* The fonts are here as soon as anything of the interface is; but nothing waits for them. */
-    if( !core->pickers || drawn->font_id_small <= 0 ||
+    if( !core->settings_pickers || drawn->font_id_small <= 0 ||
         !Scene_Get(core->scene, drawn->font_id_small) ||
         !Scene_Get(core->scene, drawn->font_id_menu) ||
         !Scene_Get(core->scene, drawn->font_id_body) )
         return 0;
-    return Pickers_List(core->pickers, request->u.get_debug_overlay.out_prims);
+    return SettingsPickers_List(core->settings_pickers, request->u.get_debug_overlay.out_prims);
 }

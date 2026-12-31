@@ -52,14 +52,14 @@ Phone_ChooseClient(
     struct ClientFacts const* facts);
 /* In the login block. */
 int
-Phone_LoginPlatform(struct Phone const* p);
+Phone_FindLoginPlatform(struct Phone const* p);
 
 /* ---- the canvas ---- */
 
 /* As many rows as the toplevel is made for, over the whole height of the glass, however fine that
  * is; and as many columns as that leaves, but never too few for its panel. */
 void
-Phone_FitCanvas(
+Phone_ComputeCanvasSize(
     int glass_width,
     int glass_height,
     int density_percent, /* of its pixels, for one point */
@@ -94,7 +94,7 @@ Phone_IsKeyboardUp(struct Phone const* p);
 /* By how much all goes up, so that what is typed into, from row `top` to `bottom`, is seen above
  * the row `edge`. */
 int
-Phone_LiftFor(
+Phone_ComputeKeyboardLift(
     int top,
     int bottom,
     int edge);
@@ -103,17 +103,17 @@ Phone_LiftFor(
 
 /* `words`: what was done, as the menu has it. "": it is a walk. */
 void
-Phone_ShowTap(
+Phone_StartTapMark(
     struct Phone* p,
     char const* words,
     int x,
     int y);
 /* 20 ms. False: there is none. */
 bool
-Phone_StepTap(struct Phone* p);
+Phone_AdvanceTapMark(struct Phone* p);
 
 /* Its picture is a yellow run of frames, then a red one of the same length. False: none now. */
-struct PhoneTapPicture
+struct PhoneTapSprite
 {
     int x;
     int y;
@@ -121,17 +121,17 @@ struct PhoneTapPicture
     int trans; /* 255: not seen */
 };
 bool
-Phone_TapPicture(
+Phone_FindTapSpriteFrame(
     struct Phone const* p,
     int frames,
     bool fades,
-    struct PhoneTapPicture* out);
+    struct PhoneTapSprite* out);
 
 /* What it did. NULL: nothing is said now. */
 char const*
-Phone_TapText(struct Phone const* p);
+Phone_FindTapText(struct Phone const* p);
 /* Beside it, on the side where there is room. */
-struct PhoneTapWords
+struct PhoneTapTextBox
 {
     int x; /* of the box */
     int y;
@@ -141,8 +141,8 @@ struct PhoneTapWords
     int text_y;
     int trans;
 };
-struct PhoneTapWords
-Phone_PlaceTapText(
+struct PhoneTapTextBox
+Phone_LayOutTapText(
     struct Phone const* p,
     int text_width,
     int picture_width, /* 0: it has none */

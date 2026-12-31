@@ -5,7 +5,7 @@
  * GameCore's work for boats. World has them and their decks (world/boats.c), a WorldWindow Task
  * brings a deck's map like any other, and the Painter goes down into it (painter/decks.c). Here
  * (boats.c) they come, move and go; how they rock; which of them lie flat; and, for whoever draws,
- * where each deck is. Who steers one is in helm_changes.h.
+ * where each deck is. Who steers one is in sailing_changes.h.
  *
  * Included by game/ alone.
  */
@@ -26,7 +26,8 @@ struct Boats
     /* One that lies flat is drawn as this thing: the water that its deck covers. */
     SceneId patch[WORLDVIEW_MAX];
     bool has_patch[WORLDVIEW_MAX];     /* as its deck is now; there may be nothing on it */
-    int arrows[RS_SAILING_HUD_ARROWS]; /* round his own (helm_changes.c): EntityIds. 0: not made */
+    int arrows[RS_SAILING_HUD_ARROWS]; /* round his own (sailing_changes.c): EntityIds. 0: not made
+                                        */
 };
 
 void

@@ -1,5 +1,6 @@
 /* What can change of the player's data: one function for each kind (core.h). */
 #include "game/core.h"
+#include "game/old_chat_lines.h"
 #include "game/rs_attack_option.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_entity_sync.h"
@@ -274,15 +275,9 @@ GameCore_AddChat(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
-    char text[RS_CHAT_TEXT_LEN];
-    struct RevPacket shown;
-
     assert(core);
     assert(packet);
-    if( GameCore_HearRequest(core, packet) )
-        return;
-    shown = GameCore_WriteLetter(core, packet, text, (int)sizeof(text));
-    if( !applied(core, &shown) )
+    if( GameCore_AddOldChatLine(core, packet) || !applied(core, packet) )
         return;
     core->cs2->chat_transmit_dirty = 1;
     GameCore_TellChatBox(core);

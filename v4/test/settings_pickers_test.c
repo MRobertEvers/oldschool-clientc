@@ -1,14 +1,15 @@
 /*
- * A colour and a number of "All settings" are chosen: `make -C v4 test-pickers`. The real client on
- * a recording, drawn and read back. A row is pressed by its own script of the cache, which gets the
- * row's struct; the script before it reads the row's value, and by that its varp is known.
+ * A colour and a number of "All settings" are chosen: `make -C v4 test-settings_pickers`. The real
+ * client on a recording, drawn and read back. A row is pressed by its own script of the cache,
+ * which gets the row's struct; the script before it reads the row's value, and by that its varp is
+ * known.
  */
 #include "game/rs_cs2_host.h"
 #include "game/settings_changes.h"
 #include "input/torirs_keymap.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
-#include "pickers/pickers.h"
+#include "settingspickers/settings_pickers.h"
 #include "test/client_run.h"
 #include "ui/uitree_debug_overlay.h"
 
@@ -56,7 +57,7 @@ find_words(
     int* y)
 {
     struct ToriRSChromePrim const* prims;
-    int const count = Pickers_List(r->core->pickers, &prims);
+    int const count = SettingsPickers_List(r->core->settings_pickers, &prims);
 
     for( int i = 0; i < count; i++ )
         if( prims[i].kind == TORIRS_CHROME_PRIM_TEXT && strcmp(prims[i].text, words) == 0 )
@@ -81,7 +82,11 @@ click(
     (void)CmdBus_PushMouseButton(
         bus, TORIRS_CMD_INPUT_MOUSE_DOWN, TORIRSM_LEFT, (int16_t)x, (int16_t)y);
     frames(r, 1);
-    CHECK(!UICross_IsActive(&r->core->pointer.mark), "the click at %d,%d is not the world's", x, y);
+    CHECK(
+        !UICross_IsActive(&r->core->pointer.click_mark),
+        "the click at %d,%d is not the world's",
+        x,
+        y);
     (void)CmdBus_PushMouseButton(
         bus, TORIRS_CMD_INPUT_MOUSE_UP, TORIRSM_LEFT, (int16_t)x, (int16_t)y);
     frames(r, 1);
@@ -134,7 +139,7 @@ test_with(struct Renderer const* renderer)
     to_tick(&run, 3);
     host = run.core->cs2;
     component = Interface_TopGroup(run.core->interface) << 16;
-    CHECK(!run.core->pickers, "nothing is there until a row's button is pressed");
+    CHECK(!run.core->settings_pickers, "nothing is there until a row's button is pressed");
     before = photograph(&run, renderer);
 
     /* A colour. */
@@ -143,7 +148,7 @@ test_with(struct Renderer const* renderer)
     CHECK(varp > 0, "varp %d is the row's", varp);
     run_script(&run, host->script_settings_colour_click, 2, TILE_COLOUR_ROW, 1, component);
     frames(&run, 30);
-    CHECK(Pickers_IsOpen(run.core->pickers), "the window for a colour is open");
+    CHECK(SettingsPickers_IsOpen(run.core->settings_pickers), "the window for a colour is open");
     CHECK(find_words(&run, "Tile highlight colour", &x, &y), "it has the row's name");
     after = photograph(&run, renderer);
     CHECK(changed_pixels(before, after, x, y) > 3000, "it is seen");
@@ -152,7 +157,7 @@ test_with(struct Renderer const* renderer)
         VarPManager_GetVarp(&run.core->varps, varp) == GREEN + 1,
         "\"Default\" is the row's own colour, and one more");
     click_words(&run, "Done");
-    CHECK(!Pickers_IsOpen(run.core->pickers), "\"Done\" closes it");
+    CHECK(!SettingsPickers_IsOpen(run.core->settings_pickers), "\"Done\" closes it");
     frames(&run, 2);
     click(&run, -1, -1);
 
@@ -173,16 +178,18 @@ test_with(struct Renderer const* renderer)
     (void)CmdBus_PushKeyEvent(GameCore_CommandBus(run.core), TORIRS_OSRSKEY_ENTER, 0, 0);
     frames(&run, 1);
     CHECK(VarPManager_GetVarp(&run.core->varps, varp) == 42, "Enter takes it as it is");
-    CHECK(Pickers_IsOpen(run.core->pickers), "and the window stays");
+    CHECK(SettingsPickers_IsOpen(run.core->settings_pickers), "and the window stays");
 
     /* Its panel is closed: no such interface is open. */
     run_script(&run, host->script_settings_number_click, 2, TIER_PRICE_ROW, 1, -1);
     frames(&run, 2);
-    CHECK(Pickers_IsOpen(run.core->pickers), "of a row that is nowhere it stays open");
+    CHECK(
+        SettingsPickers_IsOpen(run.core->settings_pickers),
+        "of a row that is nowhere it stays open");
     host->settings_number_request.component_id = 1 << 16;
     host->settings_number_pending = true;
     frames(&run, 2);
-    CHECK(!Pickers_IsOpen(run.core->pickers), "it goes with its interface");
+    CHECK(!SettingsPickers_IsOpen(run.core->settings_pickers), "it goes with its interface");
 
     ToriMem_Free(ToriMem_Process(), before);
     ToriMem_Free(ToriMem_Process(), after);
@@ -196,6 +203,6 @@ main(void)
     test_with(&Renderer_Soft);
     test_with(&Renderer_GL3);
     end_client_test();
-    printf("pickers_test: PASS\n");
+    printf("settings_pickers_test: PASS\n");
     return 0;
 }

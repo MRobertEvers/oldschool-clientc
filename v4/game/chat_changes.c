@@ -1,6 +1,7 @@
 #include "game/chat_changes.h"
 
 #include "game/core.h"
+#include "game/old_chat_lines.h"
 #include "game/old_letters.h"
 #include "game/old_names.h"
 #include "game/plugin_changes.h"
@@ -16,7 +17,6 @@
 #include "net/net_out.h"
 #include "net/rev/packets/pkt_player_appearance.h"
 #include "net/rev/revpacket.h"
-#include "net/wordpack.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "session/session.h"
@@ -29,13 +29,9 @@
 
 #define OUT net->rev, net->random_out, buf, sizeof(buf)
 
-/* The modes of a filter, as the server counts them. */
 enum
 {
-    MODE_FRIENDS = 1,
-    MODE_OFF = 2,
-    MODE_HIDDEN = 3, /* of public chat: he does not see it, and may still speak */
-    NO_TYPE = 255    /* of a line: v3's list shows none such */
+    NO_TYPE = 255 /* of a line: v3's list shows none such */
 };
 
 /* Longer than v3 holds back who came or went, as Old School does; in 2004 it was said at once. */
@@ -62,7 +58,7 @@ begin_box(struct GameCore* core)
 
     if( !GameCore_SplitsLetters(core) )
         return filters;
-    filters.private_mode = MODE_OFF;
+    filters.private_mode = CHAT_FILTER_OFF;
     for( int i = 0; i < core->chat.message_count; i++ )
         if( core->chat.messages[i].type == RS_CHAT_TYPE_PRIVATE_FROM_MOD )
             core->chat.messages[i].type = NO_TYPE;
@@ -116,74 +112,15 @@ GameCore_TellChatBox(struct GameCore* core)
     ChatBox_Changed(&core->chat_box);
 }
 
-/* ---- what others say, and who they are ---- */
+/* ---- who others are, and what they say ---- */
 
 void
 GameCore_HearPlayer(
     struct GameCore* core,
     struct RS_EntityNote const* n)
 {
-    char name[RS_SOCIAL_NAME_LEN];
-    char text[RS_CHAT_TEXT_LEN];
-
-    if( !Interface_HasFrame(core->interface) )
-    {
-        RS_Chat_AddMessage(
-            &core->chat, n->chat_type, n->sender, n->sender_key, n->text, core->cs2->client_clock);
-        return;
-    }
-    RS_Social_DisplayName(n->sender, name, (int)sizeof(name));
-    Chat_WriteSentence(n->text, chat_rules(core)->sentence_ends, text, sizeof(text));
     RS_Chat_AddMessage(
-        &core->chat, n->chat_type, name, n->sender_key, text, core->cs2->client_clock);
-    GameCore_TellChatBox(core);
-}
-
-/* Client.java, getPlayerPosExtended. */
-void
-GameCore_MakePlayerSay(
-    struct GameCore* core,
-    int player,
-    char const* text)
-{
-    struct World* const world = core->world->root;
-    int const me = GameWorld_LocalPid(core->world);
-    bool const for_all = text[0] == '~';
-    char const* name;
-    int index;
-
-    if( player < 0 )
-        player = me;
-    if( !RS_EntitySync_FindPlayer(&core->world->sync, player, &index, NULL) )
-        return;
-    text += for_all;
-    World_PlayerSetChat(world, index, text, 0, 0);
-    if( !for_all && player != me )
-        return;
-    name = World_PlayerName(world, World_EntityPoolGet(&world->entities.player, index));
-    RS_Chat_AddMessage(&core->chat, RS_CHAT_TYPE_PUBLIC, name, name, text, core->cs2->client_clock);
-    GameCore_TellChatBox(core);
-}
-
-struct RevPacket
-GameCore_WriteLetter(
-    struct GameCore const* core,
-    struct RevPacket const* packet,
-    char* text,
-    int size)
-{
-    struct RevPacket shown = *packet;
-    struct PktMessagePrivate* const letter = &shown._message_private;
-
-    if( !Interface_HasFrame(core->interface) || packet->packet_type != PKT_NAME_MESSAGE_PRIVATE )
-        return shown;
-    RS_Social_DisplayName(
-        packet->_message_private.sender, letter->sender, (int)sizeof(letter->sender));
-    Chat_WriteSentence(letter->text, chat_rules(core)->sentence_ends, text, size);
-    letter->text = text;
-    if( letter->staff_mod == 3 ) /* in 2004 he wears the same crown; Old School has another one */
-        letter->staff_mod = 2;
-    return shown;
+        &core->chat, n->chat_type, n->sender, n->sender_key, n->text, core->cs2->client_clock);
 }
 
 void
@@ -196,47 +133,6 @@ GameCore_SayWhoCame(struct GameCore* core)
         return;
     while( RS_Social_TakeDueNotice(&core->friends, clock + NOTICE_WAITS, line, (int)sizeof(line)) )
         RS_Chat_AddMessage(&core->chat, RS_CHAT_TYPE_PRIVATE_SYSTEM, "", NULL, line, clock);
-}
-
-bool
-GameCore_HearRequest(
-    struct GameCore* core,
-    struct RevPacket const* packet)
-{
-    static struct
-    {
-        char const* ending;
-        enum RS_ChatMessageType type;
-        char const* words;
-    } const k_requests[] = {
-        { ":tradereq:", RS_CHAT_TYPE_TRADEREQ, "wishes to trade with you." },
-        { ":duelreq:",  RS_CHAT_TYPE_DUELREQ,  "wishes to duel with you."  },
-    };
-    char const* const text = packet->_message_game.text;
-    size_t const length = packet->packet_type == PKT_NAME_MESSAGE_GAME && text ? strlen(text) : 0;
-    char name[RS_SOCIAL_NAME_LEN];
-
-    if( !Interface_HasFrame(core->interface) )
-        return false;
-    for( size_t i = 0; i < sizeof(k_requests) / sizeof(k_requests[0]); i++ )
-    {
-        size_t const ending = strlen(k_requests[i].ending);
-
-        if( length < ending || strcmp(text + length - ending, k_requests[i].ending) != 0 )
-            continue;
-        snprintf(name, sizeof(name), "%.*s", (int)(length - ending), text);
-        if( !RS_Social_IsIgnored(&core->friends, name) )
-            RS_Chat_AddMessage(
-                &core->chat,
-                k_requests[i].type,
-                name,
-                name,
-                k_requests[i].words,
-                core->cs2->client_clock);
-        GameCore_TellChatBox(core);
-        return true;
-    }
-    return false;
 }
 
 void
@@ -259,8 +155,8 @@ GameCore_WritePlayerName(
 
 /* ---- the filters ---- */
 
-static void
-set_filter(
+void
+GameCore_SetChatFilter(
     struct GameCore* core,
     int filter,
     int mode)
@@ -293,75 +189,10 @@ GameCore_PressChatButton(
     if( button == RS_UI_CHAT_FILTER_REPORT )
         GameCore_OpenReport(core, "");
     else
-        set_filter(core, button, (core->chat_filters[button] + 1) % k_modes[button]);
+        GameCore_SetChatFilter(core, button, (core->chat_filters[button] + 1) % k_modes[button]);
 }
 
 /* ---- what was typed ---- */
-
-/* It goes over the wire in letters of its own, and what is none of them is a space then. */
-static void
-write_own(
-    struct GameCore const* core,
-    char const* said,
-    char* shown,
-    size_t size)
-{
-    uint8_t packed[WORDPACK_TEXT_MAX * 2];
-    struct RSCache_Buffer wire;
-    char* text;
-
-    RSCache_BufferInit(&wire, packed, sizeof(packed));
-    wordpack_pack(&wire, said);
-    text = wordpack_unpack_bytes(packed, (int)wire.position);
-    Chat_WriteSentence(text, chat_rules(core)->sentence_ends, shown, size);
-    ToriMem_Free(ToriMem_Net(), text);
-}
-
-/* It is shown at once, as others will see it; the server does not say it back. */
-static void
-say(
-    struct GameCore* core,
-    struct ChatRequest const* said)
-{
-    char shown[RS_CHAT_TEXT_LEN];
-    char name[RS_CHAT_SENDER_LEN];
-    struct GameWorld* const world = core->world;
-    int me;
-
-    SESSION_SEND(
-        core->session, net_out_message_public(OUT, said->text, said->colour << 8 | said->effect));
-    write_own(core, said->text, shown, sizeof(shown));
-    if( RS_EntitySync_FindPlayer(&world->sync, GameWorld_LocalPid(world), &me, NULL) )
-        World_PlayerSetChat(world->root, me, shown, said->colour, said->effect);
-    RS_Chat_CrownedName(
-        Session_Player(core->session).staff_mod_level, core->chat.username, name, sizeof(name));
-    RS_Chat_AddMessage(
-        &core->chat,
-        RS_CHAT_TYPE_PUBLIC,
-        name,
-        core->chat.username,
-        shown,
-        core->cs2->client_clock);
-    if( core->chat_filters[RS_UI_CHAT_FILTER_PUBLIC] == MODE_OFF )
-        set_filter(core, RS_UI_CHAT_FILTER_PUBLIC, MODE_HIDDEN);
-}
-
-/* It is shown at once, too: the server does not say it back to its sender. */
-static void
-write_to_friend(
-    struct GameCore* core,
-    struct ChatRequest const* said)
-{
-    char shown[RS_CHAT_TEXT_LEN];
-
-    SESSION_SEND(
-        core->session, net_out_message_private(OUT, (int64_t)strtobase37(said->to), said->text));
-    write_own(core, said->text, shown, sizeof(shown));
-    RS_Chat_AddMessage(
-        &core->chat, RS_CHAT_TYPE_PRIVATE_TO, said->to, said->to, shown, core->cs2->client_clock);
-    if( core->chat_filters[RS_UI_CHAT_FILTER_PRIVATE] == MODE_OFF )
-        set_filter(core, RS_UI_CHAT_FILTER_PRIVATE, MODE_FRIENDS);
-}
 
 static void
 handle_request(
@@ -371,7 +202,7 @@ handle_request(
     switch( said->kind )
     {
     case CHAT_SAYS:
-        say(core, said);
+        GameCore_SendPublicChat(core, said);
         break;
     case CHAT_COMMAND:
         if( !GameCore_GivePluginsCommand(core, said->text) )
@@ -384,7 +215,7 @@ handle_request(
         GameCore_ChangeNames(core, said->name_for, said->text);
         break;
     case CHAT_LETTER:
-        write_to_friend(core, said);
+        GameCore_SendPrivateMessage(core, said);
         break;
     }
     GameCore_TellChatBox(core);
@@ -453,7 +284,7 @@ GameCore_RunChatButtonRow(
 {
     if( row->action != RS_MINIMENU_ACTION_CHAT_FILTER )
         return false;
-    set_filter(core, row->pick.secondary_id, row->pick.tertiary_id);
+    GameCore_SetChatFilter(core, row->pick.secondary_id, row->pick.tertiary_id);
     return true;
 }
 

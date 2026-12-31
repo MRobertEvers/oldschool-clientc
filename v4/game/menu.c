@@ -79,7 +79,7 @@ GameCore_ClearTarget(struct GameCore* core)
 }
 
 static void
-arm_item(
+select_item_to_use(
     struct GameCore* core,
     struct UIMinimenuPick const* pick)
 {
@@ -96,7 +96,7 @@ arm_item(
 }
 
 static void
-arm_spell(
+select_spell_to_cast(
     struct GameCore* core,
     int component)
 {
@@ -121,7 +121,7 @@ arm_spell(
 /* ---- the rows ---- */
 
 static int
-events_for(
+find_component_events(
     void* core,
     int component,
     int sub)
@@ -130,36 +130,37 @@ events_for(
 }
 
 static struct World*
-world_of_view(
+find_view_world(
     void* core,
     int view)
 {
     return ((struct GameCore*)core)->world->views.views[view].world;
 }
 
-/* At the helm a click says where the boat goes. With one of the crew there he may walk on his
- * deck, and does so with a click on it. */
+/* At the helm a click says where the boat goes. With one of the crew there the player may walk on
+ * the deck, and does so with a click on it. */
 static void
-note_helm(
+fill_helm_rows(
     struct GameCore* core,
     int x,
     int y,
     struct RS_MinimenuBuildCtx* ctx)
 {
-    bool const is_held = Helm_IsHeld(&core->helm, &core->varps);
+    bool const is_held = SailingHelm_IsPlayerAtHelm(&core->sailing_helm, &core->varps);
 
-    ctx->sailing_navigating = Helm_CanSteer(&core->helm, &core->varps, &core->world->boats);
+    ctx->sailing_navigating =
+        SailingHelm_CanSteer(&core->sailing_helm, &core->varps, &core->world->boats);
     for( int i = 0; !is_held && i < core->pointer.picked.set.count; i++ )
         if( core->pointer.picked.set.items[i].type == WORLD_PICK_TERRAIN &&
             core->pointer.picked.set.items[i].view_id == Wevs_AboardView(&core->world->boats) )
             ctx->sailing_navigating = false;
     ctx->sailing_heading_valid =
-        ctx->sailing_navigating && GameCore_HeadingAt(core, x, y, &ctx->sailing_heading);
+        ctx->sailing_navigating && GameCore_FindHeadingAtPoint(core, x, y, &ctx->sailing_heading);
 }
 
 /* For v3's builder. */
 static struct RS_MinimenuSelection
-selection_of(struct GameCore* core)
+make_menu_selection(struct GameCore* core)
 {
     struct UITargetSelect const* const armed = &core->pointer.armed;
     struct RS_MinimenuSelection s = { .mode = RS_MINIMENU_SELECT_NONE,
@@ -190,7 +191,7 @@ selection_of(struct GameCore* core)
 }
 
 static void
-build(
+build_menu(
     struct GameCore* core,
     int x,
     int y,
@@ -204,8 +205,8 @@ build(
         .ui_host = &core->tree_asks,
         .provider = Configs_Provider(core->configs),
         .invs = &core->invs,
-        .selection = selection_of(core),
-        .events_for_component = events_for,
+        .selection = make_menu_selection(core),
+        .events_for_component = find_component_events,
         .events_user = core,
         .player_ops = (char const(*)[40])ops->text,
         .player_ops_primary = ops->primary,
@@ -216,20 +217,21 @@ build(
         .world_pickset = in_world ? &core->pointer.picked.set : NULL,
         .click_in_world = in_world,
         .wevs = &core->world->boats,
-        .view_world_fn = world_of_view,
+        .view_world_fn = find_view_world,
         .view_world_user = core,
         .plugin_io_down = true, /* there are no plugins: no row that opens their window */
     };
     int const font = out->font_id;
 
-    note_helm(core, x, y, &ctx);
+    fill_helm_rows(core, x, y, &ctx);
     UIMinimenu_Reset(out);
     out->font_id = font;
-    Picked_BeginLocs(&core->pointer.picked, core->world);
-    core->world->root->local_pid = GameWorld_LocalPid(core->world); /* v3 looks for him there */
+    Picked_UseLocPlaces(&core->pointer.picked, core->world);
+    core->world->root->local_pid =
+        GameWorld_LocalPid(core->world); /* v3 looks for the player there */
     RS_Minimenu_Build(&ctx, x, y, out);
-    Picked_EndLocs(&core->pointer.picked, core->world);
-    Picked_NameRows(&core->pointer.picked, out);
+    Picked_RestoreLocIds(&core->pointer.picked, core->world);
+    Picked_ReplaceMenuLocIds(&core->pointer.picked, out);
     GameCore_AddChatRows(core, x, y, out);
     GameCore_FilterMenu(core, out, opening);
     Interface_StampMenuRows(core->interface, out);
@@ -246,7 +248,7 @@ GameCore_BuildComponentMenu(
         .ui_host = &core->tree_asks,
         .provider = Configs_Provider(core->configs),
         .invs = &core->invs,
-        .events_for_component = events_for,
+        .events_for_component = find_component_events,
         .events_user = core,
     };
 
@@ -284,7 +286,7 @@ GameCore_BuildHoverText(
 
     if( points )
     {
-        build(core, x, y, over_world, false, menu);
+        build_menu(core, x, y, over_world, false, menu);
         GameCore_PluginsBuildMenu(core, menu, true);
     }
     if( Interface_HasFrame(core->interface) &&
@@ -292,7 +294,8 @@ GameCore_BuildHoverText(
         UITree_HostInputsChanged(
             &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
     /* Where the boat would go with a click. */
-    core->seen_changed |= Helm_PointAt(&core->helm, Menu_DefaultHeading(points ? menu : NULL));
+    core->seen_changed |= SailingHelm_SetHoveredHeading(
+        &core->sailing_helm, Menu_FindDefaultHeading(points ? menu : NULL));
     GameCore_TellScriptsHoveredTile(core, over_world);
     GameCore_TellScriptsMenuEntry(core, points ? menu : NULL);
 }
@@ -496,12 +499,12 @@ GameCore_RunMenuRow(
         return;
     if( row.action == REVCONFIG_MINIMENU_TGT_BUTTON )
     {
-        arm_spell(core, row.pick.id);
+        select_spell_to_cast(core, row.pick.id);
         return;
     }
     if( row.action == REVCONFIG_MINIMENU_OPHELDT_START )
     {
-        arm_item(core, &row.pick);
+        select_item_to_use(core, &row.pick);
         return;
     }
     if( GameCore_RunNameRow(core, &row) || GameCore_RunChatButtonRow(core, &row) )
@@ -531,10 +534,10 @@ GameCore_RunDefaultRow(
     struct UIMinimenu* const menu = &core->pointer.left_click;
     int row;
 
-    build(core, x, y, in_world, false, menu);
+    build_menu(core, x, y, in_world, false, menu);
     GameCore_PluginsBuildMenu(core, menu, false);
     if( Interface_HasFrame(core->interface) &&
-        Menu_OpensByClick(menu, core->client_varps.one_button) )
+        Menu_ShouldOpenOnLeftClick(menu, core->client_varps.one_button) )
     {
         GameCore_OpenMenu(core, x, y);
         return true;
@@ -553,7 +556,7 @@ GameCore_RunDefaultRow(
 
 /* NULL: it is not here yet. v3's builder has a guess for that. */
 static struct ToriDraw_Font*
-font_of(
+find_menu_font(
     struct GameCore* core,
     int font)
 {
@@ -570,11 +573,11 @@ GameCore_OpenMenu(
 {
     struct UIMinimenu* const menu = &core->pointer.interaction.minimenu;
 
-    build(core, x, y, GameCore_IsPointerOverWorld(core, x, y), true, menu);
+    build_menu(core, x, y, GameCore_IsPointerOverWorld(core, x, y), true, menu);
     GameCore_PluginsBuildMenu(core, menu, false);
-    Pointer_ShowMenu(
+    Pointer_OpenMenu(
         &core->pointer,
-        font_of(core, menu->font_id),
+        find_menu_font(core, menu->font_id),
         core->phone.fingers,
         x,
         y,
@@ -586,7 +589,7 @@ GameCore_OpenMenu(
 void
 GameCore_CloseStaleMenu(struct GameCore* core)
 {
-    if( Pointer_HasStaleRow(&core->pointer, core->interface, &core->tree_asks) )
+    if( Pointer_HasInvalidMenuRow(&core->pointer, core->interface, &core->tree_asks) )
         GameCore_CloseMenu(core);
 }
 
@@ -599,7 +602,7 @@ GameCore_RunShownMenuRow(
 {
     /* Out of it before it runs: a script of it may open another menu. */
     struct UIMinimenuOption const chosen =
-        Pointer_ChooseRow(&core->pointer, row, core->phone.fingers);
+        Pointer_SelectMenuRow(&core->pointer, row, core->phone.fingers);
 
     GameCore_CloseMenu(core);
     GameCore_RunMenuRow(core, &chosen, x, y);
@@ -608,6 +611,6 @@ GameCore_RunShownMenuRow(
 void
 GameCore_CloseMenu(struct GameCore* core)
 {
-    if( core->interface && Pointer_HideMenu(&core->pointer) )
+    if( core->interface && Pointer_CloseMenu(&core->pointer) )
         menu_changed(core);
 }

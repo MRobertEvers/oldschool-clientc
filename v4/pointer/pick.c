@@ -31,7 +31,7 @@ is_moving(struct PaintersElementCommand const* command)
 /* What moves: the look that the Painter met. Who wears a graphic is hit by it. `*box`: v3's rule
  * for players, items and small npcs, which are hard to hit: anywhere in the box round them. */
 static int
-entity_of_look(
+find_look_entity(
     struct GameWorld* world,
     int number,
     int* loc_at,
@@ -55,7 +55,7 @@ entity_of_look(
 }
 
 static struct WorldEntity_Scenery const*
-loc_at(
+find_loc_at_place(
     struct GameWorld const* world,
     int view,
     int at)
@@ -66,7 +66,7 @@ loc_at(
 }
 
 static int
-number_of_loc(int at)
+make_loc_place_id(int at)
 {
     return ElementId_Raw(ElementId_Make(TORIDRAW_ELEMENT_KIND_SCENERY, at));
 }
@@ -88,7 +88,7 @@ is_hit(
 
 /* One of the list. */
 static void
-test(
+hit_test_command(
     struct GameWorld* world,
     struct PickView const* seen,
     struct PaintersElementCommand const* command,
@@ -112,7 +112,8 @@ test(
     if( view != WORLDVIEW_ROOT )
         model.position = PictureDeck_Place(&seen->decks[view], &model.position);
     if( is_moving(command) )
-        hit.element_id = entity_of_look(world, command->_entity._bf_entity, &loc, &model.pick_aabb);
+        hit.element_id =
+            find_look_entity(world, command->_entity._bf_entity, &loc, &model.pick_aabb);
     model.position.x -= seen->eye_x;
     model.position.y -= seen->eye_y;
     model.position.z -= seen->eye_z;
@@ -131,11 +132,12 @@ test(
         /* What stands still is in the list by its SceneId, and the map knows whose that is. */
         loc = DrawnMap_LocOf(seen->drawn[view], command->_element_id);
     if( loc >= 0 )
-        hit.element_id = number_of_loc(loc);
+        hit.element_id = make_loc_place_id(loc);
     else if( !ground && !is_moving(command) )
         return; /* the map has changed under it: another loc is there, and not to be seen yet */
-    found->locs[hits->count] =
-        loc >= 0 && loc_at(world, view, loc) ? loc_at(world, view, loc)->element_id : 0;
+    found->locs[hits->count] = loc >= 0 && find_loc_at_place(world, view, loc)
+                                   ? find_loc_at_place(world, view, loc)->element_id
+                                   : 0;
     /* A thing is nearer than the ground that it stands on. */
     found->far[hits->count] = 2 * ((model.position.x >> 7) * (model.position.x >> 7) +
                                    (model.position.z >> 7) * (model.position.z >> 7)) +
@@ -145,7 +147,7 @@ test(
 
 /* The list of a renderer that tests depth has no order: the farthest first. */
 static void
-put_in_order(struct Found* found)
+sort_far_to_near(struct Found* found)
 {
     for( int i = 1; i < found->hits.count; i++ )
         for( int j = i; j > 0 && found->far[j - 1] < found->far[j]; j-- )
@@ -164,7 +166,7 @@ put_in_order(struct Found* found)
 }
 
 static void
-walk(
+hit_test_draw_list(
     struct GameWorld* world,
     struct PickView const* seen,
     int const point[2],
@@ -183,7 +185,7 @@ walk(
         else if( at->_bf_kind == PNTR_CMD_END_WORLD )
             view = seen->decks[view].parent;
         else
-            test(world, seen, at, view, point, found);
+            hit_test_command(world, seen, at, view, point, found);
     }
     ToriDraw_SceneClearProjectionCamera(scene);
 }
@@ -205,7 +207,7 @@ Picked_FindLoc(
 
         if( item->type != WORLD_PICK_SCENERY || picked->locs[i] != entity )
             continue;
-        loc = loc_at(world, item->view_id, ToriDraw_ElementIndexOfRaw(item->element_id));
+        loc = find_loc_at_place(world, item->view_id, ToriDraw_ElementIndexOfRaw(item->element_id));
         *view = item->view_id;
         return loc && loc->element_id == entity ? loc : NULL;
     }
@@ -213,7 +215,7 @@ Picked_FindLoc(
 }
 
 void
-Picked_BeginLocs(
+Picked_UseLocPlaces(
     struct Picked const* picked,
     struct GameWorld* world)
 {
@@ -232,7 +234,7 @@ Picked_BeginLocs(
 }
 
 void
-Picked_EndLocs(
+Picked_RestoreLocIds(
     struct Picked const* picked,
     struct GameWorld* world)
 {
@@ -250,10 +252,10 @@ Picked_EndLocs(
     }
 }
 
-/* v3 says what each is, on which tile, and leaves out what the player cannot reach from his
+/* v3 says what each is, on which tile, and leaves out what the player cannot reach from their
  * floor. */
 static void
-name_them(
+classify_hits(
     struct Picked* picked,
     struct GameWorld* world,
     struct Found const* found)
@@ -295,7 +297,7 @@ name_them(
 /* An item whose picture is not here yet can be taken all the same: it lies on the tile that is
  * nearest. */
 static void
-add_unseen_items(
+add_items_without_model(
     struct Picked* picked,
     struct GameWorld* world)
 {
@@ -332,7 +334,7 @@ Picked_Clear(struct Picked* picked)
 }
 
 void
-Picked_Find(
+Picked_HitTest(
     struct Picked* picked,
     struct GameWorld* world,
     struct PickView const* view,
@@ -347,15 +349,15 @@ Picked_Find(
     assert(view);
     Picked_Clear(picked);
     found.hits.count = 0;
-    walk(world, view, point, &found);
+    hit_test_draw_list(world, view, point, &found);
     if( view->in_no_order )
-        put_in_order(&found);
-    name_them(picked, world, &found);
-    add_unseen_items(picked, world);
+        sort_far_to_near(&found);
+    classify_hits(picked, world, &found);
+    add_items_without_model(picked, world);
 }
 
 void
-Picked_NameRows(
+Picked_ReplaceMenuLocIds(
     struct Picked const* picked,
     struct UIMinimenu* menu)
 {

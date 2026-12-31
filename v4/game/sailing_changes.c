@@ -1,4 +1,4 @@
-#include "game/helm_changes.h"
+#include "game/sailing_changes.h"
 
 #include "game/core.h"
 #include "game/paint.h"
@@ -12,11 +12,11 @@
 static bool
 can_steer(struct GameCore* core)
 {
-    return Helm_CanSteer(&core->helm, &core->varps, &core->world->boats);
+    return SailingHelm_CanSteer(&core->sailing_helm, &core->varps, &core->world->boats);
 }
 
 bool
-GameCore_HeadingAt(
+GameCore_FindHeadingAtPoint(
     struct GameCore* core,
     int x,
     int y,
@@ -29,23 +29,23 @@ GameCore_HeadingAt(
     if( view->kind != UITREE_EMIT_WORLD || !can_steer(core) )
         return false;
     eye = GameCore_PictureCamera(core);
-    return Helm_FindHeading(
+    return SailingHelm_FindHeading(
         &core->world->boats,
-        &(struct HelmView){ .camera = &eye.camera,
-                            .eye = &eye.pos,
-                            .x = view->x,
-                            .y = view->y,
-                            .width = view->w,
-                            .height = view->h,
-                            .corner_x = map->_base_tile_x * 128,
-                            .corner_z = map->_base_tile_z * 128 },
+        &(struct SailingHelmView){ .camera = &eye.camera,
+                                   .eye = &eye.pos,
+                                   .x = view->x,
+                                   .y = view->y,
+                                   .width = view->w,
+                                   .height = view->h,
+                                   .corner_x = map->_base_tile_x * 128,
+                                   .corner_z = map->_base_tile_z * 128 },
         x,
         y,
         out_heading);
 }
 
 void
-GameCore_SetHeading(
+GameCore_SendHeading(
     struct GameCore* core,
     int heading)
 {
@@ -53,7 +53,7 @@ GameCore_SetHeading(
         return;
     SESSION_SEND(
         core->session, net_out_set_heading(net->rev, net->random_out, buf, sizeof(buf), heading));
-    Helm_Choose(&core->helm, heading, core->steps);
+    SailingHelm_SetSelectedHeading(&core->sailing_helm, heading, core->steps);
     core->seen_changed = true;
 }
 
@@ -61,7 +61,7 @@ static void
 put_arrow(
     struct GameCore* core,
     struct WorldPainterView* view,
-    struct HelmArrow const* arrow)
+    struct SailingArrow const* arrow)
 {
     struct World const* const map = GameWorld_BigMap(core->world);
     int* const entity = &core->boats.arrows[arrow->which];
@@ -89,9 +89,9 @@ GameCore_PutArrows(
     struct GameCore* core,
     struct WorldPainterView* view)
 {
-    struct HelmArrow arrows[RS_SAILING_HUD_ARROWS];
-    int const count = Helm_ListArrows(
-        &core->helm,
+    struct SailingArrow arrows[RS_SAILING_HUD_ARROWS];
+    int const count = SailingHelm_ListArrows(
+        &core->sailing_helm,
         &core->varps,
         &core->world->boats,
         &view->eye.camera,

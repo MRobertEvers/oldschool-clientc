@@ -1,11 +1,11 @@
-#ifndef V4_HELM_H
-#define V4_HELM_H
+#ifndef V4_SAILING_HELM_H
+#define V4_SAILING_HELM_H
 
 /*
  * THE HELM of a boat: may the player say where it goes, which way a point of the picture is, and
- * the arrows round the boat for what he has chosen and what the pointer is on. v3's rules
- * (game/rs_sailing_hud.h, app_wev.c). It reads the boats of World and the varps of the server, and
- * sends nothing: that is GameCore's (game/helm_changes.c).
+ * the arrows round the boat for the heading that was chosen and the one under the pointer. v3's
+ * rules (game/rs_sailing_hud.h, app_wev.c). It reads the boats of World and the varps of the
+ * server, and sends nothing: that is GameCore's (game/sailing_changes.c).
  *
  * A heading is one of sixteen, 0..15: 0 is south, 4 west, 8 north, 12 east.
  */
@@ -20,31 +20,31 @@ struct ToriDraw_Position;
 struct VarPManager;
 struct Wevs;
 
-struct Helm
+struct SailingHelm
 {
-    struct RS_SailingHud chosen; /* v3's: its numbers in the cache, and what was chosen last */
-    int pointed;                 /* the heading under the pointer. -1: none */
+    struct RS_SailingHud hud; /* v3's: its numbers in the cache, and what was chosen last */
+    int hovered_heading;      /* the heading under the pointer. -1: none */
 };
 
 void
-Helm_Reset(
-    struct Helm* h,
+SailingHelm_Reset(
+    struct SailingHelm* h,
     struct RevConfigRefs const* refs);
 
-/* He holds it himself, and not one of his crew. */
+/* The player holds the helm, and not one of the crew. */
 bool
-Helm_IsHeld(
-    struct Helm const* h,
+SailingHelm_IsPlayerAtHelm(
+    struct SailingHelm const* h,
     struct VarPManager const* varps);
-/* May he say where the boat goes? Not from one that another boat carries. */
+/* May the player say where the boat goes? Not from one that another boat carries. */
 bool
-Helm_CanSteer(
-    struct Helm const* h,
+SailingHelm_CanSteer(
+    struct SailingHelm const* h,
     struct VarPManager const* varps,
     struct Wevs* boats);
 
 /* Where the world is on the canvas, and from where it is seen. */
-struct HelmView
+struct SailingHelmView
 {
     struct ToriDraw_Camera const* camera;
     struct ToriDraw_Position const* eye;
@@ -56,28 +56,29 @@ struct HelmView
     int corner_z;
 };
 
-/* Which way from his boat that point of the canvas is. False: none. He has to be able to steer. */
+/* The heading from the boat to that point of the canvas. False: none. Only if
+ * SailingHelm_CanSteer. */
 bool
-Helm_FindHeading(
+SailingHelm_FindHeading(
     struct Wevs* boats,
-    struct HelmView const* view,
+    struct SailingHelmView const* view,
     int x,
     int y,
     int* heading);
 
 /* It is shown for a while from this step on. */
 void
-Helm_Choose(
-    struct Helm* h,
+SailingHelm_SetSelectedHeading(
+    struct SailingHelm* h,
     int heading,
     uint64_t step);
 /* -1: the pointer is on none. True: it was on another. */
 bool
-Helm_PointAt(
-    struct Helm* h,
+SailingHelm_SetHoveredHeading(
+    struct SailingHelm* h,
     int heading);
 
-struct HelmArrow
+struct SailingArrow
 {
     int which; /* RS_SAILING_HUD_ARROW_ */
     int model; /* the cache's */
@@ -89,13 +90,13 @@ struct HelmArrow
 };
 /* How many: the pointer's first. */
 int
-Helm_ListArrows(
-    struct Helm const* h,
+SailingHelm_ListArrows(
+    struct SailingHelm const* h,
     struct VarPManager const* varps,
     struct Wevs* boats,
     struct ToriDraw_Camera const* camera,
     int view_height,
     uint64_t step,
-    struct HelmArrow arrows[RS_SAILING_HUD_ARROWS]);
+    struct SailingArrow arrows[RS_SAILING_HUD_ARROWS]);
 
 #endif
