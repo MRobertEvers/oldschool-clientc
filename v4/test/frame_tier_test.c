@@ -122,7 +122,7 @@ test_climb_and_back_off(void)
     begin();
     CHECK(run(50, 21000, true) == 4);
     /* (13.6 + 3) * 1.2 = 19.9. The middle of 11 is a new one at the 6th. */
-    CHECK(run(200, 13600, true) == 6 + g_set.climb_after - 1);
+    CHECK(run(200, 13600, true) == 6 + g_set.climb_after / 2 - 1); /* a frame is as long as two */
     CHECK(g_tier.tier == 0);
     /* No spare room, no climb. */
     begin();
@@ -136,7 +136,7 @@ test_climb_and_back_off(void)
     for( int wait = 40; wait <= 320; wait *= 2 )
     {
         CHECK(g_tier.climb_wait == wait);
-        CHECK(run(6 + wait - 1, 13000, true) == 6 + wait - 1);
+        CHECK(run(6 + wait / 2 - 1, 13000, true) == 6 + wait / 2 - 1);
         CHECK(g_tier.tier == 0);
         CHECK(run(20, 21000, true) == 9);
         CHECK(g_tier.tier == 1);
@@ -144,7 +144,7 @@ test_climb_and_back_off(void)
     /* One that does last costs nothing more. */
     begin();
     run(20, 21000, true);
-    run(6 + 40 - 1, 13000, true);
+    run(6 + 40 / 2 - 1, 13000, true);
     run(40 * 4, 13000, true);
     run(20, 21000, true);
     CHECK(g_tier.tier == 1);

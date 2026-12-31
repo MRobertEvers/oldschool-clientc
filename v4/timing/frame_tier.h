@@ -14,7 +14,9 @@
  * one tier after `climb_after` frames in which the tier above would have fitted with
  * `climb_spare_percent` to spare; twice as many after a climb that did not last.
  *
- * One late frame alone changes nothing.
+ * One late frame alone changes nothing. `climb_after` counts frames of the fastest tier, and a
+ * longer one counts for as many as fit in it: 40 are 0.8 s at 50 a second, but would be 3.3 s at
+ * 12, with little to do in them.
  */
 
 #include <stdbool.h>

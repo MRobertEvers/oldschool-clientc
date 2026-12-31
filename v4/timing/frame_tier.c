@@ -74,6 +74,15 @@ fits(
     return all <= frame && own <= frame / 100u * (uint64_t)(100 - settings->free_percent);
 }
 
+/* The frames of the fastest tier that a frame of this one lasts. */
+static int
+length_of(
+    struct FrameTierSettings const* settings,
+    int tier)
+{
+    return (settings->fps[0] + settings->fps[tier] / 2) / settings->fps[tier];
+}
+
 static int
 change(
     struct FrameTier* t,
@@ -96,9 +105,11 @@ FrameTier_Next(
 {
     int const slowest = settings->fps_count - 1;
     struct Need need;
+    int length;
 
     assert(t);
     assert(settings);
+    length = length_of(settings, t->tier);
     t->last_us[t->last_at] = own_us;
     t->last_at = (t->last_at + 1) % settings->window;
     t->last_count += t->last_count < settings->window;
@@ -119,9 +130,9 @@ FrameTier_Next(
     need.all_us = need.own_us + visits_us;
     t->too_slow = fits(settings, t->tier, &need, 0) ? 0 : t->too_slow + 1;
     t->room = t->tier > 0 && fits(settings, t->tier - 1, &need, settings->climb_spare_percent)
-                  ? t->room + 1
+                  ? t->room + length
                   : 0;
-    t->since++;
+    t->since += length;
     if( t->too_slow >= settings->drop_after && t->tier < slowest )
     {
         int tier = t->tier + 1;

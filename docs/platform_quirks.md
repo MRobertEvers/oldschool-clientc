@@ -1737,28 +1737,28 @@ that layout. A lane on another format refuses the flag at parse time.
 
 ### ANDROID-GPU-005 - A 16-bit depth buffer cannot tell a banner from its wall
 
-- **Status:** Open question: what 24 bits cost on a tile GPU is not measured
+- **Status:** Contract for v4: 24 bits, and 16 only where there are no 24
 - **Applies to:** the GLES3 z-buffer renderer
 - **Behavior or symptom:** v3 asks for 16 bits. At 2,000 units, a phone's usual
   camera distance, their smallest step is 1.2 units; some banners hang 1 unit
   before their wall, and the two mix. v4 asks for 24 bits and falls back to 16.
-- **Sources:** v4 `platform/android/renderer_gles3.c` (`init`)
+- **Cost:** none that could be seen on the Adreno 320. GPU cycles a picture with
+  16 / 24 bits: 2.19 and 2.07 / 2.20 and 2.18 million on a walk (two runs each),
+  2.64 / 2.67 in a fight (one each).
+- **Sources:** v4 `platform/es3/renderer_es3.c`
 
 ### ANDROID-CPU-001 - The phone switches its second core off when the client is not busy enough
 
-- **Status:** Open: seen, but the runs that showed what it costs are in doubt
+- **Status:** Contract, and no fault: nothing needs a cure
 - **Applies to:** Moto X gen 1 (two Krait cores, Motorola's 3.4 kernel)
-- **Behavior or symptom:** On the same walk v3 used 60 % of a core and had both
-  cores on in 56 of 56 looks; v4 used 46 %, and had them in 27 of 56. In those
-  runs v4 also had more gaps of three or more screen refreshes (28 to 37 against
-  11 to 21).
-- **The doubt:** those runs asked the phone through `dumpsys` every 1.6 s, which
-  is work of its own on the core that is left. In the first run in which nothing
-  was asked, long frames were the other way round: v4 26, v3 49. A higher
-  priority for the game thread helped in the noisy runs and not in that one. Do
-  not build a cure on this before the quiet runs are done.
-- **Known:** v3's extra load is user time of its game thread (54.9 % of a core
-  against 40.5), not waiting and not another thread.
+- **Behavior or symptom:** v3 had both cores on in every look, v4 in about half
+  of them, for it has less to do: about 12 million cycles a picture on the walk
+  against v3's 16. v3 walks the whole interface in each frame, which alone is
+  138 ms of a second against 14. Left alone, v4 has no more long frames for it.
+- **Trap:** asking the phone during a run (`dumpsys` every 1.6 s) costs a client
+  on one core most of its long frames, and one on two cores nothing. That made v4
+  look worse than v3 for a while. A higher priority for the game thread showed no
+  clear gain in quiet runs.
 - **Also:** `sched_setaffinity` returns 0 and does nothing on this kernel, so a
   thread cannot be tied to a core. The kernel's cycle counter is lost, until a
   restart, when the second core seems to go off during a measurement
@@ -1788,8 +1788,13 @@ that layout. A lane on another format refuses the flag at parse time.
 - The screen saver covers the game after three minutes without a touch, and the
   run goes on without it: send `input keyevent 224` every 45 s and look at the
   last picture.
-- The clock moves by itself between 918 and 1728 MHz: compare cycles, or throw
-  out the runs at another clock.
+- The clock moves by itself between 918 and 1728 MHz: compare cycles at the
+  clock of the core that the thread runs on, not percent.
+- Prove the camera from the picture's matrix, in both clients that are compared.
+  `TORIRS_SIM_KEYHOLD` turned nothing in v3 on Android, before the login or
+  after: v3's camera stood still while v4's turned.
+- v3 after `--replay-from` can show other models than when it plays up to there
+  (idx4708: 178 faces where there are 1,440). Compare a jump only with a jump.
 - `adb shell` ends its lines with CR LF: a thread name taken from it matches
   nothing until `tr -d '\r'`.
 - `rm` on the phone asks and waits for ever: `rm -rf ... </dev/null`.
@@ -2144,6 +2149,33 @@ that layout. A lane on another format refuses the flag at parse time.
   keeps the excess (442 MiB heap for ~129 MiB live); dlmalloc stays within the
   initial heap. The 4 GiB value is a ceiling, not an up-front reservation.
 - **Source:** [`src/platform/platform.mk`](../src/platform/platform.mk)
+
+### WEB-MEM-002 - A memory smaller than the module's declared minimum is refused at the start
+
+- **Status:** Contract
+- **Applies to:** v4's web build
+- **Behavior:** The page makes the memory itself, as large as this device can
+  bear, and hands it to the module. The module does not start with less than the
+  `INITIAL_MEMORY` that it was linked with, so that is the least any device gets
+  (64 MB), and not the usual size.
+- **Sources:** v4 `platform/web/Makefile`, `platform/web/client.js` (`makeHeap`)
+
+### WEB-LOOP-003 - A hidden page gets no animation frames
+
+- **Status:** Contract; checked only with "hidden" told by hand, not in a hidden tab
+- **Applies to:** v4's web build
+- **Behavior:** Without them the game would stand still and the server would end
+  the session. A small worker with a clock wakes the page every 100 ms, and it
+  goes on without drawing.
+- **Source:** v4 `platform/web/frames.js`
+
+### WEB-TEST-001 - The first click of a test in Playwright's Chrome looks lost
+
+- **Status:** Contract
+- **Applies to:** browser tests in a window
+- **Behavior or symptom:** The first click gives the window its focus. The browser
+  then reports where the real mouse is, and a menu that the click had just opened
+  closes. Click once anywhere before the test begins.
 
 ### WEB-AUDIO-001 - Audio starts only after interaction
 
