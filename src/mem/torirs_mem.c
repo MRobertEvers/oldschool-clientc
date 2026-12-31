@@ -1,4 +1,5 @@
 #include "mem/torirs_mem.h"
+#include "torirs_mem_system.h"
 
 #include <assert.h>
 #include <limits.h>
@@ -712,7 +713,7 @@ ToriMem_ArenaSeal(struct ToriMem_Group* group)
     if( group->sealed )
         die("an arena sealed twice", group);
     group->sealed = 1;
-    free(group->recycle);
+    system_free(group->recycle);
     group->recycle = NULL;
     if( group->live_blocks == 0 )
         ToriMem_GroupDelete(group);
@@ -837,7 +838,7 @@ ToriMem_PoolTrimSome(
     while( out )
     {
         struct ToriMem_Block* next = out->next;
-        free(out);
+        system_free(out);
         out = next;
     }
     return more;
@@ -882,7 +883,7 @@ static struct ToriMem_Block*
 block_new(struct ToriMem_Group const* pool)
 {
     size_t const stride = CHUNK_STRIDE(pool->chunk_size);
-    struct ToriMem_Block* const b = malloc(sizeof(*b) + 15 + (size_t)pool->block_chunks * stride);
+    struct ToriMem_Block* const b = system_alloc(sizeof(*b) + 15 + (size_t)pool->block_chunks * stride);
     unsigned char* at;
     if( !b )
         die("out of memory allocating a pool's block", pool);
@@ -904,7 +905,7 @@ static struct ToriMem_Chunk*
 chunk_new(size_t cap)
 {
     /* +15: a 32-bit malloc only promises 8, and the data must start at 16. */
-    unsigned char* raw = malloc(sizeof(struct ToriMem_Chunk) + 15 + cap);
+    unsigned char* raw = system_alloc(sizeof(struct ToriMem_Chunk) + 15 + cap);
     if( !raw )
         die("out of memory allocating an arena chunk", NULL);
     struct ToriMem_Chunk* c = (struct ToriMem_Chunk*)raw;
@@ -992,7 +993,7 @@ arena_release_chunks(struct ToriMem_Group* g)
         }
         else
         {
-            free(c);
+            system_free(c);
         }
         c = next;
     }
@@ -1385,7 +1386,7 @@ plain_alloc(
     int zero,
     int capped)
 {
-    struct ToriMem_Hdr* h = zero ? calloc(1, HDR_BYTES + size) : malloc(HDR_BYTES + size);
+    struct ToriMem_Hdr* h = zero ? system_calloc(1, HDR_BYTES + size) : system_alloc(HDR_BYTES + size);
     if( !h )
         die_oom(g, size);
     h->group = g;
@@ -1406,7 +1407,7 @@ list_alloc(
     int line)
 {
     size_t total = PREFIX_BYTES + HDR_BYTES + size;
-    struct ToriMem_Prefix* pre = zero ? calloc(1, total) : malloc(total);
+    struct ToriMem_Prefix* pre = zero ? system_calloc(1, total) : system_alloc(total);
     if( !pre )
         die_oom(g, size);
     struct ToriMem_Hdr* h = (struct ToriMem_Hdr*)((unsigned char*)pre + PREFIX_BYTES);
@@ -1715,7 +1716,7 @@ free_block_of(
             if( cls >= 0 && !g->recycle )
             {
                 /* The allocator's own memory, like a chunk. */
-                g->recycle = calloc(TORIMEM_RECYCLE_CLASSES, sizeof(*g->recycle));
+                g->recycle = system_calloc(TORIMEM_RECYCLE_CLASSES, sizeof(*g->recycle));
                 if( !g->recycle )
                     die("out of memory allocating an arena's free lists", g);
             }
@@ -1740,7 +1741,7 @@ free_block_of(
         base = pre;
     }
     h->magic = HDR_DEAD;
-    free(base);
+    system_free(base);
 }
 
 static void
@@ -1858,7 +1859,7 @@ ToriMem_ReallocAt(
         struct ToriMem_Prefix* pre = prefix_of(h);
         struct ToriMem_Prefix* prev = pre->prev;
         struct ToriMem_Prefix* next = pre->next;
-        struct ToriMem_Prefix* np = realloc(pre, PREFIX_BYTES + HDR_BYTES + size);
+        struct ToriMem_Prefix* np = system_realloc(pre, PREFIX_BYTES + HDR_BYTES + size);
         if( !np )
             die_oom(g, size);
         if( prev )
@@ -1874,7 +1875,7 @@ ToriMem_ReallocAt(
         return nh + 1;
     }
 
-    struct ToriMem_Hdr* nh = realloc(h, HDR_BYTES + size);
+    struct ToriMem_Hdr* nh = system_realloc(h, HDR_BYTES + size);
     if( !nh )
         die_oom(g, size);
     nh->size = (uint32_t)size;
@@ -1985,7 +1986,7 @@ ToriMem_PageAllocAt(
     }
     if( !base )
     {
-        base = malloc(pre + HDR_BYTES + bytes);
+        base = system_alloc(pre + HDR_BYTES + bytes);
         if( !base )
             die_oom(group, bytes);
     }
@@ -2051,7 +2052,7 @@ ToriMem_PageFree(
     if( !s_arenas_on )
     {
         h->magic = HDR_DEAD;
-        free(base);
+        system_free(base);
         return;
     }
 #if TORIMEM_DEBUG
@@ -2158,7 +2159,7 @@ page_pool_trim(int all)
         struct ToriMem_Hdr* h = (struct ToriMem_Hdr*)(base + pre);
         chain = *(unsigned char**)(h + 1);
         h->magic = HDR_DEAD;
-        free(base);
+        system_free(base);
     }
 }
 
@@ -2558,7 +2559,7 @@ rewind_impl(
             list_unlink(g, pre);
             counters_free(g, h->size);
             h->magic = HDR_DEAD;
-            free(pre);
+            system_free(pre);
         }
         spin_unlock(&g->lock);
     }
@@ -2637,7 +2638,7 @@ reset_impl(
                 *link = c->next;
                 g->chunk_bytes -= (intptr_t)c->cap;
                 chunk_uncap(c);
-                free(c);
+                system_free(c);
                 continue;
             }
 #if TORIMEM_DEBUG
@@ -2659,7 +2660,7 @@ reset_impl(
             struct ToriMem_Hdr* h = (struct ToriMem_Hdr*)((unsigned char*)pre + PREFIX_BYTES);
             list_unlink(g, pre);
             h->magic = HDR_DEAD;
-            free(pre);
+            system_free(pre);
         }
         spin_unlock(&g->lock);
     }
@@ -2681,7 +2682,7 @@ ToriMem_GroupEnd(struct ToriMem_Group* group)
     reset_impl(group, "ended");
     if( group->kind == TORIMEM_ARENA )
         arena_release_chunks(group);
-    free(group->recycle);
+    system_free(group->recycle);
     group->recycle = NULL;
     if( group->kind == TORIMEM_POOL )
     {
@@ -2706,7 +2707,7 @@ ToriMem_ArenaNew(
         die("group needs a name", parent);
     size_t len = strlen(name);
     /* The allocator's own memory: the struct is not a block of any group. */
-    struct ToriMem_Group* g = malloc(sizeof(*g) + len + 1);
+    struct ToriMem_Group* g = system_alloc(sizeof(*g) + len + 1);
     if( !g )
         die("out of memory allocating a group", parent);
     char* copy = (char*)(g + 1);
@@ -2725,7 +2726,7 @@ ToriMem_GroupDelete(struct ToriMem_Group* group)
     if( !group->heap_struct )
         die("GroupDelete of a group not made by ToriMem_ArenaNew", group);
     ToriMem_GroupEnd(group);
-    free(group);
+    system_free(group);
 }
 
 /* ---- FRAME ---------------------------------------------------------------- */
@@ -2963,7 +2964,7 @@ dump_nodes_build(int* out_n)
     int n = 0;
     for( struct ToriMem_Group* g = s_registry; g; g = g->reg_next )
         n++;
-    struct dump_node* nodes = calloc((size_t)(n ? n : 1), sizeof(*nodes));
+    struct dump_node* nodes = system_calloc((size_t)(n ? n : 1), sizeof(*nodes));
     if( !nodes )
         die("out of memory for the stats dump", NULL);
     int i = 0;
@@ -3018,7 +3019,7 @@ ToriMem_DumpTree(FILE* out)
         s_arenas_on ? "on" : "off");
     dump_print(out, nodes, n, -1, 0);
     spin_unlock(&s_registry_lock);
-    free(nodes);
+    system_free(nodes);
 }
 
 void
@@ -3274,7 +3275,7 @@ ToriMem_TreeJson(
     struct dump_node* nodes = dump_nodes_build(&n);
     tree_json_print(&out, nodes, n, -1, 0, max_depth, min_live, "");
     spin_unlock(&s_registry_lock);
-    free(nodes);
+    system_free(nodes);
     tree_json_printf(&out, "}");
     return out.text;
 }
