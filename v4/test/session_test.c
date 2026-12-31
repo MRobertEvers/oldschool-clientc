@@ -231,7 +231,7 @@ test_login(void)
     CHECK(r->count == 0);
     CHECK(Session_Records(r->session)->pid == -1);
     log_in(r);
-    for( int i = 0; i < 1 + 9 + 36; i++ ) /* the link; the answers: a session id, and OK */
+    for( int i = 0; i < 9 + 36; i++ ) /* the answers: a session id, and OK */
     {
         CHECK(r->logins == 0);
         CHECK(!Session_IsInGame(r->session));
@@ -247,8 +247,9 @@ test_login(void)
     /* The login's answer and the first tick in one read. */
     r = rig_new(MANIFEST);
     log_in(r);
-    frames(r, 2);
+    frames(r, 1);
     serve(&r->server);
+    CHECK(r->logins == 0);
     send_tick(&r->server, 0);
     frame(r, 1 << 30);
     CHECK(r->logins == 1);
@@ -265,7 +266,7 @@ test_refused(void)
     uint8_t const invalid = 3;
 
     log_in(r);
-    frames(r, 2);
+    frames(r, 1);
     send_bytes(&r->server, &invalid, 1);
     server_give(&r->server, 1);
     take(r);

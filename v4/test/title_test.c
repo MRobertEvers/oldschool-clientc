@@ -104,12 +104,9 @@ test_refused(
     click(core, "Existing User");
     CHECK(Title_HasFocusedField(core->title.title));
     log_in(core);
-    for( int i = 0; i < 2; i++ ) /* the link, and the first word */
-    {
-        serve(server);
-        server_give(server, 1000);
-        frames(core, 1);
-    }
+    serve(server); /* the link, and the first word */
+    server_give(server, 1000);
+    frames(core, 1);
     while( ToriRS_Network_PopOut(Session_Network(core->session), &header, payload) )
         continue; /* the block, to which there is another answer than serve()'s */
     send_bytes(server, &reply, 1);

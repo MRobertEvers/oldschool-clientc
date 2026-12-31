@@ -124,8 +124,6 @@ Session_DialAgain(struct Session* s);
 /* False again as soon as the link is closed. */
 bool
 Session_IsLoggingIn(struct Session const* s);
-bool
-Session_IsLinkUp(struct Session const* s);
 /* What has come and was not dropped yet. The bytes stay where they are until the next record of the
  * bus. */
 uint8_t const*

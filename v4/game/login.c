@@ -216,9 +216,7 @@ login_step(
 
     PT_BEGIN(&self->pt);
     dial(self);
-    while( Session_IsLoggingIn(session) && !Session_IsLinkUp(session) )
-        AWAIT_LINK_EVENT(self);
-    send_hello(self);
+    send_hello(self); /* the link keeps it until it is up */
     while( !read_session_id(self) )
         AWAIT_LINK_EVENT(self);
     if( self->answer.kind == LOGIN_OSRS_ANSWER_SESSION_ID )

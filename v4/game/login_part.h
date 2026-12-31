@@ -17,7 +17,7 @@ struct ToriRS_Task;
 struct LoginPart
 {
     struct ToriRS_Task* task; /* NULL: nobody is logging in */
-    /* It waits for this: bytes have come, or the link is up or closed. */
+    /* It waits for this: bytes have come, or the link is closed. */
     struct ToriRS_Trigger link_event;
     struct ToriRS_TriggerOwner server;
 };

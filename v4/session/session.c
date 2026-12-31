@@ -394,13 +394,6 @@ Session_IsLoggingIn(struct Session const* s)
     return s->net.state == TORIRS_NET_LOGIN;
 }
 
-bool
-Session_IsLinkUp(struct Session const* s)
-{
-    assert(s);
-    return s->net.conn_status == TORIRS_NET_STATUS_CONNECTED;
-}
-
 static void
 keep_login_bytes(
     struct Session* s,

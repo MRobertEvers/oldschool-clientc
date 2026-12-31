@@ -9,6 +9,7 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
   scripts_changes.c     a new top's listeners run at once, and in its cycle before the timers; the clock stands
                         while half a server tick is here; the recorder's own act waits for the timers;
                         the order and the arguments of onSubChange
+  step.c                the login goes on while its bytes are taken, and so the game begins a frame earlier
   session.c             the login's tick is applied in halves
   world_kind.c          a loc whose model has no face is left out
   canvas.c              the canvas has v3's sizes
@@ -652,6 +653,19 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  /* The session has ended. */
  void
  GameCore_ForgetScripts(struct GameCore* core);
+--- a/game/step.c
++++ b/game/step.c
+@@ -116,6 +116,10 @@
+             GameCore_HandleNetCommand(core, (int)header.type, payload, header.length);
+         else
+             (void)GameCore_HandlePhoneCommand(core, (int)header.type, payload, header.length);
++    /* V3'S WAY: it goes on with the login while it takes the bytes, and not later in the same frame
++     * as our Task does. So its game begins a frame earlier. */
++    if( GameCore_IsLoggingIn(core) )
++        run_tasks(core, 0, false);
+     Device_End(&core->device);
+     GameCore_Pick(core);
+ }
 --- a/session/session.c
 +++ b/session/session.c
 @@ -41,6 +41,7 @@

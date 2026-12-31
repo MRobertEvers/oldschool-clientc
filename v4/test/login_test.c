@@ -173,8 +173,8 @@ solves(
 
 enum Stage
 {
-    DIALLED,
-    LINK_UP,        /* the hello is sent */
+    DIALLED, /* the hello is sent with it */
+    LINK_UP,
     HALF_A_SESSION, /* of the answer to it */
     REQUEST_SENT,
     HALF_AN_ANSWER,
@@ -201,14 +201,12 @@ bring_to(
     CHECK(GameCore_IsLoggingIn(core));
     listen_to(server);
     CHECK(g_heard.dialled == 1);
-    CHECK(g_heard.count == 0); /* not before the link is up */
+    CHECK(g_heard.count == 1); /* the hello: the link keeps it until it is up */
+    CHECK(g_heard.bytes[0] == 14);
     if( stage == DIALLED )
         return;
     link_status(server, TORIRS_NET_STATUS_CONNECTED);
     frames(core, 1);
-    listen_to(server);
-    CHECK(g_heard.count == 1);
-    CHECK(g_heard.bytes[0] == 14);
     if( stage == LINK_UP )
         return;
     answer(server, k_session_id, 4);
