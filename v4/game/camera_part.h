@@ -19,6 +19,7 @@
 
 struct GameCore;
 struct RevConfigCameraItem;
+struct RevPacket;
 struct World;
 
 struct CameraPart
@@ -104,5 +105,12 @@ GameCore_ShiftCamera(
 /* What the picture is drawn with: with the shake. */
 struct WorldPictureCamera
 GameCore_PictureCamera(struct GameCore const* core);
+
+/* packets_camera.c: CAM_*, HINT_ARROW, the round map's two packets, and the server's rules for the
+ * menu. False: not one of them. */
+bool
+GameCore_HandleCameraPacket(
+    struct GameCore* core,
+    struct RevPacket const* packet);
 
 #endif

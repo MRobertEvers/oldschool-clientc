@@ -1,7 +1,6 @@
 #include "game/loading_box.h"
 
 #include "game/core.h"
-#include "game/minimap_part.h"
 #include "game/rs_cs2_host.h"
 #include "game/world_part.h"
 #include "mem/torirs_mem.h"

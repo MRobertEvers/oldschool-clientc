@@ -6,7 +6,6 @@
 #include "game/game_core.h"
 #include "game/game_host.h"
 #include "game/interface_part.h"
-#include "game/minimap_part.h"
 #include "game/rs_cs2_host.h"
 #include "interface/interface.h"
 #include "net/net.h"

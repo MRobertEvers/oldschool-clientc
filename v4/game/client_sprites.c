@@ -1,13 +1,16 @@
 /* The sprites that the client itself draws with. They are the cache's, but no interface names them:
  * the cache has a list of eleven for this, by place. Revconfig's [sprite:] sections say the same
  * (table=defaults slot=N). */
+#include "game/client_sprites.h"
+
 #include "configs/configs.h"
 #include "engine/cache_provider.h"
 #include "engine/toridraw_sprite_from_torirs.h"
 #include "game/core.h"
-#include "game/minimap_part.h"
 #include "mem/torirs_mem.h"
 #include "scene/scene.h"
+#include "toridraw_font.h"
+#include "toridraw_sprite.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -22,7 +25,8 @@ static enum StaticSpriteSlot const k_places[] = {
 };
 enum
 {
-    PLACES = (int)(sizeof(k_places) / sizeof(k_places[0]))
+    PLACES = (int)(sizeof(k_places) / sizeof(k_places[0])),
+    FONT_ICONS_MOST = 128
 };
 
 struct Task_ClientSprites
@@ -38,7 +42,7 @@ static void
 take_drawings(struct GameCore* core)
 {
     struct CacheProvider* const provider = Configs_Provider(core->configs);
-    int const graphic = core->map.graphics[STATIC_SPRITE_MAPSCENE];
+    int const graphic = core->client_sprites.graphics[STATIC_SPRITE_MAPSCENE];
     struct ToriRS_Sprite* const from =
         graphic >= 0 ? CacheProvider_SpriteGet(provider, graphic) : NULL;
     int count;
@@ -55,12 +59,12 @@ sprites_step(
     struct ToriRS_Pass* pass)
 {
     struct Task_ClientSprites* const self = (struct Task_ClientSprites*)task;
-    struct MapPart* const map = &self->core->map;
+    struct ClientSprites* const own = &self->core->client_sprites;
     struct CacheProvider* const provider = Configs_Provider(self->core->configs);
 
     PT_BEGIN(&self->pt);
     for( int i = 0; i < STATIC_SPRITE_COUNT; i++ )
-        map->graphics[i] = -1;
+        own->graphics[i] = -1;
     for( int at = 0; at < PLACES; at++ )
         (void)Task_Spawn(
             task,
@@ -68,7 +72,7 @@ sprites_step(
             &self->pending);
     TASK_AWAIT_TASKS(self, self->pending);
     for( int at = 0; at < PLACES; at++ )
-        map->graphics[k_places[at]] =
+        own->graphics[k_places[at]] =
             CacheProvider_SpriteIdByName(provider, StaticSprite_SlotName(k_places[at]));
     take_drawings(self->core);
     PT_END(&self->pt);
@@ -102,21 +106,21 @@ keep(
     enum SceneKind kind,
     int cache_id)
 {
-    struct MapPart* const map = &core->map;
+    struct ClientSprites* const own = &core->client_sprites;
 
-    for( int i = 0; i < map->kept_count; i++ )
-        if( map->kept[i].cache_id == cache_id && map->kept[i].kind == kind )
-            return map->kept[i].id;
-    if( map->kept_count == map->kept_cap )
+    for( int i = 0; i < own->kept_count; i++ )
+        if( own->kept[i].cache_id == cache_id && own->kept[i].kind == kind )
+            return own->kept[i].id;
+    if( own->kept_count == own->kept_cap )
     {
-        map->kept_cap = map->kept_cap ? map->kept_cap * 2 : 64;
-        map->kept =
-            ToriMem_Realloc(ToriMem_Ui(), map->kept, (size_t)map->kept_cap * sizeof(*map->kept));
-        assert(map->kept);
+        own->kept_cap = own->kept_cap ? own->kept_cap * 2 : 64;
+        own->kept =
+            ToriMem_Realloc(ToriMem_Ui(), own->kept, (size_t)own->kept_cap * sizeof(*own->kept));
+        assert(own->kept);
     }
-    map->kept[map->kept_count] =
+    own->kept[own->kept_count] =
         (struct KeptAsset){ kind, cache_id, Scene_Lock(core->scene, kind, cache_id) };
-    return map->kept[map->kept_count++].id;
+    return own->kept[own->kept_count++].id;
 }
 
 SceneId
@@ -143,5 +147,35 @@ GameCore_ClientSprite(
 {
     assert(core);
     assert(slot >= 0 && slot < STATIC_SPRITE_COUNT);
-    return GameCore_LoadGraphic(core, core->map.graphics[slot]);
+    return GameCore_LoadGraphic(core, core->client_sprites.graphics[slot]);
+}
+
+/* `<img=N>` in any text is the N-th of these. */
+void
+GameCore_SetFontIcons(struct GameCore* core)
+{
+    struct ToriDraw_FontIcon icons[FONT_ICONS_MOST];
+    SceneId const id = GameCore_ClientSprite(core, STATIC_SPRITE_MOD_ICONS);
+    union SceneData const* const data = id ? Scene_Get(core->scene, id) : NULL;
+    int const count = !data                                  ? 0
+                      : data->sprite.count < FONT_ICONS_MOST ? data->sprite.count
+                                                             : FONT_ICONS_MOST;
+
+    if( core->client_sprites.has_font_icons )
+        return;
+    for( int i = 0; i < count; i++ )
+        icons[i] = (struct ToriDraw_FontIcon){ .width = data->sprite.frames[i]->width,
+                                               .height = data->sprite.frames[i]->height,
+                                               .pixels = data->sprite.frames[i]->pixels_argb,
+                                               .scene_id = id,
+                                               .frame = i };
+    ToriDraw_FontSetIcons(icons, count);
+    core->client_sprites.has_font_icons = count > 0;
+}
+
+void
+GameCore_FreeClientSprites(struct GameCore* core)
+{
+    ToriDraw_FontSetIcons(NULL, 0);
+    ToriMem_Free(ToriMem_Ui(), core->client_sprites.kept);
 }

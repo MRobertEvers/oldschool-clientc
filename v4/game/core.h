@@ -7,13 +7,15 @@
 #include "device/device.h"
 #include "game/boats_part.h"
 #include "game/camera_part.h"
+#include "game/client_sprites.h"
 #include "game/entity_info_scratch.h"
 #include "game/game_config.h"
 #include "game/input_part.h"
 #include "game/interface_part.h"
 #include "game/loading_box.h"
 #include "game/login_part.h"
-#include "game/minimap_part.h"
+#include "game/minimap_changes.h"
+#include "game/overlays_changes.h"
 #include "game/phone_part.h"
 #include "game/picture.h"
 #include "game/platform_features.h"
@@ -183,6 +185,9 @@ struct GameCore
     {
         struct UITreeEmitDesc* world_map;
         struct UITreeEmitDesc* world_map_overview;
+        struct UITreeEmitDesc* minimap;
+        struct UITreeEmitDesc* compass;
+        struct UITreeEmitDesc* overlays; /* over the actors */
     } entries;
 
     /* paint_part.h */
@@ -194,12 +199,12 @@ struct GameCore
     SceneId sky_shown;             /* the one before, until that is here */
     struct PaintersBuffer* listed; /* the CommandList's part of the world */
 
-    /* minimap_part.h */
-    struct MiniMap minimap;
-    struct Overlays overlays;
-    struct MapPart map;
-    struct WorldMap world_map;          /* worldmap_changes.h */
-    struct ToriRS_Task* world_map_task; /* that gets what it misses, or NULL */
+    struct ClientSprites client_sprites; /* client_sprites.h */
+    struct MiniMap minimap;              /* minimap_changes.h */
+    struct ToriRS_Task* minimap_task;    /* that gets what it misses, or NULL */
+    struct Overlays overlays;            /* overlays_changes.h */
+    struct WorldMap world_map;           /* worldmap_changes.h */
+    struct ToriRS_Task* world_map_task;  /* that gets what it misses, or NULL */
 
     /* sound_part.h */
     struct Sound* sound; /* NULL: nobody hears */

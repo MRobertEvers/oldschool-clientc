@@ -361,8 +361,9 @@ GameCore_AnswerTreeRequest(
     case UITREE_HOST_GET_MINIMAP_STATE:
     case UITREE_HOST_GET_MINIMAP_HIDDEN:
     case UITREE_HOST_GET_COMPASS_HIDDEN:
-    case UITREE_HOST_GET_ENTITY_OVERLAYS:
         return GameCore_AnswerTreeMap(core, request);
+    case UITREE_HOST_GET_ENTITY_OVERLAYS:
+        return GameCore_AnswerTreeOverlays(core, request);
     case UITREE_HOST_GET_INKWELL:
         return GameCore_AnswerTreeTap(core, request);
     case UITREE_HOST_GET_CANVAS_OVERLAYS:
@@ -552,6 +553,7 @@ GameCore_ListInterface(struct GameCore* core)
             show_sprite(core, list, i);
         }
     GameCore_BindMiniMapEntries(core, list);
+    GameCore_BindOverlaysEntry(core, list);
     GameCore_BindPluginEntries(core, list);
     GameCore_BindWorldMapEntry(core, list);
 }

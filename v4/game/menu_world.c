@@ -4,7 +4,6 @@
  * way there, and puts the flag where that leads.
  */
 #include "game/core.h"
-#include "game/minimap_part.h"
 #include "game/rs_client_trigger.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_minimap_state.h"

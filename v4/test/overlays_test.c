@@ -280,7 +280,7 @@ test_npc_and_arrow(
     struct ToriDraw_Sprite const* art;
 
     a.player = false;
-    a.icons[1] = sprite(core, core->map.graphics[STATIC_SPRITE_HEADICONS_PRAYER]);
+    a.icons[1] = sprite(core, core->client_sprites.graphics[STATIC_SPRITE_HEADICONS_PRAYER]);
     a.icon_count = 2;
     art = a.icons[1].art;
     Overlays_Begin(o, look);

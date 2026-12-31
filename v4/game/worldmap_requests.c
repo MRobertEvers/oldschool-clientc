@@ -8,7 +8,6 @@
 #include "engine/torirs_worldmap_from_rscache.h"
 #include "engine/world_builder/world_decode_tile.h"
 #include "game/core.h"
-#include "game/minimap_part.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_worldmap.h"
 #include "game/rs_worldmap_render.h"

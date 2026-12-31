@@ -470,7 +470,8 @@ GameCore_Paint(struct GameCore* core)
         paint_world(core, core->world->root);
     if( core->scene )
     {
-        GameCore_PaintMap(core);
+        GameCore_SetFontIcons(core);
+        GameCore_PaintMiniMap(core);
         GameCore_PaintWorldMap(core);
         GameCore_PaintOverlays(core); /* the Painter has marked who stands where */
         GameCore_PluginsPaintCanvas(core);

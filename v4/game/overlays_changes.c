@@ -4,7 +4,6 @@
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
-#include "game/minimap_part.h"
 #include "game/paint_part.h"
 #include "game/rs_chat.h"
 #include "game/rs_cs2_host.h"
@@ -19,6 +18,7 @@
 #include "scene/scene.h"
 #include "toridraw_model.h"
 #include "ui/uitree_emit.h"
+#include "ui/uitree_host.h"
 
 #include <assert.h>
 #include <string.h>
@@ -560,11 +560,38 @@ put_arrow(
 
 /* ---- the picture ---- */
 
+int
+GameCore_AnswerTreeOverlays(
+    struct GameCore* core,
+    struct UITreeHostRequest* request)
+{
+    assert(request->kind == UITREE_HOST_GET_ENTITY_OVERLAYS);
+    *request->u.get_entity_overlays.out_items = core->overlays.items;
+    *request->u.get_entity_overlays.out_clip_x = 0;
+    *request->u.get_entity_overlays.out_clip_y = 0;
+    *request->u.get_entity_overlays.out_clip_w = core->config.canvas_width;
+    *request->u.get_entity_overlays.out_clip_h = core->config.canvas_height;
+    return 1; /* v3 has no entry for none; how many there are is known when the picture is
+                 painted */
+}
+
+void
+GameCore_BindOverlaysEntry(
+    struct GameCore* core,
+    struct UITreeEmitBuffer* list)
+{
+    core->entries.overlays = NULL;
+    for( int i = 0; i < list->count; i++ )
+        if( list->cmds[i].kind == UITREE_EMIT_ENTITY_OVERLAY &&
+            list->cmds[i].entity_overlay_source == UITREE_EMIT_OVERLAY_ENTITY )
+            core->entries.overlays = &list->cmds[i];
+}
+
 void
 GameCore_PaintOverlays(struct GameCore* core)
 {
     struct UITreeEmitDesc const* const view = &core->picture.view;
-    struct UITreeEmitDesc* const entry = core->picture.interface ? core->map.over : NULL;
+    struct UITreeEmitDesc* const entry = core->picture.interface ? core->entries.overlays : NULL;
     struct WorldPictureCamera eye;
     struct OverlaysLook look;
 

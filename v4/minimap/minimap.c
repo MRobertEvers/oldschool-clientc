@@ -1,6 +1,7 @@
 #include "minimap/minimap.h"
 
 #include "game/rs_minimap_state.h"
+#include "mem/torirs_mem.h"
 #include "render/minimap_bake.h"
 #include "toridraw_alloc.h"
 #include "toridraw_math.h"
@@ -30,7 +31,36 @@ MiniMap_Free(struct MiniMap* m)
         ToriDraw_SpriteFree(m->drawings[i]);
     TORIDRAW_FREE(m->drawings);
     TORIDRAW_FREE(m->coming);
+    ToriMem_Free(ToriMem_Ui(), m->icons);
     memset(m, 0, sizeof(*m));
+}
+
+static void
+forget_icons(struct MiniMap* m)
+{
+    m->icon_count = 0;
+    m->found = 0;
+    m->measured = 0;
+    m->to_measure = 0;
+}
+
+/* The one that comes is dropped. */
+static void
+drop_coming(struct MiniMap* m)
+{
+    TORIDRAW_FREE(m->coming);
+    m->coming = NULL;
+    m->finished = false;
+}
+
+/* The sprite that is shown goes. */
+static void
+drop_picture(struct MiniMap* m)
+{
+    assert(!m->unused);
+    m->unused = m->picture;
+    m->picture = 0;
+    m->shown = NULL;
 }
 
 void
@@ -39,9 +69,9 @@ MiniMap_Clear(struct MiniMap* m)
     assert(m);
     MinimapView_Reset(&m->view);
     MinimapDots_Reset(&m->marks);
-    TORIDRAW_FREE(m->coming);
-    m->coming = NULL;
-    m->shown = NULL;
+    drop_coming(m);
+    drop_picture(m);
+    forget_icons(m);
 }
 
 void
@@ -55,6 +85,105 @@ MiniMap_SetDrawings(
     assert(drawings);
     m->drawings = drawings;
     m->drawing_count = count;
+}
+
+/* ---- its requests, and the answers ---- */
+
+bool
+MiniMap_NextRequest(
+    struct MiniMap* m,
+    struct MiniMapRequest* request)
+{
+    assert(m);
+    assert(request);
+    *request = (struct MiniMapRequest){ 0 };
+    if( m->coming && m->finished && m->picture )
+        drop_picture(m); /* its place is taken in the same breath */
+    if( m->unused )
+    {
+        request->kind = MINIMAP_FREE_SPRITE;
+        request->sprite = m->unused;
+        m->unused = 0;
+        return true;
+    }
+    if( m->coming && m->finished )
+    {
+        request->kind = MINIMAP_MAKE_SPRITE;
+        request->pixels = m->coming;
+        request->width = m->coming_width * PIXELS;
+        request->height = m->coming_height * PIXELS;
+        return true;
+    }
+    for( ; m->measured < m->to_measure; m->measured++ )
+        if( m->icons[m->measured].sprite && !m->icons[m->measured].width )
+        {
+            request->kind = MINIMAP_MEASURE_SPRITE;
+            request->sprite = m->icons[m->measured].sprite;
+            return true;
+        }
+    if( m->coming )
+    {
+        request->kind = m->column < m->coming_width ? MINIMAP_DRAW_PIECE : MINIMAP_DRAW_THINGS;
+        return true;
+    }
+    while( m->found < m->icon_count && m->icons[m->found].known )
+        m->found++;
+    if( m->found == m->icon_count )
+        return false;
+    request->kind = MINIMAP_FIND_ICON;
+    request->id = m->icons[m->found].element;
+    return true;
+}
+
+void
+MiniMap_SetSprite(
+    struct MiniMap* m,
+    int sprite)
+{
+    assert(m);
+    assert(m->coming);
+    assert(m->finished);
+    assert(sprite > 0);
+    m->picture = sprite;
+    m->shown = m->coming;
+    m->coming = NULL;
+    m->finished = false;
+    m->outdated = false;
+    m->west = 0;
+    m->south = 0;
+    m->view.map_w = m->coming_width * PIXELS;
+    m->view.map_h = m->coming_height * PIXELS;
+    m->view.map_level = m->coming_level;
+}
+
+void
+MiniMap_SetIconSize(
+    struct MiniMap* m,
+    int width,
+    int height)
+{
+    assert(m);
+    assert(m->measured < m->to_measure);
+    m->icons[m->measured].width = width;
+    m->icons[m->measured].height = height;
+    m->measured++;
+}
+
+void
+MiniMap_SetIcon(
+    struct MiniMap* m,
+    int element,
+    int sprite)
+{
+    assert(m);
+    assert(element >= 0);
+    assert(sprite >= 0);
+    for( int i = 0; i < m->icon_count; i++ )
+        if( m->icons[i].element == element )
+        {
+            m->icons[i].known = true;
+            m->icons[i].sprite = sprite;
+        }
 }
 
 /* ---- the picture ---- */
@@ -153,51 +282,37 @@ MiniMap_BeginPicture(
 {
     assert(m);
     assert(ground);
-    TORIDRAW_FREE(m->coming);
+    drop_coming(m);
     m->coming = minimap_bake_blank(ground->lines);
     m->coming_level = level;
+    m->coming_width = ground->lines->width;
+    m->coming_height = ground->lines->height;
     m->column = 0;
     minimap_dirty_clear(ground->lines);
 }
 
-bool
+void
 MiniMap_DrawPiece(
     struct MiniMap* m,
     struct MiniMapGround const* ground)
 {
-    int const width = ground->lines->width;
-
     assert(m);
     assert(m->coming);
-    if( m->column == width )
-        return false;
-    for( int until = m->column + COLUMNS_A_PIECE; m->column < until && m->column < width;
+    assert(ground);
+    assert(ground->lines->width == m->coming_width);
+    for( int until = m->column + COLUMNS_A_PIECE; m->column < until && m->column < m->coming_width;
          m->column++ )
-        for( int z = 0; z < ground->lines->height; z++ )
+        for( int z = 0; z < m->coming_height; z++ )
             draw_tile(ground, m->coming, m->coming_level, m->column, z);
-    return true;
 }
 
-uint32_t*
-MiniMap_TakePicture(
-    struct MiniMap* m,
-    struct MiniMapGround const* ground,
-    int* out_width,
-    int* out_height)
+void
+MiniMap_FinishPicture(struct MiniMap* m)
 {
     assert(m);
     assert(m->coming);
-    m->shown = m->coming;
-    m->coming = NULL;
-    m->outdated = false;
-    m->west = 0;
-    m->south = 0;
-    *out_width = ground->lines->width * PIXELS;
-    *out_height = ground->lines->height * PIXELS;
-    m->view.map_w = *out_width;
-    m->view.map_h = *out_height;
-    m->view.map_level = m->coming_level;
-    return m->shown;
+    assert(m->column == m->coming_width);
+    m->finished = true;
 }
 
 /* As v3's builder draws them (world_scenery.u.c, scenery_minimap_wall_flags). */
@@ -300,8 +415,28 @@ MiniMap_Shift(
     m->outdated = true;
     m->west -= tiles_x;
     m->south -= tiles_z;
-    TORIDRAW_FREE(m->coming);
-    m->coming = NULL;
+    drop_coming(m);
+    forget_icons(m);
+}
+
+void
+MiniMap_AddIcon(
+    struct MiniMap* m,
+    int element,
+    int x,
+    int z,
+    int level)
+{
+    assert(m);
+    if( m->icon_count == m->icon_cap )
+    {
+        m->icon_cap = m->icon_cap ? m->icon_cap * 2 : 128;
+        m->icons = ToriMem_Realloc(ToriMem_Ui(), m->icons, (size_t)m->icon_cap * sizeof(*m->icons));
+        assert(m->icons);
+    }
+    m->icons[m->icon_count++] = (struct MiniMapIcon){
+        .element = element, .x = x, .z = z, .level = level, .known = element < 0
+    };
 }
 
 bool
@@ -330,6 +465,8 @@ MiniMap_BeginMarks(
 {
     assert(m);
     MinimapDots_Reset(&m->marks);
+    m->measured = 0;
+    m->to_measure = m->icon_count;
     m->x = x;
     m->z = z;
     m->yaw = ToriDraw_NormalizeAngle(yaw);
@@ -376,6 +513,26 @@ MiniMap_AddMark(
 }
 
 void
+MiniMap_AddIconMarks(
+    struct MiniMap* m,
+    int level)
+{
+    assert(m);
+    for( int i = 0; i < m->icon_count; i++ )
+    {
+        struct MiniMapIcon const* const icon = &m->icons[i];
+
+        if( icon->level == level && icon->width > 0 )
+            MiniMap_AddMark(
+                m,
+                icon->x * 128 + 64,
+                icon->z * 128 + 64,
+                &(struct MiniMapMark){
+                    .sprite = icon->sprite, .width = icon->width, .height = icon->height });
+    }
+}
+
+void
 MiniMap_AddHintArrow(
     struct MiniMap* m,
     int x,
@@ -413,8 +570,6 @@ MiniMap_AddPlayerMark(struct MiniMap* m)
 void
 MiniMap_FillEntry(
     struct MiniMap* m,
-    struct MiniMapGround const* ground,
-    int sprite,
     struct UITreeEmitDesc* entry)
 {
     assert(m);
@@ -425,7 +580,7 @@ MiniMap_FillEntry(
     assert(entry->kind == UITREE_EMIT_MINIMAP);
     MinimapView_Publish(
         &m->view, entry->x, entry->y, entry->w, entry->h, m->yaw); /* where a click on it is */
-    entry->scene_id = m->shown ? sprite : 0;
+    entry->scene_id = m->picture;
     entry->minimap_dots = m->marks.dots;
     entry->minimap_dot_count = m->marks.count;
     if( m->shown )

@@ -1,0 +1,54 @@
+#ifndef V4_GAME_CLIENT_SPRITES_H
+#define V4_GAME_CLIENT_SPRITES_H
+
+/* The sprites that the client itself draws with, and any other sprite or font of the cache that it
+ * keeps. Included by game/ alone. */
+#include "engine/static_sprites.h"
+#include "scene/scene_host.h"
+
+#include <stdbool.h>
+
+struct GameCore;
+struct ToriRS_Task;
+
+struct ClientSprites
+{
+    int graphics[STATIC_SPRITE_COUNT]; /* the client's own, as the cache numbers them; -1: it has it
+                                          not */
+    /* Locked once, for good: there are few. */
+    struct KeptAsset
+    {
+        enum SceneKind kind;
+        int cache_id;
+        SceneId id;
+    }* kept;
+    int kept_count;
+    int kept_cap;
+    bool has_font_icons;
+};
+
+/* In startup: which they are. */
+struct ToriRS_Task*
+CreateTask_ClientSprites(struct GameCore* core);
+/* 0: the cache has it not. */
+SceneId
+GameCore_ClientSprite(
+    struct GameCore* core,
+    enum StaticSpriteSlot slot);
+/* Any sprite of the cache: locked at the first ask, and kept. -1: none, 0. */
+SceneId
+GameCore_LoadGraphic(
+    struct GameCore* core,
+    int graphic);
+/* A font, the same. >= 0. */
+SceneId
+GameCore_LoadFont(
+    struct GameCore* core,
+    int font);
+/* `<img=N>` in any text is a picture: once they are loaded, the fonts are told. */
+void
+GameCore_SetFontIcons(struct GameCore* core);
+void
+GameCore_FreeClientSprites(struct GameCore* core); /* Scene lets go of all its assets itself */
+
+#endif

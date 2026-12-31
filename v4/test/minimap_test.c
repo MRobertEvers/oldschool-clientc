@@ -10,7 +10,6 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
-#include "game/minimap_part.h"
 #include "game/world_part.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
@@ -132,7 +131,8 @@ want(
 static struct ToriDraw_Sprite const*
 shown(struct GameCore* core)
 {
-    return core->map.picture ? Scene_Get(core->scene, core->map.picture)->sprite.frames[0] : NULL;
+    return core->minimap.picture ? Scene_Get(core->scene, core->minimap.picture)->sprite.frames[0]
+                                 : NULL;
 }
 
 /* As v3 makes it. The caller frees it. */
@@ -200,6 +200,25 @@ is_v3s(
 }
 
 static void
+draw_things(
+    struct GameCore* core,
+    struct MiniMapGround const* ground)
+{
+    struct World const* const root = core->world->root;
+
+    for( int i = 0; i < root->mapscene_count; i++ )
+    {
+        struct World_MapSceneIcon const* const it = &root->mapscenes[i];
+
+        MiniMap_DrawThing(
+            &core->minimap,
+            ground,
+            &(struct MiniMapThing){ it->mapscene, it->x, it->z, it->level, it->width, it->length },
+            true);
+    }
+}
+
+static void
 test_place(
     struct GameCore* core,
     int which)
@@ -219,8 +238,8 @@ test_place(
            GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT) )
         frame(core);
     /* It is in; its picture comes. */
-    CHECK(core->map.task);
-    while( core->map.task && shown(core) == before )
+    CHECK(core->minimap_task);
+    while( core->minimap_task && shown(core) == before )
     {
         CHECK(!before || (core->minimap.shown == before->pixels_argb && core->minimap.outdated));
         CHECK(
@@ -239,16 +258,22 @@ test_place(
     ground = (struct MiniMapGround){ root->minimap, root->tile_flags, root->_scene_size };
     for( int level = 3; level >= 0; level-- )
     {
-        bool more = true;
+        struct MiniMapRequest asked;
 
         MiniMap_BeginPicture(&core->minimap, &ground, level);
-        while( more )
+        while( !core->minimap.finished )
         {
             uint64_t const from = now_us(NULL);
 
-            more = MiniMap_DrawPiece(&core->minimap, &ground);
-            if( !more )
-                GameCore_DrawMapThings(core, true);
+            CHECK(MiniMap_NextRequest(&core->minimap, &asked));
+            if( asked.kind == MINIMAP_DRAW_PIECE )
+                MiniMap_DrawPiece(&core->minimap, &ground);
+            else
+            {
+                CHECK(asked.kind == MINIMAP_DRAW_THINGS);
+                draw_things(core, &ground);
+                MiniMap_FinishPicture(&core->minimap);
+            }
             pieces++;
             whole += now_us(NULL) - from;
             if( now_us(NULL) - from > longest )
@@ -258,12 +283,13 @@ test_place(
     }
     TORIDRAW_FREE(core->minimap.coming);
     core->minimap.coming = NULL;
+    core->minimap.finished = false;
     printf(
         "ok   %-10s v3's picture on 4 floors, %d things, %d icons; the old one for %d frames; %.0f "
         "us in %d pieces, the longest %.0f us\n",
         k_places[which].name,
         root->mapscene_count,
-        core->map.icon_count,
+        core->minimap.icon_count,
         old_frames,
         (double)whole / 4,
         pieces / 4,
@@ -307,7 +333,7 @@ test_doors(struct GameCore* core)
         took += now_us(NULL) - from;
         CHECK(
             shown(core)->pixels_argb == pixels &&
-            core->map.task == NULL); /* in the picture that is shown */
+            core->minimap_task == NULL); /* in the picture that is shown */
         changed++;
         CHECK(is_v3s(core, pixels, 0));
     }
@@ -335,7 +361,7 @@ test_idle(struct GameCore* core)
     {
         frame(core);
         CHECK(
-            GameCoreScheduler_Count(core->scheduler) == 0 && !core->map.task &&
+            GameCoreScheduler_Count(core->scheduler) == 0 && !core->minimap_task &&
             !core->minimap.coming);
     }
     CHECK(
@@ -617,7 +643,7 @@ test_marks(void)
     MiniMap_AddPlayerMark(&m);
 
     /* Nothing is shown before there is a picture, but the entry is there. */
-    MiniMap_FillEntry(&m, NULL, 9, &entry);
+    MiniMap_FillEntry(&m, &entry);
     CHECK(
         entry.scene_id == 0 && entry.minimap_dot_count == 5 && entry.minimap_dots == m.marks.dots);
     MiniMap_Free(&m);
@@ -668,7 +694,8 @@ main(void)
     test_doors(core);
     test_packets(core);
     test_camera(core);
-    GameCore_ForgetMap(core);
+    GameCore_ForgetMiniMap(core);
+    CHECK(!core->minimap.unused && !core->minimap.icon_count);
     CHECK(!shown(core) && !core->minimap.shown && !MinimapView_HasFlag(&core->minimap.view));
     GameCore_Free(core);
     PlatformX_IO_Free(g_px);

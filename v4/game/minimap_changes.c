@@ -1,5 +1,8 @@
-/* The round map: its picture is made by a Task when another map or another floor is in use; a
- * door's line is drawn at once; and for each picture of the client World says who is where. */
+/* The round map: the answers to what it asks for (minimap/minimap.h, enum MiniMapRequestKind), most
+ * of them by a Task when another map or another floor is in use; a door's line, which is drawn at
+ * once; and for each picture of the client, who is where. */
+#include "game/minimap_changes.h"
+
 #include "configs/configs.h"
 #include "engine/asset_cache_loaders.h"
 #include "engine/asset_requests.h"
@@ -7,14 +10,12 @@
 #include "engine/torirs_types.h"
 #include "engine/uitree_scene_bridge.h"
 #include "game/core.h"
-#include "game/minimap_part.h"
 #include "game/rs_clientop.h"
 #include "game/rs_cs2_host.h"
 #include "game/world_part.h"
 #include "mem/torirs_mem.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
-#include "toridraw_font.h"
 #include "toridraw_sprite.h"
 #include "ui/uitree_emit.h"
 #include "ui/uitree_host.h"
@@ -31,8 +32,7 @@ enum
     MARKER_FLAG = 0,
     MARKER_HINT = 1,
     /* The hint arrow is there for so many steps, and away for as many. */
-    BLINK = 10,
-    FONT_ICONS_MOST = 128
+    BLINK = 10
 };
 
 static struct MiniMapGround
@@ -45,10 +45,11 @@ ground_of(struct GameCore const* core)
                                    .size = world->_scene_size };
 }
 
-/* ---- the picture ---- */
+/* ---- what it asks for ---- */
 
-void
-GameCore_DrawMapThings(
+/* The trees, rocks and altars of the map in use. */
+static void
+draw_things(
     struct GameCore* core,
     bool coming)
 {
@@ -65,64 +66,90 @@ GameCore_DrawMapThings(
     }
 }
 
-struct Task_MapPicture
+static void
+answer(
+    struct GameCore* core,
+    struct MiniMapRequest const* asked)
+{
+    struct MiniMap* const map = &core->minimap;
+    struct MiniMapGround const ground = ground_of(core);
+    struct ToriRS_MapElement const* element;
+    union SceneData const* data;
+
+    switch( asked->kind )
+    {
+    case MINIMAP_FREE_SPRITE:
+        Scene_Unlock(core->scene, asked->sprite);
+        break;
+    case MINIMAP_MAKE_SPRITE:
+        MiniMap_SetSprite(
+            map,
+            Scene_LockMade(
+                core->scene,
+                ToriDraw_SpriteNewFromArgbOwned(asked->pixels, asked->width, asked->height)));
+        core->seen_changed = true;
+        break;
+    case MINIMAP_MEASURE_SPRITE:
+        data = Scene_Get(core->scene, asked->sprite);
+        MiniMap_SetIconSize(
+            map,
+            data ? data->sprite.frames[0]->width : 0,
+            data ? data->sprite.frames[0]->height : 0);
+        break;
+    case MINIMAP_DRAW_PIECE:
+        MiniMap_DrawPiece(map, &ground);
+        break;
+    case MINIMAP_DRAW_THINGS:
+        draw_things(core, true);
+        MiniMap_FinishPicture(map);
+        break;
+    case MINIMAP_FIND_ICON:
+        element = CacheProvider_MapElementGet(Configs_Provider(core->configs), asked->id);
+        MiniMap_SetIcon(
+            map, asked->id, element ? GameCore_LoadGraphic(core, element->sprite_id) : 0);
+        break;
+    }
+}
+
+/* What takes no time. */
+static void
+answer_quick(struct GameCore* core)
+{
+    struct MiniMapRequest asked;
+
+    while( MiniMap_NextRequest(&core->minimap, &asked) && asked.kind < MINIMAP_DRAW_PIECE )
+        answer(core, &asked);
+}
+
+/* ---- the Task ---- */
+
+struct Task_MiniMap
 {
     struct ToriRS_Task task;
     struct pt pt;
     struct GameCore* core;
+    struct MiniMapRequest asked;
 };
 
-static void
-drop_picture(struct GameCore* core)
-{
-    if( core->map.picture )
-        Scene_Unlock(core->scene, core->map.picture);
-    core->map.picture = 0;
-}
-
-static void
-show_picture(struct GameCore* core)
-{
-    struct MiniMapGround const ground = ground_of(core);
-    int width;
-    int height;
-    uint32_t* const pixels = MiniMap_TakePicture(&core->minimap, &ground, &width, &height);
-
-    drop_picture(core);
-    core->map.picture =
-        Scene_LockMade(core->scene, ToriDraw_SpriteNewFromArgbOwned(pixels, width, height));
-    core->seen_changed = true;
-}
-
-/* What the next icon is, one of the cache's. NULL: it is none, or known. */
+/* What has to be loaded before the answer. NULL: nothing, or it is here. */
 static struct ToriRS_Task*
-icon_loader(struct GameCore* core)
+loader(
+    struct GameCore* core,
+    struct MiniMapRequest const* asked)
 {
-    int const id = core->world->root->mapfuncs[core->map.icons_known].func;
-
-    return id < 0 ? NULL
-                  : AssetCache_LoadTask(
-                        Configs_Provider(core->configs),
-                        AssetKey_Make(ASSET_KIND_CONFIG, id, ASSET_CONFIG_MAPELEMENT),
-                        NULL);
-}
-
-static void
-know_icon(struct GameCore* core)
-{
-    int const id = core->world->root->mapfuncs[core->map.icons_known].func;
-    struct ToriRS_MapElement const* const element =
-        id >= 0 ? CacheProvider_MapElementGet(Configs_Provider(core->configs), id) : NULL;
-
-    core->map.icons[core->map.icons_known++] =
-        element ? GameCore_LoadGraphic(core, element->sprite_id) : 0;
+    return asked->kind == MINIMAP_FIND_ICON
+               ? AssetCache_LoadTask(
+                     Configs_Provider(core->configs),
+                     AssetKey_Make(ASSET_KIND_CONFIG, asked->id, ASSET_CONFIG_MAPELEMENT),
+                     NULL)
+               : NULL;
 }
 
 /* Another map or floor by now, and another Task. */
 #define ENDS_IF_OUTDATED(self)                                                                     \
     do                                                                                             \
     {                                                                                              \
-        if( (self)->core->map.task != &(self)->task )                                              \
+        if( (self)->core->minimap_task != &(self)->task )                                          \
             PT_EXIT(&(self)->pt);                                                                  \
     } while( 0 )
 
@@ -131,24 +158,19 @@ picture_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
-    struct Task_MapPicture* const self = (struct Task_MapPicture*)task;
+    struct Task_MiniMap* const self = (struct Task_MiniMap*)task;
     struct GameCore* const core = self->core;
-    struct MiniMapGround ground;
 
     PT_BEGIN(&self->pt);
-    do
+    ENDS_IF_OUTDATED(self);
+    while( MiniMap_NextRequest(&core->minimap, &self->asked) )
     {
-        TASK_YIELD_BEFORE(self, LEDGER_SCAN, 1);
+        if( self->asked.kind == MINIMAP_DRAW_PIECE || self->asked.kind == MINIMAP_DRAW_THINGS )
+            TASK_YIELD_BEFORE(self, LEDGER_SCAN, 1);
         ENDS_IF_OUTDATED(self);
-        ground = ground_of(core);
-    } while( MiniMap_DrawPiece(&core->minimap, &ground) );
-    GameCore_DrawMapThings(core, true);
-    show_picture(core);
-    while( core->map.icons_known < core->map.icon_count )
-    {
-        TASK_AWAIT_TASK_IF(self, icon_loader(core));
+        TASK_AWAIT_TASK_IF(self, loader(core, &self->asked));
         ENDS_IF_OUTDATED(self);
-        know_icon(core);
+        answer(core, &self->asked);
     }
     PT_END(&self->pt);
 }
@@ -156,10 +178,10 @@ picture_step(
 static void
 picture_free(struct ToriRS_Task* task)
 {
-    struct Task_MapPicture* const self = (struct Task_MapPicture*)task;
+    struct Task_MiniMap* const self = (struct Task_MiniMap*)task;
 
-    if( self->core->map.task == task )
-        self->core->map.task = NULL;
+    if( self->core->minimap_task == task )
+        self->core->minimap_task = NULL;
     ToriMem_Free(ToriMem_Ui(), self);
 }
 
@@ -169,7 +191,7 @@ static void
 draw_anew(struct GameCore* core)
 {
     struct MiniMapGround const ground = ground_of(core);
-    struct Task_MapPicture* const self = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*self));
+    struct Task_MiniMap* const self = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*self));
 
     assert(self);
     self->task.vtable = &k_picture;
@@ -177,7 +199,7 @@ draw_anew(struct GameCore* core)
     self->core = core;
     PT_INIT(&self->pt);
     MiniMap_BeginPicture(&core->minimap, &ground, GameWorld_PlayerFloor(core->world));
-    core->map.task = &self->task;
+    core->minimap_task = &self->task;
     GameCoreScheduler_Start(core->scheduler, &self->task);
 }
 
@@ -188,15 +210,16 @@ GameCore_ShiftMiniMap(
     int tiles_z)
 {
     struct World const* const world = core->world->root;
-    struct MapPart* const map = &core->map;
 
     MiniMap_Shift(&core->minimap, tiles_x, tiles_z, world->_scene_size);
+    for( int i = 0; i < world->mapfunc_count; i++ )
+        MiniMap_AddIcon(
+            &core->minimap,
+            world->mapfuncs[i].func,
+            world->mapfuncs[i].x,
+            world->mapfuncs[i].z,
+            world->mapfuncs[i].level);
     draw_anew(core);
-    map->icon_count = world->mapfunc_count;
-    map->icons = ToriMem_Realloc(
-        ToriMem_Ui(), map->icons, (size_t)(map->icon_count + 1) * sizeof(*map->icons));
-    assert(map->icons);
-    map->icons_known = 0;
 }
 
 void
@@ -242,33 +265,23 @@ GameCore_UpdateMiniMapLoc(
     if( !MiniMap_DrawChanged(&core->minimap, &ground) )
         draw_anew(core);
     else if( minimap_dirty_count(ground.lines) > 0 )
-        GameCore_DrawMapThings(core, false);
+        draw_things(core, false);
     MiniMap_FinishChanges(&ground);
 }
 
 /* ---- the session ---- */
 
 void
-GameCore_ForgetMap(struct GameCore* core)
+GameCore_ForgetMiniMap(struct GameCore* core)
 {
-    core->map.task = NULL;
-    core->map.icon_count = core->map.icons_known = 0;
+    core->minimap_task = NULL;
     MiniMap_Clear(&core->minimap);
     RS_HintArrow_Clear(&core->overlays.hint);
     if( core->scene )
     {
-        drop_picture(core);
+        answer_quick(core);
         UITree_HostInputsChanged(&core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_WORLD));
     }
-}
-
-void
-GameCore_FreeMap(struct GameCore* core)
-{
-    ToriDraw_FontSetIcons(NULL, 0);
-    MiniMap_Free(&core->minimap);
-    ToriMem_Free(ToriMem_Ui(), core->map.icons);
-    ToriMem_Free(ToriMem_Ui(), core->map.kept); /* Scene lets go of all its assets itself */
 }
 
 /* ---- the flag ---- */
@@ -325,17 +338,9 @@ GameCore_AnswerTreeMap(
                                                     which it is Paint says */
     case UITREE_HOST_GET_MINIMAP_HIDDEN:
         return !MiniMap_ShowsMap(&core->minimap);
-    case UITREE_HOST_GET_COMPASS_HIDDEN:
-        return !MiniMap_ShowsCompass(&core->minimap);
     default:
-        assert(request->kind == UITREE_HOST_GET_ENTITY_OVERLAYS);
-        *request->u.get_entity_overlays.out_items = core->overlays.items;
-        *request->u.get_entity_overlays.out_clip_x = 0;
-        *request->u.get_entity_overlays.out_clip_y = 0;
-        *request->u.get_entity_overlays.out_clip_w = core->config.canvas_width;
-        *request->u.get_entity_overlays.out_clip_h = core->config.canvas_height;
-        return 1; /* v3 has no entry for none; how many there are is known when the picture is
-                     painted */
+        assert(request->kind == UITREE_HOST_GET_COMPASS_HIDDEN);
+        return !MiniMap_ShowsCompass(&core->minimap);
     }
 }
 
@@ -344,18 +349,12 @@ GameCore_BindMiniMapEntries(
     struct GameCore* core,
     struct UITreeEmitBuffer* list)
 {
-    struct MapPart* const map = &core->map;
-
-    map->map = map->compass = map->over = NULL;
+    core->entries.minimap = core->entries.compass = NULL;
     for( int i = 0; i < list->count; i++ )
         if( list->cmds[i].kind == UITREE_EMIT_MINIMAP )
-            map->map = &list->cmds[i];
+            core->entries.minimap = &list->cmds[i];
         else if( list->cmds[i].kind == UITREE_EMIT_COMPASS )
-            map->compass = &list->cmds[i];
-        else if(
-            list->cmds[i].kind == UITREE_EMIT_ENTITY_OVERLAY &&
-            list->cmds[i].entity_overlay_source == UITREE_EMIT_OVERLAY_ENTITY )
-            map->over = &list->cmds[i];
+            core->entries.compass = &list->cmds[i];
 }
 
 /* ---- the marks ---- */
@@ -385,23 +384,6 @@ static int
 tile_middle(int tile)
 {
     return tile * 128 + 64;
-}
-
-static void
-mark_icons(
-    struct GameCore* core,
-    struct World const* world,
-    int level)
-{
-    struct MiniMapMark mark;
-
-    for( int i = 0; i < core->map.icons_known; i++ )
-        if( world->mapfuncs[i].level == level && mark_of(core, core->map.icons[i], 0, &mark) )
-            MiniMap_AddMark(
-                &core->minimap,
-                tile_middle(world->mapfuncs[i].x),
-                tile_middle(world->mapfuncs[i].z),
-                &mark);
 }
 
 /* The boats, each as it lies; those that lie flat are none, nor is anybody who is on them. */
@@ -562,55 +544,33 @@ mark_hint(
     if( core->steps % (2 * BLINK) < BLINK && hint_place(core, world, &x, &z) &&
         mark_of(core, GameCore_ClientSprite(core, STATIC_SPRITE_MAPMARKER), MARKER_HINT, &mark) &&
         mark_of(core, GameCore_ClientSprite(core, STATIC_SPRITE_MAPEDGE), 0, &edge) )
-        MiniMap_AddHintArrow(&core->minimap, x, z, &mark, &edge, core->map.map->w);
-}
-
-/* `<img=N>` in any text is the N-th of these. */
-static void
-give_font_icons(struct GameCore* core)
-{
-    struct ToriDraw_FontIcon icons[FONT_ICONS_MOST];
-    SceneId const id = GameCore_ClientSprite(core, STATIC_SPRITE_MOD_ICONS);
-    union SceneData const* const data = id ? Scene_Get(core->scene, id) : NULL;
-    int const count = !data                                  ? 0
-                      : data->sprite.count < FONT_ICONS_MOST ? data->sprite.count
-                                                             : FONT_ICONS_MOST;
-
-    for( int i = 0; i < count; i++ )
-        icons[i] = (struct ToriDraw_FontIcon){ .width = data->sprite.frames[i]->width,
-                                               .height = data->sprite.frames[i]->height,
-                                               .pixels = data->sprite.frames[i]->pixels_argb,
-                                               .scene_id = id,
-                                               .frame = i };
-    ToriDraw_FontSetIcons(icons, count);
-    core->map.has_font_icons = count > 0;
+        MiniMap_AddHintArrow(&core->minimap, x, z, &mark, &edge, core->entries.minimap->w);
 }
 
 void
-GameCore_PaintMap(struct GameCore* core)
+GameCore_PaintMiniMap(struct GameCore* core)
 {
-    struct MapPart* const map = &core->map;
-    struct MiniMapGround const ground = ground_of(core);
+    struct UITreeEmitDesc* const entry = core->entries.minimap;
+    struct UITreeEmitDesc* const compass = core->entries.compass;
     struct World* const world = core->world->root;
     struct WorldEntity_Player const* const self = GameWorld_LocalPlayer(core->world);
     struct MiniMapMark mark;
     int x = self ? (int)self->draw_position.x : core->camera.eye.x;
     int z = self ? (int)self->draw_position.z : core->camera.eye.z;
 
-    if( !map->has_font_icons )
-        give_font_icons(core);
-    if( !core->picture.interface || (!map->map && !map->compass) )
+    if( !core->picture.interface || (!entry && !compass) )
         return;
     if( self )
         GameWorld_DeckToMap(core->world, self->view_placement.view_id, &x, &z);
     MiniMap_BeginMarks(&core->minimap, x, z, core->camera.still.yaw);
-    if( self && map->map && GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
+    answer_quick(core);
+    if( self && entry && GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
     {
         int const level = GameWorld_PlayerFloor(core->world);
         struct MinimapView const* const view = &core->minimap.view;
 
         mark_boats(core, world);
-        mark_icons(core, world, level);
+        MiniMap_AddIconMarks(&core->minimap, level);
         mark_everybody(core, world, self, level);
         mark_hint(core, world);
         if( MinimapView_HasFlag(view) &&
@@ -624,8 +584,8 @@ GameCore_PaintMap(struct GameCore* core)
         if( !self->hidden )
             MiniMap_AddPlayerMark(&core->minimap);
     }
-    if( map->map )
-        MiniMap_FillEntry(&core->minimap, &ground, map->picture, map->map);
-    if( map->compass )
-        MiniMap_FillEntry(&core->minimap, &ground, map->picture, map->compass);
+    if( entry )
+        MiniMap_FillEntry(&core->minimap, entry);
+    if( compass )
+        MiniMap_FillEntry(&core->minimap, compass);
 }

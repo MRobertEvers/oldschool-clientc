@@ -133,7 +133,8 @@ GameCore_Free(struct GameCore* core)
     GameCore_FreeInterface(core);
     GameCore_FreeLoadingBox(core);
     Sound_Free(core->sound);
-    GameCore_FreeMap(core);
+    MiniMap_Free(&core->minimap);
+    GameCore_FreeClientSprites(core);
     GameCore_CloseWorldMap(core);
     Overlays_Free(&core->overlays);
     GameCore_FreeDrawnMaps(core);

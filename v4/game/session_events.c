@@ -36,7 +36,7 @@ static void
 forget_world(struct GameCore* core)
 {
     GameCore_ClearWorld(core); /* the map and the actors */
-    GameCore_ForgetMap(core);
+    GameCore_ForgetMiniMap(core);
 }
 
 /* A recording that is over has nobody who would log in again. */

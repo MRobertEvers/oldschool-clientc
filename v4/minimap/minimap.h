@@ -5,19 +5,20 @@
  * The round map: its picture of the map in use, what is marked on it, and what the server has said
  * of it. (v3 has the name struct Minimap for a map's lines and colours, world/map/minimap.h.)
  *
- * It reads no World. GameCore hands over the lines and colours of the map, and the marks of a
- * picture one by one:
+ * It reads no World and looks nothing up. What it needs it asks for, and GameCore answers. Sprites
+ * are plain numbers here.
  *
- *     MiniMap_BeginPicture(m, &ground, level);          a new map, another floor
- *     while( MiniMap_DrawPiece(m, &ground) ) ...        about 0.1 ms each; the old picture stays
- *                                                       meanwhile
- *     MiniMap_DrawThing(m, &ground, &thing, true) ...         trees, rocks, altars
- *     MiniMap_TakePicture(m, ...)                       GameCore shows it from now on
+ *     while( MiniMap_NextRequest(m, &request) )
+ *         do what it asks, and answer with the function that stands beside its kind
  *
- *     MiniMap_BeginMarks(m, x, z, yaw);                 every picture
- *     MiniMap_AddMark(...), MiniMap_AddHintArrow(...)
- *     MiniMap_FillEntry(m, entry);                           into the interface's list, where its
- *                                                       component is
+ *     MiniMap_BeginPicture(m, &ground, level);     a new map, another floor: it asks for its
+ *                                                  pieces. The old picture stays meanwhile
+ *
+ *     MiniMap_BeginMarks(m, x, z, yaw);            every picture of the client
+ *     answer the requests that take no time
+ *     MiniMap_AddMark(...), MiniMap_AddIconMarks(...), MiniMap_AddHintArrow(...)
+ *     MiniMap_FillEntry(m, entry);                 into the interface's list, where its component
+ *                                                  is
  *
  * Places are fine units of the map in use, a tile is 128.
  */
@@ -38,6 +39,48 @@ struct MiniMapGround
     int size;              /* tiles */
 };
 
+/* ---- what it asks for ----
+ *
+ * A request stays until it is answered; one without an answer is given once. */
+
+enum MiniMapRequestKind
+{
+    /* These take no time. */
+    MINIMAP_FREE_SPRITE,    /* sprite. No answer */
+    MINIMAP_MAKE_SPRITE,    /* that has these pixels, and frees them: MiniMap_SetSprite. Doors are
+                               still drawn into them */
+    MINIMAP_MEASURE_SPRITE, /* sprite, an icon's; in every picture until it is loaded:
+                               MiniMap_SetIconSize */
+    /* From here on it takes a piece of a frame, or something may have to be loaded first. */
+    MINIMAP_DRAW_PIECE,  /* some 0.1 ms: MiniMap_DrawPiece */
+    MINIMAP_DRAW_THINGS, /* the trees, rocks and altars of the map: MiniMap_DrawThing for each, then
+                            MiniMap_FinishPicture */
+    MINIMAP_FIND_ICON,   /* id, an element's number: MiniMap_SetIcon */
+};
+
+struct MiniMapRequest
+{
+    enum MiniMapRequestKind kind;
+    int id;
+    int sprite;
+    uint32_t* pixels; /* ARGB, of TORIDRAW_MALLOC */
+    int width;
+    int height;
+};
+
+/* On a tile stands a loc that the map marks with an icon: a bank, an altar. */
+struct MiniMapIcon
+{
+    int element;
+    int x; /* its tile */
+    int z;
+    int level;
+    bool known;
+    int sprite; /* 0: it has none */
+    int width;  /* 0: its sprite is not loaded yet */
+    int height;
+};
+
 struct MiniMap
 {
     struct MinimapView view; /* v3's: the flag, a tile of the map in use; MINIMAP_TOGGLE's word;
@@ -47,14 +90,26 @@ struct MiniMap
     struct ToriDraw_Sprite** drawings;
     int drawing_count;
 
-    uint32_t* shown; /* GameCore's sprite has them. NULL: none yet */
+    int picture;     /* the sprite that is shown. 0: none yet */
+    int unused;      /* one that is to be freed, or 0 */
+    uint32_t* shown; /* its pixels. NULL: none yet */
     bool outdated;   /* it is of another map */
     int west;        /* the tile of the map in use that is at its corner */
     int south;
 
     uint32_t* coming; /* NULL: none is */
     int coming_level;
-    int column; /* those before it are drawn */
+    int coming_width; /* tiles */
+    int coming_height;
+    int column;    /* those before it are drawn */
+    bool finished; /* the things are, too */
+
+    struct MiniMapIcon* icons; /* of the map in use */
+    int icon_count;
+    int icon_cap;
+    int found;      /* so many of them are known */
+    int measured;   /* so many are asked for in this picture, */
+    int to_measure; /* of so many */
 
     int x; /* the middle */
     int z;
@@ -64,7 +119,7 @@ struct MiniMap
 
 void
 MiniMap_Free(struct MiniMap* m); /* its parts */
-/* The session has ended: no flag, no picture. */
+/* The session has ended: no flag, no picture, no icon. */
 void
 MiniMap_Clear(struct MiniMap* m);
 /* Takes them. */
@@ -74,6 +129,31 @@ MiniMap_SetDrawings(
     struct ToriDraw_Sprite** drawings,
     int count);
 
+/* ---- its requests, and the answers ---- */
+
+/* False: nothing is missing. */
+bool
+MiniMap_NextRequest(
+    struct MiniMap* m,
+    struct MiniMapRequest* request);
+/* It is shown from now on, until the next is whole. */
+void
+MiniMap_SetSprite(
+    struct MiniMap* m,
+    int sprite);
+/* 0 x 0: it is not loaded yet. */
+void
+MiniMap_SetIconSize(
+    struct MiniMap* m,
+    int width,
+    int height);
+/* What the icon of this element is. `sprite` 0: it has none. */
+void
+MiniMap_SetIcon(
+    struct MiniMap* m,
+    int element,
+    int sprite);
+
 /* ---- the picture ---- */
 
 void
@@ -81,8 +161,7 @@ MiniMap_BeginPicture(
     struct MiniMap* m,
     struct MiniMapGround const* ground,
     int level);
-/* True: there is more of it. */
-bool
+void
 MiniMap_DrawPiece(
     struct MiniMap* m,
     struct MiniMapGround const* ground);
@@ -103,13 +182,9 @@ MiniMap_DrawThing(
     struct MiniMapGround const* ground,
     struct MiniMapThing const* thing,
     bool coming);
-/* The whole one, 4 pixels a tile: the caller's, and shown from now on, until the next is taken. */
-uint32_t*
-MiniMap_TakePicture(
-    struct MiniMap* m,
-    struct MiniMapGround const* ground,
-    int* out_width,
-    int* out_height);
+/* All the things are drawn into the one that comes: it is whole. */
+void
+MiniMap_FinishPicture(struct MiniMap* m);
 /* A wall or a door, as a line. */
 struct MiniMapLine
 {
@@ -143,13 +218,21 @@ MiniMap_Level(struct MiniMap const* m);
 /* ---- what the server says ---- */
 
 /* Another map is in use: its corner is so many tiles further. The flag stays where it is in the
- * world. */
+ * world. Its icons come with MiniMap_AddIcon. */
 void
 MiniMap_Shift(
     struct MiniMap* m,
     int tiles_x,
     int tiles_z,
     int size);
+/* `element` less than 0: it has none. */
+void
+MiniMap_AddIcon(
+    struct MiniMap* m,
+    int element,
+    int x,
+    int z,
+    int level);
 bool
 MiniMap_ShowsMap(struct MiniMap const* m); /* MINIMAP_TOGGLE */
 bool
@@ -180,6 +263,11 @@ MiniMap_AddMark(
     int x,
     int z,
     struct MiniMapMark const* mark);
+/* The icons of this floor, as far as they are loaded. */
+void
+MiniMap_AddIconMarks(
+    struct MiniMap* m,
+    int level);
 /* The hint arrow: `mark` there; or, too far away for that, `edge` at the rim, turned to it.
  * `width`: of the map. */
 void
@@ -194,12 +282,10 @@ MiniMap_AddHintArrow(
 void
 MiniMap_AddPlayerMark(struct MiniMap* m);
 
-/* The entry of the minimap's or the compass's component. `sprite`: Scene's id for the picture. */
+/* The entry of the minimap's or the compass's component. */
 void
 MiniMap_FillEntry(
     struct MiniMap* m,
-    struct MiniMapGround const* ground,
-    int sprite,
     struct UITreeEmitDesc* entry);
 
 #endif

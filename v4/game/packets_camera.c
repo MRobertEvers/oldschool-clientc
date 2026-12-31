@@ -1,7 +1,6 @@
 /* The server's camera, its words on the map, where the hint arrow points, and its rules for the
  * menu. */
 #include "game/core.h"
-#include "game/minimap_part.h"
 #include "game/paint_part.h"
 #include "game/rs_scene_frame.h"
 #include "game/world_part.h"
