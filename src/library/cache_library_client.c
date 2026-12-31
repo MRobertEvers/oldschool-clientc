@@ -72,8 +72,6 @@ say(
     struct CacheLibraryTask const* self,
     struct CacheLibrarySaid* to)
 {
-    struct CacheLibrary const* const library = self->library;
-    int const encrypted = RSCache_MapLocsEncrypted(CacheProvider_Profile(library->provider));
     int count = 0;
 
     for( int i = 0; i < self->asked_count; i++ )
@@ -86,8 +84,7 @@ say(
             continue;
         if( self->outcomes[i] == ASSET_OUTCOME_FAILED )
             to[count++] = (struct CacheLibrarySaid){ record, CACHE_LIBRARY_NOWHERE };
-        else if( encrypted && key.kind == ASSET_KIND_MAP_SCENERY &&
-                 !Platform_IO_MapKeyPersist(library->px, key.id >> 16, key.id & 0xFFFF) )
+        else if( self->keyless && self->keyless[i] )
             to[count++] = (struct CacheLibrarySaid){ record, CACHE_LIBRARY_NO_KEY };
     }
     return count;
@@ -229,13 +226,28 @@ load_all(struct CacheLibraryTask* self)
             loaded[count++] = records[i];
         else if( records[i].kind == ASSET_KIND_MODEL )
             touch_model(self, records[i].id);
-        /* A square's locs are missing, too, when its key is not stored. */
-        if( self->msg.loop != 0 && records[i].kind == ASSET_KIND_MAP_SCENERY )
-            (void)Platform_IO_MapKeyPersist(
-                self->library->px, records[i].id >> 16, records[i].id & 0xFFFF);
     }
     CacheLibraryTask_Ask(self, self->library->provider->assets, loaded, count);
     ToriMem_Free(ToriMem_Assets(), loaded);
+}
+
+/* A square's locs are missing for a worker, too, when its key is not stored.
+ * 1: `key_at` is the next square whose key is to be asked for; 0: there is none
+ * (more), or this cache's maps are not encrypted. */
+static int
+find_next_encrypted_square(struct CacheLibraryTask* self)
+{
+    if( !RSCache_MapLocsEncrypted(CacheProvider_Profile(self->library->provider)) )
+        return 0;
+    if( !self->keyless )
+    {
+        self->keyless = ToriMem_Calloc(ToriMem_Assets(), 1, (size_t)self->asked_count + 1u);
+        assert(self->keyless);
+    }
+    while( self->key_at < self->asked_count &&
+           self->asked[self->key_at].kind != ASSET_KIND_MAP_SCENERY )
+        self->key_at++;
+    return self->key_at < self->asked_count;
 }
 
 /* ---- the task ------------------------------------------------------------- */
@@ -248,7 +260,6 @@ client_step(
     struct CacheLibraryTask* const self = (struct CacheLibraryTask*)task;
     struct CacheProvider* const provider = self->library->provider;
 
-    (void)pass;
     PT_BEGIN(&self->pt);
     if( CacheLibraryTask_Need(self)->what == CACHE_LIBRARY_WINDOW )
     {
@@ -271,6 +282,19 @@ client_step(
     TASK_AWAIT_TASKS(self, self->gather_join);
     if( self->msg.loop != 0 )
     {
+        /* After the loads, which may bring a key or refuse one; before the mark,
+         * which is to cover them. */
+        while( find_next_encrypted_square(self) )
+        {
+            ToriRS_IO_QueueMapKeyPersist(
+                pass->door,
+                &self->key_ask,
+                self->asked[self->key_at].id >> 16,
+                self->asked[self->key_at].id & 0xFFFF);
+            TASK_AWAIT_READ(self, &self->key_ask);
+            self->keyless[self->key_at++] = self->key_ask.item.error_code != 0;
+            ToriRS_IO_ClearItem(&self->key_ask.item);
+        }
         self->store_serial = ToriPlatform_StoreWriteMark();
         if( !ToriPlatform_StoreWritesLanded(self->store_serial) )
             ToriPlatform_StoreFlushWrites();
@@ -291,6 +315,8 @@ client_free(struct ToriRS_Task* task)
     struct CacheLibraryTask* const self = (struct CacheLibraryTask*)task;
 
     ToriRS_Trigger_Retire(&self->stored);
+    ToriRS_IO_Drop(&self->key_ask, task->completed);
+    ToriMem_Free(ToriMem_Assets(), self->keyless);
     CacheLibraryTask_End(self, self->library->provider->assets);
 }
 
@@ -318,19 +344,16 @@ client_meet(
 struct CacheLibrary*
 CacheLibrary_NewClient(
     struct CacheProvider* provider,
-    Platform_IO* px,
     struct ToriDraw_Scene* const* scene,
     struct ToriRS_TaskQueue* queue)
 {
     struct CacheLibrary* library;
 
     assert(provider);
-    assert(px);
     assert(scene);
     assert(queue);
     library = CacheLibrary_New();
     library->provider = provider;
-    library->px = px;
     library->scene = scene;
     library->queue = queue;
     library->meet = client_meet;

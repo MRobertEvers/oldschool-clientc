@@ -83,8 +83,7 @@ app_workers_init(
     TaskWorkers_SetPatience(app->task_workers, app_unpack_when, app);
     app_waited_init(app);
     CacheProvider_SetTaskWorkers(app->provider, app->task_workers);
-    app->library = CacheLibrary_NewClient(
-        app->provider, app->load_queue.px, &app->scene, app->later_queue.queue);
+    app->library = CacheLibrary_NewClient(app->provider, &app->scene, app->later_queue.queue);
     TaskWorkers_SetLibrary(app->task_workers, app->library);
     /* A worker's library reads a dat2 store; and what the map editor shows is what
      * it has edited, which no store has. */

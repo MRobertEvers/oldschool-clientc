@@ -18,6 +18,9 @@
  *   task_world_test <directory> xtea
  *       cache.osrs231, whose locs are encrypted: a worker whose store has no
  *       key, has the keys, and has a wrong one; and the same with no key at all.
+ *       And cache.osrs184: what the client says to a worker of a square whose key
+ *       it has stored, of one that reads without a key, and of one that nobody has
+ *       the key of.
  *
  *   task_world_test <directory> nowhere
  *       Windows beside map squares that the cache does not have, one of them an
@@ -232,8 +235,7 @@ game_open(
     }
     game->task_workers = TaskWorkers_New(game->runner.queue, game->runner.queue, game->thread);
     CacheProvider_SetTaskWorkers(game->provider, game->task_workers);
-    game->library =
-        CacheLibrary_NewClient(game->provider, game->px, &game->no_scene, game->runner.queue);
+    game->library = CacheLibrary_NewClient(game->provider, &game->no_scene, game->runner.queue);
     TaskWorkers_SetLibrary(game->task_workers, game->library);
     /* The worker's room is known from the first pump. */
     if( game->thread )
@@ -878,6 +880,112 @@ nowhere_run(char const* root)
     g_instance = 0;
 }
 
+/* ---- the client's library, asked by a worker's for squares' scenery ----------- */
+
+/* Of rev 184, which has squares that are not encrypted. */
+static struct CacheLibraryRecord const k_squares[] = {
+    { ASSET_KIND_MAP_SCENERY, 50 << 16 | 50, 0 }, /* its key is in the key file */
+    { ASSET_KIND_MAP_SCENERY, 41 << 16 | 81, 0 }, /* not encrypted, and has no key */
+    { ASSET_KIND_MAP_SCENERY, 25 << 16 | 86, 0 }, /* encrypted, and nobody has its key */
+};
+#define SQUARE_COUNT ((int)(sizeof(k_squares) / sizeof(k_squares[0])))
+
+static void
+ask_for_squares(struct Game* game)
+{
+    struct CacheLibraryNeed need = { .what = CACHE_LIBRARY_RECORDS, .record_count = SQUARE_COUNT };
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(need));
+    struct TaskMsg msg = { .type = TASK_MSG_NEED, .owner = 1, .id = 1, .loop = 1 };
+
+    need.records = TaskLayout_Add(&layout, sizeof(k_squares));
+    msg.parcel = TaskParcel_New(&layout);
+    TaskParcel_Write(msg.parcel, at, &need, sizeof(need));
+    TaskParcel_Write(msg.parcel, need.records, k_squares, sizeof(k_squares));
+    CacheLibrary_Take(game->library, msg, NULL);
+}
+
+static void
+check_squares_answer(
+    struct Game* game,
+    char const* file)
+{
+    struct TaskMsg have;
+    struct CacheLibraryHave const* head;
+    struct CacheLibrarySaid const* said;
+    void* records;
+    int32_t key[4];
+
+    while( !CacheLibrary_NextHave(game->library, &have, &records) )
+        frame(game);
+    CHECK(
+        ToriPlatform_MapKeys_FileRead(file, ToriPlatform_MapKeys_Square(50, 50), key) == 1,
+        "the key is stored when the worker is answered");
+    head = TASK_PARCEL_READ_ROOT(have.parcel, struct CacheLibraryHave);
+    said = TASK_PARCEL_READ_AT(have.parcel, head->said, struct CacheLibrarySaid);
+    CHECK(head->said_count == 2, "nothing is said of the square whose key is stored");
+    CHECK(
+        head->said_count == 2 && said[0].record.id == k_squares[1].id &&
+            said[0].word == CACHE_LIBRARY_NO_KEY,
+        "a square that is here and has no key");
+    CHECK(
+        head->said_count == 2 && said[1].record.id == k_squares[2].id &&
+            said[1].word == CACHE_LIBRARY_NOWHERE,
+        "a square that nobody can read");
+    TaskParcel_Free(have.parcel);
+}
+
+/* The tasks' turns alone, until all of them wait for the executor. */
+static void
+run_tasks_without_executor(struct Game* game)
+{
+    struct ToriRS_TaskQueue* const queue = game->runner.queue;
+    int turns = 1;
+
+    while( turns > 0 )
+    {
+        struct ToriRS_Task* next;
+
+        turns = 0;
+        for( struct ToriRS_Task* task = queue->head; task; task = next )
+        {
+            next = task->next;
+            if( task->parked )
+                continue;
+            (void)ToriRS_TaskQueue_RunTask(queue, game->runner.pass, task);
+            turns++;
+        }
+    }
+}
+
+static void
+stored_keys_run(char const* root)
+{
+    int const square = ToriPlatform_MapKeys_Square(50, 50);
+    struct Game game;
+    char file[1400];
+    int32_t key[4];
+
+    game_open(&game, root, "osrs184", 0, 0);
+    if( !ToriPlatform_MapKeys_FilePath(game.dir, file, sizeof(file)) )
+        abort();
+    CHECK(ToriPlatform_MapKeys_FileRead(file, square, key) == 0, "no key is stored yet");
+    ask_for_squares(&game);
+    check_squares_answer(&game, file);
+
+    /* Again, with the squares loaded. */
+    CHECK(ToriPlatform_MapKeys_FileWrite(file, square, NULL) == 1, "not stored any more");
+    ask_for_squares(&game);
+    run_tasks_without_executor(&game);
+    CHECK(
+        ToriPlatform_MapKeys_FileRead(file, square, key) == 0,
+        "a task writes no file: it asks the executor to");
+    PlatformX_IO_Process(game.px, game.runner.pass->door);
+    ToriRS_IO_Sent(game.runner.pass->door);
+    check_squares_answer(&game, file);
+    game_close(&game);
+}
+
 static void
 xtea_run(char const* root)
 {
@@ -928,6 +1036,7 @@ xtea_run(char const* root)
     snprintf(file, sizeof(file), "%s/none", derived);
     setenv("TORIRS_DERIVED_DIR", file, 1);
     made_there(derived, "osrs231", 402, 400);
+    stored_keys_run(root);
     snprintf(command, sizeof(command), "rm -rf '%s'", derived);
     CHECK(system(command) == 0, "its own directory goes");
 }

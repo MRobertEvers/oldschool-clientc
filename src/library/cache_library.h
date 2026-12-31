@@ -20,7 +20,6 @@
 
 #include "task/task_port.h"
 #include "library/cache_library_words.h"
-#include "platform/platform_io.h"
 
 #include <stdint.h>
 
@@ -31,12 +30,11 @@ struct ToriRS_Task;
 struct ToriRS_TaskQueue;
 
 /* `queue`: where its tasks run, one that is given time. `scene`: where the
- * client's scene is, or will be: it says which sequences are there. `px` keeps
- * the squares' keys. All borrowed. */
+ * client's scene is, or will be: it says which sequences are there. All
+ * borrowed. */
 struct CacheLibrary*
 CacheLibrary_NewClient(
     struct CacheProvider* provider,
-    Platform_IO* px,
     struct ToriDraw_Scene* const* scene,
     struct ToriRS_TaskQueue* queue);
 

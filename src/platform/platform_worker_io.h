@@ -82,7 +82,7 @@ ToriPlatform_StoreFlushWrites(void);
  *                                  (TORIPLATFORM_MAP_KEYS_TABLE, mapsquare):
  *                                  natively the cache's map_keys.bin, in the
  *                                  browser the store's record. Not persisted:
- *                                  NOT_RESIDENT (Platform_IO_MapKeyPersist on
+ *                                  NOT_RESIDENT (TORIRS_IOK_MAP_KEY_PERSIST on
  *                                  the game thread, then ask again);
  *   TORIRS_IOK_MAP_KEY_REFUSE      nothing: the worker never writes, so the
  *                                  refusal is the game thread's.

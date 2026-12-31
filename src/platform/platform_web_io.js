@@ -552,7 +552,7 @@ mergeInto(LibraryManager.library, {
         const table = this.isDat1(c.flags) ? c.table : this.dat2DiskTable(inst, c.table);
         return { kind: kind, table: table, archive: c.archive, flags: c.flags, epoch: c.epoch };
       }
-      if (kind === K.MAP_KEY || kind === K.MAP_KEY_REFUSE) {
+      if (kind === K.MAP_KEY || kind === K.MAP_KEY_REFUSE || kind === K.MAP_KEY_PERSIST) {
         return {
           kind: kind,
           x: HEAP32[(item + a.uOff + a.mapKeyXOff) >> 2],
@@ -910,6 +910,15 @@ mergeInto(LibraryManager.library, {
       HEAP32[(item + a.errorOff) >> 2] = 0;
       return true;
     },
+    /* A worker is to read the square's key: it is written to where it reads.
+     * Answered here, the write issued. */
+    mapKeyPersistAnswer: function (inst, req, item) {
+      if (typeof inst.host.writeMapKey === 'function' && this.mapKeySync(inst, req, item)) {
+        this.mapKeyPersist(inst, ((req.x & 0xff) << 8) | (req.z & 0xff));
+      } else {
+        this.answerError(item, -1);
+      }
+    },
     /* The square's effective key (or none) into the persisted store. */
     mapKeyPersist: function (inst, square) {
       if (typeof inst.host.writeMapKey !== 'function') { return; }
@@ -1262,6 +1271,10 @@ mergeInto(LibraryManager.library, {
         this.mapKeyRefuse(inst, req, item);
         return;
       }
+      if (req.kind === inst.kinds.MAP_KEY_PERSIST) {
+        this.mapKeyPersistAnswer(inst, req, item);
+        return;
+      }
       if (req.kind === inst.kinds.CACHE && this.answerSync(inst, req, item)) {
         this.telemetry.sync++;
         if (traced) {
@@ -1348,6 +1361,7 @@ mergeInto(LibraryManager.library, {
         REFERENCE_TABLE: 4, FILE_READ: 5, FILE_WRITE: 6,
         CACHE_PREFETCH: 7, DERIVED_READ: 8, DERIVED_WRITE: 9,
         CACHE_GATHER: 10, MAP_KEY: 11, MAP_KEY_REFUSE: 12, WORLD_FILE: 13,
+        MAP_KEY_PERSIST: 14,
       },
       join: function (base, path) {
         return base && base.length ? `${base}/${path}` : path;

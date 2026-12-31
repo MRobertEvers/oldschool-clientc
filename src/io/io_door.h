@@ -273,6 +273,18 @@ ToriRS_IO_QueueMapKeyRefuse(
     memcpy(item->u.map_key.key, key, sizeof(item->u.map_key.key));
 }
 
+/* The square's key to where a worker reads it (TORIRS_IOK_MAP_KEY_PERSIST). */
+static inline void
+ToriRS_IO_QueueMapKeyPersist(
+    struct ToriRS_IODoor* door,
+    struct ToriRS_IOAsk* ask,
+    int map_x,
+    int map_z)
+{
+    ToriRS_IO_QueueMapKey(door, ask, map_x, map_z);
+    ask->item.kind = TORIRS_IOK_MAP_KEY_PERSIST;
+}
+
 static inline void
 ToriRS_IO_QueueConfigFile(
     struct ToriRS_IODoor* door,

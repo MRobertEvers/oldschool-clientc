@@ -143,6 +143,14 @@ enum ToriRS_IOKind
      * keeps it, as a derived record.
      */
     TORIRS_IOK_WORLD_FILE, /* 13 */
+    /*
+     * The key of the square in `u.map_key` into the PERSISTED key store, where a
+     * worker reads it (a worker never asks for this). error_code 0: it is stored,
+     * or its write was issued before the answer, so that a
+     * ToriPlatform_StoreWriteMark taken after the answer covers it; -1: the
+     * platform knows no key for the square, or cannot store one.
+     */
+    TORIRS_IOK_MAP_KEY_PERSIST, /* 14 */
 };
 
 /* The size of IOItem_Derived::name, terminator included. */
@@ -163,7 +171,7 @@ struct IOItem_Cache
     int keep;
 };
 
-/* TORIRS_IOK_MAP_KEY: the square in, its loc key out. */
+/* TORIRS_IOK_MAP_KEY: the square in, its loc key out. _PERSIST: the square in. */
 struct IOItem_MapKey
 {
     int map_x;
@@ -325,6 +333,7 @@ ToriRS_IO_ClearItem(struct ToriRS_IOItem* item)
     case TORIRS_IOK_DERIVED_WRITE:
     case TORIRS_IOK_MAP_KEY:
     case TORIRS_IOK_MAP_KEY_REFUSE:
+    case TORIRS_IOK_MAP_KEY_PERSIST:
         /* Nothing owned: FILE_WRITE, PREFETCH and DERIVED_WRITE lend the
          * caller's bytes; a MAP_KEY answers inside the item. */
         break;

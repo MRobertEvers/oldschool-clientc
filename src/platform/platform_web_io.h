@@ -246,12 +246,6 @@ PlatformWeb_IO_SetResidentBudget(
     struct PlatformWeb_IO* px,
     uint32_t bytes);
 
-int
-PlatformWeb_IO_MapKeyPersist(
-    struct PlatformWeb_IO* px,
-    int map_x,
-    int map_z);
-
 /* --- the frame loop's host-facing calls ---------------------------------- */
 /*
  * Not part of the queue seam -- none of them takes a queue or an item -- so

@@ -31,7 +31,6 @@ struct CacheLibrary
 {
     /* The client's: what it borrows. NULL provider: a worker's. */
     struct CacheProvider* provider;
-    Platform_IO* px;
     struct ToriDraw_Scene* const* scene;
     struct ToriRS_TaskQueue* queue;
     /* Its half (cache_library_client.c), which a worker's program links none
@@ -75,6 +74,11 @@ struct CacheLibraryTask
     struct AssetKey* asked;
     enum AssetOutcome* outcomes;
     int asked_count;
+    /* The client's, for a worker: of `asked`, the squares that nobody has a key
+     * of (NULL: this cache's need none); the one being asked about. */
+    unsigned char* keyless;
+    int key_at;
+    struct ToriRS_IOAsk key_ask;
     /* A window's gather. */
     int gather_join;
     struct ToriRS_Task* gather;
