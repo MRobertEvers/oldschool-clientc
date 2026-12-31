@@ -30,7 +30,7 @@
 #include "game/rs_social.h"
 #include "game/rs_ui_slots.h"
 #include "game/scripts_part.h"
-#include "game/title_part.h"
+#include "game/title_changes.h"
 #include "game/worldmap_changes.h"
 #include "inv/inv_manager.h"
 #include "library/cache_library.h"
@@ -41,6 +41,7 @@
 #include "scene/scene.h"
 #include "scheduler/frame_tier.h"
 #include "scripts/scripts.h"
+#include "title/title.h"
 #include "ui/inv_drag.h"
 #include "ui/target_select.h"
 #include "ui/uitree_cross.h"
@@ -171,7 +172,7 @@ struct GameCore
 
     struct PhonePart phone; /* phone_part.h */
 
-    struct TitlePart title;            /* title_part.h */
+    struct Title title;                /* title_changes.h */
     struct RS_TitleAccounts* accounts; /* account_part.h. NULL: a password is one */
     bool link_lost;                    /* and not taken up again yet */
 

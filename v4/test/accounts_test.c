@@ -347,13 +347,13 @@ wait_for_login(struct Run* r)
 static void
 enter_game(struct Run* r)
 {
-    for( int i = 0; i < 20 && r->core->title.title; i++ )
+    for( int i = 0; i < 20 && Title_IsOpen(&r->core->title); i++ )
     {
         serve(&r->server);
         server_give(&r->server, 1000);
         frames(r->core, 1);
     }
-    CHECK(!r->core->title.title);
+    CHECK(!Title_IsOpen(&r->core->title));
     CHECK(Session_IsInGame(r->core->session));
     send_tick(&r->server, 0);
     server_give(&r->server, 1 << 20);
@@ -410,7 +410,7 @@ send_form(
     char const* name,
     char const* password)
 {
-    CHECK(Title_HasFocusedField(r->core->title.title));
+    CHECK(Title_HasFocusedField(&r->core->title));
     for( int field = 0; field < 2; field++ )
     {
         for( int i = 0; i < 24; i++ )
@@ -594,7 +594,7 @@ test_revoked_token(struct Run* r)
     CHECK(g_accounts.request_count == since + 1);
     CHECK(shows(r->core, "Please log in again."));
     CHECK(shows(r->core, ANN));
-    CHECK(Title_HasFocusedField(r->core->title.title));
+    CHECK(Title_HasFocusedField(&r->core->title));
     CHECK(!strstr(read_accounts_file(), "[account]"));
     type(r->core, PASSWORD);
     press(r->core, TORIRS_OSRSKEY_ENTER);
@@ -662,7 +662,7 @@ test_switch_and_sign_out(struct Run* r)
 
     click(r->core, "Switch character");
     click(r->core, "Log in with another account");
-    CHECK(Title_HasFocusedField(r->core->title.title));
+    CHECK(Title_HasFocusedField(&r->core->title));
     click(r->core, "Cancel");
     CHECK(shows(r->core, "Sign out"));
     click(r->core, "Sign out");
@@ -805,7 +805,7 @@ test_lost_link(struct Run* r)
     connects = r->server.connects;
     r->server.logged_in_as = 0;
     link_status(&r->server, TORIRS_NET_STATUS_DISCONNECTED);
-    for( int i = 0; i < 2000 && !r->core->title.title; i++ )
+    for( int i = 0; i < 2000 && !Title_IsOpen(&r->core->title); i++ )
     {
         refuse_login(r);
         by_key |= r->server.logged_in_as == 18;

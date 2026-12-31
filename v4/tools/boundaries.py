@@ -28,8 +28,8 @@ OWN = {
     # The bus: v3's network takes its bytes as the records of it (ToriRS_Network_HandleCmd), and sends into one.
     "session": r"net/ cmd/cmdbus game/rs_session_info game/rs_server_tick",
     "sound": r"audio/ game/rs_soundscape",
-    # v3's builder insists on inventories, for a title that shows items. Ours has none: it is given an empty one of its own.
-    "title": r"inv/inv_manager game/rs_title engine/title_panel engine/uitree_builder/ engine/dat2/dat2_tasks ui/",
+    # Its form, and a tree of components of its own, which it is handed built.
+    "title": r"game/rs_title\.h ui/uitree\.h ui/uitree_host ui/uitree_interact ui/uitree_layout",
     "worker": r"task/ io/ library/ engine/world_builder/ game/rs_loc_tasks platform/platform_worker_io",
     "world": r"world/ engine/world_builder/world_ask game/rs_entity_sync game/rs_loc_tasks game/rs_scene_frame",
     # What it builds is a World.

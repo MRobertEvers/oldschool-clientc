@@ -212,7 +212,6 @@ login_step(
     struct ToriRS_Pass* pass)
 {
     struct Task_Login* const self = (struct Task_Login*)task;
-    struct Session* const session = self->core->session;
 
     PT_BEGIN(&self->pt);
     dial(self);

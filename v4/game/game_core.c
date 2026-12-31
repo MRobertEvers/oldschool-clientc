@@ -175,10 +175,10 @@ GameCore_WriteStatus(
         to,
         size,
         "%s, step %llu, server tick %d, map at zone %d,%d%s, %d Tasks, %d fps, %.0f MB",
-        core->starting      ? "startup"
-        : core->title.title ? "title"
-        : core->link_lost   ? "the link is lost"
-                            : "in the game",
+        core->starting               ? "startup"
+        : Title_IsOpen(&core->title) ? "title"
+        : core->link_lost            ? "the link is lost"
+                                     : "in the game",
         (unsigned long long)core->steps,
         core->server_ticks,
         map ? map->_base_tile_x >> 3 : -1,

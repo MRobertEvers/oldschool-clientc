@@ -1,0 +1,320 @@
+/* What the title asks for (title/title.h, enum TitleRequestKind), and the answers: what takes no
+ * time at once; its components and the accounts by a Task.
+ *
+ * What it is made of the revision says ([layout:title], and the [sprite:] sections of that group),
+ * and v3's builder makes the tree of it. */
+#include "configs/configs.h"
+#include "engine/cache_provider.h"
+#include "engine/dat2/dat2_tasks.h"
+#include "engine/title_panel.h"
+#include "engine/toridraw_sprite_from_torirs.h"
+#include "engine/uitree_builder/uitree_builder.h"
+#include "engine/uitree_builder/uitree_builder_bake.h"
+#include "engine/uitree_builder/uitree_builder_manifest.h"
+#include "game/account_part.h"
+#include "game/core.h"
+#include "mem/torirs_mem.h"
+#include "revision/revision.h"
+#include "scene/scene.h"
+#include "scheduler/game_core_scheduler.h"
+#include "task/asyncio.h"
+#include "ui/uitree.h"
+#include "ui/uitree_layout.h"
+#include "ui/uitree_role.h"
+
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+#define NODES_AT_FIRST 128
+
+static void
+answer(
+    struct GameCore* core,
+    struct TitleRequest const* asked)
+{
+    switch( asked->kind )
+    {
+    case TITLE_FREE_SPRITE:
+        Scene_Unlock(core->scene, asked->sprite);
+        break;
+    case TITLE_REPEAT_KEYBOARD:
+        GameCore_RepeatKeyboardRequest(core);
+        break;
+    case TITLE_CANCEL_LOGIN:
+        if( !GameCore_IsLoggingIn(core) )
+            break;
+        GameCore_CancelLogin(core);
+        Title_Say(&core->title, -1, NULL, NULL, NULL);
+        break;
+    case TITLE_LOG_IN:
+    case TITLE_LINK_ACCOUNT:
+    case TITLE_LOG_IN_UNLINKED:
+    case TITLE_PLAY_ACCOUNT:
+    case TITLE_SIGN_OUT:
+        GameCore_HandlePlayerRequest(core, asked);
+        break;
+    case TITLE_FIND_COMPONENTS:
+    case TITLE_FIND_ACCOUNTS:
+        assert(!"the Task's");
+        break;
+    }
+}
+
+void
+GameCore_AnswerTitle(struct GameCore* core)
+{
+    struct TitleRequest asked;
+
+    while( Title_NextRequest(&core->title, &asked) && asked.kind < TITLE_FIND_COMPONENTS )
+        answer(core, &asked);
+}
+
+/* ---- its components ---- */
+
+/* While they are made. */
+struct TitleBuild
+{
+    struct UIBuilderManifest wanted; /* what the revision says */
+    struct UITreeBuilder builder;
+    struct InvManager nothing; /* the builder insists on one: the title shows no items */
+    struct UITreeRoleTable roles;
+    struct TitleComponents made;
+};
+
+static struct TitleBuild*
+begin_build(struct GameCore* core)
+{
+    struct BootManifest const* const files = &core->revision->manifest;
+    struct UIBuilderManifestSources const from = {
+        .ui_ini_path = files->revconfig_ui,
+        .cache_ini_path = files->revconfig_cache,
+        .inline_ini_path = files->revconfig_inline,
+        .root_interface_id = -1,
+        .layout_group = APP_TITLE_LAYOUT_GROUP,
+    };
+    struct TitleBuild* const b = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*b));
+
+    assert(b);
+    b->made.tree = UITree_New(NODES_AT_FIRST);
+    InvManager_Init(&b->nothing);
+    /* It has no scripts of its own: so v3's other sort of builder, which needs no script host. */
+    UITreeBuilder_InitCS1(
+        &b->builder,
+        Configs_Provider(core->configs),
+        b->made.tree,
+        &b->nothing,
+        files->revconfig_ui,
+        files->revconfig_cache);
+    b->builder.roles = &b->roles;
+    uibuilder_manifest_init(&b->wanted);
+    (void)uibuilder_manifest_from_sources(&b->wanted, &from);
+    b->made.sprites = ToriMem_Calloc(ToriMem_Ui(), (size_t)b->wanted.sprite_count + 1, sizeof(int));
+    assert(b->made.sprites);
+    return b;
+}
+
+/* What the title has got is not freed. */
+static void
+free_build(struct TitleBuild* b)
+{
+    uibuilder_manifest_free(&b->wanted);
+    UITree_RoleTableFree(&b->roles);
+    UITreeBuilder_Free(&b->builder);
+    InvManager_Free(&b->nothing);
+    ToriMem_Free(ToriMem_Ui(), b);
+}
+
+static bool
+is_own(struct UIBuilderSpriteReq const* wanted)
+{
+    return strcmp(wanted->group, APP_TITLE_LAYOUT_GROUP) == 0;
+}
+
+/* v3's loaders, each by the way in which the revision names a picture. NULL: it is here. */
+static struct ToriRS_Task*
+load_picture(
+    struct CacheProvider* provider,
+    struct UIBuilderSpriteReq const* wanted)
+{
+    if( !is_own(wanted) )
+        return NULL;
+    if( wanted->archive_id >= 0 )
+        return CreateTask_SpriteLoad(provider, wanted->archive_id);
+    if( wanted->defaults_slot >= 0 && strcmp(wanted->table, "defaults") == 0 )
+        return CreateTask_DefaultsSpriteLoad(provider, wanted->defaults_slot, wanted->name);
+    if( strcmp(wanted->format, TORIRS_TITLE_PANEL_FORMAT) == 0 )
+        return CreateTask_Dat2TitlePanelLoad(provider, wanted->archive, wanted->name);
+    if( strcmp(wanted->format, TORIRS_TITLE_WIDE_PANEL_FORMAT) == 0 )
+        return CreateTask_Dat2TitleWidePanelLoad(provider, wanted->archive, wanted->name);
+    return CreateTask_SpriteLoadByName(provider, wanted->archive);
+}
+
+/* What was loaded is Scene's from here on, and the builder is told its number there. A picture is
+ * known by the name of its section, or of its archive. */
+static void
+take_picture(
+    struct GameCore* core,
+    struct TitleBuild* b,
+    struct UIBuilderSpriteReq const* wanted)
+{
+    struct CacheProvider* const provider = Configs_Provider(core->configs);
+    int id = wanted->archive_id;
+    int frame = wanted->atlas_index;
+    struct ToriRS_Sprite* from;
+    SceneId picture;
+
+    if( id < 0 )
+        id = CacheProvider_SpriteIdByName(provider, wanted->name);
+    if( id < 0 && wanted->archive[0] )
+        id = CacheProvider_SpriteIdByName(provider, wanted->archive);
+    from = id >= 0 && is_own(wanted) ? CacheProvider_SpriteGet(provider, id) : NULL;
+    if( from && frame < from->frame_count )
+    {
+        picture = Scene_LockMade(core->scene, ToriDraw_SpriteFromToriRSFrame(&from->frames[frame]));
+        b->made.sprites[b->made.sprite_count++] = picture;
+        CacheProvider_SpriteRemove(provider, id);
+        CacheProvider_SpriteNameMapRemove(provider, wanted->name);
+        id = picture;
+        frame = 0;
+    }
+    UITreeBuilder_RegisterSprite(&b->builder, wanted->name, id, frame, wanted->atlas_count);
+}
+
+/* By what the revision calls them; the fields by what they are. */
+static void
+find_nodes(struct TitleBuild* b)
+{
+    static char const* const k_roles[TITLE_NODE_COUNT] = {
+        [TITLE_NODE_MENU_PAGE] = "title_menu_group",
+        [TITLE_NODE_FORM_PAGE] = "title_form_group",
+        [TITLE_NODE_INFO_PAGE] = "title_info_group",
+        [TITLE_NODE_ACCOUNTS_PAGE] = "title_accounts_group",
+        [TITLE_NODE_CHARACTERS_PAGE] = "title_characters_group",
+        [TITLE_NODE_LINK_PAGE] = "title_link_group",
+        [TITLE_NODE_PROGRESS_PAGE] = "title_progress_group",
+        [TITLE_NODE_FORM_BUTTONS] = "title_form_buttons",
+        [TITLE_NODE_CHOSEN_NAME] = "title_chosen_name",
+        [TITLE_NODE_ACCOUNTS_ICON] = "title_form_accounts_icon",
+        [TITLE_NODE_ACCOUNT] = "title_account_0",
+        "title_account_1",
+        "title_account_2",
+        "title_account_3",
+        [TITLE_NODE_ACCOUNT_NAME] = "title_account_name_0",
+        "title_account_name_1",
+        "title_account_name_2",
+        "title_account_name_3",
+    };
+    struct UITree const* const tree = b->made.tree;
+    int32_t* const nodes = b->made.nodes;
+    uint16_t roles[TITLE_NODE_FIELD];
+
+    for( int i = 0; i < TITLE_NODE_COUNT; i++ )
+        nodes[i] = -1;
+    for( int i = 0; i < TITLE_NODE_FIELD; i++ )
+        roles[i] = UITree_RoleFind(&b->roles, k_roles[i]);
+    /* tree-walk-exempt: once, when the title is made; nothing is added to its tree later */
+    for( int32_t node = (int32_t)tree->component_count - 1; node >= 0; node-- )
+    {
+        if( UITree_CompFreed(tree, node) )
+            continue;
+        if( UITree_CompType(tree, node) == UIELEM_BUILTIN_LOGIN_INPUT )
+            nodes[TITLE_NODE_FIELD + UITree_LoginInput(tree, node)->field] = node;
+        for( int i = 0; i < TITLE_NODE_FIELD; i++ )
+            if( roles[i] && UITree_CompRoleId(tree, node) == roles[i] )
+                nodes[i] = node;
+    }
+}
+
+static void
+finish_build(
+    struct GameCore* core,
+    struct TitleBuild* b)
+{
+    for( int i = 0; i < b->wanted.sprite_count; i++ )
+        take_picture(core, b, &b->wanted.sprites[i]);
+    for( int i = 0; i < b->wanted.font_count; i++ )
+        UITreeBuilder_RegisterFont(
+            &b->builder,
+            b->wanted.fonts[i].name,
+            b->wanted.fonts[i].archive_id,
+            b->wanted.fonts[i].cache_font_id);
+    uitree_builder_bake(b->made.tree, &b->builder, &b->wanted, &b->nothing);
+    UITree_LayoutInvalidate(b->made.tree);
+    find_nodes(b);
+    Title_SetComponents(&core->title, &b->made);
+    b->made = (struct TitleComponents){ .tree = NULL };
+}
+
+/* ---- the Task ---- */
+
+struct Task_Title
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct GameCore* core;
+    struct TitleRequest asked;
+    struct TitleBuild* build; /* NULL: not now */
+    int at;                   /* its picture */
+};
+
+static enum ToriRS_TaskStep
+title_step(
+    struct ToriRS_Task* task,
+    struct ToriRS_Pass* pass)
+{
+    struct Task_Title* const self = (struct Task_Title*)task;
+    struct GameCore* const core = self->core;
+
+    PT_BEGIN(&self->pt);
+    while( Title_NextRequest(&core->title, &self->asked) )
+    {
+        if( self->asked.kind == TITLE_FIND_COMPONENTS )
+        {
+            self->build = begin_build(core);
+            for( self->at = 0; self->at < self->build->wanted.sprite_count; self->at++ )
+                TASK_AWAIT_TASK_IF(
+                    self,
+                    load_picture(
+                        Configs_Provider(core->configs), &self->build->wanted.sprites[self->at]));
+            finish_build(core, self->build);
+            free_build(self->build);
+            self->build = NULL;
+        }
+        else if( self->asked.kind == TITLE_FIND_ACCOUNTS && core->accounts )
+            TASK_AWAIT_TASK(self, CreateTask_LoadAccounts(core));
+        else if( self->asked.kind == TITLE_FIND_ACCOUNTS )
+            Title_SetAccounts(&core->title, NULL, 0, -1);
+        else
+            answer(core, &self->asked);
+    }
+    PT_END(&self->pt);
+}
+
+static void
+title_free(struct ToriRS_Task* task)
+{
+    struct Task_Title* const self = (struct Task_Title*)task;
+
+    if( self->build )
+    {
+        UITree_Free(self->build->made.tree);
+        ToriMem_Free(ToriMem_Ui(), self->build->made.sprites); /* none is locked yet */
+        free_build(self->build);
+    }
+    ToriMem_Free(ToriMem_Ui(), self);
+}
+
+void
+GameCore_StartTitleTask(struct GameCore* core)
+{
+    static struct ToriRS_TaskVTable const k_title = { .step = title_step, .free = title_free };
+    struct Task_Title* const self = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*self));
+
+    assert(self);
+    self->task.vtable = &k_title;
+    snprintf(self->task.name, sizeof(self->task.name), "Title");
+    self->core = core;
+    PT_INIT(&self->pt);
+    Strand_Post(core->startup, &self->task);
+}

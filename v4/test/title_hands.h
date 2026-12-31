@@ -120,10 +120,10 @@ click(
 static void
 wait_for_title(struct GameCore* core)
 {
-    for( int i = 0; i < 4000 && !(core->title.title && Title_IsBuilt(core->title.title)); i++ )
+    for( int i = 0; i < 4000 && !Title_IsShown(&core->title); i++ )
         frames(core, 1);
-    CHECK(core->title.title);
-    CHECK(Title_IsBuilt(core->title.title));
+    CHECK(Title_IsOpen(&core->title));
+    CHECK(Title_IsShown(&core->title));
     frames(core, 1);
 }
 

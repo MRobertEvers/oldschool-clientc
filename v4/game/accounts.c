@@ -7,7 +7,6 @@
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
 #include "session/session.h"
-#include "title/title.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -78,8 +77,8 @@ update_title_accounts(
         names[i] = RS_TitleAccounts_CardName(a, i);
         at = chosen && strcmp(names[i], chosen) == 0 ? i : at;
     }
-    if( core->title.title )
-        Title_SetAccounts(core->title.title, names, count, at);
+    if( Title_IsOpen(&core->title) )
+        Title_SetAccounts(&core->title, names, count, at);
 }
 
 static char const*
@@ -159,7 +158,7 @@ static void
 handle_refused_sign_in(struct GameCore* core)
 {
     struct RS_AccountSignIn const* const in = &core->accounts->signin;
-    struct Title* const title = core->title.title;
+    struct Title* const title = &core->title;
 
     TORIRS_LOG("login: account server refused the sign-in: %s\n", in->error);
     if( !in->refresh_refused )
@@ -227,8 +226,8 @@ start_sign_in(
         snprintf(in->refresh_token, sizeof(in->refresh_token), "%s", secret);
     else if( grant != RS_ACCOUNT_SIGNIN_SITE )
         snprintf(in->password, sizeof(in->password), "%s", secret);
-    Title_SetFields(core->title.title, NULL, NULL); /* the password is cleared */
-    Title_Say(core->title.title, -1, get_revision_string(core, "connecting"), NULL, NULL);
+    Title_SetFields(&core->title, NULL, NULL); /* the password is cleared */
+    Title_Say(&core->title, -1, get_revision_string(core, "connecting"), NULL, NULL);
     Strand_Post(core->startup, create_account_task(core, &k_sign_in, "SignIn"));
 }
 
@@ -259,7 +258,7 @@ submit_login_form(
     {
         snprintf(question, sizeof(question), "Link %s to %s?", name, site->user);
         Title_Say(
-            core->title.title,
+            &core->title,
             RS_TITLE_LINK_PROMPT,
             question,
             "A linked account signs in only from this site login.",
@@ -270,15 +269,15 @@ submit_login_form(
 static void
 play_account(
     struct GameCore* core,
-    int card)
+    int account)
 {
     struct RS_TitleAccounts const* const a = core->accounts;
     int at;
 
-    if( card >= RS_TitleAccounts_CardCount(a) )
+    if( account >= RS_TitleAccounts_CardCount(a) )
         return;
-    at = RS_TitleAccounts_CardIndex(a, card);
-    if( RS_TitleAccounts_CardGrant(a, card) == RS_ACCOUNT_SIGNIN_SITE )
+    at = RS_TitleAccounts_CardIndex(a, account);
+    if( RS_TitleAccounts_CardGrant(a, account) == RS_ACCOUNT_SIGNIN_SITE )
         start_sign_in(core, RS_ACCOUNT_SIGNIN_SITE, a->site.players[at], NULL);
     else
         start_sign_in(
@@ -295,23 +294,21 @@ GameCore_HandleAccountRequest(
 {
     if( GameCore_IsSigningIn(core) )
         return;
-    switch( request->is )
+    switch( request->kind )
     {
-    case TITLE_REQUEST_NONE:
-        break;
-    case TITLE_REQUEST_LOGIN:
+    case TITLE_LOG_IN:
         submit_login_form(core, request->user, request->password);
         break;
-    case TITLE_REQUEST_LINK_ACCOUNT:
+    case TITLE_LINK_ACCOUNT:
         start_sign_in(core, RS_ACCOUNT_SIGNIN_LINK, request->user, request->password);
         break;
-    case TITLE_REQUEST_LOGIN_UNLINKED:
+    case TITLE_LOG_IN_UNLINKED:
         start_sign_in(core, RS_ACCOUNT_SIGNIN_PASSWORD, request->user, request->password);
         break;
-    case TITLE_REQUEST_PLAY_ACCOUNT:
-        play_account(core, request->card);
+    case TITLE_PLAY_ACCOUNT:
+        play_account(core, request->account);
         break;
-    case TITLE_REQUEST_SIGN_OUT:
+    case TITLE_SIGN_OUT:
         /* The accounts of the site's login stay: only its page can sign that one out. */
         if( core->accounts->device.count > 0 )
         {
@@ -319,7 +316,10 @@ GameCore_HandleAccountRequest(
             save_accounts(core);
         }
         update_title_accounts(core, NULL);
-        Title_Say(core->title.title, -1, NULL, NULL, NULL);
+        Title_Say(&core->title, -1, NULL, NULL, NULL);
+        break;
+    default:
+        assert(!"the player's");
         break;
     }
 }
@@ -344,8 +344,8 @@ run_load_accounts(
     /* --user, or the manifest's: once. */
     if( core->config.user && core->config.user[0] )
     {
-        Title_SetFields(core->title.title, core->config.user, NULL);
-        Title_Say(core->title.title, RS_TITLE_LOGIN_FORM, NULL, NULL, NULL);
+        Title_SetFields(&core->title, core->config.user, NULL);
+        Title_Say(&core->title, RS_TITLE_LOGIN_FORM, NULL, NULL, NULL);
         submit_login_form(core, core->config.user, core->config.password);
         core->config.user = NULL;
     }
@@ -369,5 +369,6 @@ CreateTask_LoadAccounts(struct GameCore* core)
     static struct ToriRS_TaskVTable const k_load_accounts = { .step = run_load_accounts,
                                                               .free = free_account_task };
 
-    return core->accounts ? create_account_task(core, &k_load_accounts, "LoadAccounts") : NULL;
+    assert(core->accounts);
+    return create_account_task(core, &k_load_accounts, "LoadAccounts");
 }

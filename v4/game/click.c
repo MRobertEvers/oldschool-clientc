@@ -20,7 +20,6 @@
 #include "revision/revision.h"
 #include "scripts/scripts.h"
 #include "session/session.h"
-#include "title/title.h"
 #include "ui/uitree_layout.h"
 #include "ui/uitree_obj_cell.h"
 
@@ -543,9 +542,9 @@ GameCore_Input(struct GameCore* core)
 {
     assert(core);
     core->device.ignored = false;
-    if( core->title.title && Title_IsBuilt(core->title.title) )
-        GameCore_TitleInput(core);
-    else if( !core->title.title && core->cs2 && Interface_TopGroup(core->interface) >= 0 )
+    if( Title_IsShown(&core->title) )
+        GameCore_HandleTitleInput(core);
+    else if( !Title_IsOpen(&core->title) && core->cs2 && Interface_TopGroup(core->interface) >= 0 )
         play(core);
     else
         core->device.ignored = true;

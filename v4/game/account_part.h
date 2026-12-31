@@ -30,15 +30,14 @@ void
 GameCore_OpenAccounts(struct GameCore* core);
 void
 GameCore_CloseAccounts(struct GameCore* core);
-/* For a title that is built: it lists the accounts, which are loaded the first time. NULL:
- * likewise. */
+/* TITLE_FIND_ACCOUNTS, in a world with an account server: they are loaded the first time. */
 struct ToriRS_Task*
 CreateTask_LoadAccounts(struct GameCore* core);
-/* What the player asked for on the title. */
+/* What the player asks for on the title: TITLE_LOG_IN and the four behind it. */
 void
 GameCore_HandleAccountRequest(
     struct GameCore* core,
-    struct TitleRequest const* wish);
+    struct TitleRequest const* asked);
 /* There is one sign-in at a time: another request is ignored until it has ended. */
 bool
 GameCore_IsSigningIn(struct GameCore const* core);

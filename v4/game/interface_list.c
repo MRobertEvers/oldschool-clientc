@@ -499,7 +499,7 @@ GameCore_ListInterface(struct GameCore* core)
 
     assert(core);
     picture->interface = NULL;
-    if( core->title.title )
+    if( Title_IsOpen(&core->title) )
     {
         GameCore_ListTitle(core);
         return;

@@ -69,7 +69,7 @@ test_comes(struct GameCore* core)
         pictures++;
     }
     CHECK(pictures >= 3); /* the wall, the logo, the box */
-    CHECK(!Title_HasFocusedField(core->title.title));
+    CHECK(!Title_HasFocusedField(&core->title));
     OK("the front menu, with %d pictures, each of them there", pictures);
 }
 
@@ -102,7 +102,7 @@ test_refused(
     static uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
 
     click(core, "Existing User");
-    CHECK(Title_HasFocusedField(core->title.title));
+    CHECK(Title_HasFocusedField(&core->title));
     log_in(core);
     serve(server); /* the link, and the first word */
     server_give(server, 1000);
@@ -116,7 +116,7 @@ test_refused(
     CHECK(words->line[0][0] || words->line[1][0]);
     for( int i = 0; i < 3; i++ )
         CHECK(!words->line[i][0] || shows(core, words->line[i]));
-    CHECK(core->title.title);
+    CHECK(Title_IsOpen(&core->title));
     CHECK(Session_Network(core->session)->state == TORIRS_NET_DISCONNECTED);
     OK("a wrong password: \"%s\"", words->line[0][0] ? words->line[0] : words->line[1]);
 }
@@ -129,7 +129,7 @@ test_login_and_logout(
     /* After that answer the revision may show another page than the form. */
     if( shows(core, "Try again") )
         click(core, "Try again");
-    CHECK(Title_HasFocusedField(core->title.title));
+    CHECK(Title_HasFocusedField(&core->title));
     for( int field = 0; field < 2; field++ )
     {
         for( int i = 0; i < 20; i++ )
@@ -139,13 +139,13 @@ test_login_and_logout(
     CHECK(!shows(core, NAME));
     press(core, TORIRS_OSRSKEY_TAB); /* from the password, where the caret was, to the name */
     log_in(core);
-    for( int i = 0; i < 20 && core->title.title; i++ )
+    for( int i = 0; i < 20 && Title_IsOpen(&core->title); i++ )
     {
         serve(server);
         server_give(server, 1000);
         frames(core, 1);
     }
-    CHECK(!core->title.title); /* it is let go */
+    CHECK(!Title_IsOpen(&core->title)); /* it is let go */
     CHECK(Session_IsInGame(core->session));
     OK("a login: the title is let go");
 
@@ -161,7 +161,7 @@ test_login_and_logout(
     CHECK(shows(core, "Existing User"));
     CHECK(!shows(core, NAME));
     click(core, "Existing User");
-    CHECK(Title_HasFocusedField(core->title.title));
+    CHECK(Title_HasFocusedField(&core->title));
     OK("a logout: it is there again, and knows no name");
 }
 
@@ -170,12 +170,12 @@ static void
 test_held_while_it_loads(struct GameCore* core)
 {
     frames(core, 1);
-    CHECK(!core->title.title || !Title_IsBuilt(core->title.title));
+    CHECK(!Title_IsShown(&core->title));
     button(core, TORIRS_CMD_INPUT_MOUSE_DOWN, g_existing_x, g_existing_y);
-    CHECK(!core->title.title || !Title_IsBuilt(core->title.title));
+    CHECK(!Title_IsShown(&core->title));
     wait_for_title(core);
     button(core, TORIRS_CMD_INPUT_MOUSE_UP, g_existing_x, g_existing_y);
-    CHECK(Title_HasFocusedField(core->title.title));
+    CHECK(Title_HasFocusedField(&core->title));
     OK("a button held from the loading bar into the title");
 }
 

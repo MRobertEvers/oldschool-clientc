@@ -246,7 +246,7 @@ check_failed(
     CHECK(!GameCore_IsLoggingIn(core));
     CHECK(Session_Network(core->session)->state == TORIRS_NET_DISCONNECTED);
     CHECK(Session_Network(core->session)->login_reply == reply);
-    CHECK(core->title.title);
+    CHECK(Title_IsOpen(&core->title));
     if( !words )
     {
         snprintf(number, sizeof(number), "refused: %d.", reply);
@@ -280,7 +280,7 @@ check_in_game(struct Server* server)
     CHECK(net->staff_mod_level == 2);
     CHECK(net->member == 1);
     frames(core, 2);
-    CHECK(!core->title.title);
+    CHECK(!Title_IsOpen(&core->title));
 }
 
 static void
@@ -487,7 +487,7 @@ test_given_up_everywhere(struct Server* server)
         CHECK(Session_Network(core->session)->state == TORIRS_NET_DISCONNECTED);
         CHECK(Session_Network(core->session)->login_reply == TORIRS_NET_LOGIN_REPLY_CONNECT_FAILED);
         CHECK(!shows(core, "rror connecting"));
-        CHECK(core->title.title);
+        CHECK(Title_IsOpen(&core->title));
     }
     OK("Escape in each of them: hung up, nothing is said, no Task is left");
 }

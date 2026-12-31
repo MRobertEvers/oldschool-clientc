@@ -13,7 +13,6 @@
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "session/session.h"
-#include "title/title.h"
 #include "toridraw_font.h"
 #include "ui/torirs_chrome_inkwell.h"
 #include "ui/uitree_layout.h"
@@ -225,6 +224,8 @@ lay_out_anew(struct GameCore* core)
     if( !core->interface )
         return;
     UITree_LayoutInvalidate(Interface_Tree(core->interface));
+    if( Title_IsOpen(&core->title) )
+        Title_LayOutAnew(&core->title);
     core->seen_changed = true;
 }
 
@@ -299,7 +300,6 @@ GameCore_TakeKeyboardRequest(
     struct GameCore* core,
     bool* shown)
 {
-    struct Title const* const title = core->title.title;
     int on = 0;
     bool taken;
 
@@ -309,7 +309,7 @@ GameCore_TakeKeyboardRequest(
         return false;
     taken = TextInputGate_Take(
                 &core->phone.keyboard,
-                TextInputGate_Wanted(&core->phone.keyboard, title && Title_HasFocusedField(title)),
+                TextInputGate_Wanted(&core->phone.keyboard, Title_HasFocusedField(&core->title)),
                 &on) != 0;
     if( taken )
         *shown = on != 0;
@@ -329,14 +329,8 @@ field_rows(
     int width;
     int height;
 
-    if( core->title.title )
-    {
-        if( !Title_Field(core->title.title, top, bottom) )
-            return false;
-        *top += UITree_LayoutPanY;
-        *bottom += UITree_LayoutPanY;
-        return true;
-    }
+    if( Title_IsOpen(&core->title) )
+        return Title_FindFocusedRows(&core->title, top, bottom);
     field = tree ? UITree_ResolveRef(tree, tree->caret_text) : -1;
     if( field < 0 || UITree_NodeOrAncestorDisplayHidden(tree, field) ||
         !UITree_NodeDrawnBounds(tree, field, &x, top, &width, &height) )
