@@ -17,9 +17,6 @@ OWN = {
     "canvas": r"platform/client_scale\.h",
     # v3's host of them writes the results into the nodes.
     "conditions": r"cs1vm/ game/rs_cs1_host ui/uitree\.h",
-    "configs": r"engine/ cfgstore/ cs1vm/cs1_opcode\.h ui/ifstore\.h datatypes/ world/wev\.h world/world_seq_table game/rs_healthbar game/rs_hitsplat game/rs_soundscape task/workers/",
-    # It calculates on models of ToriDraw, which are SHARED.
-    "bodies": r"",
     # What is said, and v3's view of it, which v3's walk over the tree draws.
     "chat": r"game/rs_chat\.h input/torirs_input\.h input/torirs_keymap\.h",
     "device": r"input/ cmd/ perf/frame_clock",

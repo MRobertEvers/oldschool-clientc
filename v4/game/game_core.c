@@ -83,8 +83,12 @@ GameCore_New(
     core->startup = Strand_New(core->scheduler, "startup", STRAND_NO_GUARANTEE);
     core->saves = Strand_New(core->scheduler, "saves", STRAND_NO_GUARANTEE);
 
-    core->configs =
-        Configs_New(GameCoreScheduler_Queue(core->scheduler), Background_Workers(core->background));
+    core->cache_reader = CacheReader_New(
+        &core->revision->cache,
+        RevisionRules_CacheLimits(&core->revision->profile),
+        GameCoreScheduler_Queue(core->scheduler),
+        Background_Workers(core->background));
+    core->configs = Configs_New(core->cache_reader->provider);
     core->protocol = GameCore_FindProtocolTable(core->revision);
     server = RevisionRules_Server(core->revision, core->protocol);
     core->session = Session_New(&server);
@@ -215,6 +219,7 @@ GameCore_Free(struct GameCore* core)
     ProtoAdapt_FreePools(); /* what the protocol's table has read packets in */
     Device_Free(&core->device);
     Configs_Free(core->configs);
+    CacheReader_Free(core->cache_reader);
 
     GameCoreScheduler_Free(core->scheduler);
     ToriMem_Free(ToriMem_Session(), core->hands);

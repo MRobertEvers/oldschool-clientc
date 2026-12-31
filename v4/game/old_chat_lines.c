@@ -1,6 +1,7 @@
 #include "game/old_chat_lines.h"
 
 #include "chat/word_filter.h"
+#include "configs/configs.h"
 #include "engine/cache_provider.h"
 #include "engine/store_read.h"
 #include "game/chat_changes.h"

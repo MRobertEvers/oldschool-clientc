@@ -1351,6 +1351,7 @@ struct Rig
     struct GameCoreScheduler* scheduler;
     struct Background* background;
     struct Revision const* revision; /* the config's */
+    struct CacheReader* cache_reader;
     struct Configs* configs;
     uint32_t longest_us; /* one turn of all Tasks */
 };
@@ -1371,10 +1372,7 @@ startup_step_of_rig(
     struct Rig* const r = self->rig;
 
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TASK(
-        self,
-        CreateTask_ConfigsStartup(
-            r->configs, &r->revision->cache, RevisionRules_ConfigsKeep(&r->revision->profile)));
+    TASK_AWAIT_TASK(self, CreateTask_ReadConfigs(r->cache_reader, r->configs));
     PT_END(&self->pt);
 }
 
@@ -1428,8 +1426,12 @@ rig_open(struct Rig* r)
     r->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&r->host), false);
     r->background = Background_New(r->scheduler, r->host.worker, false);
     r->revision = r->config.revision;
-    r->configs =
-        Configs_New(GameCoreScheduler_Queue(r->scheduler), Background_Workers(r->background));
+    r->cache_reader = CacheReader_New(
+        &r->revision->cache,
+        RevisionRules_CacheLimits(&r->revision->profile),
+        GameCoreScheduler_Queue(r->scheduler),
+        Background_Workers(r->background));
+    r->configs = Configs_New(r->cache_reader->provider);
     task->task.vtable = &k_rig_startup;
     task->rig = r;
     PT_INIT(&task->pt);
@@ -1444,6 +1446,7 @@ rig_close(struct Rig* r)
     Background_Free(r->background);
     r->background = NULL;
     Configs_Free(r->configs);
+    CacheReader_Free(r->cache_reader);
     GameCoreScheduler_Free(r->scheduler);
     PlatformIo_Free(r->io);
     PlatformConfig_Free(&r->config);

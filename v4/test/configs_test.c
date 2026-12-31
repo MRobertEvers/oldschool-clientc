@@ -105,6 +105,7 @@ struct Rig
     struct Background* background;
     struct Strand* strand;
     struct Revision* revision;
+    struct CacheReader* cache_reader;
     struct Configs* configs;
     struct VarPManager varps;
 };
@@ -126,10 +127,7 @@ startup_step(
     struct Rig* const r = self->rig;
 
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TASK(
-        self,
-        CreateTask_ConfigsStartup(
-            r->configs, &r->revision->cache, RevisionRules_ConfigsKeep(&r->revision->profile)));
+    TASK_AWAIT_TASK(self, CreateTask_ReadConfigs(r->cache_reader, r->configs));
     TASK_AWAIT_TASK(self, CreateTask_Dat2VarpLoad(Configs_Provider(r->configs), &r->varps));
     TASK_AWAIT_TASK(self, CreateTask_Dat2VarbitLoad(Configs_Provider(r->configs), &r->varps));
     PT_END(&self->pt);
@@ -154,8 +152,12 @@ rig_open(struct Rig* r)
     r->background = Background_New(r->scheduler, NULL, false);
     r->strand = Strand_New(r->scheduler, "startup", STRAND_NO_GUARANTEE);
     r->revision = load_revision(MANIFEST);
-    r->configs =
-        Configs_New(GameCoreScheduler_Queue(r->scheduler), Background_Workers(r->background));
+    r->cache_reader = CacheReader_New(
+        &r->revision->cache,
+        RevisionRules_CacheLimits(&r->revision->profile),
+        GameCoreScheduler_Queue(r->scheduler),
+        Background_Workers(r->background));
+    r->configs = Configs_New(r->cache_reader->provider);
     task->task.vtable = &k_startup;
     strcpy(task->task.name, "Startup");
     task->rig = r;
@@ -171,6 +173,7 @@ rig_close(struct Rig* r)
     r->background = NULL;
     Strand_Free(r->strand);
     Configs_Free(r->configs);
+    CacheReader_Free(r->cache_reader);
     Revision_Free(r->revision);
     VarPManager_Free(&r->varps);
     GameCoreScheduler_Free(r->scheduler);
@@ -221,9 +224,9 @@ test_startup(struct Rig* r)
             longest = took;
             longest_at = percent;
         }
-        CHECK(Configs_StartupPercent(r->configs) >= percent);
-        moves += Configs_StartupPercent(r->configs) > percent;
-        percent = Configs_StartupPercent(r->configs);
+        CHECK(r->cache_reader->configs_percent >= percent);
+        moves += r->cache_reader->configs_percent > percent;
+        percent = r->cache_reader->configs_percent;
         if( ToriMem_LiveTotal() > peak )
             peak = ToriMem_LiveTotal();
         frames++;
@@ -955,7 +958,7 @@ main(
         rig_open(&rig);
         for( int i = 0; i < frames; i++ )
             frame(&rig, 0);
-        CHECK(Configs_StartupPercent(rig.configs) < 100);
+        CHECK(rig.cache_reader->configs_percent < 100);
         rig_close(&rig);
         CHECK(ToriMem_LiveTotal() == before);
     }

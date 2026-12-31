@@ -17,7 +17,10 @@
  * in v3, not "null".)
  *
  * A record stays where it is, except a loc's, which goes when the provider is trimmed between two
- * maps (CacheProvider_TrimDerivedCaches, ConfigsKeep.locs). So keep the id, not the pointer.
+ * maps (CacheProvider_TrimDerivedCaches, CacheLimits.locs). So keep the id, not the pointer.
+ *
+ * IT LOADS NOTHING. GameCore opens the cache, reads what the records are in, and hands that over
+ * (game/cache_reader.h); all of it stays GameCore's, and outlives Configs.
  */
 
 #include "world/world_seq_table.h"
@@ -27,13 +30,17 @@
 struct CacheProvider;
 struct CfgStore;
 struct Configs;
-struct RSCache;
+struct Dat2GroupCache;
+struct IfStore;
+struct RSCache_Dat1ConfigSeqList;
+struct RSCache_Dat1ConfigSpotanimList;
 struct RSCache_Dat2ConfigFrameSound;
 struct RSCache_Dat2ConfigSequence;
+struct RSCache_FileListDat;
+struct RSCache_FileListDatIndexed;
 struct RS_Healthbars;
 struct RS_Hitsplats;
 struct RS_Soundscapes;
-struct TaskWorkers;
 struct ToriRS_GroupTypes;
 struct ToriRS_ComponentPack;
 struct ToriRS_Idk;
@@ -41,38 +48,57 @@ struct ToriRS_Location;
 struct ToriRS_Npctype;
 struct ToriRS_Objtype;
 struct ToriRS_Spotanimtype;
-struct ToriRS_Task;
-struct ToriRS_TaskQueue;
 struct ToriRS_VarClanTypes;
 struct WevConfigTable;
 
-/* The scheduler's (GameCoreScheduler_Queue, _Workers), for v3's loaders. Freed before the
- * scheduler, after GameCoreScheduler_Clear. */
+/* `provider`: where decoded records are kept, v3's. How its cache is to be read is said in it
+ * (CacheProvider_SetProfile), and so whether that is one of 2004. */
 struct Configs*
-Configs_New(
-    struct ToriRS_TaskQueue* loads,
-    struct TaskWorkers* workers);
+Configs_New(struct CacheProvider* provider);
 void
 Configs_Free(struct Configs* c); /* NULL is fine */
 
-/* How many of each stay in memory that nobody uses now. */
-struct ConfigsKeep
-{
-    int models;
-    int sprites;
-    int map_squares;
-    int locs; /* their types */
-};
+/* ---- what the records are read from: each once, before the first question ---- */
 
-/* Reads every type. `cache` is copied, `keep` read here and now. */
-struct ToriRS_Task*
-CreateTask_ConfigsStartup(
+/* An Old School cache's: all groups of types are in it, unpacked, and one that is made anew while
+ * the client plays takes the old one's place there. */
+void
+Configs_SetGroupCache(
     struct Configs* c,
-    struct RSCache const* cache,
-    struct ConfigsKeep keep);
-/* 0..100; the words beside it are the revision's [string:loading_config]. */
-int
-Configs_StartupPercent(struct Configs const* c);
+    struct Dat2GroupCache* groups);
+
+/* Of a cache of 2004. */
+struct ConfigsDat1Files
+{
+    struct RSCache_FileListDat* config_archive;
+    struct RSCache_FileListDatIndexed const* loc_index;
+    struct RSCache_Dat1ConfigSeqList const* sequences;
+    struct RSCache_Dat1ConfigSpotanimList const* spotanims;
+    struct IfStore const* interfaces;
+};
+void
+Configs_SetDat1Files(
+    struct Configs* c,
+    struct ConfigsDat1Files const* files);
+/* There a sequence does not always say how long its frames are seen: then the frame says it. */
+void
+Configs_SetFrameLength(
+    struct Configs* c,
+    int frame,
+    int length);
+
+/* Whole tables, each as v3 has it. Of a cache of 2004: empty. */
+struct ConfigsTables
+{
+    struct RS_Hitsplats const* hitsplats;
+    struct RS_Healthbars const* healthbars;
+    struct RS_Soundscapes const* soundscapes;
+    struct WevConfigTable const* boats;
+};
+void
+Configs_SetTables(
+    struct Configs* c,
+    struct ConfigsTables const* tables);
 
 /* ---- after startup; id >= 0 ---- */
 
@@ -123,11 +149,22 @@ Configs_Seq(
     struct Configs* c,
     int id);
 
-/* An interface as the cache has it, with its hooks or its conditions. NULL: there is none. */
+/* An interface as the cache has it, with its hooks or its conditions. NULL: it is not here. */
 struct ToriRS_ComponentPack const*
 Configs_Components(
     struct Configs* c,
     int group);
+/* It is not here, and there may be one in the cache. GameCore reads it and gives it: then it is
+ * Configs', and those of 2004 get the numbers that they have here. */
+bool
+Configs_LacksComponents(
+    struct Configs* c,
+    int group);
+void
+Configs_SetComponents(
+    struct Configs* c,
+    int group,
+    struct ToriRS_ComponentPack* read);
 /* Here a component's number is its interface << 16 | its place there. That is what a server of
  * today says too; one of 2004 counts all of them in one row. -1: there is none by `number`. */
 int
@@ -159,7 +196,7 @@ Configs_VarClans(struct Configs const* c);
 struct ToriRS_GroupTypes const*
 Configs_Groups(struct Configs const* c);
 
-/* v3's, with the types above in it: for Scene's loaders. */
+/* `provider`, as it was given: for v3's loaders. */
 struct CacheProvider*
 Configs_Provider(struct Configs* c);
 

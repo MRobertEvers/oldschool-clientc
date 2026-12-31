@@ -1,7 +1,6 @@
 /* The records of a cache of 2004 (dat1): one file for each kind, in the archive "config". Some
  * files have an index; the others v3 decodes whole. */
 #include "configs/configs_internal.h"
-#include "datatypes/dat1_anim_frame.h"
 #include "datatypes/dat1_config_idk.h"
 #include "datatypes/dat1_config_npc.h"
 #include "datatypes/dat1_config_obj.h"
@@ -13,6 +12,7 @@
 #include "engine/torirs_npctype_from_rscache.h"
 #include "engine/torirs_objtype_from_rscache.h"
 #include "engine/torirs_spotanimtype_from_rscache.h"
+#include "mem/torirs_mem.h"
 #include <rscache_alloc.h>
 
 #include <assert.h>
@@ -24,6 +24,12 @@ Dat1Records_Free(struct Dat1Records* records)
 {
     RSCache_FileListDatIndexedFree(records->npcs);
     RSCache_FileListDatIndexedFree(records->objs);
+    for( int i = 0; records->idks && i < records->idks->idks_count; i++ )
+        RSCache_Dat1ConfigIdkFree(records->idks->idks[i]);
+    if( records->idks )
+        RSCACHE_FREE(records->idks->idks);
+    RSCACHE_FREE(records->idks);
+    ToriMem_Free(ToriMem_Assets(), records->frame_lengths);
     Dat1Components_Free(&records->components);
 }
 
@@ -36,6 +42,17 @@ struct Record
 /* Of one that the cache has not: nothing is stated. */
 static char g_nothing[1] = { 0 };
 
+static int
+find_file(
+    struct Configs const* c,
+    char const* name)
+{
+    int const at = RSCache_FileListDatFindFileByName(c->dat1.files.config_archive, name);
+
+    assert(at >= 0);
+    return at;
+}
+
 /* `data` and `index`: the names of the file and its index. */
 static struct Record
 record_of(
@@ -45,16 +62,14 @@ record_of(
     char const* index,
     int id)
 {
-    struct RSCache_FileListDat* const files = dat1_buildcache_get_config_jagfile(c->mounts.dat1_bc);
+    struct RSCache_FileListDat* const files = c->dat1.files.config_archive;
     struct RSCache_FileListDatIndexed const* in;
 
     if( !*records )
     {
-        int const at = RSCache_FileListDatFindFileByName(files, data);
-        int const index_at = RSCache_FileListDatFindFileByName(files, index);
+        int const at = find_file(c, data);
+        int const index_at = find_file(c, index);
 
-        assert(at >= 0);
-        assert(index_at >= 0);
         *records = RSCache_FileListDatIndexedNewFromDecode(
             files->files[index_at],
             files->file_sizes[index_at],
@@ -84,14 +99,26 @@ obj_record(
     return record_of(c, &c->dat1.objs, "obj.dat", "obj.idx", id);
 }
 
-static struct RSCache_FileListDatIndexed const*
-locs_of(struct Configs* c)
+static struct RSCache_Dat1ConfigIdkList const*
+decode_idk_list(struct Configs* c)
 {
-    struct RSCache_FileListDatIndexed const* const locs =
-        dat1_buildcache_get_loc_index(c->mounts.dat1_bc);
+    struct Dat1Records* const all = &c->dat1;
 
-    assert(locs);
-    return locs;
+    if( !all->idks )
+    {
+        int const at = find_file(c, "idk.dat");
+
+        all->idks = RSCache_Dat1ConfigIdkListNewDecode(
+            all->files.config_archive->files[at], all->files.config_archive->file_sizes[at]);
+        assert(all->idks);
+    }
+    return all->idks;
+}
+
+int
+Dat1Records_CountSequences(struct Configs const* c)
+{
+    return c->dat1.files.sequences->seqs_count;
 }
 
 bool
@@ -107,13 +134,13 @@ Dat1Records_Has(
     case RSCACHE_DAT2_CONFIG_KIND_OBJECT:
         return obj_record(c, id).bytes != g_nothing;
     case RSCACHE_DAT2_CONFIG_KIND_LOCS:
-        return id < locs_of(c)->offset_count;
+        return id < c->dat1.files.loc_index->offset_count;
     case RSCACHE_DAT2_CONFIG_KIND_SEQUENCE:
         return id < c->seq_count;
     case RSCACHE_DAT2_CONFIG_KIND_SPOTANIM:
-        return id < dat1_buildcache_get_spotanim_list(c->mounts.dat1_bc)->spotanims_count;
+        return id < c->dat1.files.spotanims->spotanims_count;
     case RSCACHE_DAT2_CONFIG_KIND_IDENTKIT:
-        return dat1_buildcache_idk_has(c->mounts.dat1_bc, id);
+        return id < decode_idk_list(c)->idks_count;
     default:
         return false; /* no other kind is there */
     }
@@ -159,7 +186,7 @@ Dat1Records_Loc(
     struct Configs* c,
     int id)
 {
-    struct RSCache_FileListDatIndexed const* const locs = locs_of(c);
+    struct RSCache_FileListDatIndexed const* const locs = c->dat1.files.loc_index;
     bool const is_there = id < locs->offset_count;
     struct RSCache_Dat2ConfigLoc decoded;
     struct ToriRS_Location* made;
@@ -181,11 +208,9 @@ Dat1Records_Spotanim(
     struct Configs* c,
     int id)
 {
-    struct RSCache_Dat1ConfigSpotanimList const* const all =
-        dat1_buildcache_get_spotanim_list(c->mounts.dat1_bc);
+    struct RSCache_Dat1ConfigSpotanimList const* const all = c->dat1.files.spotanims;
     struct RSCache_Dat1ConfigSpotanim nothing;
 
-    assert(all);
     if( id < all->spotanims_count )
         return ToriRS_SpotanimtypeFromRSCacheDat1(id, &all->spotanims[id]);
     memset(&nothing, 0, sizeof(nothing));
@@ -198,28 +223,53 @@ Dat1Records_Idk(
     struct Configs* c,
     int id)
 {
+    struct RSCache_Dat1ConfigIdkList const* const all = decode_idk_list(c);
     struct RSCache_Dat1ConfigIdk nothing;
 
-    if( dat1_buildcache_idk_has(c->mounts.dat1_bc, id) )
-        return ToriRS_IdkFromRSCacheDat1(id, dat1_buildcache_idk_get(c->mounts.dat1_bc, id));
+    if( id < all->idks_count )
+        return ToriRS_IdkFromRSCacheDat1(id, all->idks[id]);
     memset(&nothing, 0, sizeof(nothing));
     RSCache_Dat1ConfigIdkInit(&nothing);
     return ToriRS_IdkFromRSCacheDat1(id, &nothing);
 }
 
+void
+Configs_SetFrameLength(
+    struct Configs* c,
+    int frame,
+    int length)
+{
+    struct Dat1Records* all;
+
+    assert(c);
+    assert(frame >= 0);
+    assert(length >= 0);
+    assert(length <= UINT8_MAX && "it is one byte in the cache");
+    all = &c->dat1;
+    if( frame >= all->frame_cap )
+    {
+        int const cap = frame + 1 + frame / 2;
+
+        all->frame_lengths = ToriMem_Realloc(ToriMem_Assets(), all->frame_lengths, (size_t)cap);
+        assert(all->frame_lengths);
+        memset(all->frame_lengths + all->frame_cap, 0, (size_t)(cap - all->frame_cap));
+        all->frame_cap = cap;
+    }
+    all->frame_lengths[frame] = (uint8_t)length;
+}
+
 /* How long a frame is seen: as the sequence says, else as the frame itself says. */
 static int
 frame_length(
-    struct Configs* c,
+    struct Configs const* c,
     struct RSCache_Dat1ConfigSeq const* seq,
     int at)
 {
-    struct RSCache_Dat1AnimFrame const* frame;
+    int const frame = seq->frames[at];
 
     if( seq->delay && seq->delay[at] > 0 )
         return seq->delay[at];
-    frame = dat1_buildcache_anim_frame_get(c->mounts.dat1_bc, seq->frames[at]);
-    return frame ? frame->delay : 0;
+    return frame >= 0 && frame < c->dat1.frame_cap ? c->dat1.frame_lengths[frame] : 0;
 }
 
 /* A list of numbers that ends with 9999999. */
@@ -242,12 +292,10 @@ Dat1Records_Sequence(
     struct Configs* c,
     int id)
 {
-    struct RSCache_Dat1ConfigSeqList const* const all =
-        dat1_buildcache_get_seq_list(c->mounts.dat1_bc);
+    struct RSCache_Dat1ConfigSeqList const* const all = c->dat1.files.sequences;
     struct RSCache_Dat2ConfigSequence* const to = RSCACHE_CALLOC(1, sizeof(*to));
     struct RSCache_Dat1ConfigSeq const* from;
 
-    assert(all);
     assert(to);
     RSCache_Dat2ConfigSequenceSetDefaults(to);
     to->id = id;

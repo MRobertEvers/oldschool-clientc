@@ -4,12 +4,12 @@
 #include "revconfig/revconfig_profile.h"
 #include "revision/revision.h"
 
-struct ConfigsKeep
-RevisionRules_ConfigsKeep(struct RevConfigProfile const* profile)
+struct CacheLimits
+RevisionRules_CacheLimits(struct RevConfigProfile const* profile)
 {
     struct RevConfigMemoryItem const* const said = &profile->memory;
 
-    return (struct ConfigsKeep){
+    return (struct CacheLimits){
         .models = said->cache_models,
         .sprites = said->cache_sprites,
         .map_squares = said->cache_map_squares,

@@ -1,5 +1,4 @@
-/* The module, and its answers. configs_startup.c opens it, startup_dat1.c and startup_dat2.c fill
- * it; its records are read by read_dat1.c and read_dat2.c. */
+/* The module, and its answers. Its records are read by read_dat1.c and read_dat2.c. */
 #include "cfgstore/cfgstore.h"
 #include "configs/configs_internal.h"
 #include "datatypes/dat2_config_sequence.h"
@@ -9,21 +8,14 @@
 #include <stdio.h>
 
 struct Configs*
-Configs_New(
-    struct ToriRS_TaskQueue* loads,
-    struct TaskWorkers* workers)
+Configs_New(struct CacheProvider* provider)
 {
     struct Configs* const c = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*c));
 
     assert(c);
-    assert(loads);
-    assert(workers);
-    c->loads = loads;
-    c->workers = workers;
-    RS_Hitsplats_Init(&c->hitsplats);
-    RS_Healthbars_Init(&c->healthbars);
-    RS_Soundscapes_Init(&c->soundscapes);
-    WevConfigTable_Init(&c->boats);
+    assert(provider);
+    c->provider = provider;
+    c->is_dat1 = CacheProvider_Profile(provider)->epoch != RSCACHE_EPOCH_DAT2;
     return c;
 }
 
@@ -44,13 +36,66 @@ Configs_Free(struct Configs* c)
     for( int i = 0; c->seqs && i <= c->seq_count; i++ )
         free_seq(c->seqs[i]);
     ToriMem_Free(ToriMem_Assets(), c->seqs);
-    WevConfigTable_Free(&c->boats);
-    RS_Soundscapes_Free(&c->soundscapes);
-    RS_Healthbars_Free(&c->healthbars);
-    RS_Hitsplats_Free(&c->hitsplats);
     Dat1Records_Free(&c->dat1);
-    CacheMounts_CloseBuildCaches(&c->mounts);
     ToriMem_Free(ToriMem_Assets(), c);
+}
+
+/* ---- what the records are read from ---- */
+
+static void
+make_sequence_table(
+    struct Configs* c,
+    int count)
+{
+    assert(count >= 0);
+    assert(!c->seqs && "it is given once");
+    c->seq_count = count;
+    c->seqs = ToriMem_Calloc(ToriMem_Assets(), (size_t)count + 1, sizeof(*c->seqs));
+    assert(c->seqs);
+}
+
+void
+Configs_SetGroupCache(
+    struct Configs* c,
+    struct Dat2GroupCache* groups)
+{
+    assert(c);
+    assert(groups);
+    assert(!c->is_dat1);
+    c->groups = groups;
+    make_sequence_table(c, Dat2Records_CountSequences(c));
+}
+
+void
+Configs_SetDat1Files(
+    struct Configs* c,
+    struct ConfigsDat1Files const* files)
+{
+    assert(c);
+    assert(files);
+    assert(files->config_archive);
+    assert(files->loc_index);
+    assert(files->sequences);
+    assert(files->spotanims);
+    assert(files->interfaces);
+    assert(c->is_dat1);
+    c->dat1.files = *files;
+    make_sequence_table(c, Dat1Records_CountSequences(c));
+    Dat1Components_Read(c);
+}
+
+void
+Configs_SetTables(
+    struct Configs* c,
+    struct ConfigsTables const* tables)
+{
+    assert(c);
+    assert(tables);
+    assert(tables->hitsplats);
+    assert(tables->healthbars);
+    assert(tables->soundscapes);
+    assert(tables->boats);
+    c->tables = *tables;
 }
 
 /* ---- a record ----
@@ -63,7 +108,7 @@ Configs_Has(
     int id)
 {
     assert(c);
-    assert(c->percent == 100 && "asked before the startup's end");
+    assert(c->seqs && "asked before the startup's end");
     assert(id >= 0);
     return c->is_dat1 ? Dat1Records_Has(c, kind, id) : Dat2Records_Has(c, kind, id);
 }
@@ -215,9 +260,31 @@ Configs_Components(
     int group)
 {
     assert(c);
-    assert(c->provider);
-    return c->is_dat1 ? Dat1Components_Find(c, group)
-                      : CacheProvider_ComponentPackRequire(c->provider, group);
+    return CacheProvider_ComponentPackGet(c->provider, group);
+}
+
+bool
+Configs_LacksComponents(
+    struct Configs* c,
+    int group)
+{
+    assert(c);
+    assert(group >= 0);
+    return !CacheProvider_ComponentPackGet(c->provider, group) &&
+           (!c->is_dat1 || Dat1Components_IsInterface(c, group));
+}
+
+void
+Configs_SetComponents(
+    struct Configs* c,
+    int group,
+    struct ToriRS_ComponentPack* read)
+{
+    assert(read);
+    assert(Configs_LacksComponents(c, group) && "it is given once");
+    if( c->is_dat1 )
+        Dat1Components_Renumber(c, read);
+    CacheProvider_ComponentPackAdd(c->provider, group, read);
 }
 
 int
@@ -226,35 +293,15 @@ Configs_ComponentNumber(
     int number)
 {
     assert(c);
-    assert(c->provider);
     return c->is_dat1 ? Dat1Components_NumberOf(c, number) : number;
-}
-
-void
-Configs_MakeSequenceTable(
-    struct Configs* c,
-    int count)
-{
-    assert(count >= 0);
-    assert(!c->seqs);
-    c->seq_count = count;
-    c->seqs = ToriMem_Calloc(ToriMem_Assets(), (size_t)count + 1, sizeof(*c->seqs));
-    assert(c->seqs);
 }
 
 /* ---- whole tables ---- */
 
-int
-Configs_StartupPercent(struct Configs const* c)
-{
-    assert(c);
-    return c->percent;
-}
 struct CacheProvider*
 Configs_Provider(struct Configs* c)
 {
     assert(c);
-    assert(c->provider);
     return c->provider;
 }
 struct CfgStore const*
@@ -267,25 +314,29 @@ struct RS_Hitsplats const*
 Configs_Hitsplats(struct Configs const* c)
 {
     assert(c);
-    return &c->hitsplats;
+    assert(c->tables.hitsplats && "asked before the startup's end");
+    return c->tables.hitsplats;
 }
 struct RS_Healthbars const*
 Configs_Healthbars(struct Configs const* c)
 {
     assert(c);
-    return &c->healthbars;
+    assert(c->tables.healthbars && "asked before the startup's end");
+    return c->tables.healthbars;
 }
 struct RS_Soundscapes const*
 Configs_Soundscapes(struct Configs const* c)
 {
     assert(c);
-    return &c->soundscapes;
+    assert(c->tables.soundscapes && "asked before the startup's end");
+    return c->tables.soundscapes;
 }
 struct WevConfigTable const*
 Configs_Boats(struct Configs const* c)
 {
     assert(c);
-    return &c->boats;
+    assert(c->tables.boats && "asked before the startup's end");
+    return c->tables.boats;
 }
 struct ToriRS_VarClanTypes const*
 Configs_VarClans(struct Configs const* c)

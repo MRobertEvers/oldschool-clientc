@@ -6,6 +6,7 @@
 #include "engine/dat1/dat1_tasks.h"
 #include "engine/store_read.h"
 #include "engine/uitree_builder/uitree_builder_manifest.h"
+#include "game/cache_reader.h"
 #include "game/core.h"
 #include "game/old_chat_lines.h"
 #include "game/rs_social.h"
@@ -124,7 +125,7 @@ CreateTask_ReadDat1(struct GameCore* core)
 int
 GameCore_Dat1InterfacesPercent(struct GameCore const* core)
 {
-    return Configs_StartupPercent(core->configs) == 100 ? 100 : 0;
+    return core->cache_reader->configs_percent == 100 ? 100 : 0;
 }
 
 struct StartupWords const k_words_dat1 = {

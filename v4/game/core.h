@@ -71,6 +71,7 @@
 #include <stdint.h>
 
 struct Assets;
+struct CacheReader;
 struct Configs;
 struct DrawnMap;
 struct FilledHands;
@@ -127,6 +128,7 @@ struct GameCore
         struct ToriRS_FeatureTable features;
         struct RevConfigCameraItem camera;
     } rules;
+    struct CacheReader* cache_reader;
     struct Configs* configs;
     struct Session* session;
     /* login.h */

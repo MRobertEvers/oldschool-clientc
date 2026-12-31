@@ -1,6 +1,7 @@
 /* The records of an Old School cache (dat2): a file each, in the group of its kind. */
 #include "configs/configs_internal.h"
 #include "datatypes/dat2_config_sequence.h"
+#include "engine/dat2/dat2_group_cache.h"
 #include "engine/torirs_idk_from_rscache.h"
 #include "engine/torirs_location_from_rscache.h"
 #include "engine/torirs_npctype_from_rscache.h"
@@ -19,14 +20,23 @@ struct Record
  * 24. */
 static struct Dat2Group const*
 group_of(
-    struct Configs* c,
+    struct Configs const* c,
     int kind)
 {
     struct Dat2Group const* group;
 
-    group = Dat2GroupCache_Get(c->mounts.dat2_bc->group_cache, RSCACHE_DAT2_TABLE_CONFIGS, kind);
+    assert(c->groups);
+    group = Dat2GroupCache_Get(c->groups, RSCACHE_DAT2_TABLE_CONFIGS, kind);
     assert(group);
     return group;
+}
+
+int
+Dat2Records_CountSequences(struct Configs const* c)
+{
+    struct Dat2Group const* const all = group_of(c, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE);
+
+    return all->file_ids[all->file_count - 1] + 1;
 }
 
 bool

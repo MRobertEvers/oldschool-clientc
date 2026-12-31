@@ -108,6 +108,7 @@ static struct
     struct GameCoreScheduler* scheduler;
     struct Background* background;
     struct Revision* revision;
+    struct CacheReader* cache_reader;
     struct Configs* configs;
     struct VarPManager varps;
     struct CacheProvider* provider;
@@ -2143,10 +2144,7 @@ startup_step(
     struct Startup* const self = (struct Startup*)task;
 
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TASK(
-        self,
-        CreateTask_ConfigsStartup(
-            R.configs, &R.revision->cache, RevisionRules_ConfigsKeep(&R.revision->profile)));
+    TASK_AWAIT_TASK(self, CreateTask_ReadConfigs(R.cache_reader, R.configs));
     TASK_AWAIT_TASK(self, CreateTask_Dat2VarpLoad(Configs_Provider(R.configs), &R.varps));
     TASK_AWAIT_TASK(self, CreateTask_Dat2VarbitLoad(Configs_Provider(R.configs), &R.varps));
     /* v3's loader of a skeletal sequence takes it from its App's table of loads. */
@@ -2183,7 +2181,12 @@ rig_open(void)
     R.scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
     R.background = Background_New(R.scheduler, NULL, false);
     R.revision = load_revision(MANIFEST);
-    R.configs = Configs_New(GameCoreScheduler_Queue(R.scheduler), Background_Workers(R.background));
+    R.cache_reader = CacheReader_New(
+        &R.revision->cache,
+        RevisionRules_CacheLimits(&R.revision->profile),
+        GameCoreScheduler_Queue(R.scheduler),
+        Background_Workers(R.background));
+    R.configs = Configs_New(R.cache_reader->provider);
     task->task.vtable = &k_startup;
     strcpy(task->task.name, "Startup");
     PT_INIT(&task->pt);
@@ -2266,6 +2269,7 @@ main(
     UITreeSceneBridge_Free(&R.bridge);
     ToriDraw_SceneFree(R.v3);
     Configs_Free(R.configs);
+    CacheReader_Free(R.cache_reader);
     Revision_Free(R.revision);
     VarPManager_Free(&R.varps);
     GameCoreScheduler_Free(R.scheduler);

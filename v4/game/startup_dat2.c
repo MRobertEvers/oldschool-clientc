@@ -4,6 +4,7 @@
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/dat2/dat2_resident.h"
 #include "engine/dat2/dat2_tasks.h"
+#include "game/cache_reader.h"
 #include "game/core.h"
 #include "game/startup_cache.h"
 #include "mem/torirs_mem.h"
@@ -36,7 +37,7 @@ GameCore_Dat2InterfacesPercent(struct GameCore const* core)
 
     if( core->startup_rest > 0 )
         return 100;
-    if( Configs_StartupPercent(core->configs) < 100 )
+    if( core->cache_reader->configs_percent < 100 )
         return 0;
     interfaces = table_of(core, RSCACHE_DAT2_TABLE_INTERFACES);
     scripts = table_of(core, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);

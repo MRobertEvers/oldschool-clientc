@@ -4,19 +4,13 @@
  * under it are its own; packets and scripts name each by its place in the row. Everything here
  * names a component by its interface << 16 | its place there. So they are given such a number as
  * they are read: the place of the interface << 16 | their own place in the row. A packet to the
- * server has the lower half alone, which is the number that he knows.
- *
- * A picture is named by a word there, "miscgraphics,3", and v3 gives it a number when it is first
- * decoded. Scene knows it by that number, and may want it again. */
+ * server has the lower half alone, which is the number that he knows. */
 #include "configs/configs_internal.h"
 #include "cs1vm/cs1_opcode.h"
-#include "engine/dat1/dat1_tasks.h"
-#include "engine/torirs_sprite_from_rscache.h"
 #include "engine/torirs_types.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "revision/text_markup.h"
-#include "task/asyncio.h"
 #include "ui/ifstore.h"
 
 #include <assert.h>
@@ -69,7 +63,7 @@ check_children(
 void
 Dat1Components_Read(struct Configs* c)
 {
-    struct IfStore const* const store = dat1_buildcache_get_interfaces_store(c->mounts.dat1_bc);
+    struct IfStore const* const store = c->dat1.files.interfaces;
     struct Dat1Components* const all = &c->dat1.components;
     int first;
     int count;
@@ -112,7 +106,7 @@ Configs_FindInterfaceFor(
     assert(code > 0);
     for( int i = 0; i < all->count; i++ )
     {
-        struct IfStore const* const store = dat1_buildcache_get_interfaces_store(c->mounts.dat1_bc);
+        struct IfStore const* const store = c->dat1.files.interfaces;
 
         if( !IfStore_Has(store, i) )
             continue;
@@ -150,34 +144,6 @@ renumber_script(
     }
 }
 
-/* So that Scene can have it again. */
-static void
-note_picture(
-    struct Configs* c,
-    int number,
-    char const* words)
-{
-    struct Dat1Components* const all = &c->dat1.components;
-    int const at = number - DAT1_SPRITE_ID_BASE;
-
-    if( at < 0 )
-        return;
-    if( at >= all->picture_cap )
-    {
-        int const cap = at + 256;
-
-        all->pictures =
-            ToriMem_Realloc(ToriMem_Assets(), all->pictures, (size_t)cap * sizeof(*all->pictures));
-        assert(all->pictures);
-        memset(
-            all->pictures + all->picture_cap,
-            0,
-            (size_t)(cap - all->picture_cap) * sizeof(*all->pictures));
-        all->picture_cap = cap;
-    }
-    snprintf(all->pictures[at].words, sizeof(all->pictures[at].words), "%s", words);
-}
-
 static void
 renumber(
     struct Configs* c,
@@ -189,14 +155,6 @@ renumber(
     for( int i = 0; i < component->scripts_count; i++ )
         if( component->scripts[i] )
             renumber_script(c, component->scripts[i], component->scripts_lengths[i]);
-    if( component->sprite_ref[0] )
-        note_picture(c, component->graphic, component->sprite_ref);
-    if( component->sprite_active_ref[0] )
-        note_picture(c, component->graphic_active, component->sprite_active_ref);
-    for( int i = 0; component->inv_slots && i < TORIRS_INV_SLOT_MAX; i++ )
-        if( component->inv_slots->sprite_ref[i][0] )
-            note_picture(
-                c, component->inv_slots->graphic_id[i], component->inv_slots->sprite_ref[i]);
 }
 
 /* `<` is a letter in 2004 (revision/text_markup.h). */
@@ -228,101 +186,30 @@ escape_angle_brackets(struct ToriRS_Component* component)
     ToriMem_Free(ToriMem_Assets(), before.strings);
 }
 
-struct ToriRS_ComponentPack const*
-Dat1Components_Find(
-    struct Configs* c,
-    int group)
+bool
+Dat1Components_IsInterface(
+    struct Configs const* c,
+    int place)
 {
-    struct ToriRS_ComponentPack* found = CacheProvider_ComponentPackGet(c->provider, group);
+    struct Dat1Components const* const all = &c->dat1.components;
 
-    if( found )
-        return found;
-    /* `group` is one under which others are: a component has no interface of its own. */
-    if( group < 0 || group >= c->dat1.components.count || c->dat1.components.roots[group] != group )
-        return NULL;
-    found = Dat1_ComponentPackDecodeResident(c->provider, group);
-    assert(found);
-    for( int i = 0; i < found->component_count; i++ )
-    {
-        renumber(c, &found->components[i]);
-        escape_angle_brackets(&found->components[i]);
-    }
-    CacheProvider_ComponentPackAdd(c->provider, group, found);
-    return found;
-}
-
-/* ---- a picture again ---- */
-
-struct Task_PictureAgain
-{
-    struct ToriRS_Task task;
-    struct CacheProvider* provider;
-    int number;
-    char words[DAT1_PICTURE_WORDS];
-};
-
-/* All in memory: it is unpacked in one go, as when it was read with its interface. */
-static enum ToriRS_TaskStep
-again_step(
-    struct ToriRS_Task* task,
-    struct ToriRS_Pass* pass)
-{
-    struct Task_PictureAgain* const self = (struct Task_PictureAgain*)task;
-    struct ToriRS_Sprite* const sprite = ToriRS_SpriteFromDat1Ref(
-        dat1_buildcache_get_media_2d_graphics_jagfile((struct Dat1BuildCache*)self->provider),
-        self->words);
-
-    (void)pass;
-    if( sprite )
-        CacheProvider_SpriteAdd(self->provider, self->number, sprite);
-    return PT_ENDED;
-}
-
-static void
-again_free(struct ToriRS_Task* task)
-{
-    ToriMem_Free(ToriMem_Assets(), task);
-}
-
-/* The provider's way to load a sprite by its number, of which v3 has none for this cache. */
-static struct ToriRS_Task*
-load_picture(
-    struct CacheProvider* provider,
-    int number)
-{
-    static struct ToriRS_TaskVTable const k_again = { .step = again_step, .free = again_free };
-    struct Dat1Provider const* const own = (struct Dat1Provider const*)provider->vtable;
-    struct Dat1Components const* const all = &own->configs->dat1.components;
-    int const at = number - DAT1_SPRITE_ID_BASE;
-    struct Task_PictureAgain* self;
-
-    if( CacheProvider_SpriteHas(provider, number) || at < 0 || at >= all->picture_cap ||
-        !all->pictures[at].words[0] )
-        return NULL;
-    self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
-    assert(self);
-    self->task.vtable = &k_again;
-    strcpy(self->task.name, "PictureAgain");
-    self->provider = provider;
-    self->number = number;
-    snprintf(self->words, sizeof(self->words), "%s", all->pictures[at].words);
-    return &self->task;
+    return place >= 0 && place < all->count && all->roots[place] == place;
 }
 
 void
-Dat1Provider_Take(struct Configs* c)
+Dat1Components_Renumber(
+    struct Configs* c,
+    struct ToriRS_ComponentPack* read)
 {
-    struct Dat1Provider* const own = &c->dat1.provider;
-
-    own->vtable = *c->provider->vtable;
-    own->vtable.Task_SpriteLoad = load_picture;
-    own->configs = c;
-    c->provider->vtable = &own->vtable;
+    for( int i = 0; i < read->component_count; i++ )
+    {
+        renumber(c, &read->components[i]);
+        escape_angle_brackets(&read->components[i]);
+    }
 }
 
 void
 Dat1Components_Free(struct Dat1Components* all)
 {
     ToriMem_Free(ToriMem_Assets(), all->roots);
-    ToriMem_Free(ToriMem_Assets(), all->pictures);
 }

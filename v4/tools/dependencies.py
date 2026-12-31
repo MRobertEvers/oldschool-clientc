@@ -27,7 +27,7 @@ MOST = {
     "canvas": 0,
     "chat": 15,
     "conditions": 17,
-    "configs": 237,
+    "configs": 31,
     "device": 4,
     "frame": 13,
     "interface": 18,

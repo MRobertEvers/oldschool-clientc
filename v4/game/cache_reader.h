@@ -1,0 +1,100 @@
+#ifndef V4_GAME_CACHE_READER_H
+#define V4_GAME_CACHE_READER_H
+
+/*
+ * Reads the cache: it has v3's build cache (dat1: of 2004; dat2: Old School), which is a provider
+ * of decoded records with its loaders. At startup it reads what every type is decoded from, and
+ * gives that to Configs, which loads nothing itself.
+ */
+#include "engine/cache_mounts.h"
+#include "engine/cache_provider.h"
+#include "game/rs_healthbar.h"
+#include "game/rs_hitsplat.h"
+#include "game/rs_soundscape.h"
+#include "world/wev.h"
+
+#include <stdbool.h>
+
+struct Configs;
+struct Dat1SpriteName;
+struct TaskWorkers;
+struct ToriRS_ComponentPack;
+
+/* How many of each stay in memory that nobody uses now. */
+struct CacheLimits
+{
+    int models;
+    int sprites;
+    int map_squares;
+    int locs; /* their types */
+};
+
+/* old_interfaces.c. Replaces the provider's table of loaders for a cache of 2004: v3 has no loader
+ * there that finds a sprite by its number. */
+struct Dat1SpriteLoader
+{
+    struct CacheProviderVTable vtable; /* first */
+    struct Dat1SpriteName* names;
+    int cap;
+};
+
+struct CacheReader
+{
+    struct CacheMounts mounts; /* its build cache alone: the disk is the platform's */
+    struct CacheProvider* provider;
+    /* Configs has them lent. Empty: the cache has none, it is of 2004. */
+    struct RS_Hitsplats hitsplats;
+    struct RS_Healthbars healthbars;
+    struct RS_Soundscapes soundscapes;
+    struct WevConfigTable boats;
+    struct Dat1SpriteLoader dat1_sprites;
+    int configs_percent; /* of CreateTask_ReadConfigs. 100: Configs has all */
+};
+
+/* `cache` is copied. `loads` (GameCoreScheduler_Queue) and `workers` (Background_Workers) are for
+ * v3's loaders. Freed before the scheduler, after GameCoreScheduler_Clear and after
+ * Configs. */
+struct CacheReader*
+CacheReader_New(
+    struct RSCache const* cache,
+    struct CacheLimits limits,
+    struct ToriRS_TaskQueue* loads,
+    struct TaskWorkers* workers);
+void
+CacheReader_Free(struct CacheReader* reader); /* NULL is fine */
+
+/* An interface as the cache has it: all of them are in memory since startup. NULL: there is none.
+ * It is the caller's. */
+struct ToriRS_ComponentPack*
+CacheReader_ReadInterface(
+    struct CacheReader* reader,
+    int group);
+struct ToriRS_ComponentPack*
+CacheReader_ReadDat1Interface(
+    struct CacheReader* reader,
+    int group);
+/* From then on the provider can load a sprite of such an interface again, by its number. */
+void
+CacheReader_InstallDat1SpriteLoader(struct CacheReader* reader);
+
+/* All that Configs answers from: once, at startup. */
+struct ToriRS_Task*
+CreateTask_ReadConfigs(
+    struct CacheReader* reader,
+    struct Configs* configs);
+/* The two that it chooses from, by the cache's format. */
+struct ToriRS_Task*
+CreateTask_ReadConfigsDat1(
+    struct CacheReader* reader,
+    struct Configs* configs);
+struct ToriRS_Task*
+CreateTask_ReadConfigsDat2(
+    struct CacheReader* reader,
+    struct Configs* configs);
+/* At their end: `reader`'s tables are lent. */
+void
+CacheReader_GiveTablesToConfigs(
+    struct CacheReader* reader,
+    struct Configs* configs);
+
+#endif

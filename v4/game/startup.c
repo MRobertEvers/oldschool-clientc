@@ -1,11 +1,10 @@
 /* The startup Task: on its own strand, for it waits. */
-#include "configs/configs.h"
 #include "game/accounts.h"
 #include "game/background.h"
+#include "game/cache_reader.h"
 #include "game/core.h"
 #include "game/old_music.h"
 #include "game/paint.h"
-#include "game/revision_rules.h"
 #include "game/settings_changes.h"
 #include "game/sound_changes.h"
 #include "game/startup_cache.h"
@@ -54,7 +53,7 @@ GameCore_StartupPercent(struct GameCore const* core)
 {
     assert(core);
     return (core->cache_check.percent * CACHE_PART +
-            Configs_StartupPercent(core->configs) * CONFIGS_PART +
+            core->cache_reader->configs_percent * CONFIGS_PART +
             interfaces_percent(core) * INTERFACES_PART + core->startup_rest * REST_PART) /
            100;
 }
@@ -72,7 +71,7 @@ stage(
     *percent = core->cache_check.percent;
     if( *percent < 100 )
         return ""; /* the lists of all */
-    *percent = Configs_StartupPercent(core->configs);
+    *percent = core->cache_reader->configs_percent;
     if( *percent < 100 )
         return words->configs;
     *percent = interfaces_percent(core);
@@ -147,12 +146,7 @@ startup_step(
     TASK_AWAIT_READ(self, &self->ask);
     ToriRS_IO_ClearItem(&self->ask.item);
     GameCore_ShareCacheWithWorker(core);
-    TASK_AWAIT_TASK(
-        self,
-        CreateTask_ConfigsStartup(
-            core->configs,
-            &core->revision->cache,
-            RevisionRules_ConfigsKeep(&core->revision->profile)));
+    TASK_AWAIT_TASK(self, CreateTask_ReadConfigs(core->cache_reader, core->configs));
     TASK_AWAIT_TASK(
         self, has_old_cache(core) ? CreateTask_ReadDat1(core) : CreateTask_ReadDat2(core));
     TASK_AWAIT_TASK_IF(self, GameCore_ReadSettings(core));

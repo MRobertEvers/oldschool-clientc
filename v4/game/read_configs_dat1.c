@@ -1,10 +1,14 @@
-/* The startup's Task for a cache of 2004 (dat1): its archives of named files, all at once, and then
- * the frames of all animations. */
-#include "configs/configs_internal.h"
+/* What the types of a cache of 2004 (dat1) are made from, for Configs: its archives of named files,
+ * all at once, and then the frames of all animations. */
+#include "configs/configs.h"
+#include "datatypes/dat1_anim_frame.h"
 #include "datatypes/dat1_config_component.h"
 #include "datatypes/dat1_config_seq.h"
+#include "engine/cache_provider.h"
+#include "engine/dat1/dat1_buildcache.h"
 #include "engine/dat1/dat1_tasks.h"
 #include "engine/store_read.h"
+#include "game/cache_reader.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "task/asyncio.h"
@@ -31,13 +35,24 @@ static int const k_archives[] = {
 };
 #define ARCHIVES ((int)(sizeof(k_archives) / sizeof(k_archives[0])))
 
+struct Task_ReadConfigs
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct CacheReader* reader;
+    struct Configs* configs;
+    int pending; /* what was started together */
+    int next;    /* file of frames */
+};
+
 /* ---- one archive that v3 reads only with its own loading screen: the interfaces ---- */
 
 struct Task_ReadFile
 {
     struct ToriRS_Task task;
     struct pt pt;
-    struct Configs* c;
+    struct CacheReader* reader;
+    struct Configs* configs;
     int table;
     int file;
     struct StoreRead read;
@@ -52,15 +67,15 @@ keep_interfaces(struct Task_ReadFile* self)
 
     if( at < 0 )
     {
-        TORIRS_ERR("configs: the cache has no interfaces\n");
+        TORIRS_ERR("cache: the cache has no interfaces\n");
         exit(1);
     }
     dat1_buildcache_set_interfaces_store(
-        self->c->mounts.dat1_bc,
+        self->reader->mounts.dat1_bc,
         IfStore_NewDat1(
             (uint8_t const*)files->files[at],
             (size_t)files->file_sizes[at],
-            RSCache_Dat1ConfigComponentForm(CacheProvider_Profile(self->c->provider))));
+            RSCache_Dat1ConfigComponentForm(CacheProvider_Profile(self->reader->provider))));
     RSCache_FileListDatFree(files);
 }
 
@@ -72,9 +87,13 @@ keep_animation(struct Task_ReadFile* self)
     struct RSCache_Dat1AnimBaseFrames* const frames = StoreRead_AnimBaseFrames(&self->read);
 
     if( frames )
-        dat1_buildcache_animbaseframes_add(self->c->mounts.dat1_bc, self->file, frames);
+    {
+        dat1_buildcache_animbaseframes_add(self->reader->mounts.dat1_bc, self->file, frames);
+        for( int i = 0; i < frames->frame_count; i++ )
+            Configs_SetFrameLength(self->configs, frames->frames[i].id, frames->frames[i].delay);
+    }
     else
-        TORIRS_ERR("configs: the animations' file %d is not there\n", self->file);
+        TORIRS_ERR("cache: the animations' file %d is not there\n", self->file);
 }
 
 static enum ToriRS_TaskStep
@@ -87,7 +106,7 @@ file_step(
     PT_BEGIN(&self->pt);
     TASK_AWAIT_STORE(
         self,
-        self->c->provider,
+        self->reader->provider,
         &self->read,
         TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1, self->table, self->file));
     if( self->table == RSCACHE_DAT1_DISK_TABLE_ANIMATIONS )
@@ -106,7 +125,7 @@ file_free(struct ToriRS_Task* task)
 
 static struct ToriRS_Task*
 read_file(
-    struct Configs* c,
+    struct Task_ReadConfigs* from,
     int table,
     int file)
 {
@@ -116,7 +135,8 @@ read_file(
     assert(self);
     self->task.vtable = &k_file;
     strcpy(self->task.name, "ReadDat1File");
-    self->c = c;
+    self->reader = from->reader;
+    self->configs = from->configs;
     self->table = table;
     self->file = file;
     PT_INIT(&self->pt);
@@ -125,41 +145,45 @@ read_file(
 
 /* ---- all ---- */
 
-struct Task_Dat1ConfigsStartup
-{
-    struct ToriRS_Task task;
-    struct pt pt;
-    struct Configs* c;
-    int pending; /* what was started together */
-    int next;    /* file of frames */
-};
-
 static void
-check_archives(struct Configs* c)
+check_archives(struct Dat1BuildCache* bc)
 {
-    struct Dat1BuildCache* const bc = c->mounts.dat1_bc;
-
     if( !dat1_buildcache_get_versionlist_jagfile(bc) || !dat1_buildcache_get_config_jagfile(bc) ||
         !dat1_buildcache_get_title_fonts_jagfile(bc) ||
         !dat1_buildcache_get_media_2d_graphics_jagfile(bc) ||
         !dat1_buildcache_get_textures_jagfile(bc) )
     {
-        TORIRS_ERR("configs: the cache lacks one of its archives, named above\n");
+        TORIRS_ERR("cache: the cache lacks one of its archives, named above\n");
         exit(1);
     }
 }
 
+static void
+give_files_to_configs(struct Task_ReadConfigs* self)
+{
+    struct Dat1BuildCache* const bc = self->reader->mounts.dat1_bc;
+    struct ConfigsDat1Files const files = {
+        .config_archive = dat1_buildcache_get_config_jagfile(bc),
+        .loc_index = dat1_buildcache_get_loc_index(bc),
+        .sequences = dat1_buildcache_get_seq_list(bc),
+        .spotanims = dat1_buildcache_get_spotanim_list(bc),
+        .interfaces = dat1_buildcache_get_interfaces_store(bc),
+    };
+
+    Configs_SetDat1Files(self->configs, &files);
+}
+
 /* The next one that the list has. -1: there are no more. */
 static int
-next_animation(struct Task_Dat1ConfigsStartup* self)
+next_animation(struct Task_ReadConfigs* self)
 {
     int count = 0;
     uint16_t const* const versions =
-        dat1_buildcache_get_anim_versions(self->c->mounts.dat1_bc, &count);
+        dat1_buildcache_get_anim_versions(self->reader->mounts.dat1_bc, &count);
 
     while( self->next < count && versions[self->next] == 0 )
         self->next++;
-    self->c->percent =
+    self->reader->configs_percent =
         PERCENT_ARCHIVES +
         (count > 0 ? self->next * (PERCENT_ANIMATIONS - PERCENT_ARCHIVES) / count : 0);
     return self->next < count ? self->next++ : -1;
@@ -169,69 +193,68 @@ next_animation(struct Task_Dat1ConfigsStartup* self)
  * nowhere: the servers of today write an empty list of that. So all are read here, as the client of
  * 2004 does it: 289 has some 300 files. */
 static bool
-start_animations(struct Task_Dat1ConfigsStartup* self)
+start_animations(struct Task_ReadConfigs* self)
 {
     int file = -1;
 
     while( self->pending < ANIMATIONS_AT_ONCE && (file = next_animation(self)) >= 0 )
         (void)Task_Spawn(
-            &self->task,
-            read_file(self->c, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, file),
-            &self->pending);
+            &self->task, read_file(self, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, file), &self->pending);
     return self->pending > 0;
 }
 
 static enum ToriRS_TaskStep
-startup_step(
+read_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
-    struct Task_Dat1ConfigsStartup* const self = (struct Task_Dat1ConfigsStartup*)task;
-    struct Configs* const c = self->c;
+    struct Task_ReadConfigs* const self = (struct Task_ReadConfigs*)task;
+    struct CacheReader* const r = self->reader;
+    struct Dat1BuildCache* const bc = r->mounts.dat1_bc;
 
     PT_BEGIN(&self->pt);
     for( int i = 0; i < ARCHIVES; i++ )
-        (void)Task_Spawn(
-            task, CreateTask_Dat1JagfileLoad(c->mounts.dat1_bc, k_archives[i]), &self->pending);
+        (void)Task_Spawn(task, CreateTask_Dat1JagfileLoad(bc, k_archives[i]), &self->pending);
     (void)Task_Spawn(
         task,
-        read_file(c, RSCACHE_DAT1_DISK_TABLE_CONFIGS, RSCACHE_DAT1_CONFIG_INTERFACES),
+        read_file(self, RSCACHE_DAT1_DISK_TABLE_CONFIGS, RSCACHE_DAT1_CONFIG_INTERFACES),
         &self->pending);
     while( self->pending > 0 )
     {
-        c->percent = PERCENT_ARCHIVES * (ARCHIVES + 1 - self->pending) / (ARCHIVES + 1);
+        r->configs_percent = PERCENT_ARCHIVES * (ARCHIVES + 1 - self->pending) / (ARCHIVES + 1);
         TASK_AWAIT_COUNT_DROP(self, TORIRS_TASK_WAIT_JOIN, &self->pending);
     }
-    check_archives(c);
-    Configs_MakeSequenceTable(c, dat1_buildcache_get_seq_list(c->mounts.dat1_bc)->seqs_count);
-    Dat1Components_Read(c);
-    dat1_buildcache_idks_init_from_config_jagfile(c->mounts.dat1_bc);
+    check_archives(bc);
+    give_files_to_configs(self);
+    dat1_buildcache_idks_init_from_config_jagfile(bc); /* for v3's own loaders */
     /* All ground at once: the file has no index. */
-    TASK_AWAIT_TASK_IF(self, CreateTask_Dat1FlotypeLoad(c->provider, 0));
+    TASK_AWAIT_TASK_IF(self, CreateTask_Dat1FlotypeLoad(r->provider, 0));
     while( start_animations(self) )
         TASK_AWAIT_COUNT_DROP(self, TORIRS_TASK_WAIT_JOIN, &self->pending);
-    c->percent = 100;
+    CacheReader_GiveTablesToConfigs(r, self->configs);
+    r->configs_percent = 100;
     PT_END(&self->pt);
 }
 
 static void
-startup_free(struct ToriRS_Task* task)
+read_free(struct ToriRS_Task* task)
 {
     ToriMem_Free(ToriMem_Assets(), task);
 }
 
 struct ToriRS_Task*
-CreateTask_Dat1ConfigsStartup(struct Configs* c)
+CreateTask_ReadConfigsDat1(
+    struct CacheReader* reader,
+    struct Configs* configs)
 {
-    static struct ToriRS_TaskVTable const k_startup = { .step = startup_step,
-                                                        .free = startup_free };
-    struct Task_Dat1ConfigsStartup* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
+    static struct ToriRS_TaskVTable const k_read = { .step = read_step, .free = read_free };
+    struct Task_ReadConfigs* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
 
     assert(self);
-    Dat1Provider_Take(c);
-    self->task.vtable = &k_startup;
-    strcpy(self->task.name, "Dat1ConfigsStartup");
-    self->c = c;
+    self->task.vtable = &k_read;
+    strcpy(self->task.name, "ReadConfigsDat1");
+    self->reader = reader;
+    self->configs = configs;
     PT_INIT(&self->pt);
     return &self->task;
 }

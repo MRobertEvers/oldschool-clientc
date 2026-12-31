@@ -3,6 +3,7 @@
  * has filled. */
 #include "configs/configs.h"
 #include "engine/cache_provider.h"
+#include "game/cache_reader.h"
 #include "game/core.h"
 #include "game/interface_changes.h"
 #include "interface/interface.h"
@@ -18,9 +19,16 @@ GameCore_FindComponentPack(
     struct GameCore* core,
     int group)
 {
+    struct ToriRS_ComponentPack* read;
+
     assert(core);
     assert(group >= 0);
-    return Configs_Components(core->configs, group);
+    if( !Configs_LacksComponents(core->configs, group) )
+        return Configs_Components(core->configs, group);
+    read = CacheReader_ReadInterface(core->cache_reader, group);
+    if( read )
+        Configs_SetComponents(core->configs, group, read);
+    return read;
 }
 
 static bool

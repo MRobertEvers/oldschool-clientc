@@ -6,7 +6,7 @@
  * read by the Revision and known to GameCore; no other module names it.
  */
 #include "chat/word_filter.h"
-#include "configs/configs.h"
+#include "game/cache_reader.h"
 #include "overlays/overlays.h"
 #include "session/session.h"
 #include "world/game_world.h"
@@ -16,8 +16,8 @@ struct GameProtoRevTable;
 struct Revision;
 struct ToriRS_FeatureTable;
 
-struct ConfigsKeep
-RevisionRules_ConfigsKeep(struct RevConfigProfile const* profile); /* [memory] */
+struct CacheLimits
+RevisionRules_CacheLimits(struct RevConfigProfile const* profile); /* [memory] */
 struct GameWorldRules
 RevisionRules_World(struct ToriRS_FeatureTable const* features);
 /* The manifest's. Its strings are the revision's. `protocol`: as GameCore_FindProtocolTable. */

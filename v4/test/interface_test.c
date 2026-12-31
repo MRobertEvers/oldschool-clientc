@@ -68,6 +68,7 @@ static struct Rig
     struct GameCoreScheduler* scheduler;
     struct Background* background;
     struct Revision* revision;
+    struct CacheReader* cache_reader;
     struct Configs* configs;
     struct CacheProvider* provider;
     /* v3's side */
@@ -119,10 +120,7 @@ startup_step(
     struct Startup* const self = (struct Startup*)task;
 
     PT_BEGIN(&self->pt);
-    TASK_AWAIT_TASK(
-        self,
-        CreateTask_ConfigsStartup(
-            R.configs, &R.revision->cache, RevisionRules_ConfigsKeep(&R.revision->profile)));
+    TASK_AWAIT_TASK(self, CreateTask_ReadConfigs(R.cache_reader, R.configs));
     TASK_AWAIT_TASK(self, CreateTask_Dat2ResidentLoad(Configs_Provider(R.configs)));
     PT_END(&self->pt);
 }
@@ -154,7 +152,12 @@ rig_open(void)
     R.scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&k_host), false);
     R.background = Background_New(R.scheduler, NULL, false);
     R.revision = load_revision(MANIFEST);
-    R.configs = Configs_New(GameCoreScheduler_Queue(R.scheduler), Background_Workers(R.background));
+    R.cache_reader = CacheReader_New(
+        &R.revision->cache,
+        RevisionRules_CacheLimits(&R.revision->profile),
+        GameCoreScheduler_Queue(R.scheduler),
+        Background_Workers(R.background));
+    R.configs = Configs_New(R.cache_reader->provider);
     task->task.vtable = &k_startup;
     strcpy(task->task.name, "Startup");
     PT_INIT(&task->pt);
@@ -178,6 +181,7 @@ rig_close(void)
     UITreeSceneBridge_Free(&R.bridge);
     ToriDraw_SceneFree(R.v3_scene);
     Configs_Free(R.configs);
+    CacheReader_Free(R.cache_reader);
     Revision_Free(R.revision);
     GameCoreScheduler_Free(R.scheduler);
     free_queue();
