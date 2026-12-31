@@ -254,17 +254,29 @@ kill_thread(struct GameCore* core)
     g_dead++;
 }
 
-/* A zone from the edge of the map before lacks what is behind it. */
-static bool
-ends_early(
-    struct DrawnMap const* drawn,
+/* On which sides it is the last one of the map. */
+static int
+edges_at(
+    int side,
     int x,
     int z)
 {
-    struct DrawnZone const* const zone = DrawnMap_Zone(drawn, drawn->base_x + x, drawn->base_z + z);
+    return (x == 0) | (x == side - 1) << 1 | (z == 0) << 2 | (z == side - 1) << 3;
+}
 
-    return zone && zone->stands_in &&
-           (zone->edges & ~DrawnMap_FixEdges(drawn, drawn->base_x + x, drawn->base_z + z));
+/* A zone from the edge of the map before lacks what is behind it. */
+static bool
+ends_early(
+    struct GameCore const* core,
+    int x,
+    int z)
+{
+    struct MapView const* const map = &core->maps.views[0];
+    int const side = map->window.side;
+    struct MapZone const* const zone =
+        x < 0 || z < 0 || x >= side || z >= side ? NULL : &map->zones[x + z * side];
+
+    return zone && zone->shown == MAP_ZONE_SHOWS_OLD && (zone->edges & ~edges_at(side, x, z));
 }
 
 static int g_seam_pictures;
@@ -290,9 +302,9 @@ watch_seams(struct GameCore const* core)
 
         if( other )
             had[i] = drawn->zones[i].group != 0;
-        left += ends_early(drawn, x, z);
+        left += ends_early(core, x, z);
         for( int b = 0; b < 9 && !had[i] && drawn->zones[i].group; b++ )
-            CHECK(!ends_early(drawn, x + b % 3 - 1, z + b / 3 - 1));
+            CHECK(!ends_early(core, x + b % 3 - 1, z + b / 3 - 1));
     }
     CHECK(other || left == 0 || left == seams);
     seams = left;
@@ -510,12 +522,14 @@ same_place(
 /* v3's maker, which starts from nothing, has cut it off at the edge of the map. */
 static bool
 is_from_inside(
-    struct DrawnMap const* map,
+    struct MapView const* map,
     struct ToriDraw_Position const* at)
 {
-    struct DrawnZone const* const zone = DrawnMap_Zone(map, at->x >> 10, at->z >> 10);
+    int const side = map->window.side;
+    int const x = (at->x >> 10) - map->window.base_x;
+    int const z = (at->z >> 10) - map->window.base_z;
 
-    return (DrawnMap_FixEdges(map, at->x >> 10, at->z >> 10) & ~zone->edges) != 0;
+    return (edges_at(side, x, z) & ~map->zones[x + z * side].edges) != 0;
 }
 
 /* What the grid says: `mine` a SceneId, or a loc that is posed; `v3` an element of its scene. */
@@ -569,7 +583,7 @@ compare_thing(
         e->model.kind != TORIDRAWMK_NONE && same_place(&g_things[mine].place, &e->world_position) &&
         same_model(ToriDraw_ModelRead(g_things[mine].model), ToriDraw_ModelRead(e->model)) )
         return;
-    if( is_from_inside(core->drawn[0], &e->world_position) )
+    if( is_from_inside(&core->maps.views[0], &e->world_position) )
     {
         t->better++;
         return;
@@ -802,7 +816,8 @@ try_window(
     took = now_us(NULL) - began;
     t = compare(core, r, ask);
     for( int i = 0; i < core->drawn[0]->side * core->drawn[0]->side; i++ )
-        CHECK(core->drawn[0]->zones[i].group && !core->drawn[0]->zones[i].stands_in);
+        CHECK(
+            core->drawn[0]->zones[i].group && core->maps.views[0].zones[i].shown == MAP_ZONE_SHOWN);
     /* Those of the map before are gone. And there is the group of what moves. */
     CHECK(g_groups == core->drawn[0]->side * core->drawn[0]->side + 1);
     say(name, &t, took, g_begun, (double)ToriMem_LiveTotal() / (1024.0 * 1024.0));
@@ -948,7 +963,7 @@ count_zones(struct GameCore const* core)
         {
             CHECK(
                 g_shown[core->drawn[view]->zones[i].group] &&
-                !core->drawn[view]->zones[i].stands_in);
+                core->maps.views[view].zones[i].shown == MAP_ZONE_SHOWN);
             zones++;
         }
     return zones;

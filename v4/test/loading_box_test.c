@@ -87,7 +87,7 @@ teleport(
         (void)frame(&r);
         if( GameCore_ServerTickCount(r.core) < r.config.replay_from )
         {
-            maps = r.core->windows_shelved;
+            maps = r.core->maps.maps;
             continue;
         }
         asked |= r.core->world_windows[WORLDVIEW_ROOT] != NULL;
@@ -104,7 +104,7 @@ teleport(
         }
         was = is;
     }
-    maps = r.core->windows_shelved - maps;
+    maps = r.core->maps.maps - maps;
     CHECK(asked && maps > 0, "%d maps were wanted", (int)maps);
     CHECK(boxes <= (int)maps, "%d boxes", boxes);
     CHECK(!was, "and at its end there is no box");

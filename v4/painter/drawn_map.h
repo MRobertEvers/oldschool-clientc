@@ -38,12 +38,7 @@ struct DrawnLoc
 
 struct DrawnZone
 {
-    int group; /* of Scene. 0: there is none (yet) */
-    /* Of the map before, and drawn until this one's own is up. */
-    bool stands_in;
-    /* On which sides it was the last one of its map: it was made without the ground and the light
-     * behind. */
-    uint8_t edges;
+    int group;      /* of Scene. 0: there is none (yet). It may be the one of the map before */
     uint64_t since; /* the cycle: its flags wave from then on */
     int tiles[DRAWN_TILES];
     int loc_count;
@@ -91,11 +86,6 @@ DrawnMap_DropGrid(struct DrawnMap* map);
 /* Zones of the world. NULL: not of this map. */
 struct DrawnZone*
 DrawnMap_Zone(
-    struct DrawnMap const* map,
-    int zone_x,
-    int zone_z);
-uint8_t
-DrawnMap_FixEdges(
     struct DrawnMap const* map,
     int zone_x,
     int zone_z);

@@ -2,8 +2,8 @@
  * The world's packets: each calls the one function for what it changes (world_part.h), with the
  * full place.
  *
- * NO PACKET WAITS. What is for a zone of a map that is still being made is kept by World, and is
- * done; it is applied when that map is in (GameCore_InstallWorldWindow). `age` is how long that
+ * NO PACKET WAITS. What is for a zone of a map that is still being made is kept by MapLoading, and
+ * is done; it is applied when that map is in (GameCore_InstallWorldWindow). `age` is how long that
  * took.
  */
 #include "game/core.h"
@@ -16,6 +16,7 @@
 #include "revision/revision.h"
 
 #include <assert.h>
+#include <string.h>
 
 /* ---- where ---- */
 
@@ -244,32 +245,20 @@ GameCore_ApplyZonePacket(
 
 /* ---- now, or once its map is in ---- */
 
-/* What waits for the map of its view (core.h). */
-struct KeptPacket
+/* What MapLoading keeps of one. */
+struct WaitingPacket
 {
     struct GameWorldZone zone;
-    uint64_t cycle; /* when it came */
     struct PktZoneSubPacket packet;
 };
 
-static void
-keep(
-    struct GameCore* core,
-    struct GameWorldZone zone,
-    struct PktZoneSubPacket const* packet)
+size_t
+GameCore_WaitingPacketSize(void)
 {
-    if( !GameWorld_WillContain(core->world, zone) )
-        return;
-    if( core->kept_count == core->kept_cap )
-    {
-        core->kept_cap = core->kept_cap ? core->kept_cap * 2 : 64;
-        core->kept = ToriMem_Realloc(
-            ToriMem_Scene(), core->kept, (size_t)core->kept_cap * sizeof(*core->kept));
-        assert(core->kept);
-    }
-    core->kept[core->kept_count++] = (struct KeptPacket){ zone, core->world->cycle, *packet };
+    return sizeof(struct WaitingPacket);
 }
 
+/* What flies ends at a rebuild, as in the real client. */
 static bool
 is_effect(enum GameProtoPktName name)
 {
@@ -277,21 +266,22 @@ is_effect(enum GameProtoPktName name)
            name == PKT_NAME_SCRIPTEDPROJ_ADD || name == PKT_NAME_SCRIPTEDPROJ_CHANGE;
 }
 
-/* What flies ends at a rebuild, as in the real client. */
-void
-GameCore_DropWaitingPackets(
+static void
+keep(
     struct GameCore* core,
-    int view)
+    struct GameWorldZone zone,
+    struct PktZoneSubPacket const* packet)
 {
-    int count = 0;
+    struct MapPacketPlace const place = {
+        .view = zone.view,
+        .zone_x = zone.x >> 3,
+        .zone_z = zone.z >> 3,
+        .ends_with_map = is_effect(packet->name),
+        .cycle = core->world->cycle,
+    };
+    struct WaitingPacket const waiting = { zone, *packet };
 
-    for( int i = 0; i < core->kept_count; i++ )
-        if( core->kept[i].zone.view != view ||
-            (GameWorld_RequestedMap(core->world, view) &&
-             GameWorld_WillContain(core->world, core->kept[i].zone) &&
-             !is_effect(core->kept[i].packet.name)) )
-            core->kept[count++] = core->kept[i];
-    core->kept_count = count;
+    MapLoading_KeepPacket(&core->maps, &place, &waiting);
 }
 
 void
@@ -299,24 +289,16 @@ GameCore_ApplyWaitingPackets(
     struct GameCore* core,
     int view)
 {
-    int count = 0;
+    struct MapPacket next = { 0 };
 
-    for( int i = 0; i < core->kept_count; i++ )
+    while( MapLoading_TakePacket(&core->maps, view, &next) )
     {
-        struct KeptPacket const it = core->kept[i];
+        struct WaitingPacket waiting;
 
-        if( it.zone.view != view )
-            core->kept[count++] = it;
-        else
-            GameCore_ApplyZonePacket(
-                core, it.zone, &it.packet, (int)(core->world->cycle - it.cycle));
+        memcpy(&waiting, next.bytes, sizeof(waiting));
+        GameCore_ApplyZonePacket(
+            core, waiting.zone, &waiting.packet, (int)(core->world->cycle - next.cycle));
     }
-    core->kept_count = count;
-    if( count > 0 )
-        return;
-    ToriMem_Free(ToriMem_Scene(), core->kept);
-    core->kept = NULL;
-    core->kept_cap = 0;
 }
 
 /* One that was kept for a zone came when that was another piece, in a map that was wanted before:
@@ -326,13 +308,8 @@ has_place(
     struct GameCore const* core,
     struct GameWorldZone zone)
 {
-    if( !GameWorld_Contains(core->world, zone) )
-        return false;
-    for( int i = 0; GameWorld_RequestedMap(core->world, zone.view) && i < core->kept_count; i++ )
-        if( core->kept[i].zone.view == zone.view && core->kept[i].zone.x == zone.x &&
-            core->kept[i].zone.z == zone.z )
-            return false;
-    return true;
+    return GameWorld_Contains(core->world, zone) &&
+           !MapLoading_HasPacketFor(&core->maps, zone.view, zone.x >> 3, zone.z >> 3);
 }
 
 /* The other end of a projectile must have a place too; on a deck it always has. */
@@ -678,19 +655,26 @@ keep_keys(
             core->host->store, ask.squares[i * 2], ask.squares[i * 2 + 1], &p->region_keys[i * 4]);
 }
 
+struct WorldAsk const*
+GameCore_NewestMap(struct GameCore const* core)
+{
+    struct WorldAsk const* const wanted = GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT);
+
+    return wanted ? wanted : GameWorld_MapInUse(core->world, WORLDVIEW_ROOT);
+}
+
 /* Of the big map, whatever area the packet names (the real client reads that and drops it). */
 static void
 rebuild(
     struct GameCore* core,
     struct PktMapRebuild const* p)
 {
-    struct RS_RebuildRegion* const last = &core->rebuild;
-    bool const forced = RS_RebuildRegion_TakeForced(last);
+    struct WorldAsk const* const last = GameCore_NewestMap(core);
 
     /* The same place again is no news; the real client does not answer it either. An instance may
      * have other zones at the same place. */
     keep_keys(core, p);
-    if( !p->zones && !forced && RS_RebuildRegion_IsCentre(last, p->zonex, p->zonez) )
+    if( !p->zones && last && last->zone_x == p->zonex && last->zone_z == p->zonez )
         return;
     want(
         core,
@@ -706,16 +690,16 @@ rebuild(
 void
 GameCore_RebuildMap(struct GameCore* core)
 {
-    struct RS_RebuildRegion const* const last = &core->rebuild;
+    struct WorldAsk const* const last = GameCore_NewestMap(core);
 
-    if( RS_RebuildRegion_CentreX(last) >= 0 )
+    if( last )
         want(
             core,
             WORLDVIEW_ROOT,
-            RS_RebuildRegion_CentreX(last),
-            RS_RebuildRegion_CentreZ(last),
+            last->zone_x,
+            last->zone_z,
             core->revision->profile.memory.working_map,
-            RS_RebuildRegion_InstanceActive(last) ? RS_RebuildRegion_InstanceGrid(last) : NULL);
+            last->kind == WORLD_BUILD_INSTANCE ? last->templates : NULL);
 }
 
 static void

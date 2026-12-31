@@ -99,19 +99,6 @@ DrawnMap_Zone(
                                                               : &map->zones[x + z * map->side];
 }
 
-uint8_t
-DrawnMap_FixEdges(
-    struct DrawnMap const* map,
-    int zone_x,
-    int zone_z)
-{
-    int const x = zone_x - map->base_x;
-    int const z = zone_z - map->base_z;
-    int const last = map->side - 1;
-
-    return (uint8_t)((x == 0) | (x == last) << 1 | (z == 0) << 2 | (z == last) << 3);
-}
-
 /* Where an element says what is drawn of it. */
 static int*
 drawn_of(

@@ -350,8 +350,8 @@ instance_zone(
     int zone_z,
     struct ToriRS_InstanceZone* out)
 {
-    int const packed = RS_RebuildRegion_InstanceTemplate(
-        &((struct GameCore*)user)->rebuild, level, zone_x, zone_z);
+    int32_t const packed = GameWorld_InstanceZone(
+        ((struct GameCore*)user)->world, WORLDVIEW_ROOT, zone_x, zone_z, level);
 
     if( packed == 0 )
         return false;

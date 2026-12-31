@@ -16,7 +16,7 @@ The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the 
 
         platform/      the machine: window, files, sockets, renderers
         game/          GameCore: owns every module, and says who does what, and when
-        interface painter worldbuilder sound minimap overlays worldmap title plugins
+        interface painter worldbuilder sound minimap overlays worldmap maploading title plugins
         world scene scripts
         scheduler configs session
         timing device worker revision compare
@@ -26,7 +26,7 @@ The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the 
    work. What it has to say it returns, or it is asked. (Scene tells the renderer and the mixer: the
    one exception.) What concerns several modules is GameCore's to decide: no module coordinates.
    **A module that needs something done asks for it with data:** GameCore takes its requests one by
-   one (`Session_TakeEvent`, `Scene_NextLoad`, `WorldMap_NextRequest`, `Title_NextRequest`), does
+   one (`Session_TakeEvent`, `Scene_NextLoad`, `MapLoading_NextRequest`, `Title_NextRequest`), does
    each, and hands the result back. A request has plain values in it, and ids that mean nothing to the
    module. So every call goes from GameCore to a module, and the order of things is read in one place.
    **It uses few others,** so that it can be read and tested by itself; `make -C v4 dependencies`

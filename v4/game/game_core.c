@@ -69,7 +69,7 @@ GameCore_New(
     Overlays_Init(&core->overlays);
     Device_Init(&core->device);
     core->world = GameWorld_New();
-    RS_RebuildRegion_ForgetCentre(&core->rebuild);
+    MapLoading_Init(&core->maps, GameCore_WaitingPacketSize());
     RS_NpcUpdateOrigin_Forget(&core->npc_origin);
     World_SetFeatures(core->world->root, &core->revision->features); /* read later */
 

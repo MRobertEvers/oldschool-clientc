@@ -9,7 +9,7 @@
  *   packets_world.c   which packet is which change, and which must wait for the map that comes
  *   world_changes.c   the changes
  *   loc_looks.c       how a loc looks that is no thing of its zone
- *   world_window.c    the Task that brings a map
+ *   world_window.c    the Task that brings a map: it does what MapLoading asks for (maploading/)
  */
 
 #include "net/rev/revpacket.h"
@@ -56,16 +56,14 @@ GameCore_ApplyZonePacket(
     struct GameWorldZone zone,
     struct PktZoneSubPacket const* packet,
     int age);
-/* What was said of a map that is not there yet waits for it. The map is in: */
+/* What was said of a map that is not there yet waits for it (maploading/). The map is in: */
 void
 GameCore_ApplyWaitingPackets(
     struct GameCore* core,
     int view);
-/* Another one is wanted, or none (all of them go): what is outside of it is forgotten. */
-void
-GameCore_DropWaitingPackets(
-    struct GameCore* core,
-    int view);
+/* What waits is copied as so many bytes. */
+size_t
+GameCore_WaitingPacketSize(void);
 
 /* ---- for the rest of game/ ---- */
 
@@ -106,6 +104,9 @@ GameCore_InstallWorldWindow(
     int view,
     struct RegionBuild* made,
     struct DrawnMap* drawn);
+/* Of the big map: the one that was wanted last, installed or not. NULL: there was none yet. */
+struct WorldAsk const*
+GameCore_NewestMap(struct GameCore const* core);
 /* On no strand. */
 struct ToriRS_Task*
 CreateTask_WorldWindow(

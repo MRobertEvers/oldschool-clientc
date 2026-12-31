@@ -1,4 +1,4 @@
-/* The WorldWindow that is wanted, the packets that wait for it, and the map that is put in. */
+/* The WorldWindow that is wanted, and the map that is put in. */
 #include "game/rs_scene_frame.h"
 #include "mem/torirs_mem.h"
 #include "world/game_world.h"
@@ -74,14 +74,39 @@ GameWorld_RequestedMap(
     return v && v->wanted.kind != WORLD_BUILD_NONE ? &v->wanted : NULL;
 }
 
-bool
-GameWorld_HasMap(
+struct WorldAsk const*
+GameWorld_MapInUse(
     struct GameWorld const* w,
     int view)
 {
     struct GameWorldView const* const v = view_of(w, view);
 
-    return v && v->in_use.kind != WORLD_BUILD_NONE;
+    return v && v->in_use.kind != WORLD_BUILD_NONE ? &v->in_use : NULL;
+}
+
+bool
+GameWorld_HasMap(
+    struct GameWorld const* w,
+    int view)
+{
+    return GameWorld_MapInUse(w, view) != NULL;
+}
+
+int32_t
+GameWorld_InstanceZone(
+    struct GameWorld const* w,
+    int view,
+    int zone_x,
+    int zone_z,
+    int level)
+{
+    struct WorldAsk const* const map = GameWorld_MapInUse(w, view);
+    int32_t source;
+
+    if( !map || map->kind != WORLD_BUILD_INSTANCE || level < 0 || level >= 4 )
+        return 0;
+    source = source_of(map, zone_x, zone_z, level);
+    return source > 0 ? source : 0;
 }
 
 void
@@ -118,7 +143,7 @@ GameWorld_FillSceneFrame(
         GameWorld_RequestedMap(w, view) && GameWorld_HasMap(w, view));
 }
 
-/* ---- packets that wait ---- */
+/* ---- packets ---- */
 
 bool
 GameWorld_Contains(
@@ -132,17 +157,6 @@ GameWorld_Contains(
     if( v->wanted.kind == WORLD_BUILD_NONE )
         return true;
     return same_piece(&v->in_use, &v->wanted, zone);
-}
-
-bool
-GameWorld_WillContain(
-    struct GameWorld const* w,
-    struct GameWorldZone zone)
-{
-    struct WorldAsk const* const wanted = GameWorld_RequestedMap(w, zone.view);
-
-    assert(wanted);
-    return has_zone(wanted, zone);
 }
 
 /* ---- wanted ---- */

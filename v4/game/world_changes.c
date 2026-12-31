@@ -12,6 +12,7 @@
 #include "game/rs_entity_apply.h"
 #include "game/rs_healthbar.h"
 #include "game/rs_hitsplat.h"
+#include "game/rs_rebuild_region.h"
 #include "game/rs_scene_frame.h"
 #include "game/rs_server_state.h"
 #include "game/sound_part.h"
@@ -1322,6 +1323,25 @@ GameCore_ChangeScriptedProjectile(
 
 /* ---- the map ---- */
 
+static void
+want_zones(
+    struct GameCore* core,
+    int view)
+{
+    struct WorldAsk const* const ask = GameWorld_RequestedMap(core->world, view);
+    struct WorldStreamWindow const at = WorldAsk_Window(ask);
+    struct MapWindow const window = {
+        .base_x = at.base_x,
+        .base_z = at.base_z,
+        .side = at.side,
+        .middle_x = ask->zone_x,
+        .middle_z = ask->zone_z,
+    };
+
+    _Static_assert((int)MAP_VIEWS_MAX == (int)WORLDVIEW_MAX, "the same views");
+    MapLoading_WantMap(&core->maps, view, &window, core->steps);
+}
+
 void
 GameCore_WantWorldWindow(
     struct GameCore* core,
@@ -1339,10 +1359,8 @@ GameCore_WantWorldWindow(
     ask->ground_decor_blocks_inactive = core->revision->features.ground_decor_blocks_inactive;
     WorldAsk_TakeVarps(ask, &core->varps);
     GameCore_SnapshotItemsForPlugins(core);
-    if( view == WORLDVIEW_ROOT )
-        RS_RebuildRegion_SetCentre(&core->rebuild, ask->zone_x, ask->zone_z);
     GameWorld_RequestMap(core->world, ask);
-    GameCore_DropWaitingPackets(core, view);
+    want_zones(core, view);
     GameCore_TellPluginsItemsRemoved(core);
     /* A deck that has moved: World has an empty map there until this one is in. */
     if( !GameWorld_HasMap(core->world, view) )
@@ -1370,14 +1388,6 @@ GameCore_InstallWorldWindow(
 
     GameCore_HandleWorldEvents(core); /* of the old map */
     GameCore_SnapshotItemsForPlugins(core);
-    if( view == WORLDVIEW_ROOT )
-        RS_RebuildRegion_KeepInstance(
-            &core->rebuild,
-            GameWorld_RequestedMap(w, view)->kind == WORLD_BUILD_INSTANCE
-                ? GameWorld_RequestedMap(w, view)->templates
-                : NULL,
-            GameWorld_RequestedMap(w, view)->zone_x,
-            GameWorld_RequestedMap(w, view)->zone_z);
     GameWorld_InstallMap(w, view, RegionBuild_World(made), multilocs, count);
     GameCore_TellPluginsItemsRemoved(core);
     RegionBuild_SetInstalled(made, w->views.views[view].world);
@@ -1447,9 +1457,8 @@ GameCore_ClearWorld(struct GameCore* core)
     core->hands_count = 0;
     core->with_depth = false;
     GameCore_ForgetBoats(core);
-    core->kept_count = 0;
+    MapLoading_Clear(&core->maps);
     GameWorld_Clear(core->world);
-    RS_RebuildRegion_ForgetCentre(&core->rebuild);
     RS_NpcUpdateOrigin_Forget(&core->npc_origin);
     World_SetFeatures(core->world->root, &core->revision->features);
     if( core->scene )
@@ -1464,14 +1473,18 @@ GameCore_DigestWorld(
 {
     struct GameWorld const* const w = core->world;
     struct GameProtoRevTable const* const rev = core->revision->protocol;
+    struct WorldAsk const* const map = GameWorld_MapInUse(w, WORLDVIEW_ROOT);
+    struct WorldAsk const* const newest = GameCore_NewestMap(core);
+    /* v3's word for both. */
+    struct RS_RebuildRegion region = { .zone_x = newest ? newest->zone_x : -1,
+                                       .zone_z = newest ? newest->zone_z : -1 };
 
+    if( map && map->kind == WORLD_BUILD_INSTANCE )
+        RS_RebuildRegion_KeepInstance(&region, map->templates, map->zone_x, map->zone_z);
     Digest_Set(digest, DIGEST_PLAYERS, Digest_Players(w->root, &w->sync, dump));
     if( rev->player_info_state_save )
         Digest_Set(digest, DIGEST_PLAYER_TABLE, Digest_PlayerTable(rev, dump));
     Digest_Set(digest, DIGEST_NPCS, Digest_Npcs(w->root, &w->sync, dump));
     Digest_Set(digest, DIGEST_ZONES, Digest_Zones(w->root, dump));
-    Digest_Set(
-        digest,
-        DIGEST_SCENE,
-        Digest_Scene(w->root, &core->rebuild, GameWorld_HasMap(w, WORLDVIEW_ROOT), dump));
+    Digest_Set(digest, DIGEST_SCENE, Digest_Scene(w->root, &region, map != NULL, dump));
 }

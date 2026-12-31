@@ -26,7 +26,6 @@
 #include "game/rs_npc_update_origin.h"
 #include "game/rs_player_ops.h"
 #include "game/rs_player_stats.h"
-#include "game/rs_rebuild_region.h"
 #include "game/rs_social.h"
 #include "game/rs_ui_slots.h"
 #include "game/scripts_part.h"
@@ -34,6 +33,7 @@
 #include "game/worldmap_changes.h"
 #include "inv/inv_manager.h"
 #include "library/cache_library.h"
+#include "maploading/map_loading.h"
 #include "minimap/minimap.h"
 #include "net/rev/pktnames.h"
 #include "overlays/overlays.h"
@@ -130,20 +130,16 @@ struct GameCore
     /* world_part.h */
     struct GameWorld* world;
     struct ToriRS_Task*
-        world_windows[WORLDVIEW_MAX]; /* by view: the Task that brings its map, or NULL */
-    uint64_t windows_shelved;         /* so many so far: each has its number (background_part.h) */
-    struct CacheLibraryCache cache;   /* its words for sealed tasks */
-    struct Assets* loading;           /* what the library is loading. NULL until then */
-    struct CacheLibrary* library;     /* NULL until Configs has started */
+        world_windows[WORLDVIEW_MAX];      /* by view: the Task that brings its map, or NULL */
+    struct CacheLibraryCache cache;        /* its words for sealed tasks */
+    struct Assets* loading;                /* what the library is loading. NULL until then */
+    struct CacheLibrary* library;          /* NULL until Configs has started */
     struct DrawnMap* drawn[WORLDVIEW_MAX]; /* by view: what Scene has of its map (painter/) */
     struct WorldZoneFacts* zone_facts[WORLDVIEW_MAX]; /* what its zones were made of */
+    struct MapLoading maps; /* maploading/: what is next for a map that is wanted */
     /* What one packet leaves behind for reading the next. */
     struct GameWorldZone zone; /* of a header: those behind it are for it */
     struct RS_NpcUpdateOrigin npc_origin;
-    struct RS_RebuildRegion rebuild; /* the centre that was asked for last */
-    struct KeptPacket* kept;         /* packets for a map that is on its way, in their order */
-    int kept_count;
-    int kept_cap;
     struct LocToCome* locs_to_come; /* the map's own is drawn until this one's body is there */
     int locs_to_come_count;
     int locs_to_come_cap;

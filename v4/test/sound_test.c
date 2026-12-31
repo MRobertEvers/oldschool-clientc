@@ -839,7 +839,8 @@ warm_up(
         }
     do
         frame(core, io, NULL);
-    while( GameCoreScheduler_Count(core->scheduler) > 0 );
+    /* The login waits for the recording, which is not connected yet. */
+    while( GameCoreScheduler_Count(core->scheduler) > (GameCore_IsLoggingIn(core) ? 1 : 0) );
     for( int id = 0; id < NO_SUCH_ID; id++ )
         if( g.known[id] )
         {

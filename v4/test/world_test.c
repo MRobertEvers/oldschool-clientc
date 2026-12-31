@@ -459,20 +459,22 @@ dump_of(int tick)
     return fopen(path, "w");
 }
 
-/* Counts the maps that are not wanted any more; `was`: the Tasks of the last cycle. */
+/* Counts the maps that are not wanted any more; `was`: those of the last cycle, by their numbers.
+ * 0: none. */
 static int
 count_unwanted(
     struct GameCore const* core,
-    struct ToriRS_Task* was[WORLDVIEW_MAX])
+    uint64_t was[WORLDVIEW_MAX])
 {
     int count = 0;
 
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
     {
-        /* One that has ended has set it to NULL: so has a boat that has sunk, and then nothing is
-         * wanted. */
-        count += was[view] && core->world_windows[view] && was[view] != core->world_windows[view];
-        was[view] = core->world_windows[view];
+        /* One that has ended has none: so has a boat that has sunk, and then nothing is wanted. */
+        uint64_t const now = core->world_windows[view] ? core->maps.views[view].number + 1 : 0;
+
+        count += was[view] && now && was[view] != now;
+        was[view] = now;
     }
     return count;
 }
@@ -532,7 +534,7 @@ play(
     struct PlatformX* px;
     struct GameCore* core;
     struct GameHost host;
-    struct ToriRS_Task* was[WORLDVIEW_MAX] = { 0 };
+    uint64_t was[WORLDVIEW_MAX] = { 0 };
     uint64_t began = 0;
     intptr_t bytes = ToriMem_Scene()->live_bytes;
 
@@ -576,7 +578,8 @@ play(
             check_looks(core->world);
         }
         run.waited += !is_whole(core->world);
-        run.kept_most = core->kept_count > run.kept_most ? core->kept_count : run.kept_most;
+        run.kept_most =
+            core->maps.packet_count > run.kept_most ? core->maps.packet_count : run.kept_most;
         run.unwanted += count_unwanted(core, was);
         GameCore_EndFrame(core, began + 20000);
         if( g_later > 0 && (ending == SINKS_AT_A_LATE_DECK

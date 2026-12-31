@@ -92,7 +92,7 @@ GameCore_RemoveBoat(
     GameCore_DropPendingLocs(core, view);
     let_go(core, view);
     GameWorld_RemoveBoat(core->world, view);
-    GameCore_DropWaitingPackets(core, view);
+    MapLoading_ForgetView(&core->maps, view);
     RS_InteractionMode_ResetView(&core->interaction_modes, view);
 }
 

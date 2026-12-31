@@ -16,6 +16,8 @@ OWN = {
     "configs": r"engine/ cfgstore/ datatypes/ world/wev\.h world/world_seq_table game/rs_healthbar game/rs_hitsplat game/rs_soundscape task/workers/",
     "device": r"input/ cmd/ perf/frame_clock",
     "interface": r"ui/ engine/uitree_from_component engine/torirs_component",
+    # Zones, ids and numbers.
+    "maploading": r"",
     "minimap": r"ui/minimap_view render/minimap_bake game/rs_minimap_state world/map/minimap",
     "overlays": r"ui/uitree_entity_overlay game/rs_hint_arrow game/rs_healthbar",
     # It reads the World while it paints: the one exception of rule 1.

@@ -136,10 +136,24 @@ struct WorldAsk const*
 GameWorld_RequestedMap(
     struct GameWorld const* w,
     int view);
+/* NULL: there is none yet. */
+struct WorldAsk const*
+GameWorld_MapInUse(
+    struct GameWorld const* w,
+    int view);
 bool
 GameWorld_HasMap(
     struct GameWorld const* w,
     int view);
+/* The map in use is an instance: what it has there is a copy of this zone, as the packet named it.
+ * 0: of none. */
+int32_t
+GameWorld_InstanceZone(
+    struct GameWorld const* w,
+    int view,
+    int zone_x,
+    int zone_z,
+    int level);
 /* `made`: the wanted one, built. It is the map now, and everybody has moved; `made` has the old
  * one, for the caller to free. Takes `multilocs`. Then, in this order: every
  * GameWorld_NextStandingLoc is placed, every multiloc is chosen again, every packet that was kept
@@ -160,11 +174,6 @@ GameWorld_NextStandingLoc(
 /* Can a packet for this zone be applied now? (If none for it was kept.) */
 bool
 GameWorld_Contains(
-    struct GameWorld const* w,
-    struct GameWorldZone zone);
-/* A window is wanted: will it have a place for it? */
-bool
-GameWorld_WillContain(
     struct GameWorld const* w,
     struct GameWorldZone zone);
 
