@@ -9,6 +9,7 @@
 #include "game/player_names_2004.h"
 #include "game/rs_clientcode.h"
 #include "game/rs_cs2_host.h"
+#include "game/rs_social.h"
 #include "game/sound_changes.h"
 #include "interface/client_components.h"
 #include "interface/component_values.h"
@@ -16,6 +17,7 @@
 #include "interface/item_cells.h"
 #include "interface/nodes.h"
 #include "net/net_out.h"
+#include "playerdata/inventories.h"
 #include "playerdata/variables.h"
 #include "session/session.h"
 #include "ui/uitree_minimenu.h"
@@ -185,20 +187,6 @@ GameCore_RunItemOption2004(
 
 /* ---- an item is dropped ---- */
 
-/* Each between the two makes room. */
-static void
-insert_item(
-    struct GameCore* core,
-    int grid,
-    int from,
-    int to)
-{
-    int const way = to > from ? 1 : -1;
-
-    for( ; from != to; from += way )
-        InvManager_SwapSlots(&core->invs, grid, from, from + way);
-}
-
 void
 GameCore_MoveItem2004(
     struct GameCore* core,
@@ -212,9 +200,9 @@ GameCore_MoveItem2004(
     if( to->component != from->component )
         return; /* the client of 2004 knows no such thing */
     if( inserts )
-        insert_item(core, from->component, from->sub, to->sub);
+        PlayerData_InsertItem(core->player_data, from->component, from->sub, to->sub);
     else
-        InvManager_SwapSlots(&core->invs, from->component, from->sub, to->sub);
+        PlayerData_SwapItems(core->player_data, from->component, from->sub, to->sub);
     GameCore_NotifyInventoryChanged(core, from->component);
     SESSION_SEND(
         core->session,
@@ -231,13 +219,14 @@ answer_slot_item(
     int slot,
     struct UIInvSlotData* out)
 {
-    struct InvSlot in;
+    int obj;
+    int count;
 
-    if( !InvManager_GetSlot(&core->invs, grid, slot, &in) )
+    if( !PlayerData_GetItem(core->player_data, grid, slot, &obj, &count) )
         return 0;
-    *out = (struct UIInvSlotData){ .obj_id = in.obj_id, .obj_count = in.obj_count, .scene_id = -1 };
-    if( in.obj_id >= 0 )
-        out->scene_id = GameCore_LockItemIcon(core, in.obj_id, in.obj_count, SCENE_ICON_SHADOW);
+    *out = (struct UIInvSlotData){ .obj_id = obj, .obj_count = count, .scene_id = -1 };
+    if( obj >= 0 )
+        out->scene_id = GameCore_LockItemIcon(core, obj, count, SCENE_ICON_SHADOW);
     return 1;
 }
 

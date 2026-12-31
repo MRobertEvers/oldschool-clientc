@@ -15,11 +15,16 @@
 #include "game/plugin_changes.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_game_events.h"
+#include "game/rs_loot_store.h"
+#include "game/rs_player_stats.h"
 #include "game/sound_changes.h"
 #include "interface/component_roles.h"
+#include "inv/inv_manager.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
+#include "playerdata/inventories.h"
+#include "playerdata/stats.h"
 #include "playerdata/variables.h"
 #include "plugins/plugins.h"
 #include "pluginsnapshots/definition_snapshots.h"
@@ -302,7 +307,7 @@ get_stat(
     int* out_base)
 {
     return PluginSnapshots_ReadSkillLevels(
-        &((struct GameCore*)user)->stats, skill, out_now, out_base);
+        PlayerData_GetStats(((struct GameCore*)user)->player_data), skill, out_now, out_base);
 }
 
 static int
@@ -314,7 +319,11 @@ stat_xp(
     int* out_next_xp)
 {
     return PluginSnapshots_ReadSkillXp(
-        &((struct GameCore*)user)->stats, skill, out_xp, out_level_xp, out_next_xp);
+        PlayerData_GetStats(((struct GameCore*)user)->player_data),
+        skill,
+        out_xp,
+        out_level_xp,
+        out_next_xp);
 }
 
 static char const*
@@ -329,13 +338,13 @@ skill_name(
 static int
 run_energy(void* user)
 {
-    return ((struct GameCore*)user)->stats.run_energy;
+    return PlayerData_GetStats(((struct GameCore*)user)->player_data)->run_energy;
 }
 
 static int
 get_run_weight(void* user)
 {
-    return ((struct GameCore*)user)->stats.run_weight;
+    return PlayerData_GetStats(((struct GameCore*)user)->player_data)->run_weight;
 }
 
 static int
@@ -343,7 +352,8 @@ container_size(
     void* user,
     int id)
 {
-    return PluginSnapshots_CountContainerSlots(&((struct GameCore*)user)->invs, id);
+    return PluginSnapshots_CountContainerSlots(
+        PlayerData_GetInventories(((struct GameCore*)user)->player_data), id);
 }
 
 static int
@@ -355,7 +365,11 @@ container_slot(
     int* out_count)
 {
     return PluginSnapshots_ReadContainerSlot(
-        &((struct GameCore*)user)->invs, id, slot, out_obj, out_count);
+        PlayerData_GetInventories(((struct GameCore*)user)->player_data),
+        id,
+        slot,
+        out_obj,
+        out_count);
 }
 
 static int
@@ -378,8 +392,9 @@ inv_size(
 {
     int const id = PluginSnapshots_GetContainerId(inventory);
 
-    return id == INV_MANAGER_CONTAINER_NONE ? 0
-                                            : InvManager_Size(&((struct GameCore*)user)->invs, id);
+    return id == INV_MANAGER_CONTAINER_NONE
+               ? 0
+               : PlayerData_CountInventorySlots(((struct GameCore*)user)->player_data, id);
 }
 
 /* ---- the kills that are written down ---- */

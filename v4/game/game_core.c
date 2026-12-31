@@ -11,6 +11,9 @@
 #include "game/protocol_table.h"
 #include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
+#include "game/rs_interaction_mode.h"
+#include "game/rs_loot_store.h"
+#include "game/rs_social.h"
 #include "game/scene_loads.h"
 #include "game/settings_changes.h"
 #include "game/world_changes.h"
@@ -99,8 +102,6 @@ GameCore_New(
     core->session = Session_New(&server);
     GameCore_InitLogin(core);
     core->player_data = PlayerData_New();
-    RS_PlayerStats_Init(&core->stats);
-    InvManager_Init(&core->invs);
     RS_Chat_Init(&core->chat, config->user);
     RS_Social_Init(&core->friends);
     LootStore_Init(&core->loot);
@@ -219,7 +220,6 @@ GameCore_Free(struct GameCore* core)
     EntityInfoScratch_Free(&core->info_lists);
     RS_Chat_Free(&core->chat);
     LootStore_Free(&core->loot);
-    InvManager_Free(&core->invs);
     PlayerData_Free(core->player_data);
     Session_Free(core->session);
     ProtoAdapt_FreePools(); /* what the protocol's table has read packets in */

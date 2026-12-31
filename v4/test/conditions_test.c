@@ -21,6 +21,7 @@
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "playerdata/player_data.h"
+#include "playerdata/stats.h"
 #include "ui/uitree.h"
 
 #include <stdint.h>
@@ -193,9 +194,9 @@ test_what_is_read(void)
             &alone,
             tree,
             Configs_Provider(g_core->configs),
-            &g_core->invs,
+            PlayerData_GetV3Data(g_core->player_data).inventories,
             PlayerData_GetV3Data(g_core->player_data).varps,
-            &g_core->stats);
+            PlayerData_GetV3Data(g_core->player_data).stats);
         for( unsigned kind = 1; kind < CONDITION_COMPONENTS; kind <<= 1 )
             CHECK(Conditions_DependOn(&alone, kind) == (k_reads[op] == kind));
         UITree_Free(tree);
@@ -237,8 +238,7 @@ change_something(int how)
     }
     case 6:
         /* As he walks: who sees him move tells (GameCore_StepGameframe). */
-        g_core->stats.coord_x = 3000 + (int)dice(400);
-        g_core->stats.coord_z = 3000 + (int)dice(400);
+        (void)PlayerData_SetTile(g_core->player_data, 3000 + (int)dice(400), 3000 + (int)dice(400));
         Conditions_MarkChanged(&g_core->conditions, CONDITION_PLACE);
         break;
     case 7:
@@ -352,9 +352,9 @@ main(void)
         &g_v3,
         Interface_GetTree(g_core->interface),
         Configs_Provider(g_core->configs),
-        &g_core->invs,
+        PlayerData_GetV3Data(g_core->player_data).inventories,
         PlayerData_GetV3Data(g_core->player_data).varps,
-        &g_core->stats);
+        PlayerData_GetV3Data(g_core->player_data).stats);
     test_changes();
     end_game();
     printf("conditions: PASS\n");

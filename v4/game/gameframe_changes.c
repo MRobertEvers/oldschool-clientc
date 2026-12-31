@@ -15,6 +15,7 @@
 #include "mem/torirs_mem.h"
 #include "net/net_out.h"
 #include "net/rev/revpacket.h"
+#include "playerdata/stats.h"
 #include "revconfig/revconfig_refs.h"
 #include "revision/revision.h"
 #include "session/session.h"
@@ -115,10 +116,8 @@ GameCore_StepGameframe(struct GameCore* core)
         int const z =
             ((int)me->draw_position.z >> 7) + GameWorld_GetRootMap(core->world)->_base_tile_z;
 
-        if( x != core->stats.coord_x || z != core->stats.coord_z )
+        if( PlayerData_SetTile(core->player_data, x, z) )
             Conditions_MarkChanged(&core->conditions, CONDITION_PLACE);
-        core->stats.coord_x = x;
-        core->stats.coord_z = z;
     }
     GameCore_StepClientComponents(core);
     core->picture_dirty |= Conditions_Update(&core->conditions);

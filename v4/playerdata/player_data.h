@@ -3,13 +3,15 @@
 
 /*
  * PlayerData owns what the server and the scripts have said of the player: the variables
- * (playerdata/variables.h).
+ * (playerdata/variables.h), the skills (stats.h) and the inventories (inventories.h).
  *
  * It is told a change as plain values, makes it, and answers what is asked. It informs nobody: whom
  * a change concerns is GameCore's to know (game/changes.c).
  */
 
+struct InvManager;
 struct PlayerData;
+struct RS_PlayerStats;
 struct VarCManager;
 struct VarPManager;
 
@@ -25,6 +27,8 @@ struct V3PlayerData
 {
     struct VarPManager* varps;
     struct VarCManager* varcs;
+    struct RS_PlayerStats* stats;
+    struct InvManager* inventories;
 };
 struct V3PlayerData
 PlayerData_GetV3Data(struct PlayerData* data);

@@ -2,6 +2,8 @@
 #define V4_PLAYERDATA_PLAYER_DATA_INTERNAL_H
 
 /* PlayerData's own files alone. */
+#include "game/rs_player_stats.h"
+#include "inv/inv_manager.h"
 #include "playerdata/player_data.h"
 #include "playerdata/variables.h"
 #include "varc/varc_manager.h"
@@ -21,6 +23,8 @@ struct PlayerData
     struct VarPManager varps;
     struct VarpChanges varp_changes;
     struct VarCManager varcs;
+    struct RS_PlayerStats stats;
+    struct InvManager inventories;
 };
 
 void

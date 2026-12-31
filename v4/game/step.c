@@ -115,6 +115,8 @@ post_packets(struct GameCore* core)
 static void
 begin_step(struct GameCore* core)
 {
+    /* What was written between two steps (a login, a logout, a settings window), too. */
+    assert(!PlayerData_HasVarpChange(core->player_data));
     core->step_count++;
     GameCore_StepPlugins(core); /* before the packets, as in v3 */
     post_packets(core);

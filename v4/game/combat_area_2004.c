@@ -3,6 +3,7 @@
 #include "game/client_sprites.h"
 #include "game/core.h"
 #include "game/rs_minimenu_build.h"
+#include "game/rs_player_ops.h"
 #include "interface/gameframe.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/pktnames.h"

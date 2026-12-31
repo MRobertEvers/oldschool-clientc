@@ -10,10 +10,12 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_game_events.h"
 #include "game/rs_minimenu_build.h"
+#include "game/rs_player_stats.h"
 #include "interface/nodes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
+#include "playerdata/stats.h"
 #include "plugin/native_script_hooks.gen.h"
 #include "plugin/task_plugin_io.h"
 #include "plugin/torirs_plugin_registry.h"
@@ -242,14 +244,13 @@ GameCore_NotifyPluginsStatChanged(
     struct GameCore* core,
     int stat)
 {
-    struct RS_PlayerStats* const stats = &core->stats;
-    int const was = stats->last_seen_level[stat];
+    int const level = PlayerData_GetStats(core->player_data)->base_level[stat];
     struct RS_GameEvent event;
 
     if( !core->plugins )
         return;
-    stats->last_seen_level[stat] = stats->base_level[stat];
-    if( RS_GameEvent_FromStat(stat, was, stats->base_level[stat], &event) )
+    if( RS_GameEvent_FromStat(
+            stat, PlayerData_TakePreviousLevel(core->player_data, stat), level, &event) )
         send_game_event(core, &event);
 }
 

@@ -37,12 +37,12 @@ PluginSnapshots_GetContainerId(int inventory);
 /* 0: the server has sent no such container. */
 int
 PluginSnapshots_CountContainerSlots(
-    struct InvManager* inventories,
+    struct InvManager const* inventories,
     int container);
 /* False: there is no such slot. */
 bool
 PluginSnapshots_ReadContainerSlot(
-    struct InvManager* inventories,
+    struct InvManager const* inventories,
     int container,
     int slot,
     int* obj,

@@ -3,10 +3,12 @@
 
 #include "game/core.h"
 #include "game/pointer_changes.h"
+#include "game/rs_player_stats.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
 #include "interface/widgets.h"
 #include "mem/torirs_mem.h"
+#include "playerdata/stats.h"
 #include "playerdata/variables.h"
 #include "render/torirs_world_projection.h"
 #include "revision/revision.h"
@@ -633,23 +635,26 @@ GameCore_TakeSnapshot(
     struct SnapshotQuestion const* question,
     struct GameSnapshot* out)
 {
+    struct RS_PlayerStats const* stats;
+
     assert(core);
     assert(question);
     assert(out);
+    stats = PlayerData_GetStats(core->player_data);
     *out = (struct GameSnapshot){ .screen = get_screen_name(core),
                                   .width = core->config.canvas_width,
                                   .height = core->config.canvas_height,
                                   .server_ticks = core->server_tick_count,
-                                  .run_energy = core->stats.run_energy,
+                                  .run_energy = stats->run_energy,
                                   .camera_yaw = core->camera.steady.yaw,
                                   .camera_pitch = core->camera.steady.pitch };
     out->in_game = strcmp(out->screen, "game") == 0 && !core->logging_in;
     out->connected = Session_IsInGame(core->session) && !Session_IsReconnecting(core->session);
     for( int i = 0; i < SNAPSHOT_SKILLS; i++ )
     {
-        out->skill_level[i] = core->stats.current_level[i];
-        out->skill_base[i] = core->stats.base_level[i];
-        out->skill_xp[i] = core->stats.xp[i];
+        out->skill_level[i] = stats->current_level[i];
+        out->skill_base[i] = stats->base_level[i];
+        out->skill_xp[i] = stats->xp[i];
     }
     if( question->varp >= 0 )
         out->varp_value = PlayerData_GetVarp(core->player_data, question->varp);

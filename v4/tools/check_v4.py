@@ -13,6 +13,7 @@
   past game   the platform names no plugin host, no panel and no world of v3's: what it wants of them GameCore says
   read only   painter/ writes nothing of World (tools/boundaries.py, READ_ONLY)
   world       only World calls v3's functions of the world, and reads what it has inside (boundaries.py, WORLD_CALLERS)
+  varps       whoever lets a varp be written calls GameCore_HandleVarpChanges directly behind it, in the same function
   v3 app      nothing of src/app or src/main
   callbacks   no function pointer in a header, but for those agreed: what one side has to know of the other
               is data (AGREED_CALLS)
@@ -61,6 +62,9 @@ AGREED_CALLS = {
     "game/game_host.h": {"now_us"},
 }
 CALL = re.compile(r"\(\s*\*\s*(?:const\s+)?(\w*)\s*\)\s*\(")
+
+# What may write a varp: playerdata/ notes it, and GameCore has to take the note there and then.
+VARP_WRITE = re.compile(r"\b(PlayerData_(?:Set|Sync|Reset)Varps?(?:Long|Optimistic)?|RS_CS2Host_ScriptWriteVar\w+|RS_CS2Host_Exec)\s*\([^;]*;")
 
 # Words that leave the reader where they were.
 REFUSED_WORDS = {"thing", "things", "part", "parts", "stuff", "own", "about", "hands"}
@@ -175,6 +179,9 @@ for d in sorted(os.listdir(V4)):
                     bad.append((path, i, "callback", "a function pointer: %s" % (call or "without a name")))
             for call in AGREED_CALLS.get(path, set()) - calls.keys():
                 bad.append(("tools/check_v4.py", 0, "mended", "take %s: %s out of AGREED_CALLS" % (path, call)))
+        for m in VARP_WRITE.finditer(text) if d == "game" else ():
+            if not re.match(r"\s*GameCore_HandleVarpChanges\(", text[m.end() :]):
+                bad.append((path, text[: m.start()].count("\n") + 1, "varps", "%s: GameCore_HandleVarpChanges has to be next" % m.group(1)))
         for m in IO_CALL.finditer(text) if d != "platform" else ():
             bad.append((path, text[: m.start()].count("\n") + 1, "io", " ".join(m.group(0).split())))
         for inc in OUTSIDE.findall(text) if d != "platform" else ():

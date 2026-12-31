@@ -6,6 +6,7 @@
 #include "game/interface_changes.h"
 #include "game/private_messages_2004.h"
 #include "game/rs_cs2_host.h"
+#include "game/rs_social.h"
 #include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "net/jbase37.h"

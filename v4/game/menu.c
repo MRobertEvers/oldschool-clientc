@@ -16,13 +16,16 @@
 #include "game/plugin_changes.h"
 #include "game/rs_chat.h"
 #include "game/rs_cs2_host.h"
+#include "game/rs_interaction_mode.h"
 #include "game/rs_minimenu_build.h"
+#include "game/rs_player_ops.h"
 #include "interface/component_values.h"
 #include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "interface/item_cells.h"
 #include "interface/nodes.h"
 #include "net/net_out.h"
+#include "playerdata/player_data.h"
 #include "playerdata/variables.h"
 #include "revision/revision.h"
 #include "revision/text_markup.h"
@@ -215,7 +218,7 @@ build_menu(
         .tree = Interface_GetTree(core->interface),
         .ui_host = &core->tree_host,
         .provider = Configs_Provider(core->configs),
-        .invs = &core->invs,
+        .invs = PlayerData_GetV3Data(core->player_data).inventories,
         .selection = make_menu_selection(core),
         .events_for_component = find_component_events,
         .events_user = core,
@@ -258,7 +261,7 @@ GameCore_BuildComponentMenu(
         .tree = Interface_GetTree(core->interface),
         .ui_host = &core->tree_host,
         .provider = Configs_Provider(core->configs),
-        .invs = &core->invs,
+        .invs = PlayerData_GetV3Data(core->player_data).inventories,
         .events_for_component = find_component_events,
         .events_user = core,
     };

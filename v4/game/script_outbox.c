@@ -5,6 +5,7 @@
 #include "game/interface_changes.h"
 #include "game/plugin_changes.h"
 #include "game/rs_cs2_host.h"
+#include "game/rs_social.h"
 #include "game/scripts_changes.h"
 #include "game/sound_changes.h"
 #include "interface/component_values.h"

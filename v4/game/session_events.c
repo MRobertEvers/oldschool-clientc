@@ -2,12 +2,15 @@
 #include "game/core.h"
 #include "game/paint.h"
 #include "game/rs_cs2_host.h"
+#include "game/rs_interaction_mode.h"
+#include "game/rs_social.h"
 #include "game/sound_changes.h"
 #include "game/world_changes.h"
 #include "interface/interface.h"
 #include "log/torirs_log.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/pktnames.h"
+#include "playerdata/inventories.h"
 #include "revision/revision.h"
 #include "session/session.h"
 #include "world/appearance_cache.h"
@@ -95,7 +98,7 @@ handle_session_event(
     case SESSION_LOGGED_IN:
         /* A login and a lost session taken up again (method9200, method2968): both are sent
          * anew. */
-        InvManager_Free(&core->invs);
+        PlayerData_ForgetInventories(core->player_data);
         if( core->connection_lost && !Session_IsNewLogin(core->session) )
             reset_world_of_resumed_session(core);
         else if( core->connection_lost )

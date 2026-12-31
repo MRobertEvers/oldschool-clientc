@@ -9,6 +9,7 @@
 #include "game/plugin_changes.h"
 #include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
+#include "game/rs_social.h"
 #include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "log/torirs_log.h"

@@ -28,7 +28,7 @@ OWN = {
     "gameframe": r"engine/uitree_builder/uitree_builder_manifest\.h input/torirs_keymap\.h ui/",
     "interface": r"ui/ engine/uitree_from_component engine/torirs_component cs1vm/cs1_opcode\.h game/rs_clientcode\.h game/rs_session_info\.h game/rs_social\.h",
     # v3's structs for what the player has.
-    "playerdata": r"varc/ varp/",
+    "playerdata": r"game/rs_player_stats\.h inv/ net/rev/revpacket\.h varc/ varp/",
     # Zones, ids and numbers.
     "maploading": r"",
     # v3's builder of a world, which nobody else needs.

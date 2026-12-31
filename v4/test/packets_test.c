@@ -7,11 +7,15 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
+#include "game/rs_player_stats.h"
 #include "game/world_changes.h"
+#include "inv/inv_manager.h"
 #include "mem/torirs_mem_libs.h"
 #include "net/rev/gameproto_revisions.h"
 #include "platform/platform_x_io.h"
+#include "playerdata/inventories.h"
 #include "playerdata/player_data.h"
+#include "playerdata/stats.h"
 #include "playerdata/variables.h"
 #include "scheduler/game_core_scheduler.h"
 #include "session/packet_names.h"
@@ -115,8 +119,8 @@ static struct State
 state_of(struct GameCore const* core)
 {
     return (struct State){ Digest_Varps(PlayerData_GetVarps(core->player_data), NULL),
-                           Digest_Invs(&core->invs, NULL),
-                           Digest_Stats(&core->stats, NULL) };
+                           Digest_Invs(PlayerData_GetInventories(core->player_data), NULL),
+                           Digest_Stats(PlayerData_GetStats(core->player_data), NULL) };
 }
 
 static bool
@@ -229,9 +233,9 @@ test_each_kind(void)
         (struct RevPacket){
             .packet_type = PKT_NAME_UPDATE_STAT, ._update_stat = { 3, 1154, 7 }
     });
-    CHECK(core->stats.xp[3] == 1154);
-    CHECK(core->stats.base_level[3] == 10);
-    CHECK(core->stats.current_level[3] == 7);
+    CHECK(PlayerData_GetStats(core->player_data)->xp[3] == 1154);
+    CHECK(PlayerData_GetStats(core->player_data)->base_level[3] == 10);
+    CHECK(PlayerData_GetStats(core->player_data)->current_level[3] == 7);
     post(
         r,
         (struct RevPacket){
@@ -246,9 +250,9 @@ test_each_kind(void)
         r,
         (struct RevPacket){ .packet_type = PKT_NAME_UPDATE_RUNWEIGHT,
                             ._update_runweight = { -4 } });
-    CHECK(core->stats.run_energy == 63);
-    CHECK(core->stats.run_energy_raw == 6312);
-    CHECK(core->stats.run_weight == -4);
+    CHECK(PlayerData_GetStats(core->player_data)->run_energy == 63);
+    CHECK(PlayerData_GetStats(core->player_data)->run_energy_raw == 6312);
+    CHECK(PlayerData_GetStats(core->player_data)->run_weight == -4);
     OK("stats: a level by its experience, energy, weight; a skill that is none changes nothing");
 
     {
@@ -265,25 +269,26 @@ test_each_kind(void)
         full._update_inv_full.obj_counts =
             memcpy(ToriMem_Calloc(ToriMem_Net(), 3, sizeof(int)), counts, sizeof(counts));
         post(r, full);
-        CHECK(InvManager_Size(&core->invs, INV) == 3);
-        CHECK(InvManager_GetObj(&core->invs, INV, 0) == 995);
-        CHECK(InvManager_GetNum(&core->invs, INV, 0) == 1000);
+        CHECK(InvManager_Size(PlayerData_GetInventories(core->player_data), INV) == 3);
+        CHECK(InvManager_GetObj(PlayerData_GetInventories(core->player_data), INV, 0) == 995);
+        CHECK(InvManager_GetNum(PlayerData_GetInventories(core->player_data), INV, 0) == 1000);
         CHECK(!InvManager_FindContainer(
-            &core->invs, 7)); /* the component: only for the client of 2013 */
+            PlayerData_GetInventories(core->player_data),
+            7)); /* the component: only for the client of 2013 */
         slots._update_inv_partial.entries =
             ToriMem_Calloc(ToriMem_Net(), 1, sizeof(struct PktUpdateInvPartialEntry));
         slots._update_inv_partial.entries[0] = (struct PktUpdateInvPartialEntry){ 5, 526, 2 };
         post(r, slots);
-        CHECK(InvManager_Size(&core->invs, INV) == 6);
-        CHECK(InvManager_GetObj(&core->invs, INV, 5) == 526);
-        CHECK(InvManager_GetObj(&core->invs, INV, 2) == 4151);
+        CHECK(InvManager_Size(PlayerData_GetInventories(core->player_data), INV) == 6);
+        CHECK(InvManager_GetObj(PlayerData_GetInventories(core->player_data), INV, 5) == 526);
+        CHECK(InvManager_GetObj(PlayerData_GetInventories(core->player_data), INV, 2) == 4151);
         post(
             r,
             (struct RevPacket){
                 .packet_type = PKT_NAME_UPDATE_INV_STOP_TRANSMIT,
                 ._update_inv_stop_transmit = { 7, INV }
         });
-        CHECK(InvManager_Total(&core->invs, INV, 4151) == 0);
+        CHECK(InvManager_Total(PlayerData_GetInventories(core->player_data), INV, 4151) == 0);
     }
     OK("inventories: whole, one slot past the end, emptied");
 
@@ -422,10 +427,10 @@ test_lost_in_tick(void)
     /* Half a tick, and the link is gone. What came counts. */
     send_named(&r->server, PKT_NAME_UPDATE_RUNENERGY, 0x12, 0x34);
     frame(r);
-    CHECK(core->stats.run_energy_raw != 0x1234);
+    CHECK(PlayerData_GetStats(core->player_data)->run_energy_raw != 0x1234);
     link_status(&r->server, TORIRS_NET_STATUS_DISCONNECTED);
     frame(r);
-    CHECK(core->stats.run_energy_raw == 0x1234);
+    CHECK(PlayerData_GetStats(core->player_data)->run_energy_raw == 0x1234);
     frame(r);
     CHECK(Session_IsReconnecting(core->session));
     CHECK(same(state_of(core), before));
@@ -438,7 +443,7 @@ test_lost_in_tick(void)
     frame(r);
     CHECK(Session_IsInGame(core->session));
     CHECK(r->server.logged_in_as == 18);
-    CHECK(core->invs.container_count == 0);
+    CHECK(PlayerData_GetInventories(core->player_data)->container_count == 0);
     CHECK(VarPManager_GetVarp(PlayerData_GetVarps(core->player_data), VARP) == 5);
     CHECK(state_of(core).stats == before.stats);
     CHECK(core->chat.message_count > 0);
@@ -502,7 +507,7 @@ test_logout(void)
     send_named(&r->server, PKT_NAME_UPDATE_RUNENERGY, 0x56, 0x78);
     frame(r);
     CHECK(!Session_IsInGame(core->session));
-    CHECK(core->stats.run_energy_raw == 0x1234);
+    CHECK(PlayerData_GetStats(core->player_data)->run_energy_raw == 0x1234);
     CHECK(nothing_left(core));
     CHECK(PlayerData_GetVarps(core->player_data)->varp_count == varps);
     frames(r, 500);

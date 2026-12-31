@@ -3,8 +3,11 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/rs_cs2_host.h"
+#include "game/rs_player_stats.h"
 #include "game/world_changes.h"
 #include "interface/interface.h"
+#include "playerdata/inventories.h"
+#include "playerdata/stats.h"
 #include "playerdata/variables.h"
 
 #include <assert.h>
@@ -31,8 +34,10 @@ GameCore_CalculateDigest(
         &digest,
         DIGEST_VARPS_SERVER,
         Digest_VarpsServer(PlayerData_GetVarps(core->player_data), dump));
-    Digest_SetDomain(&digest, DIGEST_INVS, Digest_Invs(&core->invs, dump));
-    Digest_SetDomain(&digest, DIGEST_STATS, Digest_Stats(&core->stats, dump));
+    Digest_SetDomain(
+        &digest, DIGEST_INVS, Digest_Invs(PlayerData_GetInventories(core->player_data), dump));
+    Digest_SetDomain(
+        &digest, DIGEST_STATS, Digest_Stats(PlayerData_GetStats(core->player_data), dump));
     GameCore_DigestWorld(core, &digest, dump);
     Digest_SetDomain(&digest, DIGEST_CS2, Digest_Cs2(PlayerData_GetVarcs(core->player_data), dump));
     digest.client_clock = core->cs2->client_clock;

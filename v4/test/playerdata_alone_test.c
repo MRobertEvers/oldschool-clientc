@@ -2,7 +2,12 @@
  * The player's data without a game: `make -C v4 test-playerdata_alone`. What the server and a
  * script write, what is left of it, and what is told of it.
  */
+#include "game/rs_player_stats.h"
+#include "inv/inv_manager.h"
+#include "net/rev/revpacket.h"
+#include "playerdata/inventories.h"
 #include "playerdata/player_data.h"
+#include "playerdata/stats.h"
 #include "playerdata/variables.h"
 #include "varp/varp_manager.h"
 
@@ -167,6 +172,111 @@ test_varcs(void)
     OK("varcs: numbers and texts, which a new login does not clear");
 }
 
+/* ---- skills ---- */
+
+static void
+test_stats(void)
+{
+    struct PlayerData* const data = PlayerData_New();
+    struct RS_PlayerStats const* const stats = PlayerData_GetStats(data);
+
+    CHECK(stats->base_level[RS_SKILL_HITPOINTS] == 10);
+    CHECK(stats->combat_level == 3);
+    OK("a new account: 10 hitpoints, combat level 3");
+
+    PlayerData_SetStat(data, RS_SKILL_HITPOINTS, 7, 1153);
+    CHECK(stats->base_level[RS_SKILL_HITPOINTS] == 9);
+    PlayerData_SetStat(data, RS_SKILL_HITPOINTS, 7, 1154);
+    CHECK(stats->base_level[RS_SKILL_HITPOINTS] == 10);
+    CHECK(stats->current_level[RS_SKILL_HITPOINTS] == 7);
+    for( int skill = RS_SKILL_ATTACK; skill <= RS_SKILL_MAGIC; skill++ )
+        PlayerData_SetStat(data, skill, 99, 13034431);
+    CHECK(stats->base_level[RS_SKILL_MAGIC] == 99);
+    CHECK(stats->combat_level == 126);
+    OK("a level is by its experience, whatever was lost of it; all 99 are combat level 126");
+
+    CHECK(PlayerData_TakePreviousLevel(data, RS_SKILL_PRAYER) == 0);
+    PlayerData_SetStat(data, RS_SKILL_PRAYER, 120, 13034431);
+    CHECK(PlayerData_TakePreviousLevel(data, RS_SKILL_PRAYER) == 99);
+    OK("a potion is no advance");
+
+    PlayerData_SetRunEnergy(data, 63, 6312);
+    PlayerData_SetRunWeight(data, -4);
+    CHECK(stats->run_energy == 63);
+    CHECK(stats->run_energy_raw == 6312);
+    CHECK(stats->run_weight == -4);
+    CHECK(PlayerData_SetTile(data, 3222, 3218));
+    CHECK(!PlayerData_SetTile(data, 3222, 3218));
+    CHECK(PlayerData_SetTile(data, 3222, 3219));
+    PlayerData_Free(data);
+    OK("energy, weight, and whether the tile is another");
+}
+
+/* ---- inventories ---- */
+
+static void
+expect_items(
+    struct PlayerData const* data,
+    int inv,
+    int const* objs,
+    int slots)
+{
+    int obj;
+    int count;
+
+    CHECK(PlayerData_CountInventorySlots(data, inv) == slots);
+    for( int i = 0; i < slots; i++ )
+    {
+        CHECK(PlayerData_GetItem(data, inv, i, &obj, &count));
+        CHECK(obj == objs[i]);
+    }
+    CHECK(!PlayerData_GetItem(data, inv, slots, &obj, &count));
+}
+
+/* Coins, a whip, bones, a lobster. */
+static void
+test_inventories(void)
+{
+    enum
+    {
+        BANK = INV_MANAGER_CONTAINER_BANK
+    };
+    static int const objs[] = { 995, 4151, 526, 379 };
+    static int const counts[] = { 1000, 1, 1, 0 };
+    struct PktUpdateInvPartialEntry const later[] = {
+        { 5, 995, 20 },
+        { 0, -1,  0  }
+    };
+    struct PlayerData* const data = PlayerData_New();
+    int obj;
+    int count;
+
+    CHECK(PlayerData_CountInventorySlots(data, BANK) == 0);
+    CHECK(!PlayerData_GetItem(data, BANK, 0, &obj, &count));
+    PlayerData_SetInventory(data, BANK, objs, counts, 4);
+    expect_items(data, BANK, objs, 4);
+    CHECK(PlayerData_GetItem(data, BANK, 3, &obj, &count));
+    CHECK(count == 0);
+    OK("a whole inventory; a place that is held for an item is not empty, though there is none");
+
+    PlayerData_SwapItems(data, BANK, 0, 3);
+    expect_items(data, BANK, (int[]){ 379, 4151, 526, 995 }, 4);
+    PlayerData_InsertItem(data, BANK, 3, 1);
+    expect_items(data, BANK, (int[]){ 379, 995, 4151, 526 }, 4);
+    PlayerData_InsertItem(data, BANK, 0, 2);
+    expect_items(data, BANK, (int[]){ 995, 4151, 379, 526 }, 4);
+    OK("an item that is dragged: the two change places, or those between make room");
+
+    PlayerData_SetInventorySlots(data, BANK, later, 2);
+    expect_items(data, BANK, (int[]){ -1, 4151, 379, 526, -1, 995 }, 6);
+    PlayerData_EmptyInventory(data, BANK);
+    expect_items(data, BANK, (int[]){ -1, -1, -1, -1, -1, -1 }, 6);
+    PlayerData_ForgetInventories(data);
+    CHECK(PlayerData_CountInventorySlots(data, BANK) == 0);
+    PlayerData_Free(data);
+    OK("some slots, one of them behind the end; emptied; forgotten");
+}
+
 int
 main(void)
 {
@@ -174,5 +284,7 @@ main(void)
     test_many_changes();
     test_transforms();
     test_varcs();
+    test_stats();
+    test_inventories();
     return 0;
 }

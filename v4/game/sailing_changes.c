@@ -5,6 +5,7 @@
 #include "game/core.h"
 #include "game/paint.h"
 #include "game/rs_cs2_host.h"
+#include "game/rs_interaction_mode.h"
 #include "game/world_changes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"

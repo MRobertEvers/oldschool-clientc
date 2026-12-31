@@ -13,6 +13,7 @@
 #include "game/rs_friends_chat.h"
 #include "game/rs_healthbar.h"
 #include "game/rs_hitsplat.h"
+#include "game/rs_social.h"
 #include "game/world_changes.h"
 #include "interface/gameframe.h"
 #include "interface/interface.h"

@@ -12,6 +12,8 @@ PlayerData_New(void)
 
     assert(data);
     PlayerData_InitVariables(data);
+    RS_PlayerStats_Init(&data->stats);
+    InvManager_Init(&data->inventories);
     return data;
 }
 
@@ -21,6 +23,7 @@ PlayerData_Free(struct PlayerData* data)
     if( !data )
         return;
     PlayerData_FreeVariables(data);
+    InvManager_Free(&data->inventories);
     ToriMem_Free(ToriMem_Session(), data);
 }
 
@@ -28,5 +31,8 @@ struct V3PlayerData
 PlayerData_GetV3Data(struct PlayerData* data)
 {
     assert(data);
-    return (struct V3PlayerData){ .varps = &data->varps, .varcs = &data->varcs };
+    return (struct V3PlayerData){ .varps = &data->varps,
+                                  .varcs = &data->varcs,
+                                  .stats = &data->stats,
+                                  .inventories = &data->inventories };
 }

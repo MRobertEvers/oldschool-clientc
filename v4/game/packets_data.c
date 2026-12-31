@@ -1,5 +1,6 @@
 /* The packets that say what the player has: each calls the one function for what it changes. */
 #include "game/core.h"
+#include "game/rs_player_stats.h"
 #include "game/rs_server_state.h"
 #include "log/torirs_log.h"
 #include "net/rev/revpacket.h"

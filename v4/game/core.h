@@ -32,7 +32,6 @@
 #include "game/rs_interaction_mode.h"
 #include "game/rs_loot_store.h"
 #include "game/rs_player_ops.h"
-#include "game/rs_player_stats.h"
 #include "game/rs_social.h"
 #include "game/rs_title_music.h"
 #include "game/rs_ui_slots.h"
@@ -41,7 +40,6 @@
 #include "game/server_maps.h"
 #include "game/title_changes.h"
 #include "game/worldmap_changes.h"
-#include "inv/inv_manager.h"
 #include "library/cache_library.h"
 #include "maploading/map_loading.h"
 #include "minimap/minimap.h"
@@ -140,9 +138,7 @@ struct GameCore
         uint64_t paused_until;             /* a step: then the Task dials again */
         int seconds_shown;                 /* by the title. -1: it does not count them */
     } login;
-    struct PlayerData* player_data; /* playerdata/: varps, varcs */
-    struct RS_PlayerStats stats;
-    struct InvManager invs;
+    struct PlayerData* player_data; /* playerdata/: varps, stats, inventories */
     struct RS_Chat chat;
     int chat_filters[RS_UI_CHAT_FILTER_COUNT];
     struct RS_Social friends;

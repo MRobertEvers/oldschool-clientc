@@ -8,6 +8,7 @@
 #include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_minimenu_build.h"
+#include "game/rs_social.h"
 #include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "mem/torirs_mem.h"

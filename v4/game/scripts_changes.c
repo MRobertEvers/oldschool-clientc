@@ -28,6 +28,7 @@
 #include "game/interface_changes.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_server_state.h"
+#include "game/rs_social.h"
 #include "game/rs_worldmap.h"
 #include "game/settings_changes.h"
 #include "game/sound_changes.h"
@@ -68,12 +69,12 @@ GameCore_InitScripts(struct GameCore* core)
         host,
         Interface_GetTree(core->interface), /* v3's op code works on it directly */
         Configs_Provider(core->configs),
-        &core->invs,
+        player.inventories,
         player.varps,
         player.varcs,
         &core->revision->refs);
     RS_CS2Host_MakeTables(host);
-    RS_CS2Host_SetStats(host, &core->stats);
+    RS_CS2Host_SetStats(host, player.stats);
     RS_CS2Host_SetChat(host, &core->chat);
     RS_CS2Host_SetSocial(host, &core->friends, core->chat_filters, core->friends.node_id);
     host->loot = &core->loot;
@@ -83,9 +84,9 @@ GameCore_InitScripts(struct GameCore* core)
         &core->conditions,
         Interface_GetTree(core->interface),
         Configs_Provider(core->configs),
-        &core->invs,
+        player.inventories,
         player.varps,
-        &core->stats);
+        player.stats);
     core->scripts =
         (struct Scripts){ .vms = host->vms, .exec = GameCore_HandleScriptRequest, .user = host };
     core->due_listeners = DueListeners_New(core->interface, core->cs2);

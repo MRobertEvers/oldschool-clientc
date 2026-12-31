@@ -8,6 +8,7 @@
 #include "game/rs_hint_arrow.h"
 #include "game/rs_interaction_mode.h"
 #include "game/rs_npc_update_origin.h"
+#include "game/rs_player_ops.h"
 #include "game/rs_server_state.h"
 #include "game/rs_server_tick.h"
 #include "game/scripts_changes.h"
@@ -15,7 +16,9 @@
 #include "game/world_changes.h"
 #include "net/rev/revpacket.h"
 #include "net/session_end.h"
+#include "playerdata/inventories.h"
 #include "playerdata/player_data.h"
+#include "playerdata/stats.h"
 #include "playerdata/variables.h"
 #include "revision/revision.h"
 #include "session/session.h"
@@ -169,11 +172,7 @@ GameCore_SetStat(
     int xp)
 {
     assert(core);
-    assert(stat >= 0);
-    assert(stat < RS_PLAYER_STATS_SKILL_COUNT);
-    RS_PlayerStats_SetXp(&core->stats, stat, xp);
-    core->stats.current_level[stat] = level;
-    RS_PlayerStats_RecomputeCombatLevel(&core->stats);
+    PlayerData_SetStat(core->player_data, stat, level, xp);
     RS_CS2Host_NotifyStatChanged(core->cs2, stat);
     Conditions_MarkChanged(&core->conditions, CONDITION_STATS);
     GameCore_NotifyPluginsStatChanged(core, stat);
@@ -186,8 +185,7 @@ GameCore_SetRunEnergy(
     int hundredths)
 {
     assert(core);
-    core->stats.run_energy = percent;
-    core->stats.run_energy_raw = hundredths;
+    PlayerData_SetRunEnergy(core->player_data, percent, hundredths);
     core->cs2->misc_transmit_dirty = 1;
     Conditions_MarkChanged(&core->conditions, CONDITION_ENERGY);
 }
@@ -198,7 +196,7 @@ GameCore_SetRunWeight(
     int weight)
 {
     assert(core);
-    core->stats.run_weight = weight;
+    PlayerData_SetRunWeight(core->player_data, weight);
     core->cs2->misc_transmit_dirty = 1;
     Conditions_MarkChanged(&core->conditions, CONDITION_WEIGHT);
 }
@@ -225,9 +223,7 @@ GameCore_SetInventory(
     int count)
 {
     assert(core);
-    assert(inv >= 0);
-    (void)InvManager_ServerContainer(&core->invs, inv, count);
-    InvManager_ApplyFull(&core->invs, inv, objs, counts, count);
+    PlayerData_SetInventory(core->player_data, inv, objs, counts, count);
     GameCore_NotifyInventoryChanged(core, inv);
 }
 
@@ -239,11 +235,7 @@ GameCore_SetInventorySlots(
     int count)
 {
     assert(core);
-    assert(inv >= 0);
-    (void)InvManager_ServerContainer(&core->invs, inv, 0);
-    for( int i = 0; i < count; i++ )
-        InvManager_ApplyPartial(
-            &core->invs, inv, &slots[i].slot, &slots[i].obj_id, &slots[i].count, 1);
+    PlayerData_SetInventorySlots(core->player_data, inv, slots, count);
     if( count > 0 )
         GameCore_NotifyInventoryChanged(core, inv);
 }
@@ -254,7 +246,7 @@ GameCore_EmptyInventory(
     int inv)
 {
     assert(core);
-    InvManager_ApplyFull(&core->invs, inv, NULL, NULL, 0);
+    PlayerData_EmptyInventory(core->player_data, inv);
     GameCore_NotifyInventoryChanged(core, inv);
 }
 
@@ -283,10 +275,11 @@ apply_with_v3(
     struct UnusedServerState not_written = { 0 };
     int const clock = core->cs2->client_clock;
     struct V3World const world = GameWorld_GetV3World(core->world);
+    struct V3PlayerData const player = PlayerData_GetV3Data(core->player_data);
     struct RS_ServerState const state = {
-        .varps = PlayerData_GetV3Data(core->player_data).varps,
-        .stats = &core->stats,
-        .invs = &core->invs,
+        .varps = player.varps,
+        .stats = player.stats,
+        .invs = player.inventories,
         .chat = &core->chat,
         .chat_clock = &clock,
         .social = &core->friends,

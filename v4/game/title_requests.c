@@ -14,6 +14,7 @@
 #include "game/accounts.h"
 #include "game/core.h"
 #include "game/title_fire.h"
+#include "inv/inv_manager.h"
 #include "mem/torirs_mem.h"
 #include "revision/revision.h"
 #include "scene/scene.h"

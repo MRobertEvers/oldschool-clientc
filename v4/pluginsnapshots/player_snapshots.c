@@ -74,7 +74,7 @@ PluginSnapshots_GetContainerId(int inventory)
 
 int
 PluginSnapshots_CountContainerSlots(
-    struct InvManager* inventories,
+    struct InvManager const* inventories,
     int container)
 {
     assert(inventories);
@@ -85,7 +85,7 @@ PluginSnapshots_CountContainerSlots(
 
 bool
 PluginSnapshots_ReadContainerSlot(
-    struct InvManager* inventories,
+    struct InvManager const* inventories,
     int container,
     int slot,
     int* obj,
