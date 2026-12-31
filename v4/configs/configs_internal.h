@@ -77,13 +77,21 @@ struct Dat1Components
     int count;
 };
 
+/* A file of records in the config archive, and where each of them begins in it. */
+struct Dat1RecordFile
+{
+    int* offsets; /* NULL: not read yet */
+    int count;
+    char* bytes; /* the archive's */
+    int size;
+};
+
 /* Of a cache of 2004 alone. */
 struct Dat1Records
 {
     struct ConfigsDat1Files files;
-    /* Where each record begins in its file. NULL: not read yet. */
-    struct RSCache_FileListDatIndexed* npcs;
-    struct RSCache_FileListDatIndexed* objs;
+    struct Dat1RecordFile npcs;
+    struct Dat1RecordFile objs;
     struct RSCache_Dat1ConfigIdkList* idks; /* the file has no index */
     uint8_t* frame_lengths;                 /* by frame */
     int frame_cap;

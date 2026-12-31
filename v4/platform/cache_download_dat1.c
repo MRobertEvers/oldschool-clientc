@@ -50,7 +50,7 @@ struct ArchiveDownload
     bool is_looked_up; /* among what is kept, under its sum as it is now */
     bool is_here;
     bool is_missing; /* the server has it not */
-    char* bytes;
+    char* bytes;     /* NULL while it is `here`: it was handed over, and is in the kept files */
     int size;
 };
 
@@ -812,7 +812,44 @@ answer_checksums(
     return true;
 }
 
-/* They are kept: each is read once or twice. */
+/* Each is read once or twice, and the game unpacks it. So its bytes stay in memory only where no
+ * files are kept. False: it has to be downloaded again. */
+static bool
+answer_archive_bytes(
+    struct CacheDownloadDat1* f,
+    struct ToriRS_IOItem* item,
+    int number)
+{
+    struct ArchiveDownload* const a = &f->archives[number];
+
+    if( !a->bytes )
+        a->bytes = read_stored_file(
+            f,
+            RSCACHE_DAT1_DISK_TABLE_CONFIGS,
+            number,
+            f->checksums[number],
+            ToriMem_Process(),
+            &a->size);
+    if( !a->bytes )
+    {
+        a->is_here = false;
+        return false;
+    }
+    set_answer(
+        item,
+        new_archive(
+            RSCACHE_DAT1_DISK_TABLE_CONFIGS,
+            number,
+            ToriMem_MemdupIntoRSCache(a->bytes, (size_t)a->size),
+            a->size,
+            RSCACHE_ARCHIVE_FORMAT_DAT_MULTIFILE));
+    if( !f->store )
+        return true;
+    ToriMem_Free(ToriMem_Process(), a->bytes);
+    a->bytes = NULL;
+    return true;
+}
+
 static bool
 answer_archive(
     struct CacheDownloadDat1* f,
@@ -830,14 +867,7 @@ answer_archive(
     if( a->is_here && f->models_in_archive && number == RSCACHE_DAT1_CONFIG_VERSION_LIST )
         set_answer(item, f->models ? PlatformXIOJag_VersionList(f->models) : NULL);
     else if( a->is_here )
-        set_answer(
-            item,
-            new_archive(
-                RSCACHE_DAT1_DISK_TABLE_CONFIGS,
-                number,
-                ToriMem_MemdupIntoRSCache(a->bytes, (size_t)a->size),
-                a->size,
-                RSCACHE_ARCHIVE_FORMAT_DAT_MULTIFILE));
+        return answer_archive_bytes(f, item, number);
     else if( a->is_missing && !f->checksums_download.is_requested )
         set_answer(item, NULL);
     else

@@ -51,6 +51,17 @@
  * takes a frame or a few. So few entries of others may wait for the same at any time. */
 #define ENTRIES_STILL_READ 8
 
+/* About half a millisecond on a phone. */
+#define MODELS_DROPPED_AT_ONCE 32
+
+/* Which models of the cache were dropped since the map is whole. */
+enum ModelDrops
+{
+    DROPPED_NONE,
+    DROPPED_BUILD_ONLY,
+    DROPPED_UNUSED
+};
+
 /* The region or a zone, that is being made. */
 struct BuildJob
 {
@@ -84,6 +95,7 @@ struct Task_MapLoading
     /* ---- after that ---- */
     struct PainterMapZone** built_zones; /* by zone: is being filled, or waits to be shown */
     int zones;
+    int drops; /* enum ModelDrops */
     /* ---- for the telemetry: when, by the host's clock ---- */
     uint64_t requested_us;
 };
@@ -305,14 +317,21 @@ take_oldest_result(struct Task_MapLoading* self)
     return made;
 }
 
+static bool
+is_other_map_loading(struct Task_MapLoading const* self)
+{
+    for( int view = 0; view < WORLDVIEW_MAX; view++ )
+        if( self->core->map_tasks[view] && view != self->view )
+            return true;
+    return false;
+}
+
 /* What the last maps were made of goes, unless another one is just being made of it. */
 static void
 trim_caches(struct Task_MapLoading const* self)
 {
-    for( int view = 0; view < WORLDVIEW_MAX; view++ )
-        if( self->core->map_tasks[view] && view != self->view )
-            return;
-    CacheProvider_TrimDerivedCaches(Configs_Provider(self->core->configs));
+    if( !is_other_map_loading(self) )
+        CacheProvider_TrimDerivedCaches(Configs_Provider(self->core->configs));
 }
 
 /* ToriMem keeps the pages of a build for the next one, some six seconds. That is memory too. */
@@ -670,6 +689,33 @@ free_old_zone(
     *old = (struct PainterMapZone){ 0 };
 }
 
+static void
+free_builder(struct Task_MapLoading* self)
+{
+    if( self->shelf_id )
+        TaskWorkers_Unshelve(Background_Workers(self->core->background), self->shelf_id);
+    self->shelf_id = 0;
+}
+
+/* The models of the cache that only the map was made from: every loc has its own by now. As v3 at
+ * the end of every map. Then, where the revision's low memory mode says so ([lowmem]
+ * unload_models), all but those of the uses that it keeps. False: that was all. */
+static bool
+begin_dropping_models(struct Task_MapLoading* self)
+{
+    struct ToriRS_LowMem const* const low = &self->core->revision->lowmem;
+    struct CacheProvider* const provider = Configs_Provider(self->core->configs);
+
+    if( is_other_map_loading(self) || self->drops == DROPPED_UNUSED )
+        return false;
+    self->drops++;
+    if( self->drops == DROPPED_BUILD_ONLY )
+        CacheProvider_DropModelsBegin(provider, CACHE_PROVIDER_DROP_BUILD_ONLY);
+    else if( low->unload_models )
+        CacheProvider_DropModelsBegin(provider, low->unload_models_keep_use);
+    return true;
+}
+
 static enum ToriRS_TaskStep
 map_loading_step(
     struct ToriRS_Task* task,
@@ -767,6 +813,14 @@ map_loading_step(
         }
     }
     log_map_time(self, "whole");
+    free_builder(self);
+    if( !is_other_map_loading(self) )
+        CacheProvider_TrimBuildInputs(Configs_Provider(self->core->configs));
+    while( begin_dropping_models(self) )
+        do
+            TASK_YIELD_BEFORE(self, LEDGER_FREE, MODELS_DROPPED_AT_ONCE);
+        while( CacheProvider_DropModelsSome(
+                   Configs_Provider(self->core->configs), MODELS_DROPPED_AT_ONCE) > 0 );
     PT_END(&self->pt);
 }
 
@@ -798,8 +852,7 @@ map_loading_free(struct ToriRS_Task* task)
             GameCoreScheduler_CancelTask(scheduler, sent->task);
         TaskParcel_Free(sent->answer.part);
     }
-    if( self->shelf_id )
-        TaskWorkers_Unshelve(Background_Workers(self->core->background), self->shelf_id);
+    free_builder(self);
     for( int i = 0; self->built_zones && i < self->zones; i++ )
         free_built_zone(self->core, self->built_zones[i]);
     ToriMem_Free(ToriMem_Scene(), self->built_zones);

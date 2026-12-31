@@ -6,6 +6,7 @@
  * the game says as data (pluginwindow/plugin_window.h), and what is done in it goes onto the
  * command bus. Made only when one is wanted (PlatformConfig::plugin_window).
  */
+struct Picture;
 struct PlatformWindow;
 struct PluginWindow;
 struct PluginWindowContent;
@@ -26,6 +27,11 @@ void
 PluginWindow_CollectInput(
     struct PluginWindow* w,
     struct ToriRS_CmdBus* bus);
+/* With each picture: its handle, where it has one, keeps clear of the interface in it. */
+void
+PluginWindow_KeepHandleClear(
+    struct PluginWindow* w,
+    struct Picture const* picture);
 /* After the picture. */
 void
 PluginWindow_DrawContent(

@@ -13,6 +13,7 @@ Features_GetBuildDefaults(void)
         .has_touch = is_phone,
         .has_screen_keyboard = is_phone,
         .density_percent = 100,
+        .downloads_files = true,
     };
 }
 

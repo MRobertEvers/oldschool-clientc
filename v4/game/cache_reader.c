@@ -23,7 +23,7 @@ open_store(
     else
     {
         reader->provider = CacheMounts_OpenDat1BuildCache(&reader->mounts);
-        CacheReader_InstallDat1SpriteLoader(reader);
+        CacheReader_InstallDat1Loaders(reader);
     }
     CacheProvider_SetProfile(reader->provider, cache);
     CacheProvider_SetAssetQueue(reader->provider, loads);
@@ -72,7 +72,8 @@ CacheReader_Free(struct CacheReader* reader)
     RS_Healthbars_Free(&reader->healthbars);
     RS_Hitsplats_Free(&reader->hitsplats);
     CacheMounts_CloseBuildCaches(&reader->mounts);
-    ToriMem_Free(ToriMem_Assets(), reader->dat1_sprites.names);
+    ToriMem_Free(ToriMem_Assets(), reader->dat1_loaders.names);
+    ToriMem_Free(ToriMem_Assets(), reader->dat1_loaders.frame_files);
     ToriMem_Free(ToriMem_Assets(), reader);
 }
 

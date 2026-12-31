@@ -26,8 +26,8 @@ struct Touch
     FILE* script_file;
     /* Of these two only: the window's own fingers are in the window. */
     struct ToriRS_Touch touch_state;
-    struct ToriRS_CmdBus raw_input;
-    bool button_is_down; /* the mouse's button */
+    struct ToriRS_CmdBus* raw_input; /* 128 KB. NULL: no mouse is a finger, and no file plays */
+    bool button_is_down;             /* the mouse's button */
     bool has_next;
     struct ScriptedTouch next;
     uint64_t began_ms;
@@ -71,7 +71,12 @@ Touch_New(
     t->window = window;
     t->mouse_is_finger = mouse_is_finger;
     ToriRS_TouchReset(&t->touch_state);
-    CmdBus_Init(&t->raw_input);
+    if( mouse_is_finger || path )
+    {
+        t->raw_input = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*t->raw_input));
+        assert(t->raw_input);
+        CmdBus_Init(t->raw_input);
+    }
     if( !path )
         return t;
     t->script_file = fopen(path, "r");
@@ -92,6 +97,7 @@ Touch_Free(struct Touch* t)
         return;
     if( t->script_file )
         fclose(t->script_file);
+    ToriMem_Free(ToriMem_Process(), t->raw_input);
     ToriMem_Free(ToriMem_Process(), t);
 }
 
@@ -125,7 +131,7 @@ Touch_GetInputBus(
     struct ToriRS_CmdBus* bus)
 {
     assert(t);
-    return t->mouse_is_finger || t->script_file ? &t->raw_input : bus;
+    return t->mouse_is_finger || t->script_file ? t->raw_input : bus;
 }
 
 static bool
@@ -188,7 +194,7 @@ Touch_PushInput(
         return;
     if( t->began_ms == 0 && !loading )
         t->began_ms = now_ms;
-    while( CmdBus_Pop(&t->raw_input, &header, payload) )
+    while( t->raw_input && CmdBus_Pop(t->raw_input, &header, payload) )
         if( t->script_file ? !is_pointer_or_key(header.type)
                            : !convert_mouse_to_touch(t, bus, header.type, payload, now_ms) )
             (void)CmdBus_Push(bus, header.type, payload, header.length);

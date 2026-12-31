@@ -2,7 +2,7 @@
 # v4 on a phone that is connected by adb (ANDROID_SERIAL picks one of several). It touches com.torirs.v4 alone.
 #
 #   phone.sh install                          v4/build/android/ToriRS-v4.apk (make -C v4/platform/android first)
-#   phone.sh data                             manifest, revconfig and the revision 243 cache: once, minutes
+#   phone.sh data                             manifest, revconfig, plugins and the revision 243 cache: once, minutes
 #   phone.sh play idx4683.bin 70 [ARG ...]    plays it for 70 s and prints what the run said. ARGs are the
 #                                             client's: --turn-camera, --replay-from 725, --window 1280x720
 #   phone.sh log                              the log of the last run again
@@ -21,6 +21,8 @@ data)
     adb shell "mkdir -p $FILES/manifests $FILES/recordings" </dev/null
     adb push "$ROOT/manifests/manifest_osrs243_replay.ini" "$FILES/manifests/"
     adb push "$ROOT/revconfig" "$FILES/"
+    adb shell "mkdir -p $FILES/script" </dev/null
+    adb push "$ROOT/script/plugins" "$FILES/script/"
     # Its files alone: a link in it leads back to itself.
     adb shell "mkdir -p $FILES/cache.osrs243" </dev/null
     find "$ROOT/cache.osrs243/" -maxdepth 1 -type f -print0 | xargs -0 -J {} adb push {} "$FILES/cache.osrs243/"
@@ -36,6 +38,9 @@ play)
     # What each late frame was made of, 300 frames at a time, and how long each map took.
     # And without sound: it is a check, and the phone lies beside its owner.
     printf 'TORIRS_HEADLESS_AUDIO=0\nTORIRS_PACER_TRACE=1\nTORIRS_SWAP_DEBUG=1\nTORIRS_REBUILD_TIMING=1\nTORIRS_TELEMETRY_OFF=gl_census,io_budget\n' >"$list"
+    # V4_ENV has more of them, without spaces in one. The plugins, which a recording is played without:
+    # V4_ENV="TORIRS_PLUGINS=1 TORIRS_CHROME_EXECUTOR=native"
+    printf '%s\n' ${V4_ENV:-} >>"$list"
     adb push "$list" "$FILES/env.txt" >/dev/null 2>&1
     adb shell "am start -n $APP/.MainActivity" </dev/null
     # It ends by itself and says what it was. No key is sent: one could reach another app.

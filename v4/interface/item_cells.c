@@ -329,7 +329,8 @@ Interface_IsMenuOptionValid(
         return true;
     if( !pick->has_node_identity )
         return pick->id < 0;
-    node = Interface_FindMenuOptionNode(ui, pick);
+    /* What a plugin has made has no component id: its node alone says which it is. */
+    node = pick->id < 0 ? pick->node_index : Interface_FindMenuOptionNode(ui, pick);
     if( node < 0 || node != pick->node_index || !UITree_MenuPickCurrent(ui->tree, pick) ||
         UITree_NodeOrAncestorDisplayHiddenEx(ui->tree, node, pick->allow_plugin_hidden) ||
         (pick->has_native_events && get_row_events(ui, pick) != pick->native_events) )

@@ -37,10 +37,13 @@ android {
     lint.abortOnError false
 }
 
-/* Its launcher and its game pack are left out: v4 has neither. */
+/* Its launcher and its game pack are left out: v4 has neither. And what paints the plugins' window. */
 def copySignIn = tasks.register('copySignIn', Sync) {
     from("${signIn}/java") {
         include(['Session', 'SignInActivity', 'Http', 'Tls', 'IapTunnel', 'ProdManifest'].collect { "**/${it}.java" })
+    }
+    from("${projectDir}/../../../../android/src/main/java") {
+        include '**/ChromeSurfaces.java'
     }
     into "${out}/sign_in"
 }

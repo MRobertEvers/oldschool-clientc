@@ -11,4 +11,12 @@ Screenshot_WritePng(
     int width,
     int height);
 
+/* Its half that is another on each platform: a folder has it (screenshot_file.c), or a browser's
+ * own store. False: it was not kept. */
+bool
+Screenshot_SaveFile(
+    char const* path,
+    void const* png,
+    int size);
+
 #endif

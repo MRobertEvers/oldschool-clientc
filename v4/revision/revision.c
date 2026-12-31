@@ -254,6 +254,31 @@ choose_features(struct Revision* r)
         exit_with_error("[features] mouseover_text is not client or cache", rc->mouseover_text);
 }
 
+static void*
+shrink_array(
+    void* array,
+    int count,
+    size_t entry_size)
+{
+    void* const exact =
+        count > 0 ? ToriMem_Realloc(ToriMem_Ui(), array, (size_t)count * entry_size) : array;
+
+    assert(exact || count == 0);
+    return exact;
+}
+
+/* v3 doubles its arrays while it reads. From now on they are only read: 300 KB less. */
+static void
+shrink_manifest(struct UIBuilderManifest* m)
+{
+    m->sprites = shrink_array(m->sprites, m->sprite_count, sizeof(*m->sprites));
+    m->fonts = shrink_array(m->fonts, m->font_count, sizeof(*m->fonts));
+    m->components = shrink_array(m->components, m->component_count, sizeof(*m->components));
+    m->invs = shrink_array(m->invs, m->inv_count, sizeof(*m->invs));
+    m->ops = shrink_array(m->ops, m->op_count, sizeof(*m->ops));
+    m->hotkeys = shrink_array(m->hotkeys, m->hotkey_count, sizeof(*m->hotkeys));
+}
+
 /* The frame that the client makes for a cache which has none. */
 static void
 read_gameframe(struct Revision* r)
@@ -273,6 +298,7 @@ read_gameframe(struct Revision* r)
     uibuilder_manifest_init(&r->gameframe);
     if( r->manifest.ui_logic == LOGIC_CS1 )
         (void)uibuilder_manifest_from_sources(&r->gameframe, &from);
+    shrink_manifest(&r->gameframe);
 }
 
 /* The title is a group of its own among RevConfig's components. */
@@ -289,6 +315,7 @@ read_title(struct Revision* r)
 
     uibuilder_manifest_init(&r->title);
     (void)uibuilder_manifest_from_sources(&r->title, &from);
+    shrink_manifest(&r->title);
 }
 
 /* One reader after the other: each opens and parses the files for itself. */

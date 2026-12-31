@@ -21,6 +21,7 @@
 #include "world/worldview.h"
 
 #include <stdbool.h>
+#include <stdint.h>
 
 struct PaintersBuffer;
 
@@ -55,6 +56,7 @@ struct Picture
 
     struct ToriRS_Frame v3_frame;
     struct UITreeEmitBuffer const* interface_list; /* `frame`'s own list. NULL: nothing is open */
+    uint32_t interface_version; /* another number: another list, and not only overlays that moved */
     struct UITreeEmitDesc world_entry; /* the world's entry in it: UITREE_EMIT_NONE, it has none.
                                    Without a list: all of it */
     /* NULL: none is here. What is between PNTR_CMD_BEGIN_WORLD and PNTR_CMD_END_WORLD is on the

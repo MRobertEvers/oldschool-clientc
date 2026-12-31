@@ -89,7 +89,8 @@ GameCore_New(
         RevisionRules_CacheLimits(&core->revision->profile),
         GameCoreScheduler_GetTaskQueue(core->scheduler),
         Background_Workers(core->background));
-    core->cache_reader->has_worker_thread = Background_HasThread(core->background);
+    core->cache_reader->has_worker_thread =
+        Background_HasThread(core->background) && GameCore_HasRoomForTwoMaps(core);
     core->configs = Configs_New(core->cache_reader->provider);
     core->protocol = GameCore_FindProtocolTable(core->revision);
     server = RevisionRules_MakeSessionServer(core->revision, core->protocol);

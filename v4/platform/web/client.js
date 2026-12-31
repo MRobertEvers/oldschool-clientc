@@ -122,6 +122,8 @@ async function bringSettings(client) {
 }
 
 async function startClient() {
+  const fullscreen = new Fullscreen(
+    document.getElementById('fullscreen'), document.getElementById('fullscreen-hint'), torirsMobileDevice);
   const manifest = page.asked.get('manifest');
   const reads = new Reads();
   const notes = new SessionNotes();
@@ -151,6 +153,7 @@ async function startClient() {
     wasmMemory: makeHeap(lowMemory.on || memory.why || page.asked.getAll('arg').includes('soft'), notes),
     reads,
     rendererMemory: memory,
+    fullscreen,
     websocket: server ? { url: server } : undefined, /* for emscripten, whose sockets these are */
     print: (line) => console.log(line),
     printErr: (line) => console.log(line),

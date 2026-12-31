@@ -44,7 +44,7 @@ INC := -I$(ROOT)/v4 -I$(ROOT)/src -I$(ROOT)/src/cs2vm2 -I$(ROOT) \
   -I$(ROOT)/3rd/bmp -I$(ROOT)/3rd/hmap -I$(ROOT)/3rd/miniz -I$(ROOT)/3rd/xteas -I$(ROOT)/3rd/sqlite -I$(ROOT)/3rd/stb \
   -I$(ROOT)/3rd/rsprot/src -I$(ROOT)/3rd/rsprot/include -I$(ROOT)/3rd/rsprot
 CPU := $(if $(filter armeabi-v7a,$(ABI)),-march=armv7-a -mfpu=neon -mfloat-abi=softfp)
-CFLAGS := -std=c11 $(OPT) $(CPU) -fPIC -w -MMD -MP -DTORIRS_PLATFORM_ANDROID=1 -D_GNU_SOURCE -DTORIRS_HAVE_GLES3=1 \
+CFLAGS := -std=c11 $(OPT) $(CPU) -fPIC -w -MMD -MP -DTORIRS_PLATFORM_ANDROID=1 -D_GNU_SOURCE -DTORIRS_HAVE_GLES3=1 -DTORIRS_CHROME_NATIVE_AVAILABLE=1 \
   -DTORIRS_LOC_PROVENANCE=0 $(INC)
 # The platform's own: SDL's sound and OpenGL 3 have others here.
 PLATFORM_SRCS := $(filter-out %/sound_sdl.c %/renderer_gl3.c %/agent_port.c %/agent_port_game.c,$(wildcard $(ROOT)/v4/platform/*.c)) $(wildcard $(ROOT)/v4/platform/es3/*.c) $(wildcard $(HERE)/*.c)

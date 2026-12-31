@@ -281,7 +281,11 @@ that layout. A lane on another format refuses the flag at parse time.
 
 ### COMMON-CHROME-001 - Every plugin shares one persistent browser
 
-- **Status:** Contract
+- **Status:** Contract, for the browser-backed presentation alone. Since
+  2026-12-28 (`171f8a984`, `7715a88c3`, `01a6c60bd`) the default on macOS,
+  Windows, Android and the web is the native chrome over the chrome protocol
+  (`docs/CHROME_PROTOCOL.md`), which has no browser; low memory mode, the map
+  editor and `TORIRS_CHROME_EXECUTOR=web|browser` still use this one
 - **Applies to:** Web, macOS, Win32, and Win64 plugin chrome; Linux and Android
   use the internal BUFFER fallback until they have the common browser transport
 - **Behavior:** One application window owns exactly one plugin-chrome
@@ -323,7 +327,8 @@ that layout. A lane on another format refuses the flag at parse time.
 
 ### COMMON-CHROME-002 - Plugin chrome is retained semantic data, not plugin web content
 
-- **Status:** Contract
+- **Status:** Contract, for the browser-backed presentation alone: see
+  COMMON-CHROME-001
 - **Applies to:** Every browser-backed plugin-chrome host
 - **Behavior:** Plugins publish bounded registration metadata, semantic control
   records, authored icon pixels, and retained custom-region pixels. They never
@@ -356,7 +361,8 @@ that layout. A lane on another format refuses the flag at parse time.
 
 ### COMMON-CHROME-003 - XP uses the same styled page contract
 
-- **Status:** Contract
+- **Status:** Contract, for the browser-backed presentation alone: see
+  COMMON-CHROME-001
 - **Applies to:** Windows XP MSHTML
 - **Behavior:** XP loads `legacy-ie8.html` explicitly; it does not guess from a
   user agent. Its reducer implements the same protocol and modern OSRS
@@ -1954,13 +1960,18 @@ that layout. A lane on another format refuses the flag at parse time.
   [`src/game/rs_cs2_host.c`](../src/game/rs_cs2_host.c),
   [`src/cmd/cmdbus.h`](../src/cmd/cmdbus.h)
 
-### ANDROID-CHROME-001 - There is no chrome executor, so a plugin has no launcher
+### ANDROID-CHROME-001 - A phone's plugins open from a handle over the game (until 2026-10-28 there was no launcher)
 
-- **Status:** Resolved 2026-10-28 (`f41111f0cc`): the app's native edge tab
-  (`android/src/main/java/com/torirs/client/PluginTabView.java`) toggles the
-  in-canvas plugin window with `TORIRS_CMD_PLUGIN_CHROME_TOGGLE`. The same
-  commit removed the pop-out nav column and the gameframe plugins (the Stone
-  Drawer included) that the text below, the record of the gap, refers to.
+- **Status:** Resolved. Since 2026-12-28 (`171f8a984`) a draggable handle at
+  the edge of the screen opens the rail and a page over the game, painted with
+  Views by `android/src/main/java/com/torirs/client/ChromeSurfaces.java`; it
+  keeps clear of the interface that is drawn. An app older than that class, and
+  low memory mode, keep the edge tab of 2026-10-28 (`f41111f0cc`,
+  `PluginTabView.java`), which toggles the in-canvas plugin window with
+  `TORIRS_CMD_PLUGIN_CHROME_TOGGLE`. That commit also removed the pop-out nav
+  column and the gameframe plugins (the Stone Drawer included). Everything
+  below is the record of the gap as it was before, and describes no client of
+  today.
 - **Applies to:** Android (and any other lane whose chrome falls back to
   BUFFER, but on desktop the pop-out column covers for it)
 - **Behavior:** a screen-space plugin overlay draws on the phone -- the

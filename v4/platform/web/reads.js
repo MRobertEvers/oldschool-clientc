@@ -266,6 +266,15 @@ class Reads {
     write.then((ok) => this.#answer(number, { ok }), () => this.#answer(number, { ok: false }));
   }
 
+  saveOwnFile(path, bytes) {
+    this.#store.filePut(`own/${path}`, bytes, null)
+      .catch((error) => console.warn(`${path} was not kept: ${error.message}`));
+  }
+
+  startOwnFilesRequest(number, verb, body) {
+    this.#start(number, answerOwnFilesRequest(this.#store, verb, body).then((text) => new TextEncoder().encode(text)));
+  }
+
   startPost(number, url, form) {
     const post = fetch(url, {
       method: 'POST',

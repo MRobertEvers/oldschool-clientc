@@ -28,6 +28,9 @@ import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.FrameLayout;
+
+import com.torirs.client.PluginSurfaces;
 
 import java.io.File;
 
@@ -60,6 +63,8 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
     private boolean started;
     private Glass glass;
+    /** The plugins' window over the game. The game's thread asks for it: chromeSurfaces(). */
+    private PluginSurfaces pluginSurfaces;
     private BroadcastReceiver battery;
 
     private native void nativeStart(String directory, String argumentsFile);
@@ -106,7 +111,10 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideBars();
         glass.getHolder().addCallback(this);
-        setContentView(glass);
+        FrameLayout root = new FrameLayout(this);
+        root.addView(glass);
+        setContentView(root);
+        pluginSurfaces = new PluginSurfaces(this, root, glass);
         glass.requestFocus();
         watchKeyboard();
         watchBattery();
@@ -193,7 +201,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         {
             glass.setOnApplyWindowInsetsListener((view, insets) ->
             {
-                nativeCovered(insets.getInsets(WindowInsets.Type.ime()).bottom);
+                setCoveredRows(insets.getInsets(WindowInsets.Type.ime()).bottom);
                 return insets;
             });
             return;
@@ -208,11 +216,24 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             {
                 glass.getWindowVisibleDisplayFrame(seen);
                 int rows = glass.getRootView().getHeight() - seen.bottom;
-                nativeCovered(rows < KEYBOARD_ROWS_LEAST ? 0 : rows);
+                setCoveredRows(rows < KEYBOARD_ROWS_LEAST ? 0 : rows);
                 if (rows < KEYBOARD_ROWS_LEAST)
                     hideBars();
             }
         });
+    }
+
+    /** The game lifts what is typed into, and a page of the plugins ends above the keyboard. */
+    private void setCoveredRows(int rows)
+    {
+        nativeCovered(rows);
+        pluginSurfaces.setKeyboard(rows);
+    }
+
+    /** v3's platform_android_chrome.c asks for it by this name, from the game's thread. */
+    public Object chromeSurfaces()
+    {
+        return pluginSurfaces.surfaces;
     }
 
     /** From the game's thread. */

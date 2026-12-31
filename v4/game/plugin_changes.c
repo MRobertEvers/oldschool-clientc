@@ -509,10 +509,16 @@ GameCore_NotifyPluginsItemsRemoved(struct GameCore* core)
 /* ---- keys and commands ---- */
 
 bool
+GameCore_IsTypingToPlugins(struct GameCore const* core)
+{
+    return core->plugin_page && PluginPage_HasFocus(core->plugin_page);
+}
+
+bool
 GameCore_SendKeysToPlugins(struct GameCore* core)
 {
     struct LibToriRS_Input* const input = core->device.input;
-    bool taken = core->plugin_page && PluginPage_HasFocus(core->plugin_page);
+    bool taken = GameCore_IsTypingToPlugins(core);
 
     if( !core->plugins || taken )
         return taken;

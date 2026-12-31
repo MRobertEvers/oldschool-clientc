@@ -395,6 +395,21 @@ post_to_account_server(
     item->data_size = 0;
 }
 
+/* "files/...": what a plugin asks about the files that it has kept. */
+static void
+ask_about_own_files(
+    struct PlatformIo* io,
+    struct ToriRS_IOItem* item)
+{
+    BrowserReads_StartOwnFilesRequest(
+        assign_request_number(io, item),
+        item->u.script.path + sizeof("files/") - 1,
+        item->data ? item->data : "",
+        item->data_size);
+    item->data = NULL; /* it is the Task's own */
+    item->data_size = 0;
+}
+
 static void
 start_file_request(
     struct PlatformIo* io,
@@ -404,6 +419,8 @@ start_file_request(
 
     if( item->kind == TORIRS_IOK_SCRIPT && strncmp(item->u.script.path, "auth/", 5) == 0 )
         post_to_account_server(io, item);
+    else if( item->kind == TORIRS_IOK_SCRIPT && strncmp(item->u.script.path, "files/", 6) == 0 )
+        ask_about_own_files(io, item);
     else if( item->kind == TORIRS_IOK_SCRIPT || item->kind == TORIRS_IOK_CONFIG_FILE )
     {
         snprintf(

@@ -293,7 +293,14 @@ GameCore_NotifyScriptsPointer(struct GameCore* core)
     struct RS_CS2Host* const host = core->cs2;
 
     RS_CS2_SyncMouseState(host, core->device.input);
-    if( core->device.input->curr.mouse_x < 0 && !core->device.blocked_pointer.active )
+    /* Over a window of the client's own nothing of the game is under it, but it is there: a script
+     * that writes beside it what it is on takes that away only then. */
+    if( core->device.blocked_pointer.active )
+    {
+        host->mouse_x = core->device.blocked_pointer.x;
+        host->mouse_y = core->device.blocked_pointer.y;
+    }
+    else if( core->device.input->curr.mouse_x < 0 )
         host->mouse_x = host->mouse_y = 0;
 }
 

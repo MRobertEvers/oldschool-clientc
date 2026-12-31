@@ -368,6 +368,28 @@ test_as_v3(void)
        g_longest_ms);
 }
 
+/* A GPU's renderer has one sheet of 2048 x 2048 pixels for all sprites of a picture: the rest of
+ * the interface is not drawn if the map takes all of it. */
+static void
+check_sheet_share(void)
+{
+    int pixels = 0;
+
+    for( int i = 0; i < entry()->worldmap_tile_count; i++ )
+        if( entry()->worldmap_tiles[i].scaled )
+        {
+            struct UITreeWorldMapTile const* const tile = &entry()->worldmap_tiles[i];
+            struct ToriDraw_Sprite const* const sprite =
+                Scene_GetAsset(g_core->scene, tile->scene_id)->sprite.frames[0];
+
+            pixels += sprite->width * sprite->height;
+            CHECK(tile->x < entry()->x + entry()->w && tile->x + tile->w > entry()->x);
+            CHECK(tile->y < entry()->y + entry()->h && tile->y + tile->h > entry()->y);
+        }
+    CHECK(pixels > 0);
+    CHECK(pixels <= 2048 * 2048 * 3 / 4);
+}
+
 /* Another zoom: what was there is there still, larger. */
 static void
 test_old_ones(void)
@@ -390,6 +412,7 @@ test_old_ones(void)
             squares++;
         }
     CHECK(squares > 0);
+    check_sheet_share();
     rest_of_frame();
     OK("after a zoom the old squares stay, stretched, until the new ones are there");
     /* A square of a megabyte each, all over the world: those that are far away go. */
@@ -398,6 +421,7 @@ test_old_ones(void)
     {
         RS_WorldMap_SetDisplayPosition(said(), 1600 + 80 * i, 3300);
         frames_until_whole();
+        check_sheet_share();
     }
     frame();
     CHECK(map()->squares_bytes <= 24u << 20);

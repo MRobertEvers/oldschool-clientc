@@ -348,12 +348,13 @@ request_screenshot(
 
 static int
 capture_root(
-    void* core,
+    void* user,
     char const* plugin,
     char const* folder,
     char* out,
     int size)
 {
+    struct GameCore* const core = user;
     size_t length;
 
     out[0] = '\0';
@@ -362,7 +363,8 @@ capture_root(
     length = strlen(out);
     while( length > 1 && out[length - 1] == '/' )
         out[--length] = '\0';
-    return PLUGIN_CAPTURE_STORE_FOLDER;
+    return core->features.downloads_files ? PLUGIN_CAPTURE_STORE_BROWSER
+                                          : PLUGIN_CAPTURE_STORE_FOLDER;
 }
 
 static int

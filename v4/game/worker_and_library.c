@@ -266,15 +266,11 @@ GameCore_SetFeatures(
     struct PlatformFeatures const* features)
 {
     bool const had = core->features.worker.runs_sealed_tasks;
-    int moved;
 
     assert(core);
     assert(features);
     assert(features->density_percent > 0);
-    moved = memcmp(&core->features.safe_area, &features->safe_area, sizeof(features->safe_area));
     core->features = *features;
-    if( moved )
-        GameCore_UpdateSafeArea(core);
     if( core->scene )
         Scene_SetRendererNeeds(core->scene, GameCore_GetSceneNeeds(core));
     GameCore_NotifyScriptsRendererChoice(core);

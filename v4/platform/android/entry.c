@@ -7,6 +7,7 @@
  * logcat -s torirs4) and to v4.log there.
  */
 #include "platform/platform_android.h"
+#include "platform/platform_android_jni.h"
 #include <android/log.h>
 #include <android/native_window_jni.h>
 
@@ -286,6 +287,19 @@ find_method(
     return id;
 }
 
+/* The plugins' window is drawn by Java (v3's platform_android_chrome.c). */
+JNIEnv*
+PlatformAndroidJni_FrameEnv(void)
+{
+    return get_jni_env();
+}
+
+jobject
+PlatformAndroidJni_Activity(void)
+{
+    return g_activity;
+}
+
 void
 PlatformAndroidJni_SetSoftKeyboard(int on)
 {
@@ -306,7 +320,7 @@ PlatformAndroidJni_OpenUrl(char const* url)
     (*env)->DeleteLocalRef(env, text);
 }
 
-/* v4's plugins have no tab there yet. */
+/* The tab of v3's older apps: here the plugins' window has a handle of its own. */
 void
 PlatformAndroidJni_ShowPluginTab(void)
 {}

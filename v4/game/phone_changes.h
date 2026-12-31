@@ -33,10 +33,6 @@ GameCore_HandlePhoneCommand(
     void const* payload,
     int length);
 
-/* core->features has another one. */
-void
-GameCore_UpdateSafeArea(struct GameCore* core);
-
 /* ---- the on-screen keyboard ---- */
 
 /* Moves the interface up while a phone's keyboard would cover the focused text field. */

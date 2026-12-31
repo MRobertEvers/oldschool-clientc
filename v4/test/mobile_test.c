@@ -144,6 +144,20 @@ keyboard(struct GameCore* core)
     CHECK(!GameCore_TakeKeyboardRequest(core, &shown)); /* a desktop has none */
 }
 
+/* ---- the notch ---- */
+
+/* The window tells it when the phone is turned, too, and another renderer does not undo it. */
+static void
+safe_area(struct GameCore* core)
+{
+    struct ToriRS_CmdSafeArea const told = { 59, 0, 59, 21, 844, 390 };
+    struct PlatformFeatures const features = { .density_percent = 100 };
+
+    CHECK(GameCore_HandlePhoneCommand(core, TORIRS_CMD_SAFE_AREA, &told, sizeof(told)));
+    GameCore_SetFeatures(core, &features);
+    CHECK(memcmp(&core->phone.safe_area, &told, sizeof(told)) == 0);
+}
+
 /* ---- fingers ---- */
 
 struct FeatureSource
@@ -300,6 +314,7 @@ main(void)
     core->session = Session_New(&server);
     who_it_is(core, revision);
     keyboard(core);
+    safe_area(core);
     fingers();
     Session_Free(core->session);
     Revision_Free(revision);

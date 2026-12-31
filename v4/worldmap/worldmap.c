@@ -19,6 +19,11 @@ enum
     ICON_MARGIN = 32
 };
 
+/* A GPU's renderer keeps all sprites of a picture in one sheet of 2048 x 2048 pixels. What does not
+ * fit is not drawn, and that is the rest of the interface: so the squares of one picture have no
+ * more of it than this. */
+#define SQUARE_PIXELS_MOST (5 * 512 * 1024)
+
 /* WorldMapRequest::sprite of a WORLDMAP_MAKE_SPRITE: whose it will be. */
 enum
 {
@@ -70,12 +75,34 @@ draw_disc(struct WorldMap* m)
 
 /* ---- its squares ---- */
 
+static int
+count_square_pixels(int scale)
+{
+    return scale * SQUARE_TILES * scale * SQUARE_TILES;
+}
+
+/* `scale`, or less, so that all squares that the box can show fit into the sheet. At the zooms that
+ * there are, a square is shown at least three quarters as large as it is drawn. */
+static int
+limit_scale(
+    struct WorldMap const* m,
+    int scale)
+{
+    for( ; scale > 1; scale /= 2 )
+    {
+        int const side = scale * SQUARE_TILES * 3 / 4;
+        int const count = (m->box.width / side + 2) * (m->box.height / side + 2);
+
+        if( count <= SQUARE_PIXELS_MOST / count_square_pixels(scale) )
+            break;
+    }
+    return scale;
+}
+
 static size_t
 measure_square_bytes(struct WorldMapSquare const* square)
 {
-    size_t const side = (size_t)(square->scale * SQUARE_TILES);
-
-    return square->sprite ? side * side * 4 : 0;
+    return square->sprite ? (size_t)count_square_pixels(square->scale) * 4 : 0;
 }
 
 static void
@@ -651,6 +678,7 @@ WorldMap_BeginFrame(
     m->square_size = m->square_size < 1 ? 1 : m->square_size;
     if( !is_ready_to_draw(m) )
         return;
+    m->view.scale = limit_scale(m, m->view.scale);
     (void)RS_WorldMapVisits_Build(
         m->visible_places,
         &(struct RS_WorldMapRegionBounds){
@@ -679,20 +707,30 @@ add_tile(
     m->tiles[m->tile_count++] = *tile;
 }
 
+/* `pixels`: those of the squares before it in this picture. One outside of the box is not drawn: it
+ * was made for when the map is dragged. One of a finer zoom than this may not fit any more. */
 static void
 add_square(
     struct WorldMap* m,
-    struct WorldMapSquare const* square)
+    struct WorldMapSquare const* square,
+    int* pixels)
 {
-    if( square->sprite )
-        add_tile(
-            m,
-            &(struct UITreeWorldMapTile){ .scene_id = square->sprite,
-                                          .x = to_canvas_x(m, square->x * SQUARE_TILES),
-                                          .y = to_canvas_y(m, (square->y + 1) * SQUARE_TILES),
-                                          .w = m->square_size,
-                                          .h = m->square_size,
-                                          .scaled = 1 });
+    int const x = to_canvas_x(m, square->x * SQUARE_TILES);
+    int const y = to_canvas_y(m, (square->y + 1) * SQUARE_TILES);
+
+    if( !square->sprite || x >= m->box.x + m->box.width || x + m->square_size <= m->box.x ||
+        y >= m->box.y + m->box.height || y + m->square_size <= m->box.y ||
+        *pixels + count_square_pixels(square->scale) > SQUARE_PIXELS_MOST )
+        return;
+    *pixels += count_square_pixels(square->scale);
+    add_tile(
+        m,
+        &(struct UITreeWorldMapTile){ .scene_id = square->sprite,
+                                      .x = x,
+                                      .y = y,
+                                      .w = m->square_size,
+                                      .h = m->square_size,
+                                      .scaled = 1 });
 }
 
 /* Its middle there. */
@@ -761,6 +799,8 @@ fill_overview(struct WorldMap* m)
 void
 WorldMap_EndFrame(struct WorldMap* m)
 {
+    int square_pixels = 0;
+
     assert(m);
     assert(m->elements_updated == m->elements_to_update);
     m->view.overview = NULL;
@@ -769,7 +809,7 @@ WorldMap_EndFrame(struct WorldMap* m)
         return;
     for( int i = 0; i < m->visible_places->count; i++ )
         if( m->visible_squares[i] >= 0 )
-            add_square(m, &m->squares[m->visible_squares[i]]);
+            add_square(m, &m->squares[m->visible_squares[i]], &square_pixels);
     if( m->heatmap.is_on && m->heatmap.sprite )
         add_tile(
             m,

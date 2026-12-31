@@ -17,6 +17,12 @@ addToLibrary({
   BrowserReads_StartWrite: (number, kind, path, bytes, size) =>
     Module.reads.startWrite(number, kind, UTF8ToString(path), HEAPU8.slice(bytes, bytes + size)),
 
+  BrowserReads_SaveOwnFile: (path, bytes, size) =>
+    Module.reads.saveOwnFile(UTF8ToString(path), HEAPU8.slice(bytes, bytes + size)),
+
+  BrowserReads_StartOwnFilesRequest: (number, verb, body, size) =>
+    Module.reads.startOwnFilesRequest(number, UTF8ToString(verb), UTF8ToString(body, size)),
+
   BrowserReads_StartPost: (number, url, form) =>
     Module.reads.startPost(number, UTF8ToString(url), UTF8ToString(form)),
 

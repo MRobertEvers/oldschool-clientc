@@ -53,6 +53,7 @@ struct PlatformX
     struct ToriRS_CmdBus* bus;
     int fixed_width; /* the window is held to the picture's size; 0: it is the user's */
     int fixed_height;
+    bool safe_area_is_pushed;   /* --mobile's */
     bool canvas_follows_window; /* the canvas is as large as the window from here on */
     bool network_is_described;  /* the network was told of this machine */
     struct Touch* touch;
@@ -171,7 +172,6 @@ PlatformX_Open(struct PlatformConfig const* config)
     {
         px->features.is_phone = px->features.has_touch = px->features.has_screen_keyboard = true;
         px->features.density_percent = config->mobile.density_percent;
-        px->features.safe_area = config->mobile.safe_area;
     }
     px->plugin_window = config->plugin_window ? PluginWindow_OpenSurfaces(px->window) : NULL;
     px->features.has_plugin_window = px->plugin_window != NULL;
@@ -336,6 +336,18 @@ push_simulated_keyboard_height(
     px->last_keyboard_height = covered;
 }
 
+/* Likewise what of the screen is under a notch, once. */
+static void
+push_simulated_safe_area(
+    struct PlatformX* px,
+    struct ToriRS_CmdBus* bus)
+{
+    if( px->config->mobile.density_percent == 0 || px->safe_area_is_pushed )
+        return;
+    (void)CmdBus_PushSafeArea(bus, &px->config->mobile.safe_area);
+    px->safe_area_is_pushed = true;
+}
+
 /* A frame has other things to do than the network, but for those of the loading bar. */
 static void
 pump_cache_download(struct PlatformX* px)
@@ -423,6 +435,7 @@ PlatformX_CollectInput(
     px->bus = bus;
     px->began_us = now_us(px);
     ToriTelemetry_FrameBegin(px->began_us);
+    push_simulated_safe_area(px, bus);
     if( px->input_replay && !px->transport )
     {
         describe_client_to_network(px, network);
@@ -628,6 +641,8 @@ PlatformX_PresentPicture(
         px->renderer_run.renderer->draw(px->renderer_run.self, picture);
         record_picture_size(px, picture);
         save_screenshots(px, picture);
+        if( px->plugin_window )
+            PluginWindow_KeepHandleClear(px->plugin_window, picture);
         Touch_SetWorldView(
             px->touch,
             picture->world_entry.x,

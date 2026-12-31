@@ -9,7 +9,6 @@
  * Only startup (platform/) and GameCore read it. GameCore tells each module what concerns it: no
  * module asks for the platform, and none has an #ifdef.
  */
-#include "cmd/cmdbus.h"
 
 #include <stdbool.h>
 
@@ -45,6 +44,8 @@ struct PlatformFeatures
     bool has_sound;
     bool has_cache_download; /* what the cache has not can come over the network */
     bool has_plugin_window;  /* there is room for one beside the game: for all of the run */
+    bool downloads_files; /* the player's own files lie in no folder that they could open: who wants
+                             one downloads it */
 
     /* ---- what it is held and seen by ---- */
     bool is_phone;  /* what this client is, unless a manifest or a recording says otherwise */
@@ -54,7 +55,6 @@ struct PlatformFeatures
     /* What the setting "High DPI: automatic" means here: 100 % of interface scaling is a point of
      * the window, and not a pixel. */
     bool percent_of_points;
-    struct ToriRS_CmdSafeArea safe_area; /* all 0: every edge can be used */
 };
 
 #endif

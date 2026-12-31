@@ -22,8 +22,8 @@
 void
 Dat1Records_Free(struct Dat1Records* records)
 {
-    RSCache_FileListDatIndexedFree(records->npcs);
-    RSCache_FileListDatIndexedFree(records->objs);
+    ToriMem_Free(ToriMem_Assets(), records->npcs.offsets);
+    ToriMem_Free(ToriMem_Assets(), records->objs.offsets);
     for( int i = 0; records->idks && i < records->idks->idks_count; i++ )
         RSCache_Dat1ConfigIdkFree(records->idks->idks[i]);
     if( records->idks )
@@ -53,34 +53,47 @@ find_file(
     return at;
 }
 
+/* The index has the number of records, and the size of each. */
+static void
+read_record_offsets(
+    struct Configs const* c,
+    struct Dat1RecordFile* file,
+    char const* data,
+    char const* index)
+{
+    struct RSCache_FileListDat* const files = c->dat1.files.config_archive;
+    int const at = find_file(c, data);
+    uint8_t const* sizes = (uint8_t const*)files->files[find_file(c, index)];
+    int offset = 2;
+
+    file->bytes = files->files[at];
+    file->size = files->file_sizes[at];
+    file->count = sizes[0] << 8 | sizes[1];
+    file->offsets =
+        ToriMem_Alloc(ToriMem_Assets(), ((size_t)file->count + 1) * sizeof(*file->offsets));
+    assert(file->offsets);
+    for( int i = 0; i < file->count; i++ )
+    {
+        sizes += 2;
+        file->offsets[i] = offset;
+        offset += sizes[0] << 8 | sizes[1];
+    }
+}
+
 /* `data` and `index`: the names of the file and its index. */
 static struct RecordBytes
 find_record(
     struct Configs* c,
-    struct RSCache_FileListDatIndexed** records,
+    struct Dat1RecordFile* file,
     char const* data,
     char const* index,
     int id)
 {
-    struct RSCache_FileListDat* const files = c->dat1.files.config_archive;
-    struct RSCache_FileListDatIndexed const* in;
-
-    if( !*records )
-    {
-        int const at = find_file(c, data);
-        int const index_at = find_file(c, index);
-
-        *records = RSCache_FileListDatIndexedNewFromDecode(
-            files->files[index_at],
-            files->file_sizes[index_at],
-            files->files[at],
-            files->file_sizes[at]);
-        assert(*records);
-    }
-    in = *records;
-    if( id >= in->offset_count )
+    if( !file->offsets )
+        read_record_offsets(c, file, data, index);
+    if( id >= file->count )
         return (struct RecordBytes){ g_empty_record, sizeof(g_empty_record) };
-    return (struct RecordBytes){ in->data + in->offsets[id], in->data_size - in->offsets[id] };
+    return (struct RecordBytes){ file->bytes + file->offsets[id], file->size - file->offsets[id] };
 }
 
 static struct RecordBytes

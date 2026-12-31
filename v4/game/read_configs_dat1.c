@@ -79,19 +79,20 @@ store_interfaces(struct Task_ReadFile* self)
     RSCache_FileListDatFree(files);
 }
 
-/* A file of frames that the list names and nobody has is no reason to stop: its sequences are not
- * seen. */
+/* What stays of them is how long each is and where. A file of frames that the list names and nobody
+ * has is no reason to stop: its sequences are not seen. */
 static void
-store_animation_frames(struct Task_ReadFile* self)
+read_animation_frames(struct Task_ReadFile* self)
 {
     struct RSCache_Dat1AnimBaseFrames* const frames = StoreRead_AnimBaseFrames(&self->read);
 
-    if( frames )
+    for( int i = 0; frames && i < frames->frame_count; i++ )
     {
-        dat1_buildcache_animbaseframes_add(self->reader->mounts.dat1_bc, self->file, frames);
-        for( int i = 0; i < frames->frame_count; i++ )
-            Configs_SetFrameLength(self->configs, frames->frames[i].id, frames->frames[i].delay);
+        Configs_SetFrameLength(self->configs, frames->frames[i].id, frames->frames[i].delay);
+        Dat1Loaders_SetFrameFile(&self->reader->dat1_loaders, self->file, frames->frames[i].id);
     }
+    if( frames )
+        RSCache_Dat1AnimBaseFramesFree(frames);
     else
         TORIRS_ERR("cache: the animations' file %d is not there\n", self->file);
 }
@@ -110,7 +111,7 @@ read_file_step(
         &self->read,
         TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1, self->table, self->file));
     if( self->table == RSCACHE_DAT1_DISK_TABLE_ANIMATIONS )
-        store_animation_frames(self);
+        read_animation_frames(self);
     else
         store_interfaces(self);
     PT_END(&self->pt);
@@ -192,7 +193,7 @@ find_next_animation_file(struct Task_ReadConfigs* self)
 
 /* How long a sequence's frames are is said in the frames themselves, and in which file a frame is,
  * nowhere: the servers of today write an empty list of that. So all are read here, as the client of
- * 2004 does it: 289 has some 300 files. */
+ * 2004 does it: 289 has some 300 files. The client of 2004 keeps them. */
 static bool
 start_animation_reads(struct Task_ReadConfigs* self)
 {

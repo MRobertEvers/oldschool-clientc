@@ -34,7 +34,7 @@ CFLAGS := -std=c11 $(OPT) -Wall -Wextra -Wno-unused-parameter -Werror=incompatib
 # What a desktop has and a browser has not, or has in another way (here, in web/). Whoever calls one of
 # these all the same does not link.
 NOT_HERE := main features io cache_download cache_download_dat1 file_store_dat1 http_get page_cache account_server http_post crash_report \
-  sound_sdl renderer_gl3 agent_port agent_port_game
+  sound_sdl renderer_gl3 agent_port agent_port_game plugin_surfaces screenshot_file
 # A name in it that no file has any more would let that file in again.
 $(foreach name,$(NOT_HERE),$(if $(wildcard $(ROOT)/v4/platform/$(name).c),,$(error NOT_HERE names v4/platform/$(name).c, which is not there)))
 PLATFORM_SRCS := $(filter-out $(NOT_HERE:%=$(ROOT)/v4/platform/%.c),$(wildcard $(ROOT)/v4/platform/*.c)) $(wildcard $(HERE)/*.c) \
@@ -42,8 +42,9 @@ PLATFORM_SRCS := $(filter-out $(NOT_HERE:%=$(ROOT)/v4/platform/%.c),$(wildcard $
 GAME_SRCS := $(filter-out $(ROOT)/v4/platform/% $(ROOT)/v4/test/%,$(wildcard $(ROOT)/v4/*/*.c))
 OBJS := $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(PLATFORM_SRCS) $(GAME_SRCS))
 
-# C calls these; their bodies are JavaScript. The two of v3's are its background thread.
-JS_LIBS := $(wildcard $(HERE)/lib_*.js) $(ROOT)/src/platform/platform_worker_web.js $(ROOT)/src/platform/platform_web_worker_io.js
+# C calls these; their bodies are JavaScript. Of v3's: its background thread, and the plugins' window.
+JS_LIBS := $(wildcard $(HERE)/lib_*.js) $(ROOT)/src/platform/platform_worker_web.js $(ROOT)/src/platform/platform_web_worker_io.js \
+  $(ROOT)/src/platform/platform_web_chrome.js
 # A function that is called from one place alone is folded into it, however large: a frame's whole step
 # became one of 149,000 bytes, and Safari optimizes none of more than 100,000. So only up to here
 # (binaryen's measure, about two bytes each).
@@ -79,18 +80,24 @@ STAMP := $(OBJ)/worker_stamp.js
 V3_PAGE := $(addprefix $(ROOT)/src/web/,torirs_js5.js torirs_idb.js torirs_pagecore.js torirs_worker.js)
 PAGE_FILES := $(filter-out $(HERE)/lib_%,$(wildcard $(HERE)/*.js $(HERE)/*.html $(HERE)/*.css)) $(V3_PAGE)
 
-# A rule that v3's page has already, in its own words.
+# Rules that v3's page has already, in its own words.
 RULES := $(addprefix $(ROOT)/src/web/,torirs_host.js:lowMemoryDecide torirs_devicecheck.js:lowMemoryStored \
   torirs_devicecheck.js:lowMemoryAnswer torirs_telemetry.js:OOM_WHAT)
 $(PAGE)/low_memory_rules.js: $(HERE)/from_v3.py $(HERE)/Makefile $(addprefix $(ROOT)/src/web/,torirs_host.js torirs_devicecheck.js torirs_telemetry.js)
 	@mkdir -p $(PAGE)
 	python3 $(HERE)/from_v3.py $(RULES) > $@ || { rm -f $@; exit 1; }
 
+$(PAGE)/own_files_rules.js: $(HERE)/from_v3.py $(HERE)/Makefile $(ROOT)/src/web/torirs_hostio.js
+	@mkdir -p $(PAGE)
+	python3 $(HERE)/from_v3.py $(addprefix $(ROOT)/src/web/torirs_hostio.js:,saveDownload zipStored) > $@ || { rm -f $@; exit 1; }
+
 .PHONY: page test clean
-test: $(PAGE)/low_memory_rules.js
+test: $(PAGE)/low_memory_rules.js $(PAGE)/own_files_rules.js
 	node $(HERE)/test/low_memory_test.js $(PAGE)
 	node $(HERE)/test/old_server_test.js
-page: $(PAGE)/torirs4.js $(PAGE)/torirs_worker_module.js $(PAGE)/low_memory_rules.js $(PAGE_FILES)
+	node $(HERE)/test/own_files_test.js $(PAGE)
+	node $(HERE)/test/plugin_window_test.js
+page: $(PAGE)/torirs4.js $(PAGE)/torirs_worker_module.js $(PAGE)/low_memory_rules.js $(PAGE)/own_files_rules.js $(PAGE_FILES)
 	@cp $(PAGE_FILES) $(PAGE)/
 	@ls -l $(PAGE)/torirs4.wasm
 $(OBJ)/v4/%.o: $(ROOT)/v4/%.c

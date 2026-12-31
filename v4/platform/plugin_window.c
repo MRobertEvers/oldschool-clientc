@@ -3,6 +3,7 @@
 #include "cmd/cmdbus.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_clipboard.h"
+#include "platform/plugin_handle.h"
 #include "pluginwindow/plugin_window.h"
 #include "ui/torirs_chrome_exec.h"
 #include "ui/torirs_chrome_exec_native.h"
@@ -17,6 +18,7 @@ struct PluginWindow
     uint32_t drawn_rail_version; /* PluginWindowContent's changes: these were drawn */
     uint32_t drawn_page_version;
     struct PluginWindowSize pushed_size;
+    struct PluginHandle handle;
 };
 
 struct PluginWindow*
@@ -93,6 +95,15 @@ PluginWindow_CollectInput(
 }
 
 /* ---- what is shown ---- */
+
+void
+PluginWindow_KeepHandleClear(
+    struct PluginWindow* w,
+    struct Picture const* picture)
+{
+    assert(w);
+    PluginHandle_KeepClear(&w->handle, picture);
+}
 
 static int
 find_picture_pixels(

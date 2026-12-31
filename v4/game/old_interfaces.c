@@ -29,7 +29,7 @@ struct Dat1SpriteName
 
 static void
 remember_sprite_name(
-    struct Dat1SpriteLoader* all,
+    struct Dat1Loaders* all,
     int number,
     char const* name)
 {
@@ -52,7 +52,7 @@ remember_sprite_name(
 
 static void
 remember_sprite_names(
-    struct Dat1SpriteLoader* all,
+    struct Dat1Loaders* all,
     struct ToriRS_Component const* component)
 {
     if( component->sprite_ref[0] )
@@ -75,7 +75,7 @@ CacheReader_ReadDat1Interface(
 
     assert(read && "Configs says which there are");
     for( int i = 0; i < read->component_count; i++ )
-        remember_sprite_names(&reader->dat1_sprites, &read->components[i]);
+        remember_sprite_names(&reader->dat1_loaders, &read->components[i]);
     return read;
 }
 
@@ -119,7 +119,7 @@ create_sprite_load(
     int number)
 {
     static struct ToriRS_TaskVTable const k_load = { .step = load_step, .free = load_free };
-    struct Dat1SpriteLoader const* const all = (struct Dat1SpriteLoader const*)provider->vtable;
+    struct Dat1Loaders const* const all = (struct Dat1Loaders const*)provider->vtable;
     int const at = number - DAT1_SPRITE_ID_BASE;
     struct Task_LoadDat1Sprite* self;
 
@@ -137,11 +137,12 @@ create_sprite_load(
 }
 
 void
-CacheReader_InstallDat1SpriteLoader(struct CacheReader* reader)
+CacheReader_InstallDat1Loaders(struct CacheReader* reader)
 {
-    struct Dat1SpriteLoader* const loader = &reader->dat1_sprites;
+    struct Dat1Loaders* const loader = &reader->dat1_loaders;
 
     loader->vtable = *reader->provider->vtable;
     loader->vtable.Task_SpriteLoad = create_sprite_load;
+    loader->vtable.Task_SequenceLoad = CreateTask_LoadDat1Animation;
     reader->provider->vtable = &loader->vtable;
 }

@@ -14,6 +14,7 @@
 #include "world/wev.h"
 
 #include <stdbool.h>
+#include <stdint.h>
 
 struct Configs;
 struct Dat1SpriteName;
@@ -29,13 +30,17 @@ struct CacheLimits
     int locs; /* their types */
 };
 
-/* old_interfaces.c. Replaces the provider's table of loaders for a cache of 2004: v3 has no loader
- * there that finds a sprite by its number. */
-struct Dat1SpriteLoader
+/* Replaces the provider's table of loaders for a cache of 2004, whose files do not say all that
+ * v3's loaders have to know: how a sprite that has a number is called (old_interfaces.c), and in
+ * which file a frame of an animation is (animation_files_2004.c). */
+struct Dat1Loaders
 {
     struct CacheProviderVTable vtable; /* first */
     struct Dat1SpriteName* names;
     int cap;
+    uint16_t* frame_files; /* by frame: its file and one more. 0: none has it */
+    int frame_cap;
+    int animation_loads; /* that run now: the files that they have read stay in memory */
 };
 
 struct CacheReader
@@ -51,7 +56,7 @@ struct CacheReader
     struct RS_Healthbars healthbars;
     struct RS_Soundscapes soundscapes;
     struct WevConfigTable boats;
-    struct Dat1SpriteLoader dat1_sprites;
+    struct Dat1Loaders dat1_loaders;
     int configs_percent; /* of CreateTask_ReadConfigs. 100: Configs has all */
 };
 
@@ -77,9 +82,21 @@ struct ToriRS_ComponentPack*
 CacheReader_ReadDat1Interface(
     struct CacheReader* reader,
     int group);
-/* From then on the provider can load a sprite of such an interface again, by its number. */
+/* From then on the provider can load a sprite of such an interface again, by its number, and an
+ * animation. */
 void
-CacheReader_InstallDat1SpriteLoader(struct CacheReader* reader);
+CacheReader_InstallDat1Loaders(struct CacheReader* reader);
+void
+Dat1Loaders_SetFrameFile(
+    struct Dat1Loaders* loaders,
+    int file,
+    int frame);
+/* CacheProviderVTable.Task_SequenceLoad. NULL: `scene` has it. */
+struct ToriRS_Task*
+CreateTask_LoadDat1Animation(
+    struct CacheProvider* provider,
+    struct ToriDraw_Scene* scene,
+    int sequence);
 
 /* All that Configs answers from: once, at startup. */
 struct ToriRS_Task*

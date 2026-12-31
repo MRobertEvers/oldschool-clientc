@@ -41,6 +41,7 @@
 #define FIELD_HAS "40" /* how much of the true tile is filled, by KEEPS' own settings */
 #define NEST 5075
 #define MY_ROW "Write into the book"
+#define WORD_ROW "Press the word"
 #define MARK_OF_GRACE 11849
 #define VARPS 16384
 #define BOOK 4096
@@ -728,6 +729,25 @@ word_is_there(void)
     return false;
 }
 
+static int g_word_presses;
+static struct ToriRS_WidgetBounds g_word_at;
+
+static void
+on_word_pressed(
+    struct ToriRS_Api* api,
+    void* user,
+    struct ToriRS_WidgetEvent const* event)
+{
+    CHECK(event->operation == 1);
+    g_word_presses++;
+}
+
+static void
+measure_word(void)
+{
+    CHECK(g_api->widgets.bounds(g_api->widgets.context, g_word, &g_word_at) == TORIRS_CONTRACT_OK);
+}
+
 static void
 put_things(void)
 {
@@ -739,6 +759,10 @@ put_things(void)
     CHECK(w->find(w->context, "viewport", &viewport) == TORIRS_CONTRACT_OK);
     CHECK(w->create_text(w->context, viewport, "word", &g_word) == TORIRS_CONTRACT_OK);
     CHECK(w->set_text(w->context, g_word, "a word of mine") == TORIRS_CONTRACT_OK);
+    CHECK(w->set_position(w->context, g_word, 100, 60) == TORIRS_CONTRACT_OK);
+    CHECK(w->set_size(w->context, g_word, 90, 20) == TORIRS_CONTRACT_OK);
+    CHECK(
+        w->set_on_op(w->context, g_word, 1, WORD_ROW, on_word_pressed, NULL) == TORIRS_CONTRACT_OK);
 
     CHECK(g_api->world.local_player(g_api, &player));
     CHECK(g_api->scene.mesh_create(g_api, &mesh) == TORIRS_RESULT_OK);
@@ -752,6 +776,32 @@ put_things(void)
         g_api->scene.instance_position(
             g_api, g_thing, player.true_x, player.true_z, player.level, 0, 0) == TORIRS_RESULT_OK);
     g_api->scene.instance_active(g_api, g_thing, true);
+}
+
+/* It has no component id, as nothing has that a plugin made. */
+static void
+test_word_pressed(void)
+{
+    struct UIMinimenu const* const menu = &g_core->pointer.interaction.minimenu;
+    int const before = g_word_presses;
+    int x;
+    int y;
+
+    g_wish = measure_word;
+    frames(2);
+    x = g_word_at.x + g_word_at.width / 2;
+    y = g_word_at.y + g_word_at.height / 2;
+    g_core->client_varps.one_mouse_button = 0; /* the test's server has set it */
+    press(TORIRSM_LEFT, x, y);
+    CHECK(g_word_presses == before + 1);
+    press(TORIRSM_RIGHT, x, y);
+    CHECK(menu->visible);
+    CHECK(strcmp(menu->options[menu->option_count - 1].text, WORD_ROW) == 0);
+    press(
+        TORIRSM_LEFT, menu->x + menu->width / 2, UIMinimenu_OptionY(menu, menu->option_count - 1));
+    CHECK(!menu->visible);
+    CHECK(g_word_presses == before + 2);
+    OK("what a plugin has put into the interface is pressed, and has its menu");
 }
 
 static void
@@ -772,6 +822,7 @@ test_does(void)
     CHECK(word_is_there());
     CHECK(g_api->scene.instance_ready(g_api, g_thing));
     CHECK(g_api->scene.instance_element(g_api, g_thing) > 0);
+    test_word_pressed();
     OK("a mark, a rectangle, a word in the interface, a thing in the world");
 
     PluginHost_ConfigSet(host, PluginHost_IndexOf(host, KEEPS), "true_color", "#102030");
@@ -1446,6 +1497,7 @@ test_field(int plugin)
 {
     struct PluginWindow* const window = g_window;
     char const pasted[] = "7";
+    bool keyboard = false; /* the phone's */
 
     click_beside(PluginHost_Title(g_core->plugins->host, plugin), 0);
     frames(3);
@@ -1454,6 +1506,10 @@ test_field(int plugin)
     frames(2);
     CHECK(PluginPage_HasFocus(g_core->plugin_page));
     CHECK(GameCore_SendKeysToPlugins(g_core));
+    g_core->features.has_screen_keyboard = true;
+    CHECK(GameCore_TakeKeyboardRequest(g_core, &keyboard));
+    CHECK(keyboard);
+    g_core->features.has_screen_keyboard = false;
     g_surface.typed = "34";
     frames(2);
     CHECK(is_on_page(FIELD_HAS "34"));

@@ -29,6 +29,7 @@ struct Phone
     struct UIInk ink;                     /* where a finger set something going */
     struct ToriRS_CmdDeviceStatus status; /* what the platform told last */
     bool has_status;
+    struct ToriRS_CmdSafeArea safe_area; /* likewise. All 0: every edge can be used */
 };
 
 /* ---- who it is ---- */

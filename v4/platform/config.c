@@ -305,7 +305,7 @@ choose_plugin_settings(
         config->plugin_settings + length,
         sizeof(config->plugin_settings) - length,
         "%s%s",
-        length ? "/" : "",
+        length > 1 ? "/" : "", /* a browser's is "/" */
         path);
     config->game.plugin_settings = config->plugin_settings;
     text = read_text_file(config->plugin_settings, &size);

@@ -6,7 +6,12 @@
 <title>ToriRS</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-  #canvas { display: block; width: 100vw; height: 100dvh; outline: none; touch-action: none; }
+  /* The rail and the page of the plugins stand beside the game: v3's script makes their strip as wide as they are
+     (platform_web_chrome.js), and the canvas has the rest. On a phone they are over it. */
+  #torirs-app { display: flex; height: 100dvh; }
+  #canvas { display: block; flex: 1 1 0; min-width: 0; width: 0; height: 100%; outline: none; touch-action: none; }
+  #plugin-chrome-mount { overflow: hidden; }
+  #plugin-chrome-mount[hidden] { display: none; }
   #words { position: fixed; inset: 0; display: grid; place-content: center; color: #ddd;
            font: 16px sans-serif; text-align: center; pointer-events: none; }
   #words button { margin: 16px auto 0; padding: 8px 16px; font: inherit; pointer-events: auto; }
@@ -16,6 +21,15 @@
             font: 14px sans-serif; text-align: center; }
   #notice[hidden] { display: none; }
   #notice button { margin-left: 8px; font: inherit; }
+  #fullscreen { position: fixed; top: 0; right: 0; padding: 2px 8px; font: 12px sans-serif; color: #ddd;
+                background: #000c; border: 1px solid #444; border-width: 0 0 1px 1px; opacity: 0.2; }
+  #fullscreen:hover, #fullscreen:focus-visible { opacity: 1; }
+  #fullscreen[hidden], #fullscreen-hint[hidden] { display: none; }
+  #fullscreen-hint { position: fixed; top: calc(env(safe-area-inset-top) + 40px); left: 50%; transform: translateX(-50%);
+                     z-index: 20; width: min(22rem, 100vw - 2rem); padding: 12px 14px; background: #17191b; color: #ddd;
+                     border: 1px solid #444; border-radius: 8px; font: 14px/1.45 sans-serif; }
+  #fullscreen-hint p { margin: 0 0 8px; }
+  #fullscreen-hint button { float: right; font: inherit; }
   #safe-area { position: fixed; visibility: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right)
                env(safe-area-inset-bottom) env(safe-area-inset-left); }
   /* It has the focus while something is typed on a phone, and is never seen. 16px: else iOS zooms. */
@@ -24,7 +38,16 @@
 </style>
 </head>
 <body>
+<div id="torirs-app">
 <canvas id="canvas" tabindex="-1"></canvas>
+<aside id="plugin-chrome-mount" aria-label="Plugins" hidden></aside>
+</div>
+<button id="fullscreen" type="button" hidden>fullscreen</button>
+<div id="fullscreen-hint" role="dialog" aria-label="Playing without the browser's bars" hidden>
+<p>An iPhone shows no page in fullscreen. To play without the browser's bars, tap <b>Share</b>, then <b>Add to Home
+Screen</b>, and open the game from there. It downloads its data once more the first time.</p>
+<button type="button">OK</button>
+</div>
 <div id="words"></div>
 <div id="notice" hidden></div>
 <div id="safe-area"></div>
@@ -32,10 +55,13 @@
        spellcheck="false" tabindex="-1" aria-hidden="true">
 <script src="torirs_pagecore.js"></script>
 <script src="hands.js"></script>
+<script src="fullscreen.js"></script>
 <script src="torirs_idb.js"></script>
 <script src="torirs_js5.js"></script>
 <script src="old_server.js"></script>
 <script src="reads.js"></script>
+<script src="own_files_rules.js"></script>
+<script src="own_files.js"></script>
 <script src="frames.js"></script>
 <script src="session_notes.js"></script>
 <script src="low_memory_rules.js"></script>

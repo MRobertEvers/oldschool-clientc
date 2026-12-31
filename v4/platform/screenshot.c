@@ -1,29 +1,10 @@
 #include "platform/screenshot.h"
 
-#include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "miniz.h"
-#include <sys/stat.h>
 
 #include <assert.h>
-#include <errno.h>
-#include <stdio.h>
-#include <string.h>
-
-/* The folders on the way to it. */
-static void
-create_folders(char const* path)
-{
-    char part[512];
-
-    snprintf(part, sizeof(part), "%s", path);
-    for( char* at = strchr(part + 1, '/'); at; at = strchr(at + 1, '/') )
-    {
-        *at = '\0';
-        (void)mkdir(part, 0755); /* it may be there */
-        *at = '/';
-    }
-}
+#include <stddef.h>
 
 bool
 Screenshot_WritePng(
@@ -36,7 +17,6 @@ Screenshot_WritePng(
     unsigned char* rgb;
     size_t size = 0;
     void* png;
-    FILE* file;
     bool good;
 
     assert(path);
@@ -53,13 +33,7 @@ Screenshot_WritePng(
     png = tdefl_write_image_to_png_file_in_memory_ex(rgb, width, height, 3, &size, 1, MZ_FALSE);
     ToriMem_Free(ToriMem_Process(), rgb);
     assert(png);
-    create_folders(path);
-    file = fopen(path, "wb");
-    good = file && fwrite(png, 1, size, file) == size;
-    if( file )
-        good = fclose(file) == 0 && good;
+    good = Screenshot_SaveFile(path, png, (int)size);
     mz_free(png);
-    if( !good )
-        TORIRS_ERR("photo: %s: %s\n", path, strerror(errno));
     return good;
 }

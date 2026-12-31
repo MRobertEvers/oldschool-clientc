@@ -63,6 +63,20 @@ BrowserReads_StartWrite(
     char const* path,
     void const* bytes,
     int size);
+/* One of the player's own, and nobody waits for it. */
+void
+BrowserReads_SaveOwnFile(
+    char const* path,
+    void const* bytes,
+    int size);
+/* What a plugin asks about the files that it has kept: `verb` and what belongs to it, as v3's Task
+ * has them (plugin/task_plugin_io.h, CreateTask_PluginFiles). The answer is text. */
+void
+BrowserReads_StartOwnFilesRequest(
+    int number,
+    char const* verb,
+    char const* body,
+    int size);
 /* A form to the account server. */
 void
 BrowserReads_StartPost(

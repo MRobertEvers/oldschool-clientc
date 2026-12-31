@@ -1,6 +1,7 @@
 /*
- * What is typed into the page's hidden field on a phone (v3's torirs_pagecore.js, which calls these
- * by their names): the same commands on the bus as a keyboard's own.
+ * What is typed into the page's hidden field on a phone (v3's torirs_pagecore.js, which calls the
+ * first two by their names), and the keys of the clipboard (hands.js): the same commands on the bus
+ * as a keyboard's own.
  */
 #include "cmd/cmdbus.h"
 #include "input/torirs_input.h"
@@ -9,6 +10,7 @@
 
 #include <assert.h>
 #include <emscripten.h>
+#include <stdbool.h>
 
 /* UTF-8. The game's fonts have no letter beyond 255. */
 EMSCRIPTEN_KEEPALIVE void
@@ -45,4 +47,20 @@ torirs_web_key(int which)
     (void)CmdBus_PushKeyEvent(bus, code, 0, 0);
     (void)CmdBus_PushKey(bus, TORIRS_CMD_INPUT_KEY_UP, key);
     (void)CmdBus_PushOsrsKey(bus, code, 0, 0);
+}
+
+/* 0: Ctrl, or a Mac's Command; else 'a', 'c', 'x' or 'v', which is held with it. */
+EMSCRIPTEN_KEEPALIVE void
+torirs_web_chord_key(
+    int letter,
+    bool is_down)
+{
+    enum LibToriRS_KeyCode const key = letter == 0     ? TORIRSK_CTRL
+                                       : letter == 'a' ? TORIRSK_A
+                                       : letter == 'c' ? TORIRSK_C
+                                       : letter == 'x' ? TORIRSK_X
+                                                       : TORIRSK_V;
+
+    (void)CmdBus_PushKey(
+        WebClient_Bus(), is_down ? TORIRS_CMD_INPUT_KEY_DOWN : TORIRS_CMD_INPUT_KEY_UP, key);
 }

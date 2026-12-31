@@ -186,6 +186,7 @@ GameCore_BuildInterfaceList(struct GameCore* core)
     core->picture_dirty |= change != INTERFACE_LIST_SAME;
     if( change != INTERFACE_LIST_NEW )
         return;
+    picture->interface_version++;
     picture->world_entry.kind = UITREE_EMIT_NONE; /* its size stays: the camera has it */
     if( Interface_GetWorldEntry(ui) )
         picture->world_entry = *Interface_GetWorldEntry(ui);

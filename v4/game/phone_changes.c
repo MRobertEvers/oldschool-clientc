@@ -8,6 +8,7 @@
 #include "game/game_host.h"
 #include "game/gameframe_changes.h"
 #include "game/interface_changes.h"
+#include "game/plugin_changes.h"
 #include "game/rs_cs2_host.h"
 #include "interface/hooks.h"
 #include "interface/interface.h"
@@ -27,7 +28,7 @@ static void
 push_device_facts_to_scripts(struct GameCore* core)
 {
     struct Phone const* const phone = &core->phone;
-    struct ToriRS_CmdSafeArea const* const area = &core->features.safe_area;
+    struct ToriRS_CmdSafeArea const* const area = &phone->safe_area;
     struct RS_CS2Host* const host = core->cs2;
 
     if( !host )
@@ -168,8 +169,8 @@ request_relayout(struct GameCore* core)
     core->picture_dirty = true;
 }
 
-void
-GameCore_UpdateSafeArea(struct GameCore* core)
+static void
+update_safe_area(struct GameCore* core)
 {
     struct InterfaceResized listeners;
 
@@ -202,6 +203,12 @@ GameCore_HandlePhoneCommand(
         UITree_LayoutSetSafeBottomInset(covered.bottom);
         request_relayout(core);
     }
+    else if( type == TORIRS_CMD_SAFE_AREA )
+    {
+        assert(length >= (int)sizeof(phone->safe_area));
+        memcpy(&phone->safe_area, payload, sizeof(phone->safe_area));
+        update_safe_area(core);
+    }
     else if( type == TORIRS_CMD_DEVICE_STATUS )
     {
         assert(length >= (int)sizeof(phone->status));
@@ -223,7 +230,10 @@ GameCore_TakeKeyboardRequest(
 {
     assert(core);
     return core->features.has_screen_keyboard &&
-           Phone_TakeKeyboardRequest(&core->phone, Title_HasFocusedField(&core->title), shown);
+           Phone_TakeKeyboardRequest(
+               &core->phone,
+               Title_HasFocusedField(&core->title) || GameCore_IsTypingToPlugins(core),
+               shown);
 }
 
 /* Where what is typed into is, without the lift that it has now. */
@@ -245,7 +255,9 @@ GameCore_ScrollAboveKeyboard(struct GameCore* core)
     int top;
     int bottom;
 
-    if( Phone_IsKeyboardUp(&core->phone) && find_focused_field_rows(core, &top, &bottom) )
+    /* The page of the plugins ends above the keyboard by itself. */
+    if( Phone_IsKeyboardUp(&core->phone) && !GameCore_IsTypingToPlugins(core) &&
+        find_focused_field_rows(core, &top, &bottom) )
         lift = Phone_ComputeKeyboardLift(top, bottom, UITree_LayoutSafeBottomEdge());
     if( UITree_LayoutSetPanY(lift) )
         request_relayout(core);

@@ -1,11 +1,35 @@
 #ifndef V4_PLATFORM_WEB_BROWSER_PAGE_H
 #define V4_PLATFORM_WEB_BROWSER_PAGE_H
 
-/* What C tells the page. The bodies are in lib_page.js. */
+/* What C tells the page, and asks of it. The bodies are in lib_page.js. */
 
 /* Which sort of renderer runs now: at the start, and when it is another one
  * (renderer_memory.js). */
 void
 BrowserPage_TellRenderer(int uses_gpu);
+
+/* ---- fullscreen (fullscreen.js) ---- */
+
+enum BrowserFullscreen
+{
+    BROWSER_FULLSCREEN_OFFERED = 1, /* this browser has something to offer for it */
+    BROWSER_FULLSCREEN_ON = 2
+};
+/* The rail of the plugins has the button for it from now on, and the page's own is gone. The page
+ * calls WebClient_SetFullscreen (plugin_surfaces_web.c), first in this call. */
+void
+BrowserPage_PutFullscreenOnRail(void);
+void
+BrowserPage_ToggleFullscreen(void);
+
+/* ---- the clipboard (hands.js) ---- */
+
+void
+BrowserPage_CopyText(char const* text);
+/* What was pasted in the last second, once: its length in bytes, and a 0 behind it. 0: nothing. */
+int
+BrowserPage_TakePastedText(
+    char* out,
+    int size);
 
 #endif

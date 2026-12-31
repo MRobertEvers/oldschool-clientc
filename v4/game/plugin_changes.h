@@ -193,6 +193,9 @@ GameCore_NotifyPluginsItemsRemoved(struct GameCore* core);
 /* The keys of this frame. */
 bool
 GameCore_SendKeysToPlugins(struct GameCore* core);
+/* Into a field of their window. */
+bool
+GameCore_IsTypingToPlugins(struct GameCore const* core);
 /* A "::" line, without the "::". True: it is not sent. */
 bool
 GameCore_SendCommandToPlugins(
