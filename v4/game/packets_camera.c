@@ -39,7 +39,7 @@ ground_at(
 {
     if( !GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
         return 0;
-    return World_HeightAt(core->world->root, x, z, GameWorld_Floor(core->world));
+    return World_HeightAt(core->world->root, x, z, GameWorld_PlayerFloor(core->world));
 }
 
 /* `absolute`: else it counts from the map that the server speaks of. */
@@ -53,7 +53,7 @@ tile_of(
     struct RS_SceneFrame frame;
     struct Tile at;
 
-    GameWorld_Frame(core->world, WORLDVIEW_ROOT, &frame);
+    GameWorld_FillSceneFrame(core->world, WORLDVIEW_ROOT, &frame);
     at.x = absolute ? RS_SceneFrame_AbsToDrawnX(&frame, x) : RS_SceneFrame_WireToDrawnX(&frame, x);
     at.z = absolute ? RS_SceneFrame_AbsToDrawnZ(&frame, z) : RS_SceneFrame_WireToDrawnZ(&frame, z);
     at.ground = ground_at(core, tile_middle(at.x), tile_middle(at.z));
@@ -347,7 +347,7 @@ map_flag(
 }
 
 bool
-GameCore_CameraPacket(
+GameCore_HandleCameraPacket(
     struct GameCore* core,
     struct RevPacket const* packet)
 {

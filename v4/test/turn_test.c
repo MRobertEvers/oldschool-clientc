@@ -69,11 +69,11 @@ frame(
     struct GameCore* core,
     uint64_t at_us)
 {
-    uint64_t const next = at_us + GameCore_FrameUs(core);
+    uint64_t const next = at_us + GameCore_FrameDurationUs(core);
 
     g_now = at_us;
     GameCore_Turn(core, at_us, next);
-    GameCore_Drawn(core, next);
+    GameCore_EndFrame(core, next);
 }
 
 /* Past the startup and its last picture. Returns when the next frame is to begin. */
@@ -217,7 +217,7 @@ test_between(void)
 
         g_now = at;
         GameCore_Turn(core, at, next);
-        GameCore_Drawn(core, next);
+        GameCore_EndFrame(core, next);
         while( GameCore_NextStepUs(core) + 3000 < next )
         {
             uint64_t const step = GameCore_NextStepUs(core);
@@ -226,7 +226,7 @@ test_between(void)
             longest = step - before > longest ? step - before : longest;
             before = step;
             g_now = step;
-            GameCore_Between(core, step);
+            GameCore_StepBetweenPictures(core, step);
             CHECK(core->steps == steps + 1, "one step at a time");
         }
         longest = next - before > longest ? next - before : longest;
@@ -260,7 +260,7 @@ test_order(void)
     CHECK(
         GameCore_Picture(core) && GameCore_Picture(core)->loading_percent == 40,
         "and what it changed is in this picture");
-    GameCore_Drawn(core, at + 20000);
+    GameCore_EndFrame(core, at + 20000);
 
     /* What no frame has room for; the scheduler believes it when it has measured two. */
     at += 20000;
@@ -282,7 +282,7 @@ test_order(void)
     g_now = at += 20000;
     GameCore_Turn(core, at, at + 20000);
     CHECK(g_log[0] == '\0', "the next of its kind does not run before the picture");
-    GameCore_Drawn(core, at + 20000);
+    GameCore_EndFrame(core, at + 20000);
     CHECK(strcmp(g_log, "y") == 0, "but after it");
     GameCore_Free(core);
 }
@@ -338,7 +338,7 @@ test_picture(void)
         frame(core, at);
     CHECK(!GameCore_Picture(core), "with nothing new to draw");
     at += 20000;
-    CmdBus_Push(GameCore_Bus(core), TORIRS_CMD_WINDOW_RESIZE, &size, sizeof(size));
+    CmdBus_Push(GameCore_CommandBus(core), TORIRS_CMD_WINDOW_RESIZE, &size, sizeof(size));
     frame(core, at);
     CHECK(
         GameCore_Picture(core) && GameCore_Picture(core)->width == 800,

@@ -377,7 +377,7 @@ focus_at(
                                  .z = z,
                                  .ground = GameWorld_GroundAt(w, view, x, z, level, false) };
 
-    GameWorld_ToRoot(w, view, &focus.x, &focus.z);
+    GameWorld_DeckToMap(w, view, &focus.x, &focus.z);
     return focus;
 }
 
@@ -490,7 +490,7 @@ turn_player(
 
 /* What scripts have said of the view: how large the world is in it, and CAM_FORCEANGLE. */
 static void
-obey_scripts(struct GameCore* core)
+apply_script_camera(struct GameCore* core)
 {
     struct RS_CS2Host* const said = core->cs2;
     struct ToriRS_ViewportClamp const clamp = { said->viewport_fov_min,
@@ -528,14 +528,14 @@ GameCore_StepCamera(struct GameCore* core)
     /* Water flows and fire burns. */
     ToriDraw_SceneTexState(Scene_ToriDraw(core->scene))->scroll_cycles++;
     core->seen_changed = true;
-    obey_scripts(core);
+    apply_script_camera(core);
     limits = GameCore_CameraLimits(core);
     follows = find_focus(core, core->world->root, &focus);
     CameraPart_Step(
         &core->camera,
         &limits,
         core->world->root,
-        GameWorld_Floor(core->world),
+        GameWorld_PlayerFloor(core->world),
         follows ? &focus : NULL);
 }
 

@@ -94,7 +94,7 @@ RendererGpu_GroupAdd(
 {
     struct RendererGpu* const gpu = user;
     struct Told* const thing = RendererThings_Add(&gpu->things, group_id, id, model, place);
-    struct Told const* const group = RendererThings_Of(&gpu->things, group_id);
+    struct Told const* const group = RendererThings_Get(&gpu->things, group_id);
     struct ToriRS_RenderCommand add = { .kind = TORIRSRC_BATCH3D_MODEL_ADD };
 
     /* One too large for v3's buffers, or without a face, is none of the zone's. */
@@ -121,17 +121,17 @@ RendererGpu_Baked(
     SceneId id,
     void const* vertices)
 {
-    RendererThings_Of(&((struct RendererGpu*)user)->things, id)->baked = vertices;
+    RendererThings_Get(&((struct RendererGpu*)user)->things, id)->baked = vertices;
 }
 
 void const*
-RendererGpu_BakedOf(
+RendererGpu_FindVertices(
     struct RendererGpu const* gpu,
     SceneId thing)
 {
-    struct Told const* const told = RendererThings_Of(&gpu->things, thing);
+    struct Told const* const told = RendererThings_Get(&gpu->things, thing);
 
-    return RendererThings_Of(&gpu->things, told->group)->shown ? NULL : told->baked;
+    return RendererThings_Get(&gpu->things, told->group)->shown ? NULL : told->baked;
 }
 
 void
@@ -140,7 +140,7 @@ RendererGpu_GroupEnd(
     SceneId id)
 {
     struct RendererGpu* const gpu = user;
-    struct Told const* const group = RendererThings_Of(&gpu->things, id);
+    struct Told const* const group = RendererThings_Get(&gpu->things, id);
 
     if( group->kind == SCENE_STILL )
         zone_command(gpu, TORIRSRC_ZONE_END, group);
@@ -151,7 +151,7 @@ RendererGpu_GroupShow(
     void* user,
     SceneId group)
 {
-    RendererThings_Of(&((struct RendererGpu*)user)->things, group)->shown = true;
+    RendererThings_Get(&((struct RendererGpu*)user)->things, group)->shown = true;
 }
 
 void
@@ -160,11 +160,11 @@ RendererGpu_GroupDrop(
     SceneId id)
 {
     struct RendererGpu* const gpu = user;
-    struct Told const* const group = RendererThings_Of(&gpu->things, id);
+    struct Told const* const group = RendererThings_Get(&gpu->things, id);
 
     if( group->kind == SCENE_STILL )
         zone_command(gpu, TORIRSRC_ZONE_DROP, group);
-    RendererThings_Forget(&gpu->things, id);
+    RendererThings_Remove(&gpu->things, id);
 }
 
 /* The GPU has nothing of it any more. */
@@ -187,7 +187,7 @@ RendererGpu_Posed(
     struct ToriDraw_Position const* place)
 {
     struct RendererGpu* const gpu = user;
-    struct Told* const thing = RendererThings_Of(&gpu->things, id);
+    struct Told* const thing = RendererThings_Get(&gpu->things, id);
 
     thing->model = model;
     thing->place = *place;
@@ -322,7 +322,7 @@ asset_command(
 }
 
 void
-RendererGpu_BarFont(
+RendererGpu_LoadBarFont(
     struct RendererGpu* gpu,
     bool load)
 {
@@ -346,9 +346,9 @@ RendererGpu_Removed(
         asset_command(gpu, id, false);
         forget_asset(gpu, id);
     }
-    else if( RendererThings_Has(&gpu->things, id) )
+    else if( RendererThings_IsKnown(&gpu->things, id) )
     {
-        RendererThings_Forget(&gpu->things, id);
+        RendererThings_Remove(&gpu->things, id);
         unload(gpu, id);
     }
     /* Else a model or an animation, of which nothing is kept. */
@@ -368,7 +368,7 @@ RendererGpu_Cleared(void* user)
             forget_asset(gpu, id);
         }
     gpu->execute(gpu->driver, &zones);
-    RendererThings_ForgetAll(&gpu->things);
+    RendererThings_RemoveWithGroup(&gpu->things);
 }
 
 /* ---- asked for work ---- */
@@ -397,7 +397,7 @@ RendererGpu_Parts(
         return gpu->assets[id].part_count;
     }
     /* An asset that does not go up. (A moving group is not asked for.) */
-    if( !RendererThings_Has(&gpu->things, id) )
+    if( !RendererThings_IsKnown(&gpu->things, id) )
         return 0;
     group = &gpu->things.told[id];
     count = trspk_host_zone_parts(
@@ -414,7 +414,7 @@ RendererGpu_Bake(
     uint32_t from,
     uint32_t count)
 {
-    struct Told const* const group = RendererThings_Of(&((struct RendererGpu*)user)->things, id);
+    struct Told const* const group = RendererThings_Get(&((struct RendererGpu*)user)->things, id);
 
     trspk_host_zone_bake(group->zone_x, group->zone_z, group->number, part, from, count);
 }
@@ -432,7 +432,7 @@ RendererGpu_Buffer(
         return false;
     if( is_asset(gpu, id) )
         return true;
-    group = RendererThings_Of(&gpu->things, id);
+    group = RendererThings_Get(&gpu->things, id);
     return trspk_host_zone_buffer(group->zone_x, group->zone_z, group->number, part);
 }
 
@@ -455,14 +455,14 @@ RendererGpu_Send(
             asset_command(gpu, id, true);
         return true;
     }
-    group = RendererThings_Of(&gpu->things, id);
+    group = RendererThings_Get(&gpu->things, id);
     return trspk_host_zone_send(group->zone_x, group->zone_z, group->number, part);
 }
 
 /* ---- draws ---- */
 
 void
-RendererGpu_UseMap(
+RendererGpu_SetMap(
     struct RendererGpu* gpu,
     struct Picture const* picture)
 {
@@ -516,7 +516,7 @@ draw_moving(
 }
 
 void
-RendererGpu_Walk(
+RendererGpu_DrawPicture(
     struct RendererGpu* gpu,
     struct Picture const* picture,
     struct ToriRS_Frame* frame)
@@ -529,13 +529,13 @@ RendererGpu_Walk(
     {
         if( command.kind == TORIRSRC_END_3D )
             for( int i = 0; picture->world && i < picture->world->command_count; i++ )
-                if( RendererThings_Command(&gpu->things, picture, &deck, i, &model) )
+                if( RendererThings_MakeDraw(&gpu->things, picture, &deck, i, &model) )
                 {
                     if( model.u.model.dynamic )
                         draw_moving(
                             gpu,
                             &model,
-                            RendererThings_Of(&gpu->things, model.u.model.element_id)->pose);
+                            RendererThings_Get(&gpu->things, model.u.model.element_id)->pose);
                     else
                         gpu->execute(gpu->driver, &model);
                 }

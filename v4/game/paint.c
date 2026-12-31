@@ -108,9 +108,9 @@ view_of(struct GameCore* core)
     {
         view.player_x = (int)player->draw_position.x;
         view.player_z = (int)player->draw_position.z;
-        GameWorld_ToRoot(
+        GameWorld_DeckToMap(
             core->world, player->view_placement.view_id, &view.player_x, &view.player_z);
-        view.player_level = GameWorld_Floor(core->world);
+        view.player_level = GameWorld_PlayerFloor(core->world);
         view.aboard = player->view_placement.view_id != WORLDVIEW_ROOT;
     }
     return view;
@@ -118,7 +118,7 @@ view_of(struct GameCore* core)
 
 /* How high the sequence lifts him. (An action 0 is none, as in v3.) */
 int
-GameCore_LiftOf(
+GameCore_SequenceHeight(
     struct GameCore* core,
     struct WorldEntityFacet_Animation const* anim)
 {
@@ -172,7 +172,7 @@ graphic_pose(
     return (struct ScenePose){
         .action = -1,
         .move = seq,
-        .move_frame = seq >= 0 ? GameCore_FrameAfter(
+        .move_frame = seq >= 0 ? GameCore_SequenceFrameAt(
                                      &Configs_Seq(core->configs, seq)->info,
                                      cycles > 0 ? (uint64_t)cycles : 0,
                                      true)
@@ -193,9 +193,9 @@ actor_place(
     struct ToriDraw_Position place = { .x = (int)at->x, .z = (int)at->z, .yaw = yaw };
 
     if( look->view == WORLDVIEW_ROOT )
-        level = GameWorld_Floor(core->world);
+        level = GameWorld_PlayerFloor(core->world);
     place.y = World_HeightAt(core->world->views.views[look->view].world, place.x, place.z, level) -
-              GameCore_LiftOf(core, anim);
+              GameCore_SequenceHeight(core, anim);
     return place;
 }
 
@@ -339,11 +339,11 @@ pose_listed(struct GameCore* core)
 
         if( *id < 0 || !(*id & WORLD_PAINTER_ENTITY) )
             continue;
-        look = Looks_Numbered(&core->world->looks, *id & ~WORLD_PAINTER_ENTITY);
+        look = Looks_ByNumber(&core->world->looks, *id & ~WORLD_PAINTER_ENTITY);
         /* One that is in the grid itself (a flag of the map): the Painter has not looked whether it
          * is filled. */
         if( look->wanted != look->shown && (filled = Scene_Get(core->scene, look->wanted)) )
-            Looks_Show(&core->world->looks, look, filled->body.height, filled->body.reach);
+            Looks_SetShown(&core->world->looks, look, filled->body.height, filled->body.reach);
         *id = GameCore_PoseEntity(core, look) ? look->thing
                                               : 0; /* its first sequence may not be here yet */
     }
@@ -371,7 +371,7 @@ show_sky(struct GameCore* core)
     union SceneData const* sky;
 
     if( wanted != core->sky_shown &&
-        (!wanted || Scene_Get(core->scene, wanted) || Scene_Missing(core->scene, wanted)) )
+        (!wanted || Scene_Get(core->scene, wanted) || Scene_IsMissing(core->scene, wanted)) )
     {
         if( core->sky_shown )
             Scene_Unlock(core->scene, core->sky_shown);
@@ -394,7 +394,7 @@ paint_world(
     view.drawn = core->drawn;
     GameCore_PutArrows(core, &view);
     GameCore_PutPluginObjects(core, &view);
-    GameCore_ChooseBoats(core);
+    GameCore_SelectVisibleBoats(core);
     WorldPainter_Paint(
         map,
         core->drawn[WORLDVIEW_ROOT]->grid,
@@ -424,7 +424,7 @@ GameCore_Paint(struct GameCore* core)
 
     core->painted = core->seen_changed ||
                     core->world_map.shown || /* that glides and flashes by itself */
-                    core->loading_box.shown != GameCore_IsLoading(core);
+                    core->loading_box.shown != GameCore_IsLoadingBoxNeeded(core);
     core->seen_changed = false;
     if( !core->painted )
         return;
@@ -434,7 +434,7 @@ GameCore_Paint(struct GameCore* core)
     picture->loading_words = core->loading_words[0] ? core->loading_words : NULL;
     picture->world = NULL;
     picture->mark_count = 0;
-    GameCore_PluginsAskPlatform(core);
+    GameCore_CollectPluginRequests(core);
     ToriRS_FrameInit(&picture->frame);
     ToriRS_FrameSetCanvas(&picture->frame, picture->width, picture->height);
     if( picture->interface )

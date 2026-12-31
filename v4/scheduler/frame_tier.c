@@ -143,7 +143,7 @@ FrameTier_Next(
 }
 
 uint32_t
-FrameTier_FrameUs(
+FrameTier_FrameDurationUs(
     struct FrameTier const* t,
     struct FrameTierSettings const* settings)
 {

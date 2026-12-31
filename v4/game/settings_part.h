@@ -22,7 +22,7 @@ struct ToriRS_Task;
 /* NULL: none are kept. */
 struct ToriRS_Task*
 GameCore_ReadSettings(struct GameCore* core);
-/* Into the host: before GameCore_BeAClient, which knows better for a phone. */
+/* Into the host: before GameCore_TellScriptsClientType, which knows better for a phone. */
 void
 GameCore_ApplySettings(struct GameCore* core);
 /* The volumes as the scripts read them; and from now on a change is one. */

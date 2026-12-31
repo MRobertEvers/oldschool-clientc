@@ -19,7 +19,7 @@
 /* ---- slots and lists ---- */
 
 struct SceneSlot*
-SceneSlot_Of(
+SceneSlot_Get(
     struct Scene const* s,
     SceneId id)
 {
@@ -35,7 +35,7 @@ slot_used(
     SceneId id,
     enum SlotUse use)
 {
-    struct SceneSlot* const slot = SceneSlot_Of(s, id);
+    struct SceneSlot* const slot = SceneSlot_Get(s, id);
 
     assert(slot->use == use);
     return slot;
@@ -49,7 +49,7 @@ slot_take(
     SceneId id = s->free;
 
     if( id )
-        s->free = SceneSlot_Of(s, id)->next;
+        s->free = SceneSlot_Get(s, id)->next;
     else
     {
         id = s->slot_count++;
@@ -64,7 +64,7 @@ slot_take(
             s->page_count++;
         }
     }
-    *SceneSlot_Of(s, id) = (struct SceneSlot){ .use = use };
+    *SceneSlot_Get(s, id) = (struct SceneSlot){ .use = use };
     return id;
 }
 
@@ -73,7 +73,7 @@ slot_free(
     struct Scene* s,
     SceneId id)
 {
-    *SceneSlot_Of(s, id) = (struct SceneSlot){ .use = SLOT_FREE, .next = s->free };
+    *SceneSlot_Get(s, id) = (struct SceneSlot){ .use = SLOT_FREE, .next = s->free };
     s->free = id;
 }
 
@@ -83,12 +83,12 @@ list_add(
     struct SceneList* list,
     SceneId id)
 {
-    struct SceneSlot* const slot = SceneSlot_Of(s, id);
+    struct SceneSlot* const slot = SceneSlot_Get(s, id);
 
     slot->next = 0;
     slot->prev = list->last;
     if( list->last )
-        SceneSlot_Of(s, list->last)->next = id;
+        SceneSlot_Get(s, list->last)->next = id;
     else
         list->first = id;
     list->last = id;
@@ -100,14 +100,14 @@ list_take(
     struct SceneList* list,
     SceneId id)
 {
-    struct SceneSlot const* const slot = SceneSlot_Of(s, id);
+    struct SceneSlot const* const slot = SceneSlot_Get(s, id);
 
     if( slot->prev )
-        SceneSlot_Of(s, slot->prev)->next = slot->next;
+        SceneSlot_Get(s, slot->prev)->next = slot->next;
     else
         list->first = slot->next;
     if( slot->next )
-        SceneSlot_Of(s, slot->next)->prev = slot->prev;
+        SceneSlot_Get(s, slot->next)->prev = slot->prev;
     else
         list->last = slot->prev;
 }
@@ -286,7 +286,7 @@ Scene_WaitsForTextures(
     struct Scene const* s,
     SceneId id)
 {
-    struct SceneSlot const* const slot = SceneSlot_Of(s, id);
+    struct SceneSlot const* const slot = SceneSlot_Get(s, id);
     bool const bakes =
         slot->use == SLOT_GROUP
             ? slot->u.group.kind == SCENE_STILL && slot->u.group.ended
@@ -328,11 +328,11 @@ asset_free(
     part_forget(s, id);
     texture_came(s, slot);
     if( slot->told )
-        tell_removed(s, id, SceneKind_IsHeard(slot->u.asset.kind));
+        tell_removed(s, id, SceneKind_IsSound(slot->u.asset.kind));
     if( slot->u.asset.here )
         free_data(s, id, slot);
     while( *at != id )
-        at = &SceneSlot_Of(s, *at)->u.asset.next_of_row;
+        at = &SceneSlot_Get(s, *at)->u.asset.next_of_row;
     *at = slot->u.asset.next_of_row;
     ToriMem_Free(ToriMem_Scene(), slot->u.asset.recipe);
     slot_free(s, id);
@@ -361,10 +361,10 @@ Scene_Free(struct Scene* s)
         s->renderer.cleared(s->renderer.user);
     s->renderer = (struct SceneRenderer){ 0 };
     for( SceneId id = 1; id < s->slot_count; id++ )
-        if( SceneSlot_Of(s, id)->use == SLOT_THING )
+        if( SceneSlot_Get(s, id)->use == SLOT_THING )
             thing_free(s, id);
     for( SceneId id = 1; id < s->slot_count; id++ )
-        if( SceneSlot_Of(s, id)->use == SLOT_ASSET )
+        if( SceneSlot_Get(s, id)->use == SLOT_ASSET )
             asset_free(s, id);
     ToriRS_Trigger_Retire(&s->textures_here);
     ToriDraw_SceneFree(s->drawn);
@@ -411,7 +411,7 @@ lock(
     row = row_of(s, kind, cache_id);
     for( id = *row; id; id = slot->u.asset.next_of_row )
     {
-        slot = SceneSlot_Of(s, id);
+        slot = SceneSlot_Get(s, id);
         if( slot->u.asset.kind != kind || slot->u.asset.cache_id != cache_id ||
             !same_recipe(slot->u.asset.recipe, recipe) )
             continue;
@@ -423,7 +423,7 @@ lock(
         return id;
     }
     id = slot_take(s, SLOT_ASSET);
-    slot = SceneSlot_Of(s, id);
+    slot = SceneSlot_Get(s, id);
     slot->u.asset.kind = kind;
     slot->u.asset.cache_id = cache_id;
     slot->u.asset.locks = 1;
@@ -475,13 +475,13 @@ unlocked(
     SceneId id)
 {
     list_add(s, &s->unlocked, id);
-    s->unlocked_bytes += SceneSlot_Of(s, id)->u.asset.bytes;
+    s->unlocked_bytes += SceneSlot_Get(s, id)->u.asset.bytes;
     while( s->unlocked_bytes > s->keep_bytes )
     {
         SceneId const oldest = s->unlocked.first;
 
         list_take(s, &s->unlocked, oldest);
-        s->unlocked_bytes -= SceneSlot_Of(s, oldest)->u.asset.bytes;
+        s->unlocked_bytes -= SceneSlot_Get(s, oldest)->u.asset.bytes;
         asset_free(s, oldest);
     }
 }
@@ -515,7 +515,7 @@ Scene_Get(
 }
 
 bool
-Scene_Missing(
+Scene_IsMissing(
     struct Scene const* s,
     SceneId id)
 {
@@ -525,7 +525,7 @@ Scene_Missing(
 }
 
 int
-Scene_GraphicOf(
+Scene_GraphicId(
     struct Scene const* s,
     SceneId id)
 {
@@ -550,7 +550,7 @@ Scene_NextLoad(struct Scene* s)
 
         if( !id || (!texture && s->loads_running == SCENE_LOADS_AT_ONCE) )
             return NULL;
-        slot = SceneSlot_Of(s, id);
+        slot = SceneSlot_Get(s, id);
 
         list_take(s, wanted, id);
         if( slot->u.asset.locks == 0 )
@@ -652,9 +652,9 @@ tell_group(
             group->u.group.kind,
             group->u.group.kind == SCENE_STILL ? &group->u.group.corner : NULL);
     for( SceneId at = group->u.group.things.first; r->group_add && at;
-         at = SceneSlot_Of(s, at)->next )
+         at = SceneSlot_Get(s, at)->next )
     {
-        struct SceneSlot const* const thing = SceneSlot_Of(s, at);
+        struct SceneSlot const* const thing = SceneSlot_Get(s, at);
 
         if( thing->u.thing.model.kind == TORIDRAWMK_NONE )
             continue;
@@ -671,7 +671,7 @@ tell(
     struct Scene* s,
     SceneId id)
 {
-    struct SceneSlot* const slot = SceneSlot_Of(s, id);
+    struct SceneSlot* const slot = SceneSlot_Get(s, id);
 
     if( is_body_model(slot) )
         return;
@@ -683,7 +683,7 @@ tell(
         if( s->mixer.samples )
             s->mixer.samples(s->mixer.user, id, slot->u.asset.data.sound);
     }
-    else if( SceneKind_IsHeard(slot->u.asset.kind) )
+    else if( SceneKind_IsSound(slot->u.asset.kind) )
     {
         if( s->mixer.song )
             s->mixer.song(s->mixer.user, id, slot->u.asset.data.song);
@@ -693,7 +693,7 @@ tell(
 }
 
 void
-Scene_Add(
+Scene_FillAsset(
     struct Scene* s,
     SceneId id,
     union SceneData const* data)
@@ -747,7 +747,7 @@ lock_made(
     /* What says that a model is a body, and the renderer is not told of it. */
     static struct SceneRecipe const nothing = { 0 };
     SceneId const id = slot_take(s, SLOT_ASSET);
-    struct SceneSlot* const slot = SceneSlot_Of(s, id);
+    struct SceneSlot* const slot = SceneSlot_Get(s, id);
     SceneId* const row = row_of(s, kind, -id);
 
     slot->u.asset.kind = kind;
@@ -757,7 +757,7 @@ lock_made(
     slot->u.asset.load = LOAD_RUNS;
     slot->u.asset.next_of_row = *row;
     *row = id;
-    Scene_Add(s, id, data);
+    Scene_FillAsset(s, id, data);
     slot->u.asset.load = LOAD_ENDED;
     slot->up = true; /* neither needs an upload */
     return id;
@@ -798,14 +798,14 @@ came_up(
     struct Scene* s,
     SceneId id)
 {
-    struct SceneSlot* const slot = SceneSlot_Of(s, id);
+    struct SceneSlot* const slot = SceneSlot_Get(s, id);
 
     slot->up = true;
     if( slot->use == SLOT_ASSET )
         texture_came(s, slot);
     for( SceneId at = slot->use == SLOT_GROUP ? slot->u.group.things.first : 0; at;
-         at = SceneSlot_Of(s, at)->next )
-        SceneSlot_Of(s, at)->u.thing.baked = NULL;
+         at = SceneSlot_Get(s, at)->next )
+        SceneSlot_Get(s, at)->u.thing.baked = NULL;
     if( slot->use == SLOT_GROUP && slot->u.group.shown && s->renderer.group_show )
         s->renderer.group_show(s->renderer.user, id);
 }
@@ -817,10 +817,10 @@ parts_of(
     SceneId id,
     struct ScenePart const** out_parts)
 {
-    struct SceneSlot const* const slot = SceneSlot_Of(s, id);
+    struct SceneSlot const* const slot = SceneSlot_Get(s, id);
 
     if( !s->renderer.parts || is_body_model(slot) ||
-        (slot->use == SLOT_ASSET && SceneKind_IsHeard(slot->u.asset.kind)) ||
+        (slot->use == SLOT_ASSET && SceneKind_IsSound(slot->u.asset.kind)) ||
         (slot->use == SLOT_GROUP && slot->u.group.kind == SCENE_MOVING) )
         return 0;
     return s->renderer.parts(s->renderer.user, id, out_parts);
@@ -832,7 +832,7 @@ part_begin(
     struct Scene* s,
     SceneId id)
 {
-    struct SceneSlot* const slot = SceneSlot_Of(s, id);
+    struct SceneSlot* const slot = SceneSlot_Get(s, id);
     struct ScenePart const* parts = NULL;
     int count;
 
@@ -868,7 +868,7 @@ flat_part(
     struct Scene const* s,
     SceneId id)
 {
-    struct SceneSlot const* const slot = SceneSlot_Of(s, id);
+    struct SceneSlot const* const slot = SceneSlot_Get(s, id);
     struct ScenePart const* parts = NULL;
 
     if( !slot->told || slot->sent == parts_of(s, id, &parts) || parts[slot->sent].vertices > 0 )
@@ -882,7 +882,7 @@ next_piece(
     struct Scene const* s,
     SceneId id)
 {
-    struct SceneSlot const* const slot = SceneSlot_Of(s, id);
+    struct SceneSlot const* const slot = SceneSlot_Get(s, id);
     struct ScenePart const* flat;
     uint32_t left;
 
@@ -917,7 +917,7 @@ do_piece(
         part_begin(s, id);
     else if( flat_part(s, id) )
     {
-        struct SceneSlot* const slot = SceneSlot_Of(s, id);
+        struct SceneSlot* const slot = SceneSlot_Get(s, id);
         struct ScenePart const* parts;
 
         if( !r->send(r->user, id, slot->sent) )
@@ -936,7 +936,7 @@ do_piece(
     {
         if( !r->send(r->user, s->part.id, s->part.at) )
             return false;
-        SceneSlot_Of(s, s->part.id)->sent++;
+        SceneSlot_Get(s, s->part.id)->sent++;
         s->part.id = 0;
     }
     return true;
@@ -961,7 +961,7 @@ Scene_UploadNext(
 }
 
 struct ToriRS_Task*
-CreateTask_SceneTellAgain(struct Scene* s)
+CreateTask_SceneResend(struct Scene* s)
 {
     assert(s);
     if( s->renderer.cleared )
@@ -969,10 +969,10 @@ CreateTask_SceneTellAgain(struct Scene* s)
     s->part.id = 0;
     for( SceneId id = 1; id < s->slot_count; id++ )
     {
-        struct SceneSlot* const slot = SceneSlot_Of(s, id);
+        struct SceneSlot* const slot = SceneSlot_Get(s, id);
 
         if( is_body_model(slot) ||
-            (slot->use == SLOT_ASSET && SceneKind_IsHeard(slot->u.asset.kind)) )
+            (slot->use == SLOT_ASSET && SceneKind_IsSound(slot->u.asset.kind)) )
             continue;
         if( slot->up && slot->use == SLOT_ASSET && slot->u.asset.kind == SCENE_TEXTURE )
             texture_comes(s, slot);
@@ -999,9 +999,9 @@ Scene_GroupBegin(
     else
         assert(!corner);
     id = slot_take(s, SLOT_GROUP);
-    SceneSlot_Of(s, id)->u.group.kind = kind;
+    SceneSlot_Get(s, id)->u.group.kind = kind;
     if( kind == SCENE_STILL )
-        SceneSlot_Of(s, id)->u.group.corner = *corner;
+        SceneSlot_Get(s, id)->u.group.corner = *corner;
     return id;
 }
 
@@ -1020,7 +1020,7 @@ Scene_GroupAdd(
     assert(slot->u.group.kind == SCENE_MOVING || !slot->u.group.ended);
     Scene_LockTextures(s, ToriDraw_ModelRead(model));
     id = slot_take(s, SLOT_THING);
-    thing = SceneSlot_Of(s, id);
+    thing = SceneSlot_Get(s, id);
     thing->u.thing.group = group;
     thing->u.thing.model = model;
     thing->u.thing.place = *place;
@@ -1031,7 +1031,7 @@ Scene_GroupAdd(
 }
 
 void
-Scene_Baked(
+Scene_SetVertices(
     struct Scene* s,
     SceneId id,
     void const* vertices)
@@ -1039,7 +1039,7 @@ Scene_Baked(
     struct SceneSlot* const slot = slot_used(s, id, SLOT_THING);
 
     assert(vertices);
-    assert(!SceneSlot_Of(s, slot->u.thing.group)->u.group.ended);
+    assert(!SceneSlot_Get(s, slot->u.thing.group)->u.group.ended);
     slot->u.thing.baked = vertices;
 }
 
@@ -1084,21 +1084,21 @@ Scene_GroupDrop(
         s->renderer.group_drop(s->renderer.user, group);
     for( SceneId id = slot->u.group.things.first; id; id = next )
     {
-        next = SceneSlot_Of(s, id)->next;
+        next = SceneSlot_Get(s, id)->next;
         thing_free(s, id);
     }
     slot_free(s, group);
 }
 
 void
-Scene_Posed(
+Scene_SetPosed(
     struct Scene* s,
     SceneId id,
     struct ToriDraw_ModelHandle model,
     struct ToriDraw_Position const* place)
 {
     struct SceneSlot* const slot = slot_used(s, id, SLOT_THING);
-    struct SceneSlot const* const group = SceneSlot_Of(s, slot->u.thing.group);
+    struct SceneSlot const* const group = SceneSlot_Get(s, slot->u.thing.group);
     struct ToriDraw_ModelHandle const before = slot->u.thing.model;
 
     assert(place);
@@ -1123,7 +1123,7 @@ SceneThing_New(
     struct SceneSlot* const slot = slot_used(s, group, SLOT_GROUP);
 
     assert(slot->u.group.kind == SCENE_MOVING);
-    SceneSlot_Of(s, id)->u.thing.group = group;
+    SceneSlot_Get(s, id)->u.thing.group = group;
     list_add(s, &slot->u.group.things, id);
     return id;
 }
@@ -1144,9 +1144,9 @@ SceneThing_Show(
     if( model )
         slot->u.thing.model = ToriDraw_ModelHandleOwned((struct ToriDraw_Model*)model);
     slot->u.thing.place = *place;
-    if( SceneSlot_Of(s, group)->told && first && s->renderer.group_add )
+    if( SceneSlot_Get(s, group)->told && first && s->renderer.group_add )
         s->renderer.group_add(s->renderer.user, group, id, slot->u.thing.model, place);
-    if( SceneSlot_Of(s, group)->told && !first && !stays && s->renderer.posed )
+    if( SceneSlot_Get(s, group)->told && !first && !stays && s->renderer.posed )
         s->renderer.posed(s->renderer.user, id, slot->u.thing.model, place);
     return ToriDraw_ModelRead(slot->u.thing.model);
 }
@@ -1157,7 +1157,7 @@ Scene_Remove(
     SceneId id)
 {
     struct SceneSlot* const slot = slot_used(s, id, SLOT_THING);
-    struct SceneSlot* const group = SceneSlot_Of(s, slot->u.thing.group);
+    struct SceneSlot* const group = SceneSlot_Get(s, slot->u.thing.group);
 
     if( group->told && slot->u.thing.model.kind != TORIDRAWMK_NONE )
         tell_removed(s, id, false);
@@ -1179,7 +1179,7 @@ Scene_SetVolume(
 }
 
 void
-Scene_Play(
+Scene_PlayVoice(
     struct Scene* s,
     int voice,
     struct SceneHow const* how)
@@ -1192,7 +1192,7 @@ Scene_Play(
 }
 
 void
-Scene_Change(
+Scene_ChangeVoice(
     struct Scene* s,
     int voice,
     struct SceneHow const* how)
@@ -1204,7 +1204,7 @@ Scene_Change(
 }
 
 void
-Scene_Stop(
+Scene_StopVoice(
     struct Scene* s,
     int voice)
 {
@@ -1221,7 +1221,7 @@ Scene_ToriDraw(struct Scene* s)
 }
 
 bool
-Scene_Thing(
+Scene_FindThing(
     struct Scene const* s,
     SceneId id,
     struct ToriDraw_ModelHandle* model,
@@ -1233,7 +1233,7 @@ Scene_Thing(
     assert(id > 0);
     assert(model);
     assert(place);
-    slot = SceneSlot_Of(s, id);
+    slot = SceneSlot_Get(s, id);
     if( slot->use != SLOT_THING || slot->u.thing.model.kind == TORIDRAWMK_NONE )
         return false;
     *model = slot->u.thing.model;

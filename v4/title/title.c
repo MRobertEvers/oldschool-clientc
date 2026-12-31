@@ -227,7 +227,7 @@ Title_Build(struct Title* t)
 }
 
 bool
-Title_Stands(struct Title const* t)
+Title_IsBuilt(struct Title const* t)
 {
     assert(t);
     return t->built;
@@ -267,7 +267,7 @@ Title_Input(
     if( !t->built )
         return false;
     t->now_ms = now_ms;
-    UITree_InteractFrame(&t->at, t->tree, host, input, now_ms, &out); /* Title_Answer does it */
+    UITree_InteractFrame(&t->at, t->tree, host, input, now_ms, &out); /* Title_AnswerTree does it */
     for( int i = 0; i < input->key_event_count; i++ )
         (void)RS_Title_HandleKey(
             &t->form, input->key_events[i].key_typed, input->key_events[i].key_pressed);
@@ -281,7 +281,7 @@ Title_Input(
 }
 
 bool
-Title_Types(struct Title const* t)
+Title_HasFocusedField(struct Title const* t)
 {
     assert(t);
     return t->built && t->form.screen == RS_TITLE_LOGIN_FORM;
@@ -340,7 +340,7 @@ field_line(
 }
 
 bool
-Title_Answer(
+Title_AnswerTree(
     struct Title* t,
     struct UITreeHostRequest* request,
     int* answer)
@@ -413,7 +413,7 @@ turn_to_page(
 }
 
 struct UITreeEmitBuffer*
-Title_List(
+Title_ListDrawn(
     struct Title* t,
     struct UITreeHost* host,
     int width,
@@ -455,7 +455,7 @@ Title_Field(
 
     assert(top);
     assert(bottom);
-    if( !Title_Types(t) )
+    if( !Title_HasFocusedField(t) )
         return false;
     UITREE_SCAN_METER(tree);
     for( int32_t i = 0; i < (int32_t)tree->component_count; i++ )

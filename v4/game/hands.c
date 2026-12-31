@@ -18,11 +18,11 @@
 
 /* v3's nodes for the mark, and the menu over all else: in every new tree, after the others. */
 void
-GameCore_OpenHands(struct GameCore* core)
+GameCore_InitPointerInput(struct GameCore* core)
 {
     struct UITree* const tree = Interface_Tree(core->interface);
     int const font = RevConfigRefs_FontCacheId(&core->revision->refs, "b12", false);
-    int const menu_font = GameCore_ComponentFont(core, font);
+    int const menu_font = GameCore_FontForComponent(core, font);
     struct UITreeNodeSpec mark = {
         .type = UIELEM_BUILTIN_CROSS,
         .component_id = -1,
@@ -46,7 +46,7 @@ GameCore_OpenHands(struct GameCore* core)
     UIInvDrag_Reset(&core->held);
     UICross_Reset(&core->click_mark);
     UIMinimenu_Reset(&core->left_click);
-    (void)GameCore_KeepFont(core, font); /* that the menu is measured with */
+    (void)GameCore_LoadFont(core, font); /* that the menu is measured with */
     if( core->phone.fingers )            /* a finger's tap has another mark than a click */
     {
         mark.type = UIELEM_BUILTIN_INKWELL;
@@ -73,7 +73,7 @@ answer_with(
 }
 
 bool
-GameCore_AnswerForHands(
+GameCore_AnswerTreePointer(
     struct GameCore* core,
     struct UITreeHostRequest* request,
     int* answer)
@@ -123,7 +123,7 @@ GameCore_AnswerForHands(
 }
 
 void
-GameCore_Hold(
+GameCore_PickUpItem(
     struct GameCore* core,
     int x,
     int y)
@@ -132,7 +132,7 @@ GameCore_Hold(
     struct UITreeObjCell cell;
     struct UIInvDragPress press;
 
-    if( !Interface_ItemAt(core->interface, &core->tree_asks, x, y, &cell) )
+    if( !Interface_FindItemAt(core->interface, &core->tree_asks, x, y, &cell) )
         return;
     press = (struct UIInvDragPress){
         .component_id = cell.component_id,
@@ -150,7 +150,7 @@ GameCore_Hold(
 }
 
 bool
-GameCore_HoldsStill(struct GameCore* core)
+GameCore_StillHoldsItem(struct GameCore* core)
 {
     struct UIInvDrag const* const held = &core->held;
     struct UITree* const tree = Interface_Tree(core->interface);
@@ -165,7 +165,7 @@ GameCore_HoldsStill(struct GameCore* core)
 }
 
 void
-GameCore_LetGo(struct GameCore* core)
+GameCore_DropHeldItem(struct GameCore* core)
 {
     UIInvDrag_Reset(&core->held);
     Interface_Tree(core->interface)->anti_drag = 0;

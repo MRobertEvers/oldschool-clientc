@@ -1,4 +1,4 @@
-#include "platform/played.h"
+#include "platform/input_replay.h"
 
 #include "cmd/cmdbus.h"
 #include "log/torirs_log.h"
@@ -9,24 +9,24 @@
 #include <stdio.h>
 #include <string.h>
 
-struct Played
+struct InputReplay
 {
     FILE* from;
     FILE* sent;
     uint64_t now_ms;
-    uint64_t began_ms; /* Played_Hands: when it was 0 */
+    uint64_t began_ms; /* InputReplay_PushInput: when it was 0 */
     int phase_ms;
     uint64_t shift_ms; /* 0; once the server is dialled, `phase_ms` */
     bool ended;
 };
 
-struct Played*
-Played_Open(
+struct InputReplay*
+InputReplay_Open(
     char const* path,
     char const* sent_path,
     int phase_ms)
 {
-    struct Played* const p = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*p));
+    struct InputReplay* const p = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*p));
 
     assert(p);
     assert(path);
@@ -39,12 +39,12 @@ Played_Open(
         return p;
     }
     TORIRS_ERR("torirs4: %s does not open\n", p->from ? sent_path : path);
-    Played_Close(p);
+    InputReplay_Close(p);
     return NULL;
 }
 
 void
-Played_Close(struct Played* p)
+InputReplay_Close(struct InputReplay* p)
 {
     if( !p )
         return;
@@ -57,7 +57,7 @@ Played_Close(struct Played* p)
 
 static void
 take_sent(
-    struct Played* p,
+    struct InputReplay* p,
     struct ToriRS_Network* network)
 {
     struct ToriRS_CmdHeader header;
@@ -69,8 +69,8 @@ take_sent(
 }
 
 uint64_t
-Played_Frame(
-    struct Played* p,
+InputReplay_NextFrame(
+    struct InputReplay* p,
     struct ToriRS_CmdBus* bus,
     struct ToriRS_Network* network,
     bool holds)
@@ -87,8 +87,8 @@ Played_Frame(
 }
 
 void
-Played_Hands(
-    struct Played* p,
+InputReplay_PushInput(
+    struct InputReplay* p,
     struct ToriRS_CmdBus* bus,
     uint64_t now_us)
 {
@@ -118,7 +118,7 @@ Played_Hands(
 }
 
 bool
-Played_Ended(struct Played const* p)
+InputReplay_IsOver(struct InputReplay const* p)
 {
     assert(p);
     return p->ended;

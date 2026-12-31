@@ -136,12 +136,12 @@ struct Scene
 };
 
 struct SceneSlot*
-SceneSlot_Of(
+SceneSlot_Get(
     struct Scene const* s,
     SceneId id);
 /* It is the mixer's, and no renderer hears of it. */
 static inline bool
-SceneKind_IsHeard(enum SceneKind kind)
+SceneKind_IsSound(enum SceneKind kind)
 {
     return kind == SCENE_SOUND || kind == SCENE_SONG || kind == SCENE_JINGLE;
 }
@@ -152,7 +152,7 @@ size_t
 SceneSong_Bytes(struct ToriRS_MusicPlayer const* song);
 /* The Load's asset. Tells of it. */
 void
-Scene_Add(
+Scene_FillAsset(
     struct Scene* s,
     SceneId id,
     union SceneData const* data);

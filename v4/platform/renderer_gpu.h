@@ -53,19 +53,19 @@ RendererGpu_UseScene(
 /* The vertices that this thing came with, while its zone is on its way to the GPU. NULL: there are
  * none, or it is baked again later. */
 void const*
-RendererGpu_BakedOf(
+RendererGpu_FindVertices(
     struct RendererGpu const* gpu,
     SceneId thing);
 
 /* Which square of zones is drawn, and where the player is, from whom the farthest zones go first
  * when the GPU is full. */
 void
-RendererGpu_UseMap(
+RendererGpu_SetMap(
     struct RendererGpu* gpu,
     struct Picture const* picture);
 /* All of the picture, between the renderer's own begin and end of a frame. */
 void
-RendererGpu_Walk(
+RendererGpu_DrawPicture(
     struct RendererGpu* gpu,
     struct Picture const* picture,
     struct ToriRS_Frame* frame);
@@ -77,7 +77,7 @@ enum
     RENDERER_BAR_FONT = 0 /* no SceneId */
 };
 void
-RendererGpu_BarFont(
+RendererGpu_LoadBarFont(
     struct RendererGpu* gpu,
     bool load);
 

@@ -102,7 +102,7 @@ soft_group_show(
     void* user,
     SceneId group)
 {
-    RendererThings_Of(&((struct RendererSoft*)user)->things, group)->shown = true;
+    RendererThings_Get(&((struct RendererSoft*)user)->things, group)->shown = true;
 }
 
 static void
@@ -110,7 +110,7 @@ soft_group_drop(
     void* user,
     SceneId group)
 {
-    RendererThings_Forget(&((struct RendererSoft*)user)->things, group);
+    RendererThings_Remove(&((struct RendererSoft*)user)->things, group);
 }
 
 static void
@@ -120,7 +120,7 @@ soft_posed(
     struct ToriDraw_ModelHandle model,
     struct ToriDraw_Position const* place)
 {
-    struct Told* const thing = RendererThings_Of(&((struct RendererSoft*)user)->things, id);
+    struct Told* const thing = RendererThings_Get(&((struct RendererSoft*)user)->things, id);
 
     thing->model = model;
     thing->place = *place;
@@ -134,14 +134,14 @@ soft_removed(
 {
     struct RendererThings* const things = &((struct RendererSoft*)user)->things;
 
-    if( RendererThings_Has(things, id) )
-        RendererThings_Forget(things, id);
+    if( RendererThings_IsKnown(things, id) )
+        RendererThings_Remove(things, id);
 }
 
 static void
 soft_cleared(void* user)
 {
-    RendererThings_ForgetAll(&((struct RendererSoft*)user)->things);
+    RendererThings_RemoveWithGroup(&((struct RendererSoft*)user)->things);
 }
 
 /* ---- draws ---- */
@@ -196,7 +196,7 @@ draw_list(
         if( command.kind == TORIRSRC_END_3D )
             for( int i = 0; picture->world && i < picture->world->command_count; i++ )
             {
-                if( RendererThings_Command(&self->things, picture, &deck, i, &model) )
+                if( RendererThings_MakeDraw(&self->things, picture, &deck, i, &model) )
                     ToriPlatform_Renderer_Soft3D_Execute(self->soft, &model);
                 marks = draw_marks(self, picture, marks, i);
             }

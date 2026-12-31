@@ -434,7 +434,7 @@ static void
 turn(struct Client* c)
 {
     serve();
-    Fetch_Pump(c->fetch, 1000);
+    Fetch_PumpNetwork(c->fetch, 1000);
 }
 
 static void
@@ -710,7 +710,7 @@ struct Run
 static int
 waiting(struct GameCore const* core)
 {
-    return GameCoreScheduler_WaitsForOthers(core->scheduler);
+    return GameCoreScheduler_HasOutsideWork(core->scheduler);
 }
 
 static void
@@ -718,7 +718,7 @@ service_io(
     void* io,
     struct ToriRS_IODoor* requests)
 {
-    PlatformIo_Service(io, requests);
+    PlatformIo_ServeRequests(io, requests);
 }
 
 static int
@@ -732,7 +732,7 @@ cache_changed(
     void* io,
     int table)
 {
-    PlatformIo_CacheChanged(io, table);
+    PlatformIo_InvalidateCache(io, table);
 }
 
 static uint64_t
@@ -792,7 +792,7 @@ tell_of_change(
                                         .payload = payload };
 
     frame.length = torirs_control_invalidate_encode(table, &group, 1, payload);
-    GameCore_CacheChanged(core, &frame);
+    GameCore_HandleCacheChange(core, &frame);
 }
 
 /* The frame after which nothing is on its way. True: the map was made again meanwhile. */
@@ -811,9 +811,9 @@ until_quiet(
 
         CHECK(i < 20000);
         serve();
-        PlatformIo_Land(io, 1000);
+        PlatformIo_PumpNetwork(io, 1000);
         GameCore_Turn(core, at, at + 20000);
-        GameCore_Drawn(core, at + 20000);
+        GameCore_EndFrame(core, at + 20000);
         made |= core->world_windows[0] != NULL;
         quiet = waiting(core) || cache_percent(io) < 100 || core->world_windows[0] ? 0 : quiet + 1;
         PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
@@ -917,12 +917,13 @@ play(bool from_network)
 
         CHECK(frame < 100000);
         if( core->server_ticks < LAST_TICK )
-            Wire_Poll(game.wire, GameCore_Network(core), GameCore_Bus(core), GameCore_Cycle(core));
+            Wire_Poll(
+                game.wire, GameCore_Network(core), GameCore_CommandBus(core), GameCore_Cycle(core));
         if( from_network )
             serve();
-        PlatformIo_Land(game.host.user, 1000);
+        PlatformIo_PumpNetwork(game.host.user, 1000);
         GameCore_Turn(core, at, at + 20000);
-        GameCore_Drawn(core, at + 20000);
+        GameCore_EndFrame(core, at + 20000);
         took_us = PlatformWindow_TicksUs() - began_us;
         if( !core->starting && took_us > run.longest_us )
             run.longest_us = took_us;
@@ -1040,11 +1041,12 @@ test_late_maps(void)
         int const steps = (int)g.core->steps;
 
         CHECK(i < 100000);
-        Wire_Poll(g.wire, GameCore_Network(g.core), GameCore_Bus(g.core), GameCore_Cycle(g.core));
+        Wire_Poll(
+            g.wire, GameCore_Network(g.core), GameCore_CommandBus(g.core), GameCore_Cycle(g.core));
         serve();
-        PlatformIo_Land(g.host.user, 1000);
+        PlatformIo_PumpNetwork(g.host.user, 1000);
         GameCore_Turn(g.core, at, at + 20000);
-        GameCore_Drawn(g.core, at + 20000);
+        GameCore_EndFrame(g.core, at + 20000);
         if( g.core->starting || (!g_s.no_maps && waiting(g.core)) )
             PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
         if( wanted < 0 && g.core->world_windows[0] )

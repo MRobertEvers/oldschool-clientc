@@ -69,7 +69,7 @@ struct DrawnMap
 };
 
 /* Of `world`, which has all its locs. `bytes`: the grid as v3's builder leaves it
- * (RegionBuild_Grid), good until all of it is read. */
+ * (RegionBuild_PainterGrid), good until all of it is read. */
 struct DrawnMap*
 DrawnMap_New(
     struct World* world,
@@ -95,7 +95,7 @@ DrawnMap_Zone(
     int zone_x,
     int zone_z);
 uint8_t
-DrawnMap_Edges(
+DrawnMap_FixEdges(
     struct DrawnMap const* map,
     int zone_x,
     int zone_z);
@@ -103,7 +103,7 @@ DrawnMap_Edges(
 /* All that the grid shows of the map: SceneIds, and looks (painter/world_painter.h). NULL: only how
  * many. */
 int
-DrawnMap_All(
+DrawnMap_ListIds(
     struct DrawnMap const* map,
     struct World const* world,
     int* out);
@@ -117,7 +117,7 @@ DrawnMap_Put(
 /* Another loc has its place now, or none. `x`, `z`: of the map; `paint_level`:
  * World_LocPaintLevel. */
 void
-DrawnMap_TakeOut(
+DrawnMap_RemoveLoc(
     struct DrawnMap* map,
     int loc,
     int x,

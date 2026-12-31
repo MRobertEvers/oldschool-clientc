@@ -9,7 +9,7 @@
 #include <assert.h>
 
 int
-GameCore_ServerTicks(struct GameCore const* core)
+GameCore_ServerTickCount(struct GameCore const* core)
 {
     assert(core);
     return core->server_ticks;

@@ -72,7 +72,7 @@ tell_scripts(struct GameCore* core)
 }
 
 void
-GameCore_TellScriptsOfRenderer(struct GameCore* core)
+GameCore_TellScriptsRendererChoice(struct GameCore* core)
 {
     struct RendererFeatures const* const r = &core->features.renderer;
 
@@ -84,7 +84,7 @@ GameCore_TellScriptsOfRenderer(struct GameCore* core)
 /* ---- who it is ---- */
 
 void
-GameCore_DecideClient(struct GameCore* core)
+GameCore_ChooseClientType(struct GameCore* core)
 {
     struct GameConfig const* const c = &core->config;
     struct BootManifest const* const manifest = &core->revision->manifest;
@@ -119,7 +119,7 @@ GameCore_DecideClient(struct GameCore* core)
 }
 
 void
-GameCore_BeAClient(struct GameCore* core)
+GameCore_TellScriptsClientType(struct GameCore* core)
 {
     struct BootManifest const* const manifest = &core->revision->manifest;
     struct RS_CS2Host* const host = core->cs2;
@@ -130,7 +130,7 @@ GameCore_BeAClient(struct GameCore* core)
     host->vms->client_type = core->phone.client_type;
     host->vms->on_mobile = mobile;
     tell_scripts(core);
-    GameCore_TellScriptsOfRenderer(core);
+    GameCore_TellScriptsRendererChoice(core);
     /* Its scripts have no layout for a fixed window. */
     if( mobile )
         host->window_mode = host->default_window_mode = CS2VM_WINDOW_MODE_RESIZABLE;
@@ -151,7 +151,7 @@ GameCore_BeAClient(struct GameCore* core)
 }
 
 int
-GameCore_MostFps(struct GameCore const* core)
+GameCore_MaxFps(struct GameCore const* core)
 {
     struct RevConfigFrameItem const* const frame = &core->revision->profile.frame;
     int chosen = 0;
@@ -168,7 +168,7 @@ GameCore_MostFps(struct GameCore const* core)
 /* ---- fingers ---- */
 
 bool
-GameCore_InterfaceOwns(
+GameCore_IsPointOnInterface(
     struct GameCore* core,
     int x,
     int y)
@@ -181,7 +181,7 @@ GameCore_InterfaceOwns(
     /* An open one is dragged to see its other rows. */
     return (menu->visible && x >= menu->x && y >= menu->y && x < menu->x + menu->width &&
             y < menu->y + menu->height) ||
-           !GameCore_OverWorld(core, x, y);
+           !GameCore_IsPointerOverWorld(core, x, y);
 }
 
 /* ---- the canvas ---- */
@@ -191,7 +191,7 @@ GameCore_InterfaceOwns(
  * right edge, if there is one when a script sets the scale: which at a login is a column of the
  * welcome screen, and all is smaller by it from then on.) */
 void
-GameCore_PhoneCanvas(
+GameCore_ChoosePhoneCanvasSize(
     struct GameCore const* core,
     int* width,
     int* height)
@@ -230,7 +230,7 @@ lay_out_anew(struct GameCore* core)
 }
 
 void
-GameCore_SafeAreaChanged(struct GameCore* core)
+GameCore_UpdateSafeArea(struct GameCore* core)
 {
     struct UITreeResizeHookSnapshot listeners[INTERFACE_LISTEN_MOST];
     int count;
@@ -242,12 +242,12 @@ GameCore_SafeAreaChanged(struct GameCore* core)
     count = UITree_SnapshotResizeHooks(
         Interface_Tree(core->interface), listeners, INTERFACE_LISTEN_MOST);
     for( int i = 0; i < count; i++ )
-        GameCore_ComponentsResized(core, &listeners[i].component_id, 1);
+        GameCore_RunComponentsResized(core, &listeners[i].component_id, 1);
     lay_out_anew(core);
 }
 
 bool
-GameCore_PhoneCommand(
+GameCore_HandlePhoneCommand(
     struct GameCore* core,
     int type,
     void const* payload,
@@ -281,22 +281,22 @@ GameCore_PhoneCommand(
 /* ---- the on-screen keyboard ---- */
 
 void
-GameCore_WantKeyboard(
+GameCore_RequestKeyboard(
     struct GameCore* core,
     bool shown)
 {
     TextInputGate_SetScriptRequest(&core->phone.keyboard, shown);
-    GameCore_AskKeyboardAgain(core);
+    GameCore_RepeatKeyboardRequest(core);
 }
 
 void
-GameCore_AskKeyboardAgain(struct GameCore* core)
+GameCore_RepeatKeyboardRequest(struct GameCore* core)
 {
     TextInputGate_Invalidate(&core->phone.keyboard);
 }
 
 bool
-GameCore_TakeKeyboard(
+GameCore_TakeKeyboardRequest(
     struct GameCore* core,
     bool* shown)
 {
@@ -310,7 +310,7 @@ GameCore_TakeKeyboard(
         return false;
     taken = TextInputGate_Take(
                 &core->phone.keyboard,
-                TextInputGate_Wanted(&core->phone.keyboard, title && Title_Types(title)),
+                TextInputGate_Wanted(&core->phone.keyboard, title && Title_HasFocusedField(title)),
                 &on) != 0;
     if( taken )
         *shown = on != 0;
@@ -367,7 +367,7 @@ GameCore_KeepFieldInSight(struct GameCore* core)
 /* ---- the mark of a tap ---- */
 
 void
-GameCore_MarkTap(
+GameCore_ShowTapFeedback(
     struct GameCore* core,
     char const* words,
     int x,
@@ -401,13 +401,13 @@ GameCore_StepPhone(struct GameCore* core)
 /* A yellow run of pictures, then a red one of the same length: two cycles each, a tap's one. Which
  * sprite it is the cache's own script says, by the toplevel. */
 int
-GameCore_AnswerForTap(
+GameCore_AnswerTreeTap(
     struct GameCore* core,
     struct UITreeHostRequest* request)
 {
     struct RS_CS2ClientState const* const client = &core->cs2->client;
     struct UIInk const* const ink = &core->phone.ink;
-    SceneId const sprite = GameCore_KeepGraphic(core, client->feedback_sprite);
+    SceneId const sprite = GameCore_LoadGraphic(core, client->feedback_sprite);
     union SceneData const* const data = sprite ? Scene_Get(core->scene, sprite) : NULL;
     int run;
     int life_ms;
@@ -430,19 +430,19 @@ GameCore_AnswerForTap(
 
 /* Beside the tap, on the side where there is room: what it did, in the menu's colours. */
 void
-GameCore_PutTapWords(struct GameCore* core)
+GameCore_DrawTapText(struct GameCore* core)
 {
     static int const edges[3] = { 0x5d5447, 0x000000, 0x5d5447 };
     struct RS_CS2ClientState const* const client = &core->cs2->client;
     struct UIInk const* const ink = &core->phone.ink;
     int const cycle = ink->cycle / CYCLE_MS;
     int const name = RevConfigRefs_FontCacheId(&core->revision->refs, "b12", false);
-    SceneId const id = GameCore_KeepFont(core, name);
+    SceneId const id = GameCore_LoadFont(core, name);
     union SceneData const* const font = Scene_Get(core->scene, id);
     union SceneData const* const sprite =
         client->feedback_sprite < 0
             ? NULL
-            : Scene_Get(core->scene, GameCore_KeepGraphic(core, client->feedback_sprite));
+            : Scene_Get(core->scene, GameCore_LoadGraphic(core, client->feedback_sprite));
     struct UITreeEntityOverlay words = { .kind = UITREE_ENTITY_OVERLAY_TEXT,
                                          .font_id = id,
                                          .color = 0xffffffffu };
@@ -458,7 +458,7 @@ GameCore_PutTapWords(struct GameCore* core)
     width = ToriDraw2D_MeasureString(font->font, ink->text) + 6;
     left = ink->x <= core->config.canvas_width / 2 ? ink->x + half : ink->x - half - width;
     for( int i = 0; i < 3; i++ )
-        Overlays_Put(
+        Overlays_AddOnTop(
             &core->overlays,
             &(struct UITreeEntityOverlay){ .kind = UITREE_ENTITY_OVERLAY_RECT,
                                            .x = left + i,
@@ -470,5 +470,5 @@ GameCore_PutTapWords(struct GameCore* core)
     words.x = left + width / 2;
     words.y = ink->y + TAP_TEXT_BASELINE;
     snprintf(words.text, sizeof(words.text), "%s", ink->text);
-    Overlays_Put(&core->overlays, &words);
+    Overlays_AddOnTop(&core->overlays, &words);
 }

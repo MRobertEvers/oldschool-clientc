@@ -34,8 +34,8 @@ GameCore_SetFeatures(
     moved = memcmp(&core->features.safe_area, &features->safe_area, sizeof(features->safe_area));
     core->features = *features;
     if( moved )
-        GameCore_SafeAreaChanged(core);
-    GameCore_TellScriptsOfRenderer(core);
+        GameCore_UpdateSafeArea(core);
+    GameCore_TellScriptsRendererChoice(core);
     /* What it was at is done again here: the scheduler sees by itself that it has died. */
     if( had && !features->worker.mailbox )
         TORI_TELEM_LINE(PACER, "background thread: it has died; all is done on this one\n");
@@ -57,13 +57,13 @@ GameCore_HasWorker(struct GameCore const* core)
 }
 
 void
-GameCore_LookAtSwitch(struct GameCore* core)
+GameCore_CheckWorkerSetting(struct GameCore* core)
 {
     GameCoreScheduler_AllowWorker(core->scheduler, !is_switched_off(core));
 }
 
 void
-GameCore_ShelveCache(struct GameCore* core)
+GameCore_ShareCacheWithWorker(struct GameCore* core)
 {
     struct CacheLibraryCache* const cache = &core->cache;
     struct TaskLayout layout = { 0 };
@@ -75,7 +75,7 @@ GameCore_ShelveCache(struct GameCore* core)
         snprintf(cache->dir, sizeof(cache->dir), "%s", core->host->cache_dir);
     TaskParcel_Write(parcel, at, cache, sizeof(*cache));
     TaskWorkers_Shelve(GameCoreScheduler_Workers(core->scheduler), SHELF_CACHE, parcel);
-    GameCoreScheduler_ReadAway(core->scheduler);
+    GameCoreScheduler_ReadOnWorker(core->scheduler);
 }
 
 /* v3's library says of a sequence whether its scene has it, for its builder to pose a loc with.

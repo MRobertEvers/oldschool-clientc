@@ -123,7 +123,7 @@ put_step(
     }
     WorldBuilder_SharedModelsForget();
     if( changes_map(self) )
-        GameCore_MakeMapAgain(core);
+        GameCore_RebuildMap(core);
     if( changes_world_map(self) )
     {
         GameCore_FreeWorldMap(core);
@@ -194,7 +194,7 @@ wait_step(
 static struct ToriRS_TaskVTable const k_wait = { .step = wait_step, .free = change_free };
 
 void
-GameCore_CacheChanged(
+GameCore_HandleCacheChange(
     struct GameCore* core,
     struct TorirsControlFrame const* frame)
 {

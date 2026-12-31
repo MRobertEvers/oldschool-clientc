@@ -15,8 +15,8 @@
  *     MiniMap_TakePicture(m, ...)                       GameCore shows it from now on
  *
  *     MiniMap_BeginMarks(m, x, z, yaw);                 every picture
- *     MiniMap_Mark(...), MiniMap_PointTo(...)
- *     MiniMap_Fill(m, entry);                           into the interface's list, where its
+ *     MiniMap_AddMark(...), MiniMap_AddHintArrow(...)
+ *     MiniMap_FillEntry(m, entry);                           into the interface's list, where its
  *                                                       component is
  *
  * Places are fine units of the map in use, a tile is 128.
@@ -129,13 +129,13 @@ MiniMap_ChangeLine(
     struct MiniMapLine const* now);
 /* The tiles where that was are drawn again, in both pictures, where they are: a renderer turns the
  * picture anew from its pixels each time. The things come behind them, and then
- * MiniMap_ChangesDrawn. False: they are too many, and the picture is to be made anew. */
+ * MiniMap_FinishChanges. False: they are too many, and the picture is to be made anew. */
 bool
 MiniMap_DrawChanged(
     struct MiniMap* m,
     struct MiniMapGround const* ground);
 void
-MiniMap_ChangesDrawn(struct MiniMapGround const* ground);
+MiniMap_FinishChanges(struct MiniMapGround const* ground);
 /* Of the picture that is shown or comes. -1: neither. */
 int
 MiniMap_Level(struct MiniMap const* m);
@@ -145,7 +145,7 @@ MiniMap_Level(struct MiniMap const* m);
 /* Another map is in use: its corner is so many tiles further. The flag stays where it is in the
  * world. */
 void
-MiniMap_OtherMap(
+MiniMap_Shift(
     struct MiniMap* m,
     int tiles_x,
     int tiles_z,
@@ -175,7 +175,7 @@ struct MiniMapMark
 };
 /* Its middle is there. One that is too far away is left out. */
 void
-MiniMap_Mark(
+MiniMap_AddMark(
     struct MiniMap* m,
     int x,
     int z,
@@ -183,7 +183,7 @@ MiniMap_Mark(
 /* The hint arrow: `mark` there; or, too far away for that, `edge` at the rim, turned to it.
  * `width`: of the map. */
 void
-MiniMap_PointTo(
+MiniMap_AddHintArrow(
     struct MiniMap* m,
     int x,
     int z,
@@ -192,11 +192,11 @@ MiniMap_PointTo(
     int width);
 /* The player's own white square. */
 void
-MiniMap_MarkMiddle(struct MiniMap* m);
+MiniMap_AddPlayerMark(struct MiniMap* m);
 
 /* The entry of the minimap's or the compass's component. `sprite`: Scene's id for the picture. */
 void
-MiniMap_Fill(
+MiniMap_FillEntry(
     struct MiniMap* m,
     struct MiniMapGround const* ground,
     int sprite,

@@ -35,7 +35,7 @@ look_of(
     if( !look || !look->wanted )
         return NULL;
     if( look->wanted != look->shown && (filled = Scene_Get(p->scene, look->wanted)) )
-        Looks_Show(p->looks, look, filled->body.height, filled->body.reach);
+        Looks_SetShown(p->looks, look, filled->body.height, filled->body.reach);
     look->of = of;
     look->at = at;
     look->worn = worn;

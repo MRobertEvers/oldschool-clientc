@@ -320,7 +320,7 @@ GameCore_PluginsBuildMenu(
 }
 
 bool
-GameCore_PluginsTakeRow(
+GameCore_GivePluginsMenuRow(
     struct GameCore* core,
     struct UIMinimenuOption const* option,
     int x,

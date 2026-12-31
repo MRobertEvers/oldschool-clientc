@@ -6,7 +6,7 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "platform/fetch.h"
-#include "platform/in_memory.h"
+#include "platform/page_cache.h"
 #include "platform/platform_io.h"
 #include "platform/platform_window.h"
 #include <sys/stat.h>
@@ -19,9 +19,9 @@ struct PlatformIo
 {
     Platform_IO* px;
     struct CacheMounts mounts;
-    struct InMemory* in_memory; /* NULL: nobody can say */
-    struct Fetch* fetch;        /* NULL: what the disk has not is nowhere */
-    bool waits;                 /* for it */
+    struct PageCache* page_cache; /* NULL: nobody can say */
+    struct Fetch* fetch;          /* NULL: what the disk has not is nowhere */
+    bool waits;                   /* for it */
 };
 
 /* An empty one, if there is none: all of it is to come. */
@@ -69,14 +69,14 @@ open_fetch(
 
 /* Waiting for the network, in a run that does. */
 static void
-wait_a_little(struct PlatformIo* io)
+sleep_briefly(struct PlatformIo* io)
 {
     enum
     {
         ALL_US = 8000
     };
 
-    Fetch_Pump(io->fetch, ALL_US);
+    Fetch_PumpNetwork(io->fetch, ALL_US);
     PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
 }
 
@@ -116,7 +116,7 @@ PlatformIo_New(
         manifest->cache_dir);
     Platform_IO_InitConfigPath(io->px, "config");
     Platform_IO_InitScriptPath(io->px, "script");
-    io->in_memory = InMemory_New(manifest->cache_dir);
+    io->page_cache = PageCache_New(manifest->cache_dir);
     if( fetches && !(io->fetch = open_fetch(CacheMounts_Dat2Disk(&io->mounts), manifest)) )
     {
         PlatformIo_Free(io);
@@ -124,7 +124,7 @@ PlatformIo_New(
     }
     io->waits = waits && io->fetch;
     while( io->waits && Fetch_CheckedPercent(io->fetch) < 100 )
-        wait_a_little(io);
+        sleep_briefly(io);
     return io;
 }
 
@@ -134,14 +134,14 @@ PlatformIo_Free(struct PlatformIo* io)
     if( !io )
         return;
     Fetch_Free(io->fetch);
-    InMemory_Free(io->in_memory);
+    PageCache_Free(io->page_cache);
     Platform_IO_Free(io->px);
     CacheMounts_CloseDisks(&io->mounts);
     ToriMem_Free(ToriMem_Process(), io);
 }
 
 static void
-serve_what_is_here(
+serve_ready_reads(
     struct PlatformIo* io,
     struct ToriRS_IODoor* requests)
 {
@@ -157,7 +157,7 @@ serve_what_is_here(
 
         while( io->waits && item->pending == IO_NOT_YET )
         {
-            wait_a_little(io);
+            sleep_briefly(io);
             item->pending = Fetch_Has(io->fetch, item) ? 0 : IO_NOT_YET;
         }
         if( item->pending == 0 )
@@ -168,7 +168,7 @@ serve_what_is_here(
 }
 
 void
-PlatformIo_Service(
+PlatformIo_ServeRequests(
     void* user,
     struct ToriRS_IODoor* requests)
 {
@@ -177,13 +177,13 @@ PlatformIo_Service(
     assert(io);
     assert(requests);
     if( io->fetch )
-        serve_what_is_here(io, requests);
+        serve_ready_reads(io, requests);
     else if( requests->active_count > 0 )
         Platform_IO_Process(io->px, requests);
 }
 
 bool
-PlatformIo_Waits(
+PlatformIo_WouldBlock(
     struct PlatformIo const* io,
     struct ToriRS_IOItem const* item)
 {
@@ -192,25 +192,25 @@ PlatformIo_Waits(
 
     assert(io);
     /* What is not on the disk comes over the network, and is in memory then. */
-    if( !io->in_memory || PlatformIo_CheckedPercent(io) < 100 ||
+    if( !io->page_cache || PlatformIo_CheckedPercent(io) < 100 ||
         (item->kind != TORIRS_IOK_CACHE && !range) || item->u.cache.table_id < 0 ||
         item->u.cache.table_id >= RSCACHE_DAT2_TABLE_COUNT )
         return false;
     table = RSCache_Dat2DiskTableId(
         CacheMounts_Dat2Disk(&io->mounts), (enum RSCache_Dat2Table)item->u.cache.table_id);
     return table != RSCACHE_DAT2_DISK_TABLE_ABSENT &&
-           !InMemory_Has(
-               io->in_memory, table, item->u.cache.archive_id, range ? item->u.cache.count : 1);
+           !PageCache_Contains(
+               io->page_cache, table, item->u.cache.archive_id, range ? item->u.cache.count : 1);
 }
 
 void
-PlatformIo_Land(
+PlatformIo_PumpNetwork(
     struct PlatformIo* io,
     uint32_t us)
 {
     assert(io);
     if( io->fetch )
-        Fetch_Pump(io->fetch, us);
+        Fetch_PumpNetwork(io->fetch, us);
     Platform_IO_Pump(io->px);
 }
 
@@ -222,7 +222,7 @@ PlatformIo_CheckedPercent(struct PlatformIo const* io)
 }
 
 void
-PlatformIo_CacheChanged(
+PlatformIo_InvalidateCache(
     struct PlatformIo* io,
     int table)
 {

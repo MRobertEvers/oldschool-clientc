@@ -21,7 +21,7 @@ want(
     int entity,
     struct SceneRecipe const* recipe)
 {
-    Looks_Want(&core->world->looks, entity, Scene_LockBody(core->scene, recipe));
+    Looks_SetWanted(&core->world->looks, entity, Scene_LockBody(core->scene, recipe));
 }
 
 /* ---- players ---- */
@@ -89,12 +89,12 @@ look_mirrors(struct GameCore* core)
         struct WorldEntity_NPC const* const npc = World_EntityPoolGet(npcs, i);
 
         if( World_NpcBodyCustom(core->world->root, npc)->mirror )
-            GameCore_LookNpc(core, npc);
+            GameCore_UpdateNpcModel(core, npc);
     }
 }
 
 void
-GameCore_LookPlayer(
+GameCore_UpdatePlayerModel(
     struct GameCore* core,
     struct WorldEntity_Player* player,
     int npc)
@@ -126,7 +126,7 @@ struct FilledHands
 };
 
 void
-GameCore_FillHands(
+GameCore_SetHeldItemsOfSequence(
     struct GameCore* core,
     int pid,
     int sequence)
@@ -148,7 +148,7 @@ GameCore_FillHands(
 
 /* World begins an action after its delay, and ends it, and says neither. */
 void
-GameCore_StepHands(struct GameCore* core)
+GameCore_StepHeldItems(struct GameCore* core)
 {
     for( int i = core->hands_count - 1; i >= 0; i-- )
     {
@@ -166,7 +166,7 @@ GameCore_StepHands(struct GameCore* core)
         {
             h->filled = !h->filled;
             if( player->transmog_npc_id < 0 )
-                GameCore_LookPlayer(core, player, -1);
+                GameCore_UpdatePlayerModel(core, player, -1);
         }
         if( !given && !(anim && anim->pending_set && anim->pending_anim_id == h->sequence) )
             core->hands[i] = core->hands[--core->hands_count];
@@ -215,7 +215,7 @@ npc_as_player(
 }
 
 void
-GameCore_LookNpc(
+GameCore_UpdateNpcModel(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc)
 {
@@ -242,7 +242,7 @@ GameCore_LookNpc(
 }
 
 void
-GameCore_LookChangedNpcs(
+GameCore_UpdateChangedNpcModels(
     struct GameCore* core,
     int view,
     struct RsprotInfoOp const* ops,
@@ -262,13 +262,14 @@ GameCore_LookChangedNpcs(
         else if(
             ops[i].kind == RSPROT_OP_BODY_CUSTOM && at >= 0 && at < *listed &&
             RS_EntitySync_FindNpc(sync, list[at], &index, NULL) )
-            GameCore_LookNpc(core, World_EntityPoolGet(&core->world->root->entities.npc, index));
+            GameCore_UpdateNpcModel(
+                core, World_EntityPoolGet(&core->world->root->entities.npc, index));
 }
 
 /* ---- items ---- */
 
 void
-GameCore_LookItem(
+GameCore_UpdateItemModel(
     struct GameCore* core,
     struct WorldEntity_ObjStack const* item)
 {
@@ -303,7 +304,7 @@ look_graphic(
 }
 
 void
-GameCore_LookProjectile(
+GameCore_UpdateProjectileModel(
     struct GameCore* core,
     struct WorldEntity_Projectile const* projectile)
 {
@@ -311,7 +312,7 @@ GameCore_LookProjectile(
 }
 
 void
-GameCore_LookGraphic(
+GameCore_UpdateGraphicModel(
     struct GameCore* core,
     struct WorldEntity_Spotanim const* graphic)
 {
@@ -319,7 +320,7 @@ GameCore_LookGraphic(
 }
 
 void
-GameCore_LookWorn(
+GameCore_UpdateActorGraphicModels(
     struct GameCore* core,
     struct WorldEntityFacet_EntitySpotanims* worn)
 {
@@ -332,7 +333,7 @@ GameCore_LookWorn(
         /* Another graphic is another entity: the old one is not to be seen until the new one is
          * there. */
         if( it->element_id > 0 )
-            Looks_End(&core->world->looks, it->element_id);
+            Looks_Remove(&core->world->looks, it->element_id);
         it->element_id = -1;
         it->element_spotanim_id = it->id;
         /* One without a sequence is not drawn. */

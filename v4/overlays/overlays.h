@@ -10,8 +10,8 @@
  * GameCore says of each actor what there is to show, and where on the canvas that is.
  *
  *     Overlays_Begin(o, &look);
- *     Overlays_Actor(o, &actor) ...    the npcs, then the players
- *     Overlays_Arrow(...)
+ *     Overlays_AddActor(o, &actor) ...    the npcs, then the players
+ *     Overlays_AddArrow(...)
  *     Overlays_End(o);                 o->items, o->count: the entry of the interface's list behind
  *                                      the world
  */
@@ -121,12 +121,12 @@ Overlays_Begin(
     struct OverlaysLook const* look);
 /* How high what stands over him goes: an arrow that points at him hangs above that. */
 int
-Overlays_Actor(
+Overlays_AddActor(
     struct Overlays* o,
     struct OverlayActor const* a);
 /* `lift`: over the point. */
 void
-Overlays_Arrow(
+Overlays_AddArrow(
     struct Overlays* o,
     struct OverlayPoint const* at,
     struct OverlaySprite const* arrow,
@@ -140,7 +140,7 @@ Overlays_Add(
     struct UITreeEntityOverlay const* item);
 /* One more, over all. */
 void
-Overlays_Put(
+Overlays_AddOnTop(
     struct Overlays* o,
     struct UITreeEntityOverlay const* item);
 

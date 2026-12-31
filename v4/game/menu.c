@@ -44,12 +44,12 @@ run_target_hook(
         UITree_FindByComponentId(Interface_Tree(core->interface), core->armed.target.component_id);
     struct RS_CS2Call call;
 
-    if( node >= 0 && GameCore_HookOf(core, node, kind, &call) )
+    if( node >= 0 && GameCore_FindHook(core, node, kind, &call) )
         GameCore_RunScript(core, &call);
 }
 
 void
-GameCore_Disarm(struct GameCore* core)
+GameCore_ClearTarget(struct GameCore* core)
 {
     struct UITargetSelect* const armed = &core->armed;
 
@@ -70,7 +70,7 @@ arm_item(
 {
     char const* const name = Configs_Obj(core->configs, pick->tertiary_id)->name;
 
-    GameCore_Disarm(core);
+    GameCore_ClearTarget(core);
     UITargetSelect_ArmObj(
         &core->armed, pick->tertiary_id, pick->secondary_id, pick->id, name[0] ? name : "item");
     menu_changed(core);
@@ -86,7 +86,7 @@ arm_spell(
     int32_t const node = UITree_FindByComponentId(tree, component);
     int mask;
 
-    GameCore_Disarm(core);
+    GameCore_ClearTarget(core);
     if( node < 0 )
         return;
     /* One that a script made has its kinds of target from the server alone. */
@@ -111,7 +111,7 @@ events_for(
     int component,
     int sub)
 {
-    return Interface_EventsAt(((struct GameCore*)core)->interface, component, sub);
+    return Interface_FindEvents(((struct GameCore*)core)->interface, component, sub);
 }
 
 static struct World*
@@ -208,10 +208,10 @@ build(
     note_helm(core, x, y, &ctx);
     UIMinimenu_Reset(out);
     out->font_id = font;
-    GameCore_LendLocs(core);
+    GameCore_BeginPickedLocs(core);
     core->world->root->local_pid = GameWorld_LocalPid(core->world); /* v3 looks for him there */
     RS_Minimenu_Build(&ctx, x, y, out);
-    GameCore_TakeBackLocs(core);
+    GameCore_EndPickedLocs(core);
     for( int i = 0; i < out->option_count; i++ ) /* a loc by its EntityId again */
         for( int j = 0; j < core->picked.set.count; j++ )
             if( out->options[i].pick.kind == UI_MINIMENU_PICK_SCENERY &&
@@ -223,11 +223,11 @@ build(
                 break;
             }
     GameCore_FilterMenu(core, out, opening);
-    Interface_StampRows(core->interface, out);
+    Interface_StampMenuRows(core->interface, out);
 }
 
 bool
-GameCore_OverWorld(
+GameCore_IsPointerOverWorld(
     struct GameCore* core,
     int x,
     int y)
@@ -238,7 +238,7 @@ GameCore_OverWorld(
     if( map && x >= map->x && y >= map->y && x < map->x + map->w && y < map->y + map->h )
         return false;
     return core->picture.world &&
-           Interface_LeavesWorld(core->interface, &core->tree_asks, &core->picture.view, x, y);
+           Interface_IsWorldUncovered(core->interface, &core->tree_asks, &core->picture.view, x, y);
 }
 
 /* Where the boat would go with a click. */
@@ -258,7 +258,7 @@ point_arrow(
 }
 
 void
-GameCore_HoverMenu(
+GameCore_BuildHoverText(
     struct GameCore* core,
     int x,
     int y,
@@ -266,7 +266,7 @@ GameCore_HoverMenu(
 {
     struct UIMinimenu* const menu = &core->left_click;
 
-    bool const over_world = points && GameCore_OverWorld(core, x, y);
+    bool const over_world = points && GameCore_IsPointerOverWorld(core, x, y);
 
     if( points )
     {
@@ -274,8 +274,8 @@ GameCore_HoverMenu(
         GameCore_PluginsBuildMenu(core, menu, true);
     }
     point_arrow(core, points ? menu : NULL);
-    GameCore_TellScriptsOfHover(core, over_world);
-    GameCore_TellScriptsOfMenu(core, points ? menu : NULL);
+    GameCore_TellScriptsHoveredTile(core, over_world);
+    GameCore_TellScriptsMenuEntry(core, points ? menu : NULL);
 }
 
 /* v3's builder asks its rs_ui_slots.c, which knows the App, how many modes a button of the old
@@ -306,8 +306,8 @@ run_click_hook(
 
     if( hook.script_id <= 0 || node < 0 )
         return false;
-    if( !GameCore_HookOf(core, node, UITREE_HOOK_ON_OP, &call) &&
-        !GameCore_HookOf(core, node, UITREE_HOOK_ON_CLICK, &call) )
+    if( !GameCore_FindHook(core, node, UITREE_HOOK_ON_OP, &call) &&
+        !GameCore_FindHook(core, node, UITREE_HOOK_ON_CLICK, &call) )
         return false;
     GameCore_RunEvent(core, &call, event);
     return true;
@@ -357,7 +357,7 @@ send_use(
                 on->obj,
                 on->sub,
                 on->component,
-                Interface_CellOf(core->interface, armed->target.component_id).component));
+                Interface_FindItemCell(core->interface, armed->target.component_id).component));
 }
 
 static void
@@ -378,14 +378,14 @@ run_item_row(
     }
     if( row->action != REVCONFIG_MINIMENU_IF_BUTTON || op < 1 || op > 10 )
         return;
-    events = (unsigned)Interface_EventsAt(core->interface, cell.component, cell.sub);
+    events = (unsigned)Interface_FindEvents(core->interface, cell.component, cell.sub);
     if( !events )
         events = Interface_Events(core->interface, cell.component);
     if( events & (1u << op) )
         send_operation(core, op, &cell);
     (void)run_click_hook(
         core,
-        Interface_RowNode(core->interface, pick),
+        Interface_MenuRowNode(core->interface, pick),
         &(struct ScriptsEvent){ .op = op, .key_code = -1 });
 }
 
@@ -409,7 +409,7 @@ run_component_row(
 
     if( node < 0 )
         return;
-    cell = Interface_CellOf(core->interface, component);
+    cell = Interface_FindItemCell(core->interface, component);
     events = Interface_Events(core->interface, component);
     /* A row of a choice is armed for the click alone, and named by its place. */
     sent = op >= 1 && op <= 10 &&
@@ -449,7 +449,7 @@ examine_item(
 }
 
 void
-GameCore_UseRow(
+GameCore_RunMenuRow(
     struct GameCore* core,
     struct UIMinimenuOption const* chosen,
     int x,
@@ -460,12 +460,12 @@ GameCore_UseRow(
     /* The bias that sorts a row to the bottom is no part of what it does. */
     row.action = UIMinimenu_ActionNormalize(row.action);
     if( row.action == REVCONFIG_MINIMENU_CANCEL ||
-        !Interface_RowStands(core->interface, &row.pick) )
+        !Interface_IsMenuRowValid(core->interface, &row.pick) )
     {
-        GameCore_Disarm(core);
+        GameCore_ClearTarget(core);
         return;
     }
-    if( GameCore_PluginsTakeRow(core, &row, x, y) )
+    if( GameCore_GivePluginsMenuRow(core, &row, x, y) )
         return;
     if( row.action == REVCONFIG_MINIMENU_TGT_BUTTON )
     {
@@ -478,7 +478,7 @@ GameCore_UseRow(
         return;
     }
     if( row.action == RS_MINIMENU_ACTION_CLIENTOP )
-        GameCore_RunScriptsRow(core, &row);
+        GameCore_RunScriptMenuRow(core, &row);
     else if( row.action == REVCONFIG_MINIMENU_OPHELD6 )
         examine_item(core, row.pick.tertiary_id, row.pick.quaternary_id);
     else if( row.action == REVCONFIG_MINIMENU_OPOBJ6 )
@@ -488,8 +488,8 @@ GameCore_UseRow(
     else if( row.pick.kind == UI_MINIMENU_PICK_UI )
         run_component_row(core, &row, x, y);
     else if( row.pick.kind != UI_MINIMENU_PICK_NONE )
-        GameCore_RunWorldRow(core, &row, x, y);
-    GameCore_Disarm(core); /* whatever was chosen, what was armed has had its click */
+        GameCore_RunWorldMenuRow(core, &row, x, y);
+    GameCore_ClearTarget(core); /* whatever was chosen, what was armed has had its click */
 }
 
 bool
@@ -507,10 +507,10 @@ GameCore_RunDefaultRow(
     row = RS_Minimenu_DefaultOptionIndex(menu);
     if( row < 0 )
     {
-        GameCore_Disarm(core);
+        GameCore_ClearTarget(core);
         return false;
     }
-    GameCore_UseRow(core, &menu->options[row], x, y);
+    GameCore_RunMenuRow(core, &menu->options[row], x, y);
     return true;
 }
 
@@ -522,7 +522,7 @@ font_of(
     struct GameCore* core,
     int font)
 {
-    union SceneData const* const data = Scene_Get(core->scene, GameCore_KeepFont(core, font));
+    union SceneData const* const data = Scene_Get(core->scene, GameCore_LoadFont(core, font));
 
     return data ? data->font : NULL;
 }
@@ -549,7 +549,7 @@ GameCore_OpenMenu(
     struct UIMinimenuLayout layout;
     int width = 0;
 
-    build(core, x, y, GameCore_OverWorld(core, x, y), true, menu);
+    build(core, x, y, GameCore_IsPointerOverWorld(core, x, y), true, menu);
     GameCore_PluginsBuildMenu(core, menu, false);
     if( UIMinimenu_PrepareShowStyled(
             menu,
@@ -565,7 +565,7 @@ GameCore_OpenMenu(
 }
 
 void
-GameCore_UseMenuRow(
+GameCore_RunShownMenuRow(
     struct GameCore* core,
     int row,
     int x,
@@ -580,7 +580,7 @@ GameCore_UseMenuRow(
     if( core->phone.fingers )    /* which has no hover: he sees which one he took */
         UIMinimenu_AfterimageShow(menu, row);
     GameCore_CloseMenu(core);
-    GameCore_UseRow(core, &chosen, x, y);
+    GameCore_RunMenuRow(core, &chosen, x, y);
 }
 
 void

@@ -31,9 +31,9 @@ Touch_New(
 void
 Touch_Free(struct Touch* t); /* NULL is fine */
 void
-Touch_SetOwner(
+Touch_SetHitTest(
     struct Touch* t,
-    ToriRS_TouchOverlayFn owns,
+    ToriRS_TouchOverlayFn is_on_interface,
     void* user);
 /* In the canvas; w 0: no world is seen. */
 void
@@ -45,12 +45,12 @@ Touch_SetWorld(
     int h);
 /* Where whoever reads the hands is to put what he read: `bus` itself, if they are no fingers. */
 struct ToriRS_CmdBus*
-Touch_Hands(
+Touch_InputBus(
     struct Touch* t,
     struct ToriRS_CmdBus* bus);
 /* And then this, once a frame. */
 void
-Touch_Pass(
+Touch_PushInput(
     struct Touch* t,
     struct ToriRS_CmdBus* bus,
     uint64_t now_ms,

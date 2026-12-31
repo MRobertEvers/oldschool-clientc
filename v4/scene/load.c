@@ -260,7 +260,7 @@ add(struct Task_SceneLoad* self)
 
     if( has ? !self->is_made : !make(self->s, self->kind, self->cache_id, &data) )
         return false;
-    Scene_Add(self->s, self->id, has ? &self->made : &data);
+    Scene_FillAsset(self->s, self->id, has ? &self->made : &data);
     self->made.song = NULL;
     return true;
 }
@@ -335,7 +335,7 @@ CreateTask_SceneLoad(
     struct Scene* s,
     SceneId id)
 {
-    struct SceneSlot const* const slot = SceneSlot_Of(s, id);
+    struct SceneSlot const* const slot = SceneSlot_Get(s, id);
     struct Task_SceneLoad* const self = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*self));
 
     assert(self);
@@ -382,7 +382,7 @@ next_upload(struct Task_SceneUpload* self)
             self->at = 0;
             continue;
         }
-        slot = SceneSlot_Of(s, self->at);
+        slot = SceneSlot_Get(s, self->at);
         if( self->textures == (slot->use == SLOT_ASSET && slot->u.asset.kind == SCENE_TEXTURE) )
             return true;
     }

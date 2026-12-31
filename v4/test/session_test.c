@@ -131,7 +131,7 @@ frame(
 {
     serve(&r->server);
     server_give(&r->server, bytes);
-    Session_Cycle(r->session, r->cycle++);
+    Session_StepCycles(r->session, r->cycle++);
     take(r);
 }
 
@@ -154,7 +154,7 @@ rig_logged_in(void)
     CHECK(r->logins == 1);
     CHECK(r->count == 1);
     CHECK(r->names[0] == PKT_NAME_UPDATE_PID); /* the login's answer names the player */
-    CHECK(Session_InGame(r->session));
+    CHECK(Session_IsInGame(r->session));
     r->count = r->outside = 0;
     return r;
 }
@@ -195,13 +195,13 @@ test_login(void)
     for( int i = 0; i < 9 + 36; i++ ) /* the answers: a session id, and OK */
     {
         CHECK(r->logins == 0);
-        CHECK(!Session_InGame(r->session));
+        CHECK(!Session_IsInGame(r->session));
         frame(r, 1);
     }
     CHECK(r->logins == 1);
     CHECK(r->server.logged_in_as == 16);
     CHECK(r->lost_count == 0);
-    CHECK(Session_InGame(r->session));
+    CHECK(Session_IsInGame(r->session));
     CHECK(Session_Network(r->session)->local_index == g_rec.local_player_index);
     rig_free(r);
 
@@ -481,7 +481,7 @@ test_backstop(void)
     frames(r, 1);
     CHECK(r->count == 4);
     CHECK(r->cut == 1);
-    CHECK(Session_InGame(r->session));
+    CHECK(Session_IsInGame(r->session));
     rig_free(r);
     OK("the backstop: a tick without an end goes in its 30th cycle");
 }
@@ -563,7 +563,7 @@ test_server_logout(void)
 
         Session_Login(r->session, "replay", "replay");
         frames(r, 3);
-        CHECK(Session_InGame(r->session));
+        CHECK(Session_IsInGame(r->session));
         taken = r->count;
         send_tick(&r->server, tick);
         send_named(&r->server, PKT_NAME_VARP_SMALL, 0, 0);
@@ -571,7 +571,7 @@ test_server_logout(void)
         send_tick(&r->server, tick);
         /* Bytes of the tick behind it come later too. */
         frame(r, server_waiting(&r->server) - 3);
-        CHECK(!Session_InGame(r->session)); /* it did not wait for the end of the tick it is in */
+        CHECK(!Session_IsInGame(r->session)); /* it did not wait for the end of the tick it is in */
         frames(r, 10);
         CHECK(r->count == taken + tick_start(tick + 1) - tick_start(tick) + 2);
         CHECK(last_taken(r) == PKT_NAME_LOGOUT_WITHREASON);
@@ -597,7 +597,7 @@ test_hop(void)
     CHECK(r->server.connects == 2);
     CHECK(r->server.logged_in_as == 16);
     CHECK(r->logins == 2);
-    CHECK(Session_InGame(r->session));
+    CHECK(Session_IsInGame(r->session));
     rig_free(r);
     OK("LOGOUT_TRANSFER: a new login, with the password");
 }
@@ -609,7 +609,7 @@ test_player_logout(void)
 
     Session_Logout(r->session);
     frames(r, 249);
-    CHECK(Session_InGame(r->session));
+    CHECK(Session_IsInGame(r->session));
     link_status(&r->server, TORIRS_NET_STATUS_DISCONNECTED);
     frames(r, 200);
     CHECK(r->lost_count == 1);
@@ -706,7 +706,7 @@ test_silence(void)
         struct ToriRS_CmdHeader header;
         static uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
 
-        Session_Cycle(r->session, r->cycle++);
+        Session_StepCycles(r->session, r->cycle++);
         take(r);
         while( ToriRS_Network_PopOut(Session_Network(r->session), &header, payload) )
             if( header.type == TORIRS_NET_OUT_CONNECT )
@@ -733,7 +733,7 @@ test_slept(void)
     send_tick(&r->server, 0);
     frames(r, 5);
     r->server.sent_in_game = 0;
-    Session_Slept(r->session, 60000);
+    Session_CheckAfterSleep(r->session, 60000);
     frames(r, 2);
     CHECK(r->server.sent_in_game == 1);
     frames(r, NET_LINK_WAKE_ANSWER_MS / 20 - 2);

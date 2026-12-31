@@ -19,7 +19,7 @@ GameWorld_NewId(struct GameWorld* w)
 }
 
 void
-GameWorld_Heard(
+GameWorld_EventsRead(
     struct GameWorld* w,
     struct World* world)
 {
@@ -29,7 +29,7 @@ GameWorld_Heard(
         struct World_Event const* const event = World_EventsPeek(world, i);
 
         if( event->kind == WorldEventKind_EntityRemoved )
-            Looks_End(&w->looks, event->element_id);
+            Looks_Remove(&w->looks, event->element_id);
     }
     World_EventsClear(world);
 }
@@ -43,7 +43,7 @@ GameWorld_EndLocLooks(
 
     for( int i = World_EntityPoolHead(locs); i != WORLD_ENTITY_NIL;
          i = World_EntityPoolNext(locs, i) )
-        Looks_End(
+        Looks_Remove(
             &w->looks,
             ((struct WorldEntity_Scenery const*)World_EntityPoolAt(locs, i))->element_id);
 }
@@ -101,7 +101,7 @@ end(struct GameWorld* w)
     /* One at a time: what they had of Scene's is handed back. */
     for( int i = 0; i < w->looks.row_count; i++ )
         while( w->looks.rows[i].entity )
-            Looks_End(&w->looks, w->looks.rows[i].entity);
+            Looks_Remove(&w->looks, w->looks.rows[i].entity);
 }
 
 struct GameWorld*
@@ -166,7 +166,7 @@ GameWorld_LocalPlayer(struct GameWorld* w)
 }
 
 int
-GameWorld_Floor(struct GameWorld* w)
+GameWorld_PlayerFloor(struct GameWorld* w)
 {
     struct WorldEntity_Player const* const player = GameWorld_LocalPlayer(w);
 
@@ -229,6 +229,6 @@ GameWorld_Step(struct GameWorld* w)
         if( WorldviewRegistry_IsLive(&w->views, view) )
         {
             World_CycleDeckGraphics(w->views.views[view].world, w->views.views[view].level, 1);
-            GameWorld_Heard(w, w->views.views[view].world);
+            GameWorld_EventsRead(w, w->views.views[view].world);
         }
 }

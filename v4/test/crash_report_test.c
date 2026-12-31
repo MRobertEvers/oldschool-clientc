@@ -1,8 +1,8 @@
-/* What is left of a run that dies (platform/last_run.c): runs that are made to, one after the
+/* What is left of a run that dies (platform/crash_report.c): runs that are made to, one after the
  * other, and what the next one finds, says and sends, to a server of this file's own. */
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
-#include "platform/last_run.h"
+#include "platform/crash_report.h"
 #include "platform/platform_window.h"
 #include "telemetry/telemetry.h"
 #include <arpa/inet.h>
@@ -39,7 +39,7 @@ begin_process(void)
     if( begun )
         return;
     begun = true;
-    LastRun_TakeStderr();
+    CrashReport_CaptureStderr();
     ToriTelemetry_Init();
     ToriMem_Init();
     ToriMem_InstallAll();
@@ -100,15 +100,15 @@ run(void (*what)(void))
     child = fork();
     if( child == 0 )
     {
-        struct LastRun* last;
+        struct CrashReport* last;
 
         begin_process();
-        last = LastRun_Begin(g_dir, NULL);
-        LastRun_Note(last, "in the game, at a place");
+        last = CrashReport_Begin(g_dir, NULL);
+        CrashReport_SetStatus(last, "in the game, at a place");
         fprintf(stderr, "a frame before\n");
-        LastRun_FlushStderr();
+        CrashReport_FlushStderr();
         what();
-        LastRun_End(last);
+        CrashReport_End(last);
         _exit(0);
     }
     waitpid(child, &status, 0);
@@ -199,7 +199,7 @@ test_sent(void)
     socklen_t size = sizeof(at);
     int const listens = socket(AF_INET, SOCK_STREAM, 0);
     char address[128];
-    struct LastRun* last;
+    struct CrashReport* last;
     size_t count = 0;
     int client = -1;
     bool answered = false;
@@ -212,12 +212,12 @@ test_sent(void)
     snprintf(address, sizeof(address), "http://127.0.0.1:%d/telemetry", ntohs(at.sin_port));
 
     CHECK(run(dies_of_an_abort) == SIGABRT, "a run dies");
-    last = LastRun_Begin(g_dir, address);
+    last = CrashReport_Begin(g_dir, address);
     for( int i = 0; i < 2000; i++ )
     {
         ssize_t n;
 
-        LastRun_Step(last);
+        CrashReport_SendPending(last);
         if( client < 0 && (client = accept(listens, NULL, NULL)) >= 0 )
             fcntl(client, F_SETFL, O_NONBLOCK);
         if( client >= 0 && (n = read(client, got + count, sizeof(got) - 1 - count)) > 0 )
@@ -250,21 +250,21 @@ test_sent(void)
         fprintf(file, "%s\n", strstr(got, "\r\n\r\n") + 4);
         fclose(file);
     }
-    LastRun_End(last);
+    CrashReport_End(last);
     close(client);
     (void)take_kept();
 
     /* Telemetry is off. */
     CHECK(run(dies_of_an_abort) == SIGABRT, "another one dies");
     ToriTelemetry_SetMaster(0);
-    last = LastRun_Begin(g_dir, address);
+    last = CrashReport_Begin(g_dir, address);
     for( int i = 0; i < 100; i++ )
     {
-        LastRun_Step(last);
+        CrashReport_SendPending(last);
         PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
     }
     CHECK(accept(listens, NULL, NULL) < 0, "without telemetry it is sent to nobody");
-    LastRun_End(last);
+    CrashReport_End(last);
     close(listens);
     (void)take_kept();
 }
@@ -272,7 +272,7 @@ test_sent(void)
 int
 main(void)
 {
-    snprintf(g_dir, sizeof(g_dir), "%s/v4_last_run_%d/deep", getenv("TMPDIR"), (int)getpid());
+    snprintf(g_dir, sizeof(g_dir), "%s/v4_crash_report_%d/deep", getenv("TMPDIR"), (int)getpid());
     check_death(dies_of_an_abort, SIGABRT, "fatal: the reason", "dies_of_an_abort", "an abort");
     check_death(dies_of_a_fault, SIGSEGV, " at 0x8", "dies_of_a_fault", "a fault");
     check_death(runs_out_of_stack, SIGSEGV, "signal ", "dies_of_depth", "no stack left");
@@ -288,6 +288,6 @@ main(void)
     rmdir(g_dir);
     ToriMem_PagePoolRelease();
     ToriMem_Shutdown();
-    printf("last_run: PASS\n");
+    printf("crash_report: PASS\n");
     return 0;
 }

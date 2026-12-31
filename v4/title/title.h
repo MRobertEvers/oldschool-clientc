@@ -60,7 +60,7 @@ Title_SetSprite(
 void
 Title_Build(struct Title* t);
 bool
-Title_Stands(struct Title const* t); /* it is built */
+Title_IsBuilt(struct Title const* t); /* it is built */
 
 /* NULL: an empty line. `screen` -1: as it is. */
 void
@@ -81,7 +81,7 @@ Title_Input(
     char const** password);
 /* A field has the keys: a phone shows its keyboard. */
 bool
-Title_Types(struct Title const* t);
+Title_HasFocusedField(struct Title const* t);
 /* The first and the last row of that field on the canvas, as it was drawn. False: none has them. */
 bool
 Title_Field(
@@ -91,14 +91,14 @@ Title_Field(
 
 /* v3's walk over its tree asks this. False: it is not the title's to say. */
 bool
-Title_Answer(
+Title_AnswerTree(
     struct Title* t,
     struct UITreeHostRequest* request,
     int* answer);
 /* What is drawn, for a canvas of this size. `connecting`: a login is on its way. `made`: it is
  * another list than the last time. */
 struct UITreeEmitBuffer*
-Title_List(
+Title_ListDrawn(
     struct Title* t,
     struct UITreeHost* host,
     int width,

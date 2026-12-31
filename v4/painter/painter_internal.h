@@ -34,13 +34,13 @@ WorldPainter_PutBoats(struct Put const* put);
 /* Each deck's grid is filled, and hung into the one of the map its boat floats on: the painter goes
  * down into it. */
 void
-WorldPainter_HangDecks(
+WorldPainter_AttachDecks(
     struct Put const* root,
     int eye_x,
     int eye_z);
 /* The water round a boat before the boat. */
 void
-WorldPainter_OrderSea(
+WorldPainter_SortWater(
     struct GameWorld* boats,
     struct PaintersBuffer* list);
 

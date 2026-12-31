@@ -63,14 +63,14 @@ RendererThings_Add(
     struct ToriDraw_Position const* place)
 {
     struct Told* const thing = place_for(t, id);
-    uint32_t const number = RendererThings_Of(t, group)->number;
+    uint32_t const number = RendererThings_Get(t, group)->number;
 
     *thing = (struct Told){ .number = number, .group = group, .model = model, .place = *place };
     return thing;
 }
 
 bool
-RendererThings_Has(
+RendererThings_IsKnown(
     struct RendererThings const* t,
     SceneId id)
 {
@@ -80,7 +80,7 @@ RendererThings_Has(
 }
 
 struct Told*
-RendererThings_Of(
+RendererThings_Get(
     struct RendererThings const* t,
     SceneId id)
 {
@@ -91,22 +91,22 @@ RendererThings_Of(
 }
 
 void
-RendererThings_Forget(
+RendererThings_Remove(
     struct RendererThings* t,
     SceneId id)
 {
-    *RendererThings_Of(t, id) = (struct Told){ 0 };
+    *RendererThings_Get(t, id) = (struct Told){ 0 };
 }
 
 void
-RendererThings_ForgetAll(struct RendererThings* t)
+RendererThings_RemoveWithGroup(struct RendererThings* t)
 {
     assert(t);
     memset(t->told, 0, (size_t)t->count * sizeof(*t->told));
 }
 
 bool
-RendererThings_Command(
+RendererThings_MakeDraw(
     struct RendererThings const* t,
     struct Picture const* picture,
     int* deck,

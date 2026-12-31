@@ -6,7 +6,7 @@
 #include <assert.h>
 
 bool
-GameCore_SoundPacket(
+GameCore_HandleSoundPacket(
     struct GameCore* core,
     struct RevPacket const* packet)
 {

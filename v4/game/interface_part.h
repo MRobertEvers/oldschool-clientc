@@ -107,7 +107,7 @@ GameCore_MoveInterface(
 /* The node of a component. If nobody has opened its interface, that is unpacked now, hidden. -1:
  * there is none. */
 int32_t
-GameCore_Component(
+GameCore_FindComponent(
     struct GameCore* core,
     int component);
 void
@@ -153,20 +153,20 @@ GameCore_SetComponentAngle(
 
 /* What to write into a node for an asset of the cache, which is locked: the picture comes when it
  * is here.
- *     UITree_SetGraphicAt(tree, node, GameCore_ComponentSprite(core, graphic), 0)
- *     UITree_ApplyTextFont(tree, component, GameCore_ComponentFont(core, font))
+ *     UITree_SetGraphicAt(tree, node, GameCore_SpriteForComponent(core, graphic), 0)
+ *     UITree_ApplyTextFont(tree, component, GameCore_FontForComponent(core, font))
  * A negative one: none, -1. The answer is good until the next picture, and from then on if a node
  * has it. */
 int
-GameCore_ComponentSprite(
+GameCore_SpriteForComponent(
     struct GameCore* core,
     int graphic);
 int
-GameCore_ComponentFont(
+GameCore_FontForComponent(
     struct GameCore* core,
     int font);
 
-/* `node`: GameCore_Component's, or one that a script made. The obj, and what is seen of it: its
+/* `node`: GameCore_FindComponent's, or one that a script made. The obj, and what is seen of it: its
  * icon, or on a component of the kind "model" the obj itself, turned as its type says. Of many it
  * may be another one that is seen, a pile. `obj` -1: none. */
 void
@@ -187,7 +187,7 @@ enum ComponentShows
 };
 /* On a component of the kind "model". `id` -1: nothing. */
 void
-GameCore_ShowOnComponent(
+GameCore_ShowModelOnComponent(
     struct GameCore* core,
     int32_t node,
     enum ComponentShows what,
@@ -199,7 +199,7 @@ GameCore_SetComponentAnim(
     int sequence);
 /* For the host's questions, too. -1: it has none. */
 SceneId
-GameCore_LockIcon(
+GameCore_LockItemIcon(
     struct GameCore* core,
     int obj,
     int count,
@@ -209,7 +209,7 @@ GameCore_LockIcon(
 
 /* Every if_* packet (packets_interface.c). False: not one of them. */
 bool
-GameCore_InterfacePacket(
+GameCore_HandleInterfacePacket(
     struct GameCore* core,
     struct RevPacket* packet);
 
@@ -227,7 +227,7 @@ GameCore_ListInterface(struct GameCore* core);
  * changes an answer says so with UITree_HostInputsChanged(&core->tree_asks,
  * UITREE_HOST_INPUT_BIT(its domain)). */
 int
-GameCore_AnswerTree(
+GameCore_AnswerTreeRequest(
     void* core,
     struct UITreeHostRequest* request);
 
@@ -235,79 +235,82 @@ GameCore_AnswerTree(
 
 /* The node's number for it, `name`, stands for `id` from now on. Returns `name`. */
 int
-GameCore_NameShown(
+GameCore_NameNodePicture(
     struct GameCore* core,
     enum SceneKind kind,
     int name,
     SceneId id);
 /* The one lock that is taken for it. Returns `id`. */
 SceneId
-GameCore_HoldShown(
+GameCore_LockNodePicture(
     struct GameCore* core,
     SceneId id);
 /* A picture that a plugin puts on a node, and holds itself: no look over the tree lets it go.
  * `lent` false: it is the plugin's alone again. */
 void
-GameCore_LendShown(
+GameCore_LendPluginPicture(
     struct GameCore* core,
     SceneId id,
     bool lent);
 void
-GameCore_HideModels(struct GameCore* core); /* at the end, before Scene frees them */
+GameCore_HideComponentModels(struct GameCore* core); /* at the end, before Scene frees them */
 /* A made model, under v3's name for it. Returns `name`. */
 int
-GameCore_ComponentBody(
+GameCore_SetComponentBody(
     struct GameCore* core,
     int name,
     struct SceneRecipe const* recipe);
 int
-GameCore_NpcHead(
+GameCore_LockNpcHead(
     struct GameCore* core,
     int npc);
 /* Turned and moved as in its icon. */
 void
-GameCore_PoseAsObj(
+GameCore_PoseComponentAsItem(
     struct GameCore* core,
     int32_t node,
     int obj);
 void
-GameCore_HoldAnimation(
+GameCore_LockComponentAnimation(
     struct GameCore* core,
     int sequence);
 
 /* interface_figures.c: players on components. */
 int
-GameCore_OwnHead(struct GameCore* core);
+GameCore_LockPlayerHead(struct GameCore* core);
 /* A group is unpacked: its figures of the player are somebody, until he is there (client codes 327,
  * 328). */
 void
-GameCore_BeginFigures(
+GameCore_InitPlayerFigures(
     struct GameCore* core,
     int group);
 void
-GameCore_StandFiguresStill(struct GameCore* core); /* that somebody, whatever an onLoad has set */
+GameCore_ResetFigureAnimations(
+    struct GameCore* core); /* that somebody, whatever an onLoad has set */
 void
-GameCore_ForgetFigures(
+GameCore_FreePlayerFigures(
     struct GameCore* core,
     int group);
 /* IF_SETPLAYERMODEL_*: the component's own player, who begins as this one. */
 bool
-GameCore_FigurePacket(
+GameCore_HandlePlayerModelPacket(
     struct GameCore* core,
     struct RevPacket const* packet);
 
 /* ---- what this needs of Scripts (scripts_part.h) ----
  *
- *     void GameCore_InterfaceOpened(core, group)   it is in its slot and laid out: arm what its
+ *     void GameCore_RunInterfaceOpened(core, group)   it is in its slot and laid out: arm what its
  *                                                  file says it listens for, then run each onLoad
  *                                                  in the file's order
- *                                                  (Interface_File(core->interface, group))
- *     void GameCore_InterfaceClosed(core, group)   its nodes are gone: forget who listened there
- *     void GameCore_SlotsChanged(core)             a slot was filled, emptied or moved: the
+ *                                                  (Interface_FindGroup(core->interface, group))
+ *     void GameCore_RunInterfaceClosed(core, group)   its nodes are gone: forget who listened there
+ *     void GameCore_RunSlotsChanged(core)             a slot was filled, emptied or moved: the
  *                                                  onSubChange hooks
- *     void GameCore_ComponentShown(core)           one was hidden and is not now: those who slept
+ *     void GameCore_RunComponentShown(core)           one was hidden and is not now: those who
+ *                                                     slept
  *                                                  through a change
- *     void GameCore_ComponentsResized(core, components, count)     by a new canvas: their onResize
+ *     void GameCore_RunComponentsResized(core, components, count)     by a new canvas: their
+ *                                                                     onResize
  *                                                                  hooks
  */
 

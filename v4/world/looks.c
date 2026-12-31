@@ -55,7 +55,7 @@ Looks_Find(
 }
 
 struct WorldLook*
-Looks_Numbered(
+Looks_ByNumber(
     struct Looks const* l,
     int number)
 {
@@ -133,7 +133,7 @@ hand_back(
 }
 
 void
-Looks_Want(
+Looks_SetWanted(
     struct Looks* l,
     int entity,
     int asset)
@@ -161,7 +161,7 @@ Looks_Want(
 }
 
 void
-Looks_Show(
+Looks_SetShown(
     struct Looks* l,
     struct WorldLook* look,
     int height,
@@ -197,7 +197,7 @@ free_row(
 }
 
 void
-Looks_Pass(
+Looks_Replace(
     struct Looks* l,
     int from,
     int to)
@@ -217,7 +217,7 @@ Looks_Pass(
 }
 
 void
-Looks_End(
+Looks_Remove(
     struct Looks* l,
     int entity)
 {

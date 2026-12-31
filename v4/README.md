@@ -36,7 +36,10 @@ The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the 
    since startup.
 5. **World owns every entity** and names it by an EntityId that is never used again. Everyone else
    keeps ids, no pointers.
-6. **`platform/` alone names an operating system, a window, a file, a socket or a renderer.**
+6. **A function's name says what it does:** a verb and what it acts on, in the words that everybody
+   here uses (packet, Task, frame, map, model). `GameCore_RunUntilDeadline`, `handle_phone_events`; not
+   "GoesOn", "be_a_phone". A question reads as one: `Scene_IsMissing`, `Session_IsInGame`.
+7. **`platform/` alone names an operating system, a window, a file, a socket or a renderer.**
 
 And the repository's `CLAUDE.md`: assert contracts, no `switch` between PT_BEGIN and PT_END, all
 memory from ToriMem on the right group, all printing through telemetry or the log.

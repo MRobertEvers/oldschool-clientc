@@ -42,7 +42,7 @@ set_object(
     if( UITree_CompIf3(tree, node) )
     {
         GameCore_SetComponentObj(core, node, p->obj_id, p->zoom, num_mode);
-        GameCore_PoseAsObj(
+        GameCore_PoseComponentAsItem(
             core,
             node,
             Recipe_CountedObj(Configs_Obj(core->configs, p->obj_id), p->zoom)); /* v3's */
@@ -70,7 +70,7 @@ show_active_npc(
     int at;
 
     if( RS_EntitySync_FindNpc(&core->world->sync, slot, &at, NULL) )
-        GameCore_ShowOnComponent(
+        GameCore_ShowModelOnComponent(
             core,
             node,
             COMPONENT_SHOWS_NPC_HEAD,
@@ -92,21 +92,22 @@ show_packet(
         name != PKT_NAME_IF_SETNPCHEAD && name != PKT_NAME_IF_SETNPCHEAD_ACTIVE &&
         name != PKT_NAME_IF_SETPLAYERHEAD && name != PKT_NAME_IF_SETANIM )
         return false;
-    node = GameCore_Component(
+    node = GameCore_FindComponent(
         core, packet->_if_setplayerhead.component_id); /* first in each of them */
     if( node < 0 )
         return true;
     if( name == PKT_NAME_IF_SETMODEL && packet->_if_setmodel.model_id >= 0 )
-        GameCore_ShowOnComponent(core, node, COMPONENT_SHOWS_MODEL, packet->_if_setmodel.model_id);
+        GameCore_ShowModelOnComponent(
+            core, node, COMPONENT_SHOWS_MODEL, packet->_if_setmodel.model_id);
     else if( name == PKT_NAME_IF_SETOBJECT && packet->_if_setobject.obj_id >= 0 )
         set_object(core, node, &packet->_if_setobject);
     else if( name == PKT_NAME_IF_SETNPCHEAD && packet->_if_setnpchead.npc_id >= 0 )
-        GameCore_ShowOnComponent(
+        GameCore_ShowModelOnComponent(
             core, node, COMPONENT_SHOWS_NPC_HEAD, packet->_if_setnpchead.npc_id);
     else if( name == PKT_NAME_IF_SETNPCHEAD_ACTIVE )
         show_active_npc(core, node, packet->_if_setnpchead_active.index);
     else if( name == PKT_NAME_IF_SETPLAYERHEAD )
-        GameCore_ShowOnComponent(core, node, COMPONENT_SHOWS_OWN_HEAD, 0);
+        GameCore_ShowModelOnComponent(core, node, COMPONENT_SHOWS_OWN_HEAD, 0);
     else if( name == PKT_NAME_IF_SETANIM )
         GameCore_SetComponentAnim(core, node, packet->_if_setanim.anim_id);
     return true;
@@ -123,7 +124,7 @@ set_packet(
     {
     case PKT_NAME_IF_SETTEXT:
         GameCore_SetComponentText(core, packet->_if_settext.component_id, packet->_if_settext.text);
-        GameCore_TellPluginsOfText(core, packet->_if_settext.text);
+        GameCore_TellPluginsTextChanged(core, packet->_if_settext.text);
         return true;
     case PKT_NAME_IF_SETHIDE:
         GameCore_SetComponentHide(
@@ -163,7 +164,7 @@ set_packet(
             packet->_if_setangle.zoom);
         return true;
     case PKT_NAME_IF_SETROTATESPEED:
-        if( GameCore_Component(core, packet->_if_setrotatespeed.component_id) >= 0 )
+        if( GameCore_FindComponent(core, packet->_if_setrotatespeed.component_id) >= 0 )
             (void)UITree_ApplyModelRotateSpeed(
                 Interface_Tree(core->interface),
                 packet->_if_setrotatespeed.component_id,
@@ -171,7 +172,7 @@ set_packet(
                 packet->_if_setrotatespeed.y_speed);
         return true;
     case PKT_NAME_IF_CLEARINV:
-        node = GameCore_Component(core, packet->_if_clearinv.component_id);
+        node = GameCore_FindComponent(core, packet->_if_clearinv.component_id);
         if( node >= 0 )
             clear_objs(Interface_Tree(core->interface), node);
         return true;
@@ -204,7 +205,7 @@ resync(
         GameCore_OpenInterface(core, -1, p->root_interface_id, 0);
     for( int i = 0; i < p->mount_count; i++ )
         if( p->mounts[i].interface_id > 0 &&
-            Interface_InSlot(core->interface, p->mounts[i].target_uid) !=
+            Interface_GroupInSlot(core->interface, p->mounts[i].target_uid) !=
                 p->mounts[i].interface_id )
             GameCore_OpenInterface(
                 core, p->mounts[i].target_uid, p->mounts[i].interface_id, p->mounts[i].type);
@@ -227,14 +228,14 @@ resync(
 }
 
 bool
-GameCore_InterfacePacket(
+GameCore_HandleInterfacePacket(
     struct GameCore* core,
     struct RevPacket* packet)
 {
     assert(core);
     assert(packet);
     if( set_packet(core, packet) || show_packet(core, packet) ||
-        GameCore_FigurePacket(core, packet) )
+        GameCore_HandlePlayerModelPacket(core, packet) )
         return true;
     switch( packet->packet_type )
     {

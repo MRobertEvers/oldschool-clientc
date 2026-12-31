@@ -392,7 +392,7 @@ Square_Begin(struct SquareDrawing* d)
 }
 
 void
-Square_Forget(struct SquareDrawing* d)
+Square_Reset(struct SquareDrawing* d)
 {
     assert(d);
     TORIDRAW_FREE(d->pixels);

@@ -371,7 +371,7 @@ open_url(
 }
 
 void
-GameCore_PluginsAskPlatform(struct GameCore* core)
+GameCore_CollectPluginRequests(struct GameCore* core)
 {
     struct Picture* const picture = &core->picture;
     struct Plugins* const p = core->plugins;

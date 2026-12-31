@@ -25,12 +25,12 @@ PlatformIo_Free(struct PlatformIo* io); /* NULL is fine */
 /* GameHost.service_io. A disk read is answered here; what has to come over the network first is
  * IO_NOT_YET. */
 void
-PlatformIo_Service(
+PlatformIo_ServeRequests(
     void* io,
     struct ToriRS_IODoor* requests);
-/* GameHost.read_waits: it is not in the system's memory (in_memory.h). */
+/* GameHost.read_waits: it is not in the system's memory (page_cache.h). */
 bool
-PlatformIo_Waits(
+PlatformIo_WouldBlock(
     struct PlatformIo const* io,
     struct ToriRS_IOItem const* item);
 /* v3's executor. */
@@ -38,14 +38,14 @@ Platform_IO*
 PlatformIo_Store(struct PlatformIo* io);
 /* The network's turn, for about so long: what has come since goes onto the disk. */
 void
-PlatformIo_Land(
+PlatformIo_PumpNetwork(
     struct PlatformIo* io,
     uint32_t us);
 /* GameHost.cache_percent, .cache_changed. */
 int
 PlatformIo_CheckedPercent(struct PlatformIo const* io);
 void
-PlatformIo_CacheChanged(
+PlatformIo_InvalidateCache(
     struct PlatformIo* io,
     int table);
 /* The sum of each reference table of the cache, for the login block. Returns how many. */

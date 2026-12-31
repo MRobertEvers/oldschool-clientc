@@ -34,7 +34,7 @@ page_width(struct PlatformWindow const* window)
 }
 
 struct PluginWindow*
-PluginWindow_Beside(struct PlatformWindow* window)
+PluginWindow_OpenSurfaces(struct PlatformWindow* window)
 {
     struct ToriRSChromeNativeWindow const of = {
         .window = window,
@@ -52,7 +52,7 @@ PluginWindow_Beside(struct PlatformWindow* window)
 }
 #else
 struct PluginWindow*
-PluginWindow_Beside(struct PlatformWindow* window)
+PluginWindow_OpenSurfaces(struct PlatformWindow* window)
 {
     (void)window;
     return NULL;

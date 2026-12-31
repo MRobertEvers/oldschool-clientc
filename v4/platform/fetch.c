@@ -395,7 +395,7 @@ next_list(struct Fetch* f)
 }
 
 void
-Fetch_Pump(
+Fetch_PumpNetwork(
     struct Fetch* f,
     uint32_t us)
 {

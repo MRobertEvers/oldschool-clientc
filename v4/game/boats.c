@@ -48,7 +48,7 @@ play_once(
 }
 
 void
-GameCore_DeckChanged(
+GameCore_MarkDeckChanged(
     struct GameCore* core,
     int view)
 {
@@ -70,7 +70,7 @@ let_go(
     if( boats->once[view] )
         Scene_Unlock(core->scene, boats->once[view]);
     boats->idle[view] = boats->once[view] = 0;
-    GameCore_DeckChanged(core, view);
+    GameCore_MarkDeckChanged(core, view);
 }
 
 void
@@ -88,11 +88,11 @@ GameCore_RemoveBoat(
     while( Wevs_ViewListCount(&core->world->boats, view) > 0 )
         GameCore_RemoveBoat(core, Wevs_ViewListAt(&core->world->boats, view, 0)->id);
     GameCore_DropWorldWindow(core, view);
-    GameCore_LetGoZones(core, view);
-    GameCore_ForgetLocsToCome(core, view);
+    GameCore_FreeZones(core, view);
+    GameCore_DropPendingLocs(core, view);
     let_go(core, view);
     GameWorld_RemoveBoat(core->world, view);
-    GameCore_ForgetKept(core, view);
+    GameCore_DropWaitingPackets(core, view);
     RS_InteractionMode_ResetView(&core->interaction_modes, view);
 }
 
@@ -175,7 +175,7 @@ GameCore_ApplyBoats(
         if( boat->has_seq )
             play_once(core, Wevs_Get(boats, added), boat->seq_id, boat->seq_delay);
     }
-    GameCore_WorldSays(core);
+    GameCore_HandleWorldEvents(core);
     core->seen_changed = true;
 }
 
@@ -267,7 +267,7 @@ footprint(
     int x = (int)drawn->x;
     int z = (int)drawn->z;
 
-    GameWorld_ToRoot(w, at->view_id, &x, &z);
+    GameWorld_DeckToMap(w, at->view_id, &x, &z);
     return (struct WevActorFootprint){ w->root->_base_tile_x * 128 + x,
                                        w->root->_base_tile_z * 128 + z,
                                        size > 0 ? size : 1 };
@@ -342,11 +342,11 @@ standing(
 
     union SceneData const* const body = look->wanted ? Scene_Get(core->scene, look->wanted) : NULL;
 
-    *waits |= look->wanted && !body && !Scene_Missing(core->scene, look->wanted);
+    *waits |= look->wanted && !body && !Scene_IsMissing(core->scene, look->wanted);
     if( !body )
         return 0;
     if( look->wanted != look->shown )
-        Looks_Show(&core->world->looks, look, body->body.height, body->body.reach);
+        Looks_SetShown(&core->world->looks, look, body->body.height, body->body.reach);
     (void)Scene_ShowBody(core->scene, core->movers, &look->thing, look->shown, &still, &place);
     return look->thing;
 }
@@ -358,7 +358,7 @@ make_patch(
 {
     int const view = boat->id;
     struct World const* const deck = core->world->views.views[view].world;
-    int const count = DrawnMap_All(core->drawn[view], deck, NULL);
+    int const count = DrawnMap_ListIds(core->drawn[view], deck, NULL);
     int const changed = changed_locs(core, view, NULL);
     int* const things =
         ToriMem_Alloc(ToriMem_Scene(), (size_t)(count + changed + 1) * sizeof(*things));
@@ -366,14 +366,14 @@ make_patch(
     bool waits = false;
 
     assert(things);
-    GameCore_DeckChanged(core, view); /* one that waited for a loc */
-    (void)DrawnMap_All(core->drawn[view], deck, things);
+    GameCore_MarkDeckChanged(core, view); /* one that waited for a loc */
+    (void)DrawnMap_ListIds(core->drawn[view], deck, things);
     (void)changed_locs(core, view, things + count);
     for( int i = 0; i < count + changed; i++ )
     {
         struct WorldLook* const look =
             things[i] & WORLD_PAINTER_ENTITY
-                ? Looks_Numbered(&core->world->looks, things[i] & ~WORLD_PAINTER_ENTITY)
+                ? Looks_ByNumber(&core->world->looks, things[i] & ~WORLD_PAINTER_ENTITY)
                 : NULL;
 
         int const thing = look ? standing(core, look, &waits) : things[i];
@@ -382,13 +382,13 @@ make_patch(
             things[shown++] = thing;
     }
     core->boats.patch[view] =
-        Scene_AddPatch(core->scene, core->movers, things, shown, boat->config->flat_hsl);
+        Scene_AddGroundPatch(core->scene, core->movers, things, shown, boat->config->flat_hsl);
     core->boats.has_patch[view] = !waits;
     ToriMem_Free(ToriMem_Scene(), things);
 }
 
 void
-GameCore_ChooseBoats(struct GameCore* core)
+GameCore_SelectVisibleBoats(struct GameCore* core)
 {
     struct GameWorld* const w = core->world;
     int const aboard = Wevs_AboardView(&w->boats);

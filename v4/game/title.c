@@ -53,9 +53,10 @@ answer_title(
     int answer;
 
     if( request->kind == UITREE_HOST_TITLE_ACTION )
-        GameCore_AskKeyboardAgain(core);
-    return Title_Answer(core->title.title, request, &answer) ? answer
-                                                             : GameCore_AnswerTree(core, request);
+        GameCore_RepeatKeyboardRequest(core);
+    return Title_AnswerTree(core->title.title, request, &answer)
+               ? answer
+               : GameCore_AnswerTreeRequest(core, request);
 }
 
 /* ---- it comes ---- */
@@ -140,7 +141,7 @@ GameCore_ShowTitle(struct GameCore* core)
 }
 
 void
-GameCore_LeaveTitle(struct GameCore* core)
+GameCore_CloseTitle(struct GameCore* core)
 {
     struct TitlePart* const part = &core->title;
 
@@ -184,9 +185,9 @@ GameCore_ListTitle(struct GameCore* core)
     bool made;
 
     picture->view.kind = UITREE_EMIT_NONE;
-    if( !Title_Stands(core->title.title) )
+    if( !Title_IsBuilt(core->title.title) )
         return;
-    list = Title_List(
+    list = Title_ListDrawn(
         core->title.title,
         &core->title.asks,
         core->config.canvas_width,
@@ -199,11 +200,11 @@ GameCore_ListTitle(struct GameCore* core)
     core->seen_changed = true;
     for( int i = 0; i < list->count; i++ )
         if( list->cmds[i].kind == UITREE_EMIT_TEXT && list->cmds[i].font_id >= 0 )
-            list->cmds[i].font_id = GameCore_KeepFont(core, list->cmds[i].font_id);
+            list->cmds[i].font_id = GameCore_LoadFont(core, list->cmds[i].font_id);
 }
 
 void
-GameCore_TitleSays(
+GameCore_ShowLoginMessage(
     struct GameCore* core,
     int event)
 {

@@ -76,10 +76,10 @@ does_not_start(void)
     g_starts = false;
     open_run(&r);
     CHECK(
-        PlatformX_Host(r.px)->features.renderer.kind == TORIRS_RENDERER_KIND_SOFTWARE,
+        PlatformX_GetHost(r.px)->features.renderer.kind == TORIRS_RENDERER_KIND_SOFTWARE,
         "one that does not start: the software one runs");
     CHECK(
-        PlatformX_Host(r.px)->features.renderer.usual == TORIRS_RENDERER_KIND_SOFTWARE,
+        PlatformX_GetHost(r.px)->features.renderer.usual == TORIRS_RENDERER_KIND_SOFTWARE,
         "and is the usual one from then on");
     to_tick(&r, 40);
     ToriMem_Free(ToriMem_Process(), photograph(&r, &Renderer_Soft));

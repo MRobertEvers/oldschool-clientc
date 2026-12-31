@@ -323,7 +323,7 @@ test_main_strand(void)
     Strand_Post(g_strand, &make(&k_plain, "Plain", '2')->task);
     CHECK(Strand_Count(g_strand) == 4);
     CHECK(GameCoreScheduler_Count(g_s) == 4);
-    CHECK(!GameCoreScheduler_Busy(g_s));
+    CHECK(!GameCoreScheduler_HadWork(g_s));
     CHECK(frame(1000) == 0);
     CHECK(said(""));
     Strand_Run(g_strand);
@@ -504,7 +504,7 @@ test_every_task_is_visited(void)
         CHECK(GameCoreScheduler_RunSlice(g_s, g_now + 4999, false) == 0);
         CHECK(g_now == now);
         CHECK(GameCoreScheduler_RunSlice(g_s, g_now + 4999, true) == 3);
-        CHECK(GameCoreScheduler_VisitsUs(g_s) == 16000);
+        CHECK(GameCoreScheduler_FirstTurnsUs(g_s) == 16000);
         /* No second visit, nor in one more slice. */
         CHECK(GameCoreScheduler_RunSlice(g_s, g_now, true) == 0);
     }
@@ -622,7 +622,11 @@ test_tier_sees_large_turns(void)
     {
         whole_frame(20000);
         FrameTier_Next(
-            &tier, &settings, 8000, GameCoreScheduler_VisitsUs(g_s), GameCoreScheduler_Busy(g_s));
+            &tier,
+            &settings,
+            8000,
+            GameCoreScheduler_FirstTurnsUs(g_s),
+            GameCoreScheduler_HadWork(g_s));
     }
     CHECK(tier.tier == 0);
     for( int i = 0; i < 5; i++ )
@@ -631,10 +635,14 @@ test_tier_sees_large_turns(void)
     {
         whole_frame(20000);
         FrameTier_Next(
-            &tier, &settings, 8000, GameCoreScheduler_VisitsUs(g_s), GameCoreScheduler_Busy(g_s));
+            &tier,
+            &settings,
+            8000,
+            GameCoreScheduler_FirstTurnsUs(g_s),
+            GameCoreScheduler_HadWork(g_s));
         frames++;
         /* In the first they only say what their pieces are. */
-        CHECK(GameCoreScheduler_VisitsUs(g_s) == (frames == 1 ? 0 : 5 * 25000));
+        CHECK(GameCoreScheduler_FirstTurnsUs(g_s) == (frames == 1 ? 0 : 5 * 25000));
     }
     CHECK(frames <= settings.drop_after + 1);
     CHECK(tier.tier == 2);
@@ -724,8 +732,8 @@ test_prices(void)
     /* No Task, no turn; and nothing is wanted. */
     begin();
     CHECK(frame(1000) == 0);
-    CHECK(GameCoreScheduler_VisitsUs(g_s) == 0);
-    CHECK(!GameCoreScheduler_Busy(g_s));
+    CHECK(GameCoreScheduler_FirstTurnsUs(g_s) == 0);
+    CHECK(!GameCoreScheduler_HadWork(g_s));
     end();
 }
 
@@ -736,13 +744,13 @@ test_next_frame(void)
 {
     begin();
     GameCoreScheduler_Start(g_s, &make(&k_frames, "Frames", 'f')->task);
-    CHECK(GameCoreScheduler_Busy(g_s));
+    CHECK(GameCoreScheduler_HadWork(g_s));
     for( int i = 1; i <= 5; i++ )
     {
         GameCoreScheduler_BeginFrame(g_s);
-        CHECK(GameCoreScheduler_Busy(g_s));
+        CHECK(GameCoreScheduler_HadWork(g_s));
         GameCoreScheduler_RunSlice(g_s, g_now + 1000, false);
-        CHECK(GameCoreScheduler_Busy(g_s)); /* it had a turn */
+        CHECK(GameCoreScheduler_HadWork(g_s)); /* it had a turn */
         GameCoreScheduler_RunSlice(g_s, g_now + 1000, true);
         CHECK(said("f"));
     }
@@ -764,9 +772,9 @@ test_reads(void)
     CHECK(frame(1000) == 2);
     CHECK(said("RC"));
     CHECK(g_services == 2); /* the two were asked for together */
-    CHECK(GameCoreScheduler_Busy(g_s));
+    CHECK(GameCoreScheduler_HadWork(g_s));
     GameCoreScheduler_BeginFrame(g_s);
-    CHECK(!GameCoreScheduler_Busy(g_s)); /* they wait for their reads */
+    CHECK(!GameCoreScheduler_HadWork(g_s)); /* they wait for their reads */
     CHECK(frame(1000) == 0);
     answer_reads();
     CHECK(
@@ -795,7 +803,7 @@ test_waiting_is_left_alone(void)
     CHECK(g_asked_count == WAITING);
     for( int i = 0; i < 100; i++ )
         CHECK(frame(1000) == 0);
-    CHECK(!GameCoreScheduler_Busy(g_s));
+    CHECK(!GameCoreScheduler_HadWork(g_s));
     /* One is answered: that one goes on, and no other. */
     g_asked[500]->pending = 0;
     CHECK(frame(1000) == 1);
@@ -836,7 +844,7 @@ test_fan_out(void)
         made->pieces = 3;
         GameCoreScheduler_Start(g_s, &made->task);
         frame(1000);
-        GameCoreScheduler_Drop(g_s, &made->task);
+        GameCoreScheduler_Cancel(g_s, &made->task);
         CHECK(GameCoreScheduler_Count(g_s) == 3);
         answer_reads();
         frame(1000);
@@ -971,7 +979,7 @@ test_clear(void)
         CHECK(GameCoreScheduler_Count(g_s) == 0);
         CHECK(Strand_Count(startup) == 0 && Strand_Count(g_strand) == 0);
         CHECK(!GameCoreScheduler_Workers(g_s));
-        CHECK(!GameCoreScheduler_Busy(g_s));
+        CHECK(!GameCoreScheduler_HadWork(g_s));
         Strand_Free(startup);
         Strand_Free(g_strand);
         end();
@@ -1204,7 +1212,7 @@ test_slow_reads(void)
     GameCoreScheduler_BeginFrame(g_s);
     GameCoreScheduler_RunSlice(g_s, g_now + 1000, true);
     CHECK(g_services == 2);
-    CHECK(GameCoreScheduler_VisitsUs(g_s) == 4000);
+    CHECK(GameCoreScheduler_FirstTurnsUs(g_s) == 4000);
     end();
 }
 

@@ -177,7 +177,7 @@ GameCoreScheduler_Start(
 }
 
 void
-GameCoreScheduler_Drop(
+GameCoreScheduler_Cancel(
     struct GameCoreScheduler* s,
     struct ToriRS_Task* task)
 {
@@ -248,7 +248,7 @@ Strand_Free(struct Strand* strand)
         {
             for( task = s->tasks->head; task->join != &strand->count; task = task->next )
                 ;
-            GameCoreScheduler_Drop(s, task);
+            GameCoreScheduler_Cancel(s, task);
         }
     for( at = &s->strands; *at != strand; at = &(*at)->next )
         assert(*at);
@@ -551,7 +551,7 @@ hand_over(
 }
 
 void
-GameCoreScheduler_ReadAway(struct GameCoreScheduler* s)
+GameCoreScheduler_ReadOnWorker(struct GameCoreScheduler* s)
 {
     assert(s);
     s->reads_away = !s->frame_locked && s->host->worker && s->host->read_waits;
@@ -744,7 +744,7 @@ GameCoreScheduler_RunSlice(
 }
 
 bool
-GameCoreScheduler_WaitsForOthers(struct GameCoreScheduler const* s)
+GameCoreScheduler_HasOutsideWork(struct GameCoreScheduler const* s)
 {
     assert(s);
     return s->pass->door->first ||
@@ -771,7 +771,7 @@ offer_again(struct GameCoreScheduler* s)
 }
 
 void
-GameCoreScheduler_TakeAnswers(struct GameCoreScheduler* s)
+GameCoreScheduler_TakeResults(struct GameCoreScheduler* s)
 {
     assert(s);
     assert(!s->running);
@@ -791,7 +791,7 @@ GameCoreScheduler_BeginFrame(struct GameCoreScheduler* s)
     s->longest = (struct SchedulerTurn){ .name = "" };
     s->longest_name[0] = '\0';
     s->busy = false;
-    GameCoreScheduler_TakeAnswers(s);
+    GameCoreScheduler_TakeResults(s);
     /* v3's TASK_AWAIT_FRAME: a frame was shown. */
     ToriRS_Trigger_FireIfPrimed(&s->pass->frame.shown);
     ToriRS_Trigger_Fire(&s->next_frame);
@@ -808,14 +808,14 @@ GameCoreScheduler_NextFrame(struct GameCoreScheduler* s)
 /* ---- asked ------------------------------------------------------------------------------- */
 
 uint32_t
-GameCoreScheduler_VisitsUs(struct GameCoreScheduler const* s)
+GameCoreScheduler_FirstTurnsUs(struct GameCoreScheduler const* s)
 {
     assert(s);
     return s->visits_us;
 }
 
 struct SchedulerTurn
-GameCoreScheduler_Longest(struct GameCoreScheduler const* s)
+GameCoreScheduler_LongestTurn(struct GameCoreScheduler const* s)
 {
     struct SchedulerTurn longest;
 
@@ -826,7 +826,7 @@ GameCoreScheduler_Longest(struct GameCoreScheduler const* s)
 }
 
 bool
-GameCoreScheduler_Busy(struct GameCoreScheduler const* s)
+GameCoreScheduler_HadWork(struct GameCoreScheduler const* s)
 {
     assert(s);
     return s->busy || s->tasks->ready.count > 0 || ToriRS_TaskQueue_SealedReady(s->tasks);

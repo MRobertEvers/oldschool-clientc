@@ -27,7 +27,7 @@ NetReplay_New(
     struct RsproxRecording* recording,
     struct GameProtoRevTable const* rev);
 bool
-NetReplay_Is(struct NetTransport const* transport);
+NetReplay_IsReplay(struct NetTransport const* transport);
 /* The client's cycle, before every poll. */
 void
 NetReplay_SetCycle(
@@ -35,7 +35,7 @@ NetReplay_SetCycle(
     uint64_t cycle);
 /* Recorded packets handed over so far, without what the player did himself. */
 int
-NetReplay_Sent(struct NetTransport* transport);
+NetReplay_PacketsSent(struct NetTransport* transport);
 bool
 NetReplay_Ended(struct NetTransport* transport);
 

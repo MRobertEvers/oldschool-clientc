@@ -26,7 +26,7 @@ body_model(
     union SceneData const* const data = Scene_Get(s, body);
 
     assert(data);
-    assert(SceneSlot_Of(s, body)->u.asset.kind == SCENE_MODEL);
+    assert(SceneSlot_Get(s, body)->u.asset.kind == SCENE_MODEL);
     return ToriDraw_ModelRead(data->model);
 }
 
@@ -286,7 +286,7 @@ sequence(
     }
     if( !id )
         return NULL;
-    slot = SceneSlot_Of(s, shown->animations[at]);
+    slot = SceneSlot_Get(s, shown->animations[at]);
     if( slot->up && ToriDraw_ElementAnimPlayable(slot->u.asset.data.animation) )
         return slot->u.asset.data.animation;
     *coming |= !slot->up && slot->u.asset.load != LOAD_ENDED;
@@ -379,7 +379,7 @@ thing_new(
     struct SceneShown* const shown = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*shown));
 
     assert(shown);
-    SceneSlot_Of(s, id)->u.thing.shown = shown;
+    SceneSlot_Get(s, id)->u.thing.shown = shown;
     return id;
 }
 
@@ -408,7 +408,7 @@ Scene_ShowBody(
     assert(place);
     if( !*thing )
         *thing = thing_new(s, group);
-    shown = SceneSlot_Of(s, *thing)->u.thing.shown;
+    shown = SceneSlot_Get(s, *thing)->u.thing.shown;
     assert(shown);
     action = sequence(s, shown, 0, pose->action, &coming);
     move = sequence(s, shown, 1, pose->move, &coming);
@@ -438,7 +438,7 @@ Scene_ShowBody(
     old_colours = shown->colours;
     if( body != old_body )
     {
-        SceneSlot_Of(s, body)->u.asset.locks++;
+        SceneSlot_Get(s, body)->u.asset.locks++;
         shown->body = body;
         shown->posed = NULL;
         shown->colours = NULL;

@@ -72,7 +72,7 @@ FrameTier_Next(
     uint32_t visits_us,
     bool tasks_busy);
 uint32_t
-FrameTier_FrameUs(
+FrameTier_FrameDurationUs(
     struct FrameTier const* t,
     struct FrameTierSettings const* settings);
 

@@ -84,7 +84,7 @@ GameCore_SetStat(
     core->stats.current_level[stat] = level;
     RS_PlayerStats_RecomputeCombatLevel(&core->stats);
     RS_CS2Host_NotifyStatChanged(core->cs2, stat);
-    GameCore_TellPluginsOfStat(core, stat);
+    GameCore_TellPluginsStatChanged(core, stat);
 }
 
 void
@@ -117,7 +117,7 @@ inventory_told(
     int inv)
 {
     RS_CS2Host_NotifyInvChanged(core->cs2, inv);
-    GameCore_TellPluginsOfInventory(core, inv);
+    GameCore_TellPluginsInventoryChanged(core, inv);
 }
 
 void
@@ -228,7 +228,7 @@ GameCore_AddChat(
     if( !applied(core, packet) )
         return;
     core->cs2->chat_transmit_dirty = 1;
-    GameCore_TellPluginsOfChat(core, packet);
+    GameCore_TellPluginsChatMessage(core, packet);
     /* step 8: World: the words over a head */
 }
 

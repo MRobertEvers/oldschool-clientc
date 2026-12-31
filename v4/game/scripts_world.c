@@ -115,7 +115,7 @@ item_by_id(
 }
 
 bool
-GameCore_SubjectOf(
+GameCore_FindScriptSubject(
     struct GameCore* core,
     int kind,
     int entity,
@@ -140,7 +140,7 @@ GameCore_SubjectOf(
         out->count = item->count;
         snprintf(out->name, sizeof(out->name), "%s", item->name);
     }
-    else if( kind == RS_CLIENTOP_LOC && (it = GameCore_LocById(core, entity, &view)) )
+    else if( kind == RS_CLIENTOP_LOC && (it = GameCore_FindLoc(core, entity, &view)) )
         *out = about_loc(core->world->views.views[view].world, it);
     return it != NULL;
 }
@@ -283,7 +283,7 @@ boat_name(
 }
 
 void
-GameCore_AnswerForWorld(struct GameCore* core)
+GameCore_SetScriptWorldFields(struct GameCore* core)
 {
     struct RS_CS2Host* const host = core->cs2;
 
@@ -297,7 +297,7 @@ GameCore_AnswerForWorld(struct GameCore* core)
 }
 
 void
-GameCore_LookForScript(struct GameCore* core)
+GameCore_RefreshScriptInputs(struct GameCore* core)
 {
     struct RS_CS2Host* const host = core->cs2;
     struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(core->world);
@@ -332,7 +332,7 @@ loc_came(
 {
     struct RS_ClientOpContext const it = about_loc(world, loc);
 
-    GameCore_DueAbout(core, script, &it);
+    GameCore_QueueScriptAbout(core, script, &it);
 }
 
 static int
@@ -347,7 +347,7 @@ script_of(
 }
 
 void
-GameCore_TellScriptsOfLoc(
+GameCore_TellScriptsLocChanged(
     struct GameCore* core,
     struct World const* world,
     struct WorldEntity_Scenery const* loc)
@@ -364,7 +364,7 @@ GameCore_TellScriptsOfLoc(
 #define TYPES_KEPT 4096
 
 void
-GameCore_TellScriptsOfMap(
+GameCore_TellScriptsMapChanged(
     struct GameCore* core,
     int view)
 {
@@ -399,7 +399,7 @@ GameCore_TellScriptsOfMap(
     }
     ToriMem_Free(ToriMem_Script(), kept);
     if( view == WORLDVIEW_ROOT )
-        GameCore_TellScriptsOfPiles(core);
+        GameCore_TellScriptsAllItemsChanged(core);
 }
 
 static void
@@ -412,7 +412,7 @@ npc_came(
     struct RS_ClientOpContext const it = about_npc(core->world->root, npc);
 
     if( script > 0 )
-        GameCore_DueAbout(core, script, &it);
+        GameCore_QueueScriptAbout(core, script, &it);
 }
 
 /* What scripts hung over it goes with it: nobody tells them. */
@@ -433,7 +433,7 @@ npc_went(
 }
 
 void
-GameCore_TellScriptsOfNote(
+GameCore_TellScriptsNote(
     struct GameCore* core,
     struct RS_EntityNote const* n)
 {
@@ -464,7 +464,7 @@ GameCore_TellScriptsOfNote(
 
 /* His tile is marked, if he wants it so. */
 void
-GameCore_TellScriptsOfPlayer(struct GameCore* core)
+GameCore_TellScriptsPlayerMoved(struct GameCore* core)
 {
     int const script = core->cs2->script_highlight_current_tile;
     struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(core->world);
@@ -473,7 +473,7 @@ GameCore_TellScriptsOfPlayer(struct GameCore* core)
     {
         struct RS_ClientOpContext const it = about_player(core->world->root, me);
 
-        GameCore_DueAbout(core, script, &it);
+        GameCore_QueueScriptAbout(core, script, &it);
     }
 }
 
@@ -481,7 +481,7 @@ GameCore_TellScriptsOfPlayer(struct GameCore* core)
  * One script for a tile makes its label from what is there, or takes the label away. */
 
 void
-GameCore_TellScriptsOfPile(
+GameCore_TellScriptsItemsChanged(
     struct GameCore* core,
     int x,
     int z,
@@ -500,18 +500,18 @@ GameCore_TellScriptsOfPile(
 
         RS_ClientOpActiveSet(&host->tables->clientop, RS_CLIENTOP_PLAYER, &player);
     }
-    GameCore_DueAbout(core, host->script_ground_items_overlay, &tile);
+    GameCore_QueueScriptAbout(core, host->script_ground_items_overlay, &tile);
 }
 
 void
-GameCore_TellScriptsOfPiles(struct GameCore* core)
+GameCore_TellScriptsAllItemsChanged(struct GameCore* core)
 {
     core->all_piles = true;
 }
 
 /* Every pile, and every label whose pile is not there any more: another map, or another setting. */
 void
-GameCore_AskForPiles(struct GameCore* core)
+GameCore_RequestAllItems(struct GameCore* core)
 {
     struct RS_CS2Host* const host = core->cs2;
     struct World* const world = core->world->root;
@@ -523,7 +523,7 @@ GameCore_AskForPiles(struct GameCore* core)
         struct WorldEntityFacet_GridPosition const at =
             ((struct WorldEntity_ObjStack const*)World_EntityPoolAt(piles, i))->grid_position;
 
-        GameCore_TellScriptsOfPile(
+        GameCore_TellScriptsItemsChanged(
             core, world->_base_tile_x + at.x, world->_base_tile_z + at.z, at.level);
     }
     for( int i = 0; i < RS_OVERLAY_MAX; i++ )
@@ -535,7 +535,7 @@ GameCore_AskForPiles(struct GameCore* core)
         if( over && over->anchor == RS_OVERLAY_ANCHOR_STATIC &&
             over->static_type == RS_OVERLAY_TYPE_COORD && over->slot == 0 &&
             objs_on_coord(core, over->coord, -1, &any) == 0 )
-            GameCore_TellScriptsOfPile(
+            GameCore_TellScriptsItemsChanged(
                 core, over->coord >> 14 & 0x3fff, over->coord & 0x3fff, over->coord >> 28 & 3);
     }
     core->all_piles = false;
@@ -545,7 +545,7 @@ GameCore_AskForPiles(struct GameCore* core)
  * on it is ---- */
 
 void
-GameCore_GiveCurves(struct GameCore* core)
+GameCore_UpdateScriptedPaths(struct GameCore* core)
 {
     struct World* const world = core->world->root;
     struct World_ProjectileCurves curves;

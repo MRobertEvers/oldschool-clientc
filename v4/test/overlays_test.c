@@ -71,7 +71,7 @@ static void
 frame(struct GameCore* core)
 {
     GameCore_Turn(core, now_us(NULL), now_us(NULL) + 1000000);
-    GameCore_Drawn(core, now_us(NULL) + 1000000);
+    GameCore_EndFrame(core, now_us(NULL) + 1000000);
 }
 
 static struct OverlaySprite
@@ -79,7 +79,7 @@ sprite(
     struct GameCore* core,
     int graphic)
 {
-    SceneId const id = GameCore_KeepGraphic(core, graphic);
+    SceneId const id = GameCore_LoadGraphic(core, graphic);
 
     for( int i = 0; i < 100 && !Scene_Get(core->scene, id); i++ )
         frame(core);
@@ -93,7 +93,7 @@ font(
     char const* name)
 {
     SceneId const id =
-        GameCore_KeepFont(core, RevConfigRefs_FontCacheId(&core->revision->refs, name, false));
+        GameCore_LoadFont(core, RevConfigRefs_FontCacheId(&core->revision->refs, name, false));
 
     for( int i = 0; i < 100 && !Scene_Get(core->scene, id); i++ )
         frame(core);
@@ -162,7 +162,7 @@ test_player(
     art = a.hits[0].sprite.art;
 
     Overlays_Begin(o, look);
-    lift = Overlays_Actor(o, &a);
+    lift = Overlays_AddActor(o, &a);
     Overlays_End(o);
     CHECK(o->count == 2 + 2 * 3 + 2 + 2 + 2);
     /* 10 for the words, the bar and 2. */
@@ -194,7 +194,7 @@ test_player(
     /* Staff who hide: the bar and the words. */
     a.hidden = true;
     Overlays_Begin(o, look);
-    (void)Overlays_Actor(o, &a);
+    (void)Overlays_AddActor(o, &a);
     Overlays_End(o);
     CHECK(o->count == 4);
 
@@ -203,11 +203,11 @@ test_player(
     a.icons[0].id = 900;
     a.icon_count = 1;
     Overlays_Begin(o, look);
-    lift = Overlays_Actor(o, &a);
+    lift = Overlays_AddActor(o, &a);
     CHECK(lift == 30 && o->items[0].y == Y - 30);
     /* What is behind the camera is nowhere. */
     a.over.is = a.head.is = a.middle.is = false;
-    (void)Overlays_Actor(o, &a);
+    (void)Overlays_AddActor(o, &a);
     Overlays_End(o);
     CHECK(o->count == 1);
     printf("ok   a player: words, bar, damage, name and icons, where the reference has them\n");
@@ -236,7 +236,7 @@ test_bar(
     {
         a.bar.elapsed = steps[i][0];
         Overlays_Begin(o, look);
-        (void)Overlays_Actor(o, &a);
+        (void)Overlays_AddActor(o, &a);
         Overlays_End(o);
         CHECK(o->count == (steps[i][1] < 0 ? 0 : 2));
         CHECK(
@@ -247,12 +247,12 @@ test_bar(
     a.bar.elapsed = -5;
     a.bar.before = 24;
     Overlays_Begin(o, look);
-    (void)Overlays_Actor(o, &a);
+    (void)Overlays_AddActor(o, &a);
     CHECK(o->items[0].w == 24);
     /* Who lives has a pixel. */
     a.bar.elapsed = 50;
     a.bar.to = 0;
-    (void)Overlays_Actor(o, &a);
+    (void)Overlays_AddActor(o, &a);
     CHECK(o->items[2].w == 0);
     /* It fades in its last 60 cycles: of 80 left all of it, of 30 half. */
     a.bar.to = 10;
@@ -261,10 +261,10 @@ test_bar(
     a.bar.front = sprite(core, standard_bar(core)->front_sprite);
     a.bar.back = sprite(core, standard_bar(core)->back_sprite);
     a.bar.elapsed = 40;
-    (void)Overlays_Actor(o, &a);
+    (void)Overlays_AddActor(o, &a);
     CHECK(o->items[4].trans == 0);
     a.bar.elapsed = 90;
-    (void)Overlays_Actor(o, &a);
+    (void)Overlays_AddActor(o, &a);
     CHECK(o->items[6].trans == 255 - 128);
     Overlays_End(o);
     printf("ok   a bar fills from 30 to 10 in its time, waits for a blow in the air, and fades\n");
@@ -284,8 +284,8 @@ test_npc_and_arrow(
     a.icon_count = 2;
     art = a.icons[1].art;
     Overlays_Begin(o, look);
-    (void)Overlays_Actor(o, &a);
-    Overlays_Arrow(o, &a.over, &a.icons[1], 28);
+    (void)Overlays_AddActor(o, &a);
+    Overlays_AddArrow(o, &a.over, &a.icons[1], 28);
     CHECK(o->count == 2);
     CHECK(o->items[0].x == X - art->trim_width / 2);
     CHECK(
@@ -295,7 +295,7 @@ test_npc_and_arrow(
     /* More than there was room for; what is said stays last. */
     a.said = "x";
     for( int i = 0; i < 500; i++ )
-        (void)Overlays_Actor(o, &a);
+        (void)Overlays_AddActor(o, &a);
     Overlays_End(o);
     CHECK(o->count == 2 + 500 * 3 && o->items[501].kind == UITREE_ENTITY_OVERLAY_SPRITE);
     for( int i = 502; i < o->count; i++ )

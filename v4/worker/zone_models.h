@@ -12,7 +12,7 @@ struct ToriDraw_Scene;
 /* The next model in the bytes; kind NONE: that one has none. The caller's. What many share is kept
  * in the stores of `scene`. */
 struct ToriDraw_ModelHandle
-ZoneModels_Next(
+ZoneModels_ReadNext(
     struct ToriDraw_WireIn* in,
     struct ToriDraw_Scene* scene);
 

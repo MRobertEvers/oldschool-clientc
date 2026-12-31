@@ -92,7 +92,7 @@ static struct VertexMaker const k_makers[VERTICES_COUNT] = {
 };
 
 struct VertexMaker const*
-VertexMaker_Of(int number)
+VertexMaker_Get(int number)
 {
     assert(number > VERTICES_NONE);
     assert(number < VERTICES_COUNT);

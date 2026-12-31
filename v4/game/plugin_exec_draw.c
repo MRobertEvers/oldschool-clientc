@@ -102,7 +102,7 @@ project(
         core,
         x,
         z,
-        World_HeightAt(core->world->root, x, z, GameWorld_Floor(core->world)) - height,
+        World_HeightAt(core->world->root, x, z, GameWorld_PlayerFloor(core->world)) - height,
         out_x,
         out_y);
 }
@@ -166,7 +166,7 @@ font_id(struct GameCore* core)
 {
     int const font = RevConfigRefs_FontCacheId(&core->revision->refs, "p11", false);
 
-    return font >= 0 ? GameCore_KeepFont(core, font) : 0;
+    return font >= 0 ? GameCore_LoadFont(core, font) : 0;
 }
 
 static struct ToriDraw_Font*
@@ -225,7 +225,7 @@ image_release(
     assert(slot < TORIRS_PLUGIN_IMAGES_MAX);
     if( !p->images[slot] )
         return;
-    GameCore_PluginImageGoes(user, p->images[slot]);
+    GameCore_ReleasePluginImage(user, p->images[slot]);
     Scene_Unlock(((struct GameCore*)user)->scene, p->images[slot]);
     p->images[slot] = 0;
 }
@@ -393,7 +393,7 @@ state_of(
     SceneId id,
     int frame)
 {
-    if( id <= 0 || Scene_Missing(core->scene, id) )
+    if( id <= 0 || Scene_IsMissing(core->scene, id) )
         return -1;
     if( !Scene_Get(core->scene, id) )
         return 0;
@@ -412,7 +412,7 @@ obj_image(
     int* out_h)
 {
     struct GameCore* const core = user;
-    SceneId const id = GameCore_LockIcon(
+    SceneId const id = GameCore_LockItemIcon(
         core,
         obj,
         count,
@@ -439,7 +439,7 @@ sprite_pixels(
     int* out_h)
 {
     struct GameCore* const core = user;
-    SceneId const id = GameCore_KeepGraphic(core, graphic);
+    SceneId const id = GameCore_LoadGraphic(core, graphic);
     int const state = state_of(core, id, frame);
     struct ToriDraw_Sprite const* const sprite = state > 0 ? sprite_of(core, id, frame) : NULL;
 
@@ -517,7 +517,7 @@ tile_corners(
         int at_x = (x + corners[i][0]) * 128;
         int at_z = (z + corners[i][1]) * 128;
 
-        GameWorld_ToRoot(core->world, view, &at_x, &at_z);
+        GameWorld_DeckToMap(core->world, view, &at_x, &at_z);
         count += point_at(core, at_x, at_z, *out_y, &xs[count], &ys[count]);
     }
     return count;
@@ -637,7 +637,7 @@ thing_of(
     else if( (at = loc_by_id(core, entity)) >= 0 && map )
         thing = DrawnMap_ThingOf(map, at);
     if( thing <= 0 || (thing & WORLD_PAINTER_ENTITY) ||
-        !Scene_Thing(core->scene, thing, model, place) )
+        !Scene_FindThing(core->scene, thing, model, place) )
         return false;
     place->x -= core->world->root->_base_tile_x * 128;
     place->z -= core->world->root->_base_tile_z * 128;
@@ -864,7 +864,7 @@ minimap_project(
         return 0;
     from_x = (int)player->draw_position.x;
     from_z = (int)player->draw_position.z;
-    GameWorld_ToRoot(core->world, player->view_placement.view_id, &from_x, &from_z);
+    GameWorld_DeckToMap(core->world, player->view_placement.view_id, &from_x, &from_z);
     if( llabs((int64_t)x - from_x) > 1 << 20 || llabs((int64_t)z - from_z) > 1 << 20 )
         return 0;
     turn.sin = ToriDraw_Sin(MinimapView_Yaw(map));
@@ -1108,7 +1108,7 @@ GameCore_PluginsPaintCanvas(struct GameCore* core)
 }
 
 int
-GameCore_AnswerForPlugins(
+GameCore_AnswerTreePlugins(
     struct GameCore* core,
     struct UITreeHostRequest* request)
 {
@@ -1126,7 +1126,7 @@ GameCore_AnswerForPlugins(
 }
 
 void
-GameCore_PluginsListed(
+GameCore_BindPluginEntries(
     struct GameCore* core,
     struct UITreeEmitBuffer* list)
 {

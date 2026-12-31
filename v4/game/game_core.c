@@ -5,7 +5,6 @@
 #include "game/background_part.h"
 #include "game/core.h"
 #include "game/game_host.h"
-#include "game/made_up_tasks.h"
 #include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
 #include "game/settings_part.h"
@@ -76,12 +75,11 @@ GameCore_New(
     core->sound_dice = 0x9e3779b9u;
     core->starting = true;
     Strand_Post(core->startup, CreateTask_Startup(core));
-    MadeUpTasks_Start(core);
     return core;
 }
 
 static void
-say_run(struct GameCore const* core)
+print_run_summary(struct GameCore const* core)
 {
     struct RunTally const* const t = &core->tally;
 
@@ -114,8 +112,8 @@ GameCore_Free(struct GameCore* core)
 {
     if( !core )
         return;
-    say_run(core);
-    GameCore_SayPackets(core);
+    print_run_summary(core);
+    GameCore_PrintPacketNames(core);
     TORI_TELEM_LINE(
         MEM, "run: %.1f MB held at its end\n", (double)ToriMem_LiveTotal() / (1024.0 * 1024.0));
     GameCore_CloseSettings(core);
@@ -127,14 +125,14 @@ GameCore_Free(struct GameCore* core)
     GameCore_FreeLibrary(core);
 
     GameCore_CloseScripts(core);
-    GameCore_LeaveTitle(core);
+    GameCore_CloseTitle(core);
     GameCore_FreeInterface(core);
     GameCore_FreeLoadingBox(core);
     Sound_Free(core->sound);
     GameCore_FreeMap(core);
     GameCore_FreeWorldMap(core);
     Overlays_Free(&core->overlays);
-    GameCore_FreeDrawn(core);
+    GameCore_FreeDrawnMaps(core);
     GameWorld_Free(core->world);
     Scene_Free(core->scene);     /* the renderer lets go of all it was told */
     ToriDraw_NormalsPoolDrain(); /* that lighting left for the next model */
@@ -158,7 +156,7 @@ GameCore_Free(struct GameCore* core)
 }
 
 void
-GameCore_Describe(
+GameCore_WriteStatus(
     struct GameCore const* core,
     char* to,
     size_t size)
@@ -186,7 +184,7 @@ GameCore_Describe(
 }
 
 struct ToriRS_CmdBus*
-GameCore_Bus(struct GameCore* core)
+GameCore_CommandBus(struct GameCore* core)
 {
     assert(core);
     return core->bus;
@@ -214,40 +212,40 @@ GameCore_Picture(struct GameCore const* core)
 }
 
 uint32_t
-GameCore_FrameUs(struct GameCore const* core)
+GameCore_FrameDurationUs(struct GameCore const* core)
 {
     uint32_t by_tier;
     int most;
 
     assert(core);
-    by_tier = FrameTier_FrameUs(&core->tier, &core->tier_settings);
-    most = GameCore_MostFps(core);
+    by_tier = FrameTier_FrameDurationUs(&core->tier, &core->tier_settings);
+    most = GameCore_MaxFps(core);
     return most > 0 && 1000000u / (uint32_t)most > by_tier ? 1000000u / (uint32_t)most : by_tier;
 }
 
 void
-GameCore_Slept(
+GameCore_HandleSleep(
     struct GameCore* core,
     uint64_t ms)
 {
     assert(core);
-    Session_Slept(core->session, ms);
+    Session_CheckAfterSleep(core->session, ms);
 }
 
 void
-GameCore_TellRendererAgain(struct GameCore* core)
+GameCore_ResendToRenderer(struct GameCore* core)
 {
     assert(core);
     if( !core->scene )
         return; /* GameCore_OpenScene reads the same table */
     Scene_SetRenderer(core->scene, core->host->renderer);
     core->host->use_scene(core->host->renderer->user, Scene_ToriDraw(core->scene));
-    GameCoreScheduler_Start(core->scheduler, CreateTask_SceneTellAgain(core->scene));
+    GameCoreScheduler_Start(core->scheduler, CreateTask_SceneResend(core->scene));
     core->seen_changed = true;
 }
 
 int
-GameCore_WantedRenderer(struct GameCore const* core)
+GameCore_ChosenRenderer(struct GameCore const* core)
 {
     assert(core);
     return core->cs2 && core->features.renderer.available ? RS_CS2Host_RendererRequest(core->cs2)

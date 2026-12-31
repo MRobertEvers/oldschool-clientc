@@ -120,7 +120,7 @@ keep(
 }
 
 SceneId
-GameCore_KeepGraphic(
+GameCore_LoadGraphic(
     struct GameCore* core,
     int graphic)
 {
@@ -128,7 +128,7 @@ GameCore_KeepGraphic(
 }
 
 SceneId
-GameCore_KeepFont(
+GameCore_LoadFont(
     struct GameCore* core,
     int font)
 {
@@ -143,5 +143,5 @@ GameCore_ClientSprite(
 {
     assert(core);
     assert(slot >= 0 && slot < STATIC_SPRITE_COUNT);
-    return GameCore_KeepGraphic(core, core->map.graphics[slot]);
+    return GameCore_LoadGraphic(core, core->map.graphics[slot]);
 }

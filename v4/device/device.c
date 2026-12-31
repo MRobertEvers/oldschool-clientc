@@ -40,7 +40,7 @@ Device_Begin(
 }
 
 bool
-Device_Take(
+Device_HandleCommand(
     struct Device* d,
     struct ToriRS_CmdHeader const* header,
     uint8_t const* payload)
@@ -62,7 +62,7 @@ Device_End(struct Device* d)
 }
 
 bool
-Device_Holds(
+Device_IsKeyHeld(
     struct Device const* d,
     enum LibToriRS_KeyCode key)
 {
@@ -71,7 +71,7 @@ Device_Holds(
 }
 
 bool
-Device_Points(struct Device const* d)
+Device_HasPointer(struct Device const* d)
 {
     assert(d);
     return !d->input->mouse_pointer_absent && d->input->curr.mouse_x >= 0 &&

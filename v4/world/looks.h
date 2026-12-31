@@ -6,9 +6,9 @@
  * knows no more of them than the numbers. An entity without a row is not drawn.
  *
  * THE OLD LOOK STAYS UNTIL THE NEW ONE IS THERE. Whoever changes a look says which asset is wanted
- * (Looks_Want), and goes on. At Paint, when an entity is looked at anyway, a wanted one that is
- * filled becomes the one that is shown (Looks_Show). What is not needed any more is handed back
- * (Looks_NextUnused).
+ * (Looks_SetWanted), and goes on. At Paint, when an entity is looked at anyway, a wanted one that
+ * is filled becomes the one that is shown (Looks_SetShown). What is not needed any more is handed
+ * back (Looks_NextUnused).
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -84,18 +84,18 @@ Looks_Find(
     int entity);
 /* One that there is. */
 struct WorldLook*
-Looks_Numbered(
+Looks_ByNumber(
     struct Looks const* l,
     int number);
 /* Takes the lock of `asset` (0: none). */
 void
-Looks_Want(
+Looks_SetWanted(
     struct Looks* l,
     int entity,
     int asset);
 /* The wanted one is filled. */
 void
-Looks_Show(
+Looks_SetShown(
     struct Looks* l,
     struct WorldLook* look,
     int height,
@@ -103,13 +103,13 @@ Looks_Show(
 /* `to` stands where `from` stood, and looks like it until its own look is there. `from` has none
  * now. */
 void
-Looks_Pass(
+Looks_Replace(
     struct Looks* l,
     int from,
     int to);
 /* The entity is gone. One without a look is fine. */
 void
-Looks_End(
+Looks_Remove(
     struct Looks* l,
     int entity);
 bool

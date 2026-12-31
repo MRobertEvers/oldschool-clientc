@@ -28,22 +28,22 @@ struct InterfaceCell
 
 /* Of a range, as a menu asks; `sub` -1: of the component itself. */
 int
-Interface_EventsAt(
+Interface_FindEvents(
     struct Interface const* ui,
     int component,
     int sub);
 struct InterfaceCell
-Interface_CellOf(
+Interface_FindItemCell(
     struct Interface const* ui,
     int component);
 /* -1: there is none, or it is hidden. */
 int32_t
-Interface_ShownNode(
+Interface_FindShownNode(
     struct Interface* ui,
     int component);
 /* Nothing of the interface is over the world there. `view`: the world's entry of the list. */
 bool
-Interface_LeavesWorld(
+Interface_IsWorldUncovered(
     struct Interface* ui,
     struct UITreeHost const* host,
     struct UITreeEmitDesc const* view,
@@ -54,7 +54,7 @@ Interface_LeavesWorld(
 
 /* The server says what may be done with it. False: no item is there. */
 bool
-Interface_ItemAt(
+Interface_FindItemAt(
     struct Interface* ui,
     struct UITreeHost const* host,
     int x,
@@ -62,7 +62,7 @@ Interface_ItemAt(
     struct UITreeObjCell* out);
 /* Where it would be dropped; an empty cell is a place too. */
 bool
-Interface_DropAt(
+Interface_FindDropTarget(
     struct Interface* ui,
     struct UITreeHost const* host,
     int x,
@@ -73,16 +73,16 @@ Interface_DropAt(
 /* ---- the menu ---- */
 
 void
-Interface_StampRows(
+Interface_StampMenuRows(
     struct Interface* ui,
     struct UIMinimenu* menu);
 /* The node of an interface's row; -1: another kind of row, or it is gone. */
 int32_t
-Interface_RowNode(
+Interface_MenuRowNode(
     struct Interface* ui,
     struct UIMinimenuPick const* pick);
 bool
-Interface_RowStands(
+Interface_IsMenuRowValid(
     struct Interface* ui,
     struct UIMinimenuPick const* pick);
 

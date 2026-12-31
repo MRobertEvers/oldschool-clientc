@@ -17,7 +17,7 @@ static struct PlatformFeatures const k_chart[ROWS] = {
 };
 
 struct PlatformFeatures
-Features_Here(void)
+Features_OfThisBuild(void)
 {
 #if defined(TORIRS_PLATFORM_ANDROID)
     return k_chart[ANDROID];

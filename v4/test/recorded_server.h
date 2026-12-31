@@ -123,7 +123,7 @@ server_give(
 
         if( n > TORIRS_CMD_MAX_PAYLOAD )
             n = TORIRS_CMD_MAX_PAYLOAD;
-        Session_NetCommand(r->session, TORIRS_CMD_NET_RECV, r->bytes + r->given, n);
+        Session_HandleNetCommand(r->session, TORIRS_CMD_NET_RECV, r->bytes + r->given, n);
         r->given += n;
         count -= n;
     }
@@ -136,7 +136,7 @@ link_status(
     struct Server* r,
     int32_t status)
 {
-    Session_NetCommand(r->session, TORIRS_CMD_NET_STATUS, &status, (int)sizeof(status));
+    Session_HandleNetCommand(r->session, TORIRS_CMD_NET_STATUS, &status, (int)sizeof(status));
 }
 
 static void

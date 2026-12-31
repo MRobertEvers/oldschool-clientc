@@ -1194,8 +1194,8 @@ test_kind(
         do
         {
             frame(r, s, 0);
-            if( GameCoreScheduler_VisitsUs(r->scheduler) > most )
-                most = GameCoreScheduler_VisitsUs(r->scheduler);
+            if( GameCoreScheduler_FirstTurnsUs(r->scheduler) > most )
+                most = GameCoreScheduler_FirstTurnsUs(r->scheduler);
         } while( GameCoreScheduler_Count(r->scheduler) > 0 );
         if( most > 1000 )
         {
@@ -1268,8 +1268,8 @@ test_many(struct Rig* r)
     {
         frame(r, s, 2000);
         frames++;
-        if( GameCoreScheduler_VisitsUs(r->scheduler) > longest )
-            longest = GameCoreScheduler_VisitsUs(r->scheduler);
+        if( GameCoreScheduler_FirstTurnsUs(r->scheduler) > longest )
+            longest = GameCoreScheduler_FirstTurnsUs(r->scheduler);
     } while( GameCoreScheduler_Count(r->scheduler) > 0 );
     printf(
         "scene: %d sprites at once in %d frames, %.1f ms; one turn for each took %.1f ms at most\n",
@@ -1438,11 +1438,11 @@ test_moving(struct Rig* r)
     /* A new pose, where the model is. */
     model.u.model.model->vertices_y[0] += 5;
     place.x += 128;
-    TOLD(Scene_Posed(s, ids[0], model, &place));
+    TOLD(Scene_SetPosed(s, ids[0], model, &place));
     CHECK(g_gpu.ids[ids[0]].place.x == place.x);
     /* Another model: the one before is freed after the call (gpu_posed reads it). */
     model = a_model(r, 3);
-    TOLD(Scene_Posed(s, ids[0], model, &place));
+    TOLD(Scene_SetPosed(s, ids[0], model, &place));
     Scene_Remove(s, ids[0]);
     snprintf(expect, sizeof(expect), "posed %d;posed %d;removed %d;", ids[0], ids[0], ids[0]);
     CHECK(strcmp(g_gpu.log, expect) == 0);
@@ -1477,9 +1477,9 @@ test_patch(struct Rig* r)
         ids[i] = Scene_GroupAdd(s, group, models[i], &places[i]);
     Scene_GroupEnd(s, group);
     Scene_GroupShow(s, group);
-    CHECK(Scene_AddPatch(s, group, ids, 0, 1234) == 0);
-    id = Scene_AddPatch(s, group, ids, 2, 1234);
-    CHECK(id && Scene_Thing(s, id, &handle, &place));
+    CHECK(Scene_AddGroundPatch(s, group, ids, 0, 1234) == 0);
+    id = Scene_AddGroundPatch(s, group, ids, 2, 1234);
+    CHECK(id && Scene_FindThing(s, id, &handle, &place));
     patch = ToriDraw_ModelRead(handle);
     CHECK(patch->face_count > 0 && patch->face_count % 2 == 0);
     for( int f = 0; f < patch->face_count; f++ )
@@ -1619,7 +1619,7 @@ test_textures_first(struct Rig* r)
     CHECK(g_gpu.bakes == 0);
     CHECK(g_gpu.ids[late].part_count == 0);
     CHECK(GameCoreScheduler_Count(r->scheduler) == 2);
-    CHECK(!GameCoreScheduler_Busy(r->scheduler));
+    CHECK(!GameCoreScheduler_HadWork(r->scheduler));
     settle(r, s);
     CHECK(gpu_texture(HERE));
     CHECK(!gpu_texture(MISSING));
@@ -1637,7 +1637,7 @@ test_textures_first(struct Rig* r)
             while( g_gpu.baked == 0 )
                 frame(r, NULL, 0);
         }
-        GameCoreScheduler_Start(r->scheduler, CreateTask_SceneTellAgain(s));
+        GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
         while( !g_gpu.ids[late].sent || !g_gpu.ids[never].sent || (own && !g_gpu.ids[third].sent) )
         {
             SceneId const texture = gpu_texture(HERE);
@@ -1701,13 +1701,13 @@ test_again(struct Rig* r)
     Scene_GroupEnd(s, moving);
     Scene_GroupShow(s, moving);
     place.yaw = 77;
-    Scene_Posed(s, third, a_model(r, 5), &place);
+    Scene_SetPosed(s, third, a_model(r, 5), &place);
     settle(r, s);
     before = gpu_holds();
     CHECK(Scene_Get(s, ids[0]));
 
     /* A piece at a time: a frame has one turn of it, which tells of one id or does one piece. */
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneTellAgain(s));
+    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
     CHECK(gpu_holds() != before);
     CHECK(!Scene_Get(s, ids[0])); /* nothing of it is on the GPU */
     log_empty();
@@ -1720,19 +1720,19 @@ test_again(struct Rig* r)
 
     /* Lost again in the middle, and with the game going on: what goes meanwhile is told of no more,
      * what comes is told of once. */
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneTellAgain(s));
+    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
     while( !g_gpu.id || g_gpu.baked == 0 )
         frame(r, NULL, 0);
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneTellAgain(s));
+    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
     Scene_Unlock(s, ids[180]);
     Scene_GroupDrop(s, zones[3]);
     place.yaw = 78;
-    Scene_Posed(s, third, a_model(r, 6), &place);
+    Scene_SetPosed(s, third, a_model(r, 6), &place);
     Scene_GroupAdd(s, moving, a_model(r, 2), &place);
     Scene_Lock(s, SCENE_MODEL, 3000);
     settle(r, s);
     before = gpu_holds();
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneTellAgain(s));
+    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
     settle(r, s);
     CHECK(gpu_holds() == before);
     CHECK(g_gpu.ids[third].place.yaw == 78);
@@ -1763,7 +1763,7 @@ test_software(struct Rig* r)
     Scene_GroupEnd(s, zone);
     Scene_GroupShow(s, zone);
     GameCoreScheduler_Start(r->scheduler, CreateTask_SceneUpload(s, zone));
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneTellAgain(s));
+    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
     settle(r, s);
     CHECK(Scene_Get(s, model));
     Scene_Remove(s, things[2]);
@@ -1784,15 +1784,15 @@ test_mixer(struct Rig* r)
 
     settle(r, s);
     CHECK(Scene_Get(s, how.sound));
-    Scene_Play(s, 1, &how);
-    Scene_Play(s, 2, &how);
+    Scene_PlayVoice(s, 1, &how);
+    Scene_PlayVoice(s, 2, &how);
     how.volume = 100;
-    Scene_Change(s, 2, &how);
+    Scene_ChangeVoice(s, 2, &how);
     /* The renderer's loss is not the mixer's. */
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneTellAgain(s));
+    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
     settle(r, s);
     CHECK(Scene_Get(s, how.sound));
-    Scene_Stop(s, 1);
+    Scene_StopVoice(s, 1);
     Scene_Unlock(s, how.sound);
     CHECK(strcmp(g_mix.log, "samples;play 1;play 2;change 2 100;stop 1;removed;") == 0);
     CHECK(strcmp(g_gpu.log, "cleared;") == 0);

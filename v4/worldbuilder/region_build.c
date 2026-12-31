@@ -79,7 +79,7 @@ RegionBuild_World(struct RegionBuild* b)
 }
 
 struct ToriDraw_WireIn
-RegionBuild_Grid(struct RegionBuild const* b)
+RegionBuild_PainterGrid(struct RegionBuild const* b)
 {
     assert(b);
     assert(b->begun);
@@ -87,7 +87,7 @@ RegionBuild_Grid(struct RegionBuild const* b)
 }
 
 void
-RegionBuild_Installed(
+RegionBuild_SetInstalled(
     struct RegionBuild* b,
     struct World* live)
 {

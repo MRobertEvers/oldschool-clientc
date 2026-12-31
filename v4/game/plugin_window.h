@@ -21,7 +21,7 @@ struct PluginWindowDoor
     void* user;
     /* These are the plugins from now on, and `drawn` is what one of them draws on its page. They
      * stay until the next call. NULL: there are none; then it is a button, and who presses it wants
-     * GameCore_NeedAllPlugins. */
+     * GameCore_LoadAllPlugins. */
     void (*show)(
         void* user,
         struct GameCore* core,
@@ -40,7 +40,7 @@ struct PluginWindowDoor
 
 /* A host with all plugins, from now on. */
 void
-GameCore_NeedAllPlugins(struct GameCore* core);
+GameCore_LoadAllPlugins(struct GameCore* core);
 /* A picture that a plugin shows, by its number in what is drawn. False: it is not there yet. */
 bool
 GameCore_PluginPicture(

@@ -23,11 +23,11 @@ struct PlatformConfig
     struct GameProtoRevTable const* rev;
     /* --replay: the server is this recording. NULL: the manifest's. */
     struct RsproxRecording* recording;
-    char const*
-        play_path;  /* --play: the session is this one, by platform/played.h. NULL: it is not */
-    int play_phase; /* --play-phase */
-    bool play_live; /* --live */
-    char const* sent_path;    /* --sent: what the client sends in it. NULL: nowhere */
+    char const* play_path; /* --play: the session is this one, by platform/input_replay.h. NULL: it
+                              is not */
+    int play_phase;        /* --play-phase */
+    bool play_live;        /* --live */
+    char const* sent_path; /* --sent: what the client sends in it. NULL: nowhere */
     char const* fingers_path; /* --fingers (platform/touch.h). NULL: none */
     /* --mobile: this machine as a phone. density_percent 0: it is what it is. */
     struct
@@ -40,8 +40,8 @@ struct PlatformConfig
     bool hidden;                     /* nor is there a window to be seen: TORIRS_WINDOW_HIDDEN=1 */
     bool silent; /* a hidden run, or one without a clock; but for a check of the sound itself:
                     TORIRS_HEADLESS_AUDIO=1 */
-    char const* runs_dir;  /* for platform/last_run.h: logs/v4, or TORIRS_V4_RUNS. NULL: a hidden
-                              run leaves nothing */
+    char const* runs_dir; /* for platform/crash_report.h: logs/v4, or TORIRS_V4_RUNS. NULL: a hidden
+                             run leaves nothing */
     char const* report_to; /* only what the manifest names. NULL: nobody */
     uint64_t frames;       /* stop after so many; 0: when the window is closed */
     int seconds;           /* stop after so many, by the clock and from --replay-from on; 0: not */

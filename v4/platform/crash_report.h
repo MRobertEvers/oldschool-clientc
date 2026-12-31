@@ -1,5 +1,5 @@
-#ifndef V4_PLATFORM_LAST_RUN_H
-#define V4_PLATFORM_LAST_RUN_H
+#ifndef V4_PLATFORM_CRASH_REPORT_H
+#define V4_PLATFORM_CRASH_REPORT_H
 
 /*
  * WHAT IS LEFT OF A RUN THAT DIES. While the client runs it has a file, which it writes as memory:
@@ -14,30 +14,30 @@
  * telemetry is off. What was said in the chat is in neither.
  */
 
-struct LastRun;
+struct CrashReport;
 
 /* First of all, before anything is said: from here on stderr is written once a frame. */
 void
-LastRun_TakeStderr(void);
+CrashReport_CaptureStderr(void);
 /* What was said in this frame. */
 void
-LastRun_FlushStderr(void);
+CrashReport_FlushStderr(void);
 
 /* `directory` NULL: this run leaves nothing, and looks for nothing. `report_to` NULL: nobody.
  * Both outlive it. */
-struct LastRun*
-LastRun_Begin(
+struct CrashReport*
+CrashReport_Begin(
     char const* directory,
     char const* report_to);
 /* What it is doing: now and then. */
 void
-LastRun_Note(
-    struct LastRun* run,
+CrashReport_SetStatus(
+    struct CrashReport* run,
     char const* state);
 /* Once a frame: what is being sent goes on. */
 void
-LastRun_Step(struct LastRun* run);
+CrashReport_SendPending(struct CrashReport* run);
 void
-LastRun_End(struct LastRun* run); /* it ended well. NULL is fine */
+CrashReport_End(struct CrashReport* run); /* it ended well. NULL is fine */
 
 #endif

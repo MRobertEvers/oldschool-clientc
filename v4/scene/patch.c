@@ -45,7 +45,7 @@ next_face(
 {
     for( ; f->at < f->count; f->at++, f->face = 0 )
     {
-        struct SceneSlot const* const thing = SceneSlot_Of(f->scene, f->things[f->at]);
+        struct SceneSlot const* const thing = SceneSlot_Get(f->scene, f->things[f->at]);
         struct ToriDraw_Position const* const place = &thing->u.thing.place;
         int const turn_cos = ToriDraw_Cos(place->yaw & 0x7ff);
         int const turn_sin = ToriDraw_Sin(place->yaw & 0x7ff);
@@ -238,7 +238,7 @@ model_of(
 }
 
 SceneId
-Scene_AddPatch(
+Scene_AddGroundPatch(
     struct Scene* s,
     SceneId group,
     SceneId const* things,

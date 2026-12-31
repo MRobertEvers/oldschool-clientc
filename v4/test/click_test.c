@@ -54,7 +54,7 @@ frame(
     server_give(server, 1 << 20);
     g_now += 20000;
     GameCore_Turn(core, g_now, g_now + 20000);
-    GameCore_Drawn(core, g_now + 20000);
+    GameCore_EndFrame(core, g_now + 20000);
 }
 
 /* Without a frame: the world stands still. */
@@ -127,7 +127,7 @@ check_picks(
         case WORLD_PICK_SCENERY:
             counts->locs++;
             CHECK(picked->locs[i] > 0);
-            loc = GameCore_LocById(core, picked->locs[i], &view);
+            loc = GameCore_FindLoc(core, picked->locs[i], &view);
             CHECK(loc);
             CHECK(loc->element_id == picked->locs[i]);
             CHECK(loc->grid_position.x == it->tile_x);
@@ -266,13 +266,13 @@ button(
     int x,
     int y)
 {
-    (void)CmdBus_PushMouseMove(GameCore_Bus(core), x, y);
+    (void)CmdBus_PushMouseMove(GameCore_CommandBus(core), x, y);
     frame(core, server);
     (void)CmdBus_PushMouseButton(
-        GameCore_Bus(core), TORIRS_CMD_INPUT_MOUSE_DOWN, (uint8_t)which, x, y);
+        GameCore_CommandBus(core), TORIRS_CMD_INPUT_MOUSE_DOWN, (uint8_t)which, x, y);
     frame(core, server);
     (void)CmdBus_PushMouseButton(
-        GameCore_Bus(core), TORIRS_CMD_INPUT_MOUSE_UP, (uint8_t)which, x, y);
+        GameCore_CommandBus(core), TORIRS_CMD_INPUT_MOUSE_UP, (uint8_t)which, x, y);
     frame(core, server);
 }
 
@@ -288,7 +288,7 @@ find_ground(
     for( *y = view.y + view.h / 2; *y < view.y + view.h; *y += STRIDE )
         for( *x = view.x + 20; *x < view.x + view.w; *x += STRIDE )
         {
-            bool alone = GameCore_OverWorld(core, *x, *y);
+            bool alone = GameCore_IsPointerOverWorld(core, *x, *y);
 
             point_at(core, *x, *y);
             for( int i = 0; i < core->picked.set.count; i++ )
@@ -367,7 +367,7 @@ test_unseen_item(
         (struct GameWorldTile){ .view = WORLDVIEW_ROOT,
                                 .x = world->_base_tile_x + picked->tile.hover_tile_x,
                                 .z = world->_base_tile_z + picked->tile.hover_tile_z,
-                                .level = GameWorld_Floor(core->world) },
+                                .level = GameWorld_PlayerFloor(core->world) },
         &item,
         0);
     point_at(core, x, y);

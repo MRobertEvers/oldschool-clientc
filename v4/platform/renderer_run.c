@@ -14,7 +14,7 @@
 static struct Renderer const* const k_all[] = { &RENDERER_USUAL, &Renderer_Soft, &Renderer_Null };
 
 struct Renderer const*
-Renderer_Named(char const* name)
+Renderer_Find(char const* name)
 {
     assert(name);
     for( size_t i = 0; i < sizeof(k_all) / sizeof(k_all[0]); i++ )
@@ -190,7 +190,7 @@ can_be_had(
 }
 
 bool
-RendererRun_Follow(
+RendererRun_Switch(
     struct RendererRun* run,
     int choice,
     int width,
@@ -234,7 +234,7 @@ RendererRun_Follow(
 }
 
 void
-RendererRun_Describe(
+RendererRun_FillFeatures(
     struct RendererRun const* run,
     struct RendererFeatures* out)
 {

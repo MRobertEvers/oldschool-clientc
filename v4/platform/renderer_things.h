@@ -61,25 +61,25 @@ RendererThings_Add(
 /* A group, or a thing of one that is there. Things are not told of when their group goes, and an
  * asset may have the id since. */
 bool
-RendererThings_Has(
+RendererThings_IsKnown(
     struct RendererThings const* t,
     SceneId id);
 /* An id that was told of. */
 struct Told*
-RendererThings_Of(
+RendererThings_Get(
     struct RendererThings const* t,
     SceneId id);
 void
-RendererThings_Forget(
+RendererThings_Remove(
     struct RendererThings* t,
     SceneId id); /* a group's things too */
 void
-RendererThings_ForgetAll(struct RendererThings* t);
+RendererThings_RemoveWithGroup(struct RendererThings* t);
 
 /* The draw of the picture's `at`-th in the world. False: nothing is drawn there. `deck`: that of
  * the one before it, 0 for the first: on which boat's deck it is. */
 bool
-RendererThings_Command(
+RendererThings_MakeDraw(
     struct RendererThings const* t,
     struct Picture const* picture,
     int* deck,

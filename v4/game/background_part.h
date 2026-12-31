@@ -17,11 +17,11 @@ GameCore_HasWorker(struct GameCore const* core);
 /* First in a Turn: the player's switch, which a script or a plugin may have set. Off, it holds at
  * once. On, for a client that was started without a thread, only at the next start. */
 void
-GameCore_LookAtSwitch(struct GameCore* core);
+GameCore_CheckWorkerSetting(struct GameCore* core);
 
 /* In the startup, once the revision is known: from here on reads can go away. */
 void
-GameCore_ShelveCache(struct GameCore* core);
+GameCore_ShareCacheWithWorker(struct GameCore* core);
 /* Once Configs has its provider: from here on a map can be made. */
 void
 GameCore_OpenLibrary(struct GameCore* core);

@@ -136,8 +136,8 @@ frame(uint64_t us)
         GameCoreScheduler_Start(R.scheduler, load);
     GameCoreScheduler_BeginFrame(R.scheduler);
     GameCoreScheduler_RunSlice(R.scheduler, now_us(NULL) + us, true);
-    if( GameCoreScheduler_VisitsUs(R.scheduler) > g_most_us )
-        g_most_us = GameCoreScheduler_VisitsUs(R.scheduler);
+    if( GameCoreScheduler_FirstTurnsUs(R.scheduler) > g_most_us )
+        g_most_us = GameCoreScheduler_FirstTurnsUs(R.scheduler);
 }
 
 static void

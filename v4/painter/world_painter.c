@@ -121,7 +121,7 @@ WorldPainter_Paint(
     assert(list);
     WorldPainter_PutEntities(&put);
     if( view->boats )
-        WorldPainter_HangDecks(&put, eye->pos.x, eye->pos.z);
+        WorldPainter_AttachDecks(&put, eye->pos.x, eye->pos.z);
     painter_set_camera_angles(grid, eye->camera.pitch, eye->camera.yaw);
     painter_set_level_mask(grid, (uint8_t)((1 << (top + 1)) - 1));
     painter_set_draw_distance(grid, view->distance);
@@ -144,5 +144,5 @@ WorldPainter_Paint(
     else
         painter_paint_bucket(grid, list, x, z, 0);
     if( !view->depth && view->boats )
-        WorldPainter_OrderSea(view->boats, list);
+        WorldPainter_SortWater(view->boats, list);
 }

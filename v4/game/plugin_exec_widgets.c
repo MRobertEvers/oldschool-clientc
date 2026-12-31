@@ -172,7 +172,7 @@ find_all(
         return find_labels(core, r);
     for( int i = 0; slot >= 0 && i < UITREE_FRAME_SLOT_NODES_MAX; i++ )
     {
-        node = GameCore_PluginPartMember(core, slot, i);
+        node = GameCore_InterfacePartMember(core, slot, i);
         if( (size_t)i < r->capacity )
             r->refs[i] = node < 0 ? (struct ToriRS_WidgetRef){ 0 } : ref_of(tree, node);
         if( node >= 0 )
@@ -180,7 +180,7 @@ find_all(
     }
     if( *r->count )
         return listed(r);
-    node = GameCore_PluginPart(core, r->name);
+    node = GameCore_InterfacePart(core, r->name);
     if( node < 0 )
         return TORIRS_CONTRACT_UNAVAILABLE;
     list_node(tree, r, node);
@@ -335,10 +335,10 @@ facets(
     for( int tab = 0; tab < UITREE_FRAME_SLOT_NODES_MAX; tab++ )
     {
         char name[UITREE_ROLE_NAME_MAX];
-        int32_t const page = GameCore_PluginPartMember(core, UITREE_FRAME_SLOT_SIDEBAR, tab);
+        int32_t const page = GameCore_InterfacePartMember(core, UITREE_FRAME_SLOT_SIDEBAR, tab);
 
         snprintf(name, sizeof(name), "sidetab_%d", tab);
-        if( page < 0 || (page != node && GameCore_PluginPart(core, name) != node) )
+        if( page < 0 || (page != node && GameCore_InterfacePart(core, name) != node) )
             continue;
         out |= UITree_CompFirstChild(tree, page) >= 0 ? TORIRS_WIDGET_FACET_GIVEN : 0;
         out |= !UITree_CompHide(tree, page) ? TORIRS_WIDGET_FACET_SELECTED : 0;
@@ -355,10 +355,10 @@ facets(
         out |= MiniMap_ShowsMap(&core->minimap) ? TORIRS_WIDGET_FACET_WALKABLE : 0;
     }
     if( running >= 0 && VarPManager_GetVarp(&core->varps, running) &&
-        GameCore_PluginPart(core, "orb_run") == node )
+        GameCore_InterfacePart(core, "orb_run") == node )
         out |= TORIRS_WIDGET_FACET_ACTIVE;
     if( special >= 0 && VarPManager_GetVarp(&core->varps, special) &&
-        GameCore_PluginPart(core, "orb_spec") == node )
+        GameCore_InterfacePart(core, "orb_spec") == node )
         out |= TORIRS_WIDGET_FACET_ACTIVE;
     return out;
 }
@@ -518,7 +518,7 @@ detail_of(
         .parent_id = in >= 0 ? runelite_id(tree, in) : -1,
     };
     if( item < 0 && picture_of(tree, node, &frame) > 0 && type != UIELEM_BUILTIN_COMPASS )
-        d->sprite_id = Scene_GraphicOf(core->scene, picture_of(tree, node, &frame));
+        d->sprite_id = Scene_GraphicId(core->scene, picture_of(tree, node, &frame));
     model_of(tree, node, &kind, &d->model_id);
     d->model_type = model_types[kind];
     if( type == UIELEM_RS_MODEL )
@@ -647,7 +647,7 @@ events_for(
     int component,
     int sub)
 {
-    return Interface_EventsAt(((struct GameCore*)core)->interface, component, sub);
+    return Interface_FindEvents(((struct GameCore*)core)->interface, component, sub);
 }
 
 /* As the menu would have them. A plugin that hides a part may still use it. */
@@ -678,7 +678,7 @@ use_option(
     UIMinimenu_Reset(menu);
     RS_Minimenu_AddWidgetRows(&ctx, node, menu);
     UIMinimenu_SortPriorityActions(menu);
-    Interface_StampRows(core->interface, menu);
+    Interface_StampMenuRows(core->interface, menu);
     if( r->kind == PLUGIN_WIDGET_ACTIONS )
     {
         *r->count = (size_t)menu->option_count;
@@ -695,7 +695,7 @@ use_option(
         (row = RS_Minimenu_WidgetActionIndex(menu, r->action.operation, r->action.revision)) >= 0 )
     {
         menu->options[row].pick.allow_plugin_hidden = 1;
-        GameCore_UseRow(core, &menu->options[row], 0, 0);
+        GameCore_RunMenuRow(core, &menu->options[row], 0, 0);
         result = TORIRS_CONTRACT_OK;
     }
     ToriMem_Free(ToriMem_Plugins(), menu);
@@ -724,7 +724,7 @@ click_node(
                  .allow_plugin_hidden = 1 },
     };
 
-    GameCore_UseRow(core, &row, 0, 0);
+    GameCore_RunMenuRow(core, &row, 0, 0);
     return 1;
 }
 
@@ -771,7 +771,7 @@ set_picture(
 }
 
 void
-GameCore_PluginImageGoes(
+GameCore_ReleasePluginImage(
     struct GameCore* core,
     int image)
 {
@@ -779,7 +779,7 @@ GameCore_PluginImageGoes(
         return;
     (void)UITree_WidgetClearGraphic(tree_of(core), image);
     (void)UITree_WidgetClearSkin(tree_of(core), image);
-    GameCore_LendShown(core, image, false);
+    GameCore_LendPluginPicture(core, image, false);
 }
 
 /* v3's modes of the number on an icon, from the contract's. */
@@ -816,9 +816,9 @@ set_item(
         return TORIRS_CONTRACT_NATIVE_BLOCKED;
     if( obj >= 0 )
     {
-        icon = GameCore_LockIcon(core, obj, count > 0 ? count : 1, SCENE_ICON_SHADOW);
+        icon = GameCore_LockItemIcon(core, obj, count > 0 ? count : 1, SCENE_ICON_SHADOW);
         if( icon > 0 )
-            GameCore_LendShown(core, icon, true);
+            GameCore_LendPluginPicture(core, icon, true);
     }
     return fits(UITree_WidgetSetNativeObject(
         tree, node_ref(r->ref), owner, obj < 0 ? -1 : obj, obj < 0 ? 0 : count, icon, mode));
@@ -836,7 +836,7 @@ set_model(
     else if( kind == TORIRS_WIDGET_MODEL_OBJ )
         GameCore_SetComponentObj(core, node, id, 1, 0);
     else
-        GameCore_ShowOnComponent(
+        GameCore_ShowModelOnComponent(
             core,
             node,
             kind == TORIRS_WIDGET_MODEL_NPC     ? COMPONENT_SHOWS_NPC_HEAD
@@ -927,7 +927,7 @@ create(
             in,
             owner,
             r->name,
-            GameCore_ComponentFont(
+            GameCore_FontForComponent(
                 core, RevConfigRefs_FontCacheId(&core->revision->refs, "p11", false)));
     else if( r->kind == PLUGIN_WIDGET_CREATE_RECT )
         made = UITree_WidgetCreateRect(tree, in, owner, r->name);
@@ -1024,7 +1024,7 @@ change_native(
             type != UIELEM_BUILTIN_SPRITE )
             return TORIRS_CONTRACT_NATIVE_BLOCKED;
         if( r->id >= 0 )
-            GameCore_LendShown(core, core->plugins->images[r->id], true);
+            GameCore_LendPluginPicture(core, core->plugins->images[r->id], true);
         return done(
             UITree_WidgetSetMask(tree, ref, owner, r->id < 0 ? 0 : core->plugins->images[r->id]));
     case PLUGIN_WIDGET_NATIVE_TEXT:
@@ -1113,14 +1113,14 @@ change_any(
         return set_item(core, owner, node, r);
     case PLUGIN_WIDGET_SET_IMAGE:
         picture = core->plugins->images[r->id];
-        GameCore_LendShown(core, picture, true);
+        GameCore_LendPluginPicture(core, picture, true);
         return set_picture(tree, owner, node, r, picture);
     default:
         assert(r->kind == PLUGIN_WIDGET_SET_SPRITE);
-        picture = GameCore_KeepGraphic(core, r->a);
+        picture = GameCore_LoadGraphic(core, r->a);
         if( picture <= 0 )
             return TORIRS_CONTRACT_UNAVAILABLE;
-        GameCore_LendShown(core, picture, true);
+        GameCore_LendPluginPicture(core, picture, true);
         return set_picture(tree, owner, node, r, picture);
     }
 }
@@ -1143,7 +1143,7 @@ request(
     if( r->kind == PLUGIN_WIDGET_FIND_ALL )
         return find_all(core, r);
     if( r->kind == PLUGIN_WIDGET_FIND )
-        return one(tree, r, GameCore_PluginPart(core, r->name));
+        return one(tree, r, GameCore_InterfacePart(core, r->name));
     if( r->kind == PLUGIN_WIDGET_GET )
         return one(tree, r, UITree_FindByComponentId(tree, r->id));
     node = node_of(tree, r->ref);
@@ -1213,7 +1213,7 @@ GameCore_PluginsLayout(struct GameCore* core)
     tree = tree_of(core);
     PluginHost_WidgetsChanged(
         core->plugins->host,
-        Interface_Top(core->interface) >= 0 ? tree->instance_id : 0,
+        Interface_TopGroup(core->interface) >= 0 ? tree->instance_id : 0,
         tree->generation);
     PluginHost_WidgetStates(core->plugins->host);
 }

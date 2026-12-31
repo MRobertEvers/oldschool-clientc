@@ -92,7 +92,7 @@ who_it_is(struct GameCore* core)
         core->config.recorded_on_mobile = !w->of_recording             ? 0
                                           : is_mobile(w->of_recording) ? 1
                                                                        : -1;
-        GameCore_DecideClient(core);
+        GameCore_ChooseClientType(core);
         CHECK(core->phone.client_type == w->type);
         CHECK(core->phone.mobile == w->mobile);
         CHECK(core->phone.fingers == w->fingers);
@@ -134,7 +134,7 @@ canvas(struct GameCore* core)
         core->window_width = k_canvas[i].width;
         core->window_height = k_canvas[i].height;
         core->features.density_percent = k_canvas[i].density;
-        GameCore_PhoneCanvas(core, &width, &height);
+        GameCore_ChoosePhoneCanvasSize(core, &width, &height);
         if( width != k_canvas[i].canvas_width || height != k_canvas[i].canvas_height )
             printf("%dx%d: %dx%d\n", k_canvas[i].width, k_canvas[i].height, width, height);
         CHECK(width == k_canvas[i].canvas_width);
@@ -151,7 +151,7 @@ tell_covered(
 {
     struct ToriRS_CmdKeyboardInset const covered = { rows };
 
-    CHECK(GameCore_PhoneCommand(core, TORIRS_CMD_KEYBOARD_INSET, &covered, sizeof(covered)));
+    CHECK(GameCore_HandlePhoneCommand(core, TORIRS_CMD_KEYBOARD_INSET, &covered, sizeof(covered)));
 }
 
 static void
@@ -160,26 +160,26 @@ keyboard(struct GameCore* core)
     bool shown = false;
 
     core->features.screen_keyboard = true;
-    CHECK(!GameCore_TakeKeyboard(core, &shown)); /* it is down, and nobody wants it */
-    GameCore_WantKeyboard(core, true);
-    CHECK(GameCore_TakeKeyboard(core, &shown));
+    CHECK(!GameCore_TakeKeyboardRequest(core, &shown)); /* it is down, and nobody wants it */
+    GameCore_RequestKeyboard(core, true);
+    CHECK(GameCore_TakeKeyboardRequest(core, &shown));
     CHECK(shown);
     tell_covered(core, 220);
     CHECK(UITree_LayoutSafeBottomInset == 220);
     /* The player puts it away himself: the script's wish goes with it. */
     tell_covered(core, 0);
     CHECK(UITree_LayoutSafeBottomInset == 0);
-    CHECK(GameCore_TakeKeyboard(core, &shown));
+    CHECK(GameCore_TakeKeyboardRequest(core, &shown));
     CHECK(!shown);
     /* The same wish twice: it is asked for twice. */
-    GameCore_WantKeyboard(core, true);
-    CHECK(GameCore_TakeKeyboard(core, &shown));
-    GameCore_WantKeyboard(core, true);
-    CHECK(GameCore_TakeKeyboard(core, &shown));
+    GameCore_RequestKeyboard(core, true);
+    CHECK(GameCore_TakeKeyboardRequest(core, &shown));
+    GameCore_RequestKeyboard(core, true);
+    CHECK(GameCore_TakeKeyboardRequest(core, &shown));
     CHECK(shown);
     core->features.screen_keyboard = false;
-    GameCore_WantKeyboard(core, false);
-    CHECK(!GameCore_TakeKeyboard(core, &shown)); /* a desktop has none */
+    GameCore_RequestKeyboard(core, false);
+    CHECK(!GameCore_TakeKeyboardRequest(core, &shown)); /* a desktop has none */
 }
 
 /* ---- fingers ---- */
@@ -224,7 +224,7 @@ say(
 
 /* The world is the left part of the window; over a corner of it lies a panel. */
 static int
-owns(
+is_on_interface(
     void* user,
     int x,
     int y)
@@ -255,15 +255,15 @@ play(
     touch = Touch_New(window, false, path);
     remove(path);
     CHECK(touch != NULL);
-    Touch_SetOwner(touch, owns, NULL);
+    Touch_SetHitTest(touch, is_on_interface, NULL);
     Touch_SetWorld(touch, 0, 0, WORLD_WIDTH, HEIGHT);
     /* What the window has of a mouse is not a finger of the file. */
-    CHECK(Touch_Hands(touch, bus) != bus);
+    CHECK(Touch_InputBus(touch, bus) != bus);
     (void)CmdBus_PushMouseButton(
-        Touch_Hands(touch, bus), TORIRS_CMD_INPUT_MOUSE_DOWN, TORIRSM_LEFT, 5, 5);
+        Touch_InputBus(touch, bus), TORIRS_CMD_INPUT_MOUSE_DOWN, TORIRSM_LEFT, 5, 5);
     for( uint64_t ms = 1000; ms <= 2500; ms += 50 )
     {
-        Touch_Pass(touch, bus, ms, false);
+        Touch_PushInput(touch, bus, ms, false);
         while( CmdBus_Pop(bus, &header, payload) )
             say(&said, header.type, payload);
     }

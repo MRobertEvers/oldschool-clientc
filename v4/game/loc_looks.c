@@ -28,7 +28,7 @@ struct LocToCome
 };
 
 void
-GameCore_ForgetLocsToCome(
+GameCore_DropPendingLocs(
     struct GameCore* core,
     int view)
 {
@@ -43,7 +43,7 @@ GameCore_ForgetLocsToCome(
 /* A loc's type as it is shown as `shown`, with the size of the loc itself, and its sequence if that
  * has none. */
 struct ToriRS_Location const*
-GameCore_LocAs(
+GameCore_ShownLocType(
     struct GameCore* core,
     int loc,
     int shown,
@@ -67,7 +67,7 @@ take_out(
 {
     struct World* const world = core->world->views.views[view].world;
 
-    DrawnMap_TakeOut(
+    DrawnMap_RemoveLoc(
         core->drawn[view],
         of_map,
         tile->x,
@@ -76,7 +76,7 @@ take_out(
 }
 
 static void
-note_loc_to_come(
+add_pending_loc(
     struct GameCore* core,
     struct LocToCome const* loc)
 {
@@ -94,7 +94,7 @@ note_loc_to_come(
 
 /* Those that stood there, and the ones that stand there now. */
 void
-GameCore_PassLocLooks(
+GameCore_ReplaceLocModel(
     struct GameCore* core,
     int view,
     struct RS_LocChange const* c,
@@ -115,12 +115,12 @@ GameCore_PassLocLooks(
                 : 0;
 
         if( placed->gone[i].of_map && entity && !Looks_Find(looks, placed->gone[i].entity) )
-            note_loc_to_come(
+            add_pending_loc(
                 core, &(struct LocToCome){ view, placed->gone[i].at, tile, entity, false });
         else if( placed->gone[i].of_map )
             take_out(core, view, placed->gone[i].at, &tile);
         if( entity && !Looks_Find(looks, entity) )
-            Looks_Pass(looks, placed->gone[i].entity, entity);
+            Looks_Replace(looks, placed->gone[i].entity, entity);
         for( int k = 0; entity && k < core->locs_to_come_count; k++ )
             if( core->locs_to_come[k].entity == placed->gone[i].entity )
             {
@@ -132,7 +132,7 @@ GameCore_PassLocLooks(
 
 /* `type`: as it is shown. */
 static void
-want_loc_look(
+request_loc_model(
     struct GameCore* core,
     int view,
     struct WorldEntity_Scenery const* loc,
@@ -147,7 +147,7 @@ want_loc_look(
     bool const drawn =
         Recipe_Loc(&recipe, type, loc->shape, loc->angle, half, type->seq_id >= 0, &yaw);
 
-    Looks_Want(
+    Looks_SetWanted(
         &core->world->looks, loc->element_id, drawn ? Scene_LockBody(core->scene, &recipe) : 0);
     look = Looks_Find(&core->world->looks, loc->element_id);
     look->of = LOOK_OF_LOC;
@@ -181,7 +181,7 @@ place_of_loc(
 }
 
 void
-GameCore_LookLoc(
+GameCore_UpdateLocModel(
     struct GameCore* core,
     int view,
     int at,
@@ -193,7 +193,7 @@ GameCore_LookLoc(
     struct WorldEntity_Scenery const* const loc = World_EntityPoolGet(&world->entities.scenery, at);
     struct ToriDraw_Position const place = place_of_loc(world, loc);
 
-    want_loc_look(core, view, loc, at, type, half, &place);
+    request_loc_model(core, view, loc, at, type, half, &place);
     Looks_Find(&core->world->looks, loc->element_id)->replaced = replaced;
 }
 
@@ -224,13 +224,13 @@ GameCore_AnimateLoc(
         (is_new && !Configs_Loc(core->configs, loc->loc_id)->defer_anim_change) )
         return;
     if( !look && !loc->runtime_spawn )
-        note_loc_to_come(
+        add_pending_loc(
             core, &(struct LocToCome){ at.view, index, loc->grid_position, loc->element_id, true });
     if( !look || look->sequence < 0 )
     {
-        (void)GameCore_LocAs(core, loc->loc_id, loc->shown_loc_id, &type);
+        (void)GameCore_ShownLocType(core, loc->loc_id, loc->shown_loc_id, &type);
         type.seq_id = sequence;
-        GameCore_LookLoc(core, at.view, index, &type, 0, false);
+        GameCore_UpdateLocModel(core, at.view, index, &type, 0, false);
         look = Looks_Find(&core->world->looks, loc->element_id);
     }
     look->sequence = sequence;
@@ -258,7 +258,7 @@ GameCore_ShowMovingLocs(
         struct WorldLook* look;
         bool two;
 
-        if( !RegionBuild_LocMoves(made, zone, i, &moving) || drawn->in_grid[at] < 0 )
+        if( !RegionBuild_IsLocAnimated(made, zone, i, &moving) || drawn->in_grid[at] < 0 )
             continue;
         loc = World_EntityPoolAt(locs, at);
         /* It was changed, and is in the grid until the new one's body is there. */
@@ -266,12 +266,12 @@ GameCore_ShowMovingLocs(
             continue;
         two = loc->shape == RSCACHE_LOC_SHAPE_WALL_TWO_SIDES ||
               loc->shape == RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_DOUBLE;
-        want_loc_look(
+        request_loc_model(
             core,
             view,
             loc,
             at,
-            GameCore_LocAs(core, loc->loc_id, loc->shown_loc_id, &type),
+            GameCore_ShownLocType(core, loc->loc_id, loc->shown_loc_id, &type),
             two && moving.second,
             &moving.place);
         look = Looks_Find(&core->world->looks, loc->element_id);
@@ -281,7 +281,7 @@ GameCore_ShowMovingLocs(
 }
 
 void
-GameCore_TakeOutLocs(struct GameCore* core)
+GameCore_RemoveReplacedLocs(struct GameCore* core)
 {
     int count = 0;
 
@@ -301,7 +301,7 @@ GameCore_TakeOutLocs(struct GameCore* core)
 }
 
 int
-GameCore_FrameAfter(
+GameCore_SequenceFrameAt(
     struct World_SeqInfo const* seq,
     uint64_t cycles,
     bool over)
@@ -364,7 +364,7 @@ GameCore_PoseLoc(
     *pose = (struct ScenePose){ .action = -1, .move = -1 };
     if( look->sequence >= 0 )
     {
-        pose->move_frame = GameCore_FrameAfter(
+        pose->move_frame = GameCore_SequenceFrameAt(
             &Configs_Seq(core->configs, look->sequence)->info,
             core->world->cycle - look->since,
             false);

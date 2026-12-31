@@ -21,7 +21,7 @@
  * the table, and calls the same GameCore function as a packet, a script or a click for it. A
  * plugin's `element_id` is the EntityId.
  *
- * core->plugins is NULL until a plugin is on (GameCore_NeedOwnPlugins): each function here that
+ * core->plugins is NULL until a plugin is on (GameCore_LoadBuiltInPlugins): each function here that
  * tells looks at that first, and there is no other cost.
  */
 #include "game/plugin_window.h" /* and the platform's: what is asked of here by their window */
@@ -55,7 +55,7 @@ GameCore_ClosePlugins(struct GameCore* core);
  * calls for one of them (a mark, that interface, a cannon that stands, a nest) says so here, before
  * it is told. */
 void
-GameCore_NeedOwnPlugins(struct GameCore* core);
+GameCore_LoadBuiltInPlugins(struct GameCore* core);
 
 /* Their window, if there is one (plugin_window.h), in each Turn before the game has the hands'
  * input.
@@ -79,51 +79,51 @@ GameCore_PluginsLayout(struct GameCore* core);
 
 /* All packets of a server tick are done. */
 void
-GameCore_TellPluginsOfTick(struct GameCore* core);
+GameCore_TellPluginsTick(struct GameCore* core);
 void
-GameCore_TellPluginsOfStat(
+GameCore_TellPluginsStatChanged(
     struct GameCore* core,
     int stat);
 void
-GameCore_TellPluginsOfInventory(
+GameCore_TellPluginsInventoryChanged(
     struct GameCore* core,
     int inv);
 /* A line that the chat box has taken; `text` without the box's own marks. */
 void
-GameCore_TellPluginsOfLine(
+GameCore_TellPluginsChatLine(
     struct GameCore* core,
     int type,
     char const* sender,
     char const* text);
 void
-GameCore_TellPluginsOfChat(
+GameCore_TellPluginsChatMessage(
     struct GameCore* core,
     struct RevPacket const* packet);
 /* The server wrote it on a component. */
 void
-GameCore_TellPluginsOfText(
+GameCore_TellPluginsTextChanged(
     struct GameCore* core,
     char const* text);
 void
-GameCore_TellPluginsOfInterface(
+GameCore_TellPluginsInterfaceChanged(
     struct GameCore* core,
     int group,
     bool open);
 void
-GameCore_TellPluginsOfNote(
+GameCore_TellPluginsNote(
     struct GameCore* core,
     struct RS_EntityNote const* note);
 void
-GameCore_TellPluginsOfNpc(
+GameCore_TellPluginsNpcAdded(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc); /* it is another npc now */
 void
-GameCore_TellPluginsOfNpcGone(
+GameCore_TellPluginsNpcRemoved(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc);
 /* The big map is another one. */
 void
-GameCore_TellPluginsOfMap(struct GameCore* core);
+GameCore_TellPluginsMapChanged(struct GameCore* core);
 /* A tile of the big map in use. `old`, `loc` -1: none. */
 struct PluginLoc
 {
@@ -132,7 +132,7 @@ struct PluginLoc
     int angle;
 };
 void
-GameCore_TellPluginsOfLoc(
+GameCore_TellPluginsLocChanged(
     struct GameCore* core,
     int x,
     int z,
@@ -140,11 +140,11 @@ GameCore_TellPluginsOfLoc(
     struct PluginLoc old,
     struct PluginLoc now);
 void
-GameCore_TellPluginsOfLocAnim(
+GameCore_TellPluginsLocAnimated(
     struct GameCore* core,
     struct ToriRS_LocAnimSnapshot const* anim);
 void
-GameCore_TellPluginsOfGraphic(
+GameCore_TellPluginsGraphicPlayed(
     struct GameCore* core,
     struct ToriRS_MapAnimEvent const* graphic);
 enum PluginItemChange
@@ -154,7 +154,7 @@ enum PluginItemChange
     PLUGIN_ITEM_GOES
 };
 void
-GameCore_TellPluginsOfItem(
+GameCore_TellPluginsItemAdded(
     struct GameCore* core,
     struct WorldEntity_ObjStack const* item,
     enum PluginItemChange change);
@@ -162,18 +162,18 @@ GameCore_TellPluginsOfItem(
 /* Around what takes items away without saying which: another map, a zone that is as its map
  * again. */
 void
-GameCore_PluginsNoteItems(struct GameCore* core);
+GameCore_SnapshotItemsForPlugins(struct GameCore* core);
 void
-GameCore_TellPluginsOfLostItems(struct GameCore* core);
+GameCore_TellPluginsItemsRemoved(struct GameCore* core);
 
 /* ---- asked, and one may say that it is his ---- */
 
 /* The keys of this frame. */
 bool
-GameCore_PluginsTakeKeys(struct GameCore* core);
+GameCore_GivePluginsKeys(struct GameCore* core);
 /* A "::" line, without the "::". True: it is not sent. */
 bool
-GameCore_PluginsTakeCommand(
+GameCore_GivePluginsCommand(
     struct GameCore* core,
     char const* text);
 /* The menu is built: rows come, go and change places. `hover`: only for
@@ -185,7 +185,7 @@ GameCore_PluginsBuildMenu(
     bool hover);
 /* A row was chosen. True: there is nothing more to do. */
 bool
-GameCore_PluginsTakeRow(
+GameCore_GivePluginsMenuRow(
     struct GameCore* core,
     struct UIMinimenuOption const* row,
     int x,
@@ -198,7 +198,7 @@ void
 GameCore_PluginsPaintWorld(struct GameCore* core);
 /* A new picture begins: what is wanted with it goes into it. */
 void
-GameCore_PluginsAskPlatform(struct GameCore* core);
+GameCore_CollectPluginRequests(struct GameCore* core);
 /* What they have put into the world, for the Painter; and what such a thing plays. */
 struct WorldPainterView;
 void
@@ -217,11 +217,11 @@ GameCore_PluginsPaintCanvas(struct GameCore* core);
 /* v3's tree asks for their entry in the interface's list; and there is a new list. What is in the
  * entry is known only when the picture is painted. */
 int
-GameCore_AnswerForPlugins(
+GameCore_AnswerTreePlugins(
     struct GameCore* core,
     struct UITreeHostRequest* request);
 void
-GameCore_PluginsListed(
+GameCore_BindPluginEntries(
     struct GameCore* core,
     struct UITreeEmitBuffer* list);
 
@@ -249,13 +249,13 @@ PluginExec_Table(struct GameCore* core);
 /* A script has said something of what it marks. The game itself does at each login: marks of grace,
  * if one lies there. So what calls for the plugin that draws it is a marked thing in the world. */
 void
-GameCore_ScriptMarked(struct GameCore* core);
+GameCore_NoteScriptHighlight(struct GameCore* core);
 void
-GameCore_LookForMarked(struct GameCore* core);
+GameCore_FindHighlighted(struct GameCore* core);
 
 /* What scripts do in v3's VM, and what is searched there. */
 void
-GameCore_LetPluginsHearScripts(struct GameCore* core);
+GameCore_ConnectPluginsToScripts(struct GameCore* core);
 /* How high something is that stands in the world. 0: nothing is drawn of it. */
 int
 GameCore_PluginThingHeight(
@@ -263,14 +263,14 @@ GameCore_PluginThingHeight(
     int entity);
 /* The parts of the interface by name (plugin_roles.c). -1: there is none now. */
 void
-GameCore_NamePluginParts(struct GameCore* core);
+GameCore_NameInterfaceParts(struct GameCore* core);
 int32_t
-GameCore_PluginPart(
+GameCore_InterfacePart(
     struct GameCore* core,
     char const* name);
 /* One of a part's members: tab 3 of the sidebar. `slot`: enum UITREE_FRAME_SLOT_... */
 int32_t
-GameCore_PluginPartMember(
+GameCore_InterfacePartMember(
     struct GameCore* core,
     int slot,
     int member);
@@ -281,7 +281,7 @@ GameCore_PluginWidget(
     int32_t node);
 /* Nobody shows it any more. */
 void
-GameCore_PluginImageGoes(
+GameCore_ReleasePluginImage(
     struct GameCore* core,
     int image);
 

@@ -8,7 +8,7 @@
  * It has no samples and tells nobody. Every 20 ms GameCore goes through this, in this order:
  *
  *     Sound_Begin      where the listener stands
- *     Sound_Near       each thing on his level that sounds by itself (World has the list)
+ *     Sound_FindNearby       each thing on his level that sounds by itself (World has the list)
  *     Sound_Clips      which sounds are needed: GameCore locks and unlocks them in Scene, and says
  *                      which of them are here
  *     Sound_Step       what is due and here is played: the orders for the mixer
@@ -121,7 +121,7 @@ struct SoundSource
     int wait_max;
 };
 void
-Sound_Near(
+Sound_FindNearby(
     struct Sound* s,
     struct SoundSource const* source);
 

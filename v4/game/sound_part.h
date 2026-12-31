@@ -24,7 +24,7 @@ void
 GameCore_OpenSound(struct GameCore* core);
 /* False: not one of these. (A sound of a zone is the zone's: packets_world.c.) */
 bool
-GameCore_SoundPacket(
+GameCore_HandleSoundPacket(
     struct GameCore* core,
     struct RevPacket const* packet);
 
@@ -94,10 +94,10 @@ GameCore_SetVolumes(
 /* The volumes are among the settings that scripts read and write, and the server by its varps
  * (RS_CS2Host_SyncAudioVarp). After such a change, and before a script's own sound. */
 void
-GameCore_TellSoundOfSettings(struct GameCore* core);
+GameCore_ApplyVolumeSettings(struct GameCore* core);
 /* A frame of a sequence that sounds has begun, there: fine units of the view's map. */
 void
-GameCore_SoundOfFrame(
+GameCore_PlaySequenceSound(
     struct GameCore* core,
     int seq,
     int frame,
@@ -107,7 +107,7 @@ GameCore_SoundOfFrame(
 /* What stands on this tile of the map in use is another loc now, `type` as it is shown; NULL:
  * nothing. */
 void
-GameCore_HumOfLoc(
+GameCore_SetLocSound(
     struct GameCore* core,
     int x,
     int z,
@@ -116,7 +116,7 @@ GameCore_HumOfLoc(
     struct ToriRS_Location const* type);
 /* The session has ended. */
 void
-GameCore_LeaveSound(struct GameCore* core);
+GameCore_StopAllSound(struct GameCore* core);
 
 /* 20 ms. After World's step. */
 void
@@ -125,7 +125,7 @@ GameCore_StepSound(struct GameCore* core);
 /* loc_looks.c: the frame of a sequence after so many cycles. `over`: it plays all of it again and
  * again, as a graphic does; else, as a loc does, only its end; -1: it has none, and is over. */
 int
-GameCore_FrameAfter(
+GameCore_SequenceFrameAt(
     struct World_SeqInfo const* seq,
     uint64_t cycles,
     bool over);

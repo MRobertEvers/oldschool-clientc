@@ -158,7 +158,7 @@ let_go(
 }
 
 void
-GameCore_LetGoZones(
+GameCore_FreeZones(
     struct GameCore* core,
     int view)
 {
@@ -169,7 +169,7 @@ GameCore_LetGoZones(
 }
 
 void
-GameCore_FreeDrawn(struct GameCore* core)
+GameCore_FreeDrawnMaps(struct GameCore* core)
 {
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
     {
@@ -341,7 +341,7 @@ begin_drawn(struct Task_WorldWindow* self)
 
     self->facts = ToriMem_Alloc(ToriMem_Scene(), sizeof(*self->facts));
     assert(self->facts);
-    RegionBuild_Facts(self->build, self->facts);
+    RegionBuild_ZoneFacts(self->build, self->facts);
     DrawnMap_Begin(self->drawn, made);
     self->keeps = ToriMem_Calloc(ToriMem_Scene(), (size_t)(side * side), 1);
     assert(self->keeps);
@@ -372,7 +372,7 @@ put_ground(
 
 /* What the old map had of this zone is drawn in the new one too, each where the same stands. */
 static void
-look_for_old(
+find_reusable_zone(
     struct Task_WorldWindow* self,
     int zone)
 {
@@ -386,11 +386,11 @@ look_for_old(
     int at = 0;
     bool same;
 
-    if( !was || !was->group || !RegionBuild_SameZone(self->build, of_old, x, z, false) )
+    if( !was || !was->group || !RegionBuild_IsSameZone(self->build, of_old, x, z, false) )
         return;
     same = count == was->loc_count && !was->stands_in &&
-           !(was->edges & ~DrawnMap_Edges(drawn, x, z)) &&
-           RegionBuild_SameZone(self->build, of_old, x, z, true);
+           !(was->edges & ~DrawnMap_FixEdges(drawn, x, z)) &&
+           RegionBuild_IsSameZone(self->build, of_old, x, z, true);
     for( int i = 0; i < count; i++ )
     {
         uint32_t const name = RegionBuild_LocName(self->build, zone, i);
@@ -436,7 +436,7 @@ next_zone(struct Task_WorldWindow const* self)
 }
 
 static void
-ask_ahead(struct Task_WorldWindow* self)
+request_next_zones(struct Task_WorldWindow* self)
 {
     int const most = GameCore_HasWorker(self->core) ? ZONES_AHEAD : 1;
     int zone;
@@ -486,7 +486,7 @@ add_things(struct Task_WorldWindow* self)
             Scene_GroupAdd(self->core->scene, self->made->group, things[i].model, &things[i].place);
 
         if( things[i].baked )
-            Scene_Baked(self->core->scene, id, things[i].baked);
+            Scene_SetVertices(self->core->scene, id, things[i].baked);
         if( things[i].loc >= 0 )
             self->made->locs[things[i].loc].id = id;
         else
@@ -508,8 +508,8 @@ show_zone(
     struct World* const world = core->world->views.views[self->view].world;
 
     made->since = zone->stands_in ? zone->since : core->world->cycle + 1;
-    made->edges =
-        DrawnMap_Edges(drawn, drawn->base_x + at % drawn->side, drawn->base_z + at / drawn->side);
+    made->edges = DrawnMap_FixEdges(
+        drawn, drawn->base_x + at % drawn->side, drawn->base_z + at / drawn->side);
     for( int i = 0; i < made->loc_count; i++ )
         if( made->locs[i].id )
             DrawnMap_Put(drawn, RegionBuild_LocOf(self->build, at, i), made->locs[i].id);
@@ -525,7 +525,7 @@ show_zone(
 
 /* It is from the edge of the old map, and what comes behind it is in this one. */
 static bool
-ends_early(
+is_map_replaced(
     struct DrawnMap const* drawn,
     int x,
     int z)
@@ -533,11 +533,11 @@ ends_early(
     struct DrawnZone const* const zone = DrawnMap_Zone(drawn, drawn->base_x + x, drawn->base_z + z);
 
     return zone && zone->stands_in &&
-           (zone->edges & ~DrawnMap_Edges(drawn, drawn->base_x + x, drawn->base_z + z));
+           (zone->edges & ~DrawnMap_FixEdges(drawn, drawn->base_x + x, drawn->base_z + z));
 }
 
 static bool
-meets_one(
+touches_new_zone(
     struct DrawnMap const* drawn,
     int zone)
 {
@@ -545,9 +545,9 @@ meets_one(
     int const z = zone / drawn->side;
 
     if( drawn->zones[zone].group )
-        return ends_early(drawn, x, z);
+        return is_map_replaced(drawn, x, z);
     for( int i = 0; i < 9; i++ )
-        if( ends_early(drawn, x + i % 3 - 1, z + i / 3 - 1) )
+        if( is_map_replaced(drawn, x + i % 3 - 1, z + i / 3 - 1) )
             return true;
     return false;
 }
@@ -562,13 +562,13 @@ show_ready(struct Task_WorldWindow* self)
     self->ready[self->zone] = self->made;
     self->made = NULL;
     for( int i = 0; i < self->zones; i++ )
-        if( !self->ready[i] && ends_early(drawn, i % drawn->side, i / drawn->side) )
+        if( !self->ready[i] && is_map_replaced(drawn, i % drawn->side, i / drawn->side) )
             all = false;
     for( int i = 0; i < self->zones; i++ )
-        if( self->ready[i] && (all || !meets_one(drawn, i)) )
+        if( self->ready[i] && (all || !touches_new_zone(drawn, i)) )
             show_zone(self, i);
-    RegionBuild_Facts(self->build, self->core->zone_facts[self->view]);
-    GameCore_DeckChanged(self->core, self->view);
+    RegionBuild_ZoneFacts(self->build, self->core->zone_facts[self->view]);
+    GameCore_MarkDeckChanged(self->core, self->view);
     self->core->seen_changed = true;
 }
 
@@ -581,7 +581,7 @@ clock_us(struct GameCore const* core)
 }
 
 static void
-say_window(
+log_slow_map(
     struct Task_WorldWindow const* self,
     char const* what)
 {
@@ -597,7 +597,7 @@ say_window(
 /* The nine zones round the player are drawn: those of the map that is used, which until the new one
  * is in is the old one. He is in the middle of a new one. */
 static bool
-near_is_up(struct Task_WorldWindow const* self)
+are_nearby_zones_shown(struct Task_WorldWindow const* self)
 {
     struct DrawnMap const* const drawn = self->core->drawn[self->view];
     struct WorldEntity_Player const* const player = GameWorld_LocalPlayer(self->core->world);
@@ -633,18 +633,18 @@ window_of(
 }
 
 bool
-GameCore_NearIsLate(struct GameCore const* core)
+GameCore_IsMapLoadingBoxNeeded(struct GameCore const* core)
 {
     struct Task_WorldWindow const* const self = window_of(core, WORLDVIEW_ROOT);
 
     return self && core->tier_settings.loading_box && !self->near_was_up &&
            (core->steps - self->wanted_at) * 20 > (uint64_t)core->tier_settings.near_ms &&
-           !near_is_up(self);
+           !are_nearby_zones_shown(self);
 }
 
 /* No more than that: a slow disk or network is no fault of the client's (the owner, 2026-12-14). */
 void
-GameCore_SayLateWindows(struct GameCore const* core)
+GameCore_LogSlowMaps(struct GameCore const* core)
 {
     char chain[512];
 
@@ -705,7 +705,8 @@ window_step(
         TASK_YIELD_BEFORE(self, LEDGER_BUILD, 1);
     while( !RegionBuild_Step(self->build) );
     TASK_YIELD_BEFORE(self, LEDGER_BUILD, 1);
-    self->drawn = DrawnMap_New(RegionBuild_World(self->build), RegionBuild_Grid(self->build));
+    self->drawn =
+        DrawnMap_New(RegionBuild_World(self->build), RegionBuild_PainterGrid(self->build));
     do
         TASK_YIELD_BEFORE(self, LEDGER_BUILD, 1);
     while( !DrawnMap_Read(self->drawn) );
@@ -716,7 +717,7 @@ window_step(
     {
         if( self->zone % self->drawn->side == 0 )
             TASK_YIELD_BEFORE(self, LEDGER_PLACE, 1);
-        look_for_old(self, self->zone);
+        find_reusable_zone(self, self->zone);
     }
 
     post_install(self);
@@ -724,13 +725,13 @@ window_step(
     assert(!self->posted);
     RegionBuild_FreeOldMap(self->build);
     if( TORI_TELEM_ON(REBUILD_TIMING) )
-        say_window(self, "walkable");
+        log_slow_map(self, "walkable");
     for( ;; )
     {
-        ask_ahead(self);
-        if( !self->near_was_up && (self->near_was_up = near_is_up(self)) &&
+        request_next_zones(self);
+        if( !self->near_was_up && (self->near_was_up = are_nearby_zones_shown(self)) &&
             TORI_TELEM_ON(REBUILD_TIMING) )
-            say_window(self, "near");
+            log_slow_map(self, "near");
         if( self->part_count == 0 )
             break;
         TASK_AWAIT_TASKS(self, part_at(self, 0)->join);
@@ -745,7 +746,7 @@ window_step(
         show_ready(self);
     }
     if( TORI_TELEM_ON(REBUILD_TIMING) )
-        say_window(self, "whole");
+        log_slow_map(self, "whole");
     PT_END(&self->pt);
 }
 
@@ -773,7 +774,7 @@ window_free(struct ToriRS_Task* task)
         struct Part* const part = part_at(self, i);
 
         if( part->join > 0 )
-            GameCoreScheduler_Drop(scheduler, part->task);
+            GameCoreScheduler_Cancel(scheduler, part->task);
         TaskParcel_Free(part->answer.part);
     }
     if( self->on_shelf )
@@ -799,7 +800,7 @@ CreateTask_WorldWindow(
     struct GameCore* core,
     int view)
 {
-    struct WorldAsk const* const wanted = GameWorld_Wanted(core->world, view);
+    struct WorldAsk const* const wanted = GameWorld_RequestedMap(core->world, view);
     struct Task_WorldWindow* const self = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*self));
 
     assert(self);
@@ -822,5 +823,5 @@ GameCore_DropWorldWindow(
     int view)
 {
     if( core->world_windows[view] )
-        GameCoreScheduler_Drop(core->scheduler, core->world_windows[view]);
+        GameCoreScheduler_Cancel(core->scheduler, core->world_windows[view]);
 }

@@ -131,7 +131,7 @@ asset_of(
 /* What it is made of is another. The old look stays until the new one is there.
  */
 static void
-look_again(
+refresh_plugin_object(
     struct GameCore* core,
     int handle)
 {
@@ -145,7 +145,7 @@ look_again(
         object->element_id = GameWorld_NewId(core->world);
         core->plugins->shapes->shown[handle].since = core->world->cycle;
     }
-    Looks_Want(&core->world->looks, object->element_id, asset);
+    Looks_SetWanted(&core->world->looks, object->element_id, asset);
     core->plugins->shapes->shown[handle].asset = asset;
     object->built_geometry_revision = PluginGeometry_ObjectRevision(shapes(core), object);
     core->seen_changed = true;
@@ -168,7 +168,7 @@ look_at_own(struct GameCore* core)
             (object->source == TORIRS_HOST_MODEL_MESH ||
              object->source == TORIRS_HOST_MODEL_ASSET) &&
             object->built_geometry_revision != PluginGeometry_ObjectRevision(all, object) )
-            look_again(core, i);
+            refresh_plugin_object(core, i);
     }
 }
 
@@ -187,7 +187,7 @@ GameCore_PutPluginObjects(
     all = shapes(core);
     look_at_own(core);
     for( int i = 0; i < core->plugins->shapes->gone_count; i++ )
-        Looks_End(&core->world->looks, core->plugins->shapes->gone[i]);
+        Looks_Remove(&core->world->looks, core->plugins->shapes->gone[i]);
     core->plugins->shapes->gone_count = 0;
     view->objects = placed;
     for( int i = 0; i < PLUGIN_GEOMETRY_OBJECTS_MAX; i++ )
@@ -229,7 +229,7 @@ GameCore_PosePluginObject(
         sequence = sequence_of(core, object);
         if( sequence < 0 )
             return;
-        pose->move_frame = GameCore_FrameAfter(
+        pose->move_frame = GameCore_SequenceFrameAt(
             &Configs_Seq(core->configs, sequence)->info,
             (uint64_t)core->world->cycle - own->shown[i].since,
             object->loop != 0);
@@ -260,7 +260,7 @@ object_of(
 }
 
 static void
-goes(
+free_plugin_object(
     struct PluginShapes* own,
     int entity)
 {
@@ -285,7 +285,7 @@ object_destroy(
     if( !object )
         return;
     if( object->element_id > 0 )
-        goes(core->plugins->shapes, object->element_id);
+        free_plugin_object(core->plugins->shapes, object->element_id);
     PluginGeometry_ObjectRelease(shapes(core), handle);
     core->seen_changed = true;
 }
@@ -303,7 +303,7 @@ object_set_model(
         return;
     object->source = source;
     object->model_id = id;
-    look_again(core, handle);
+    refresh_plugin_object(core, handle);
 }
 
 static void
@@ -319,7 +319,7 @@ object_recolor(
         return;
     object->recolor_from[object->recolor_count] = from;
     object->recolor_to[object->recolor_count++] = to;
-    look_again(core, handle);
+    refresh_plugin_object(core, handle);
 }
 
 static void
@@ -332,7 +332,7 @@ object_clear_recolors(
     if( !object || object->recolor_count == 0 )
         return;
     object->recolor_count = 0;
-    look_again(core, handle);
+    refresh_plugin_object(core, handle);
 }
 
 static void
@@ -348,7 +348,7 @@ object_set_light(
         return;
     object->ambient = ambient;
     object->contrast = contrast;
-    look_again(core, handle);
+    refresh_plugin_object(core, handle);
 }
 
 static void

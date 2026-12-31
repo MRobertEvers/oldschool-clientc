@@ -46,7 +46,7 @@ struct SquareDrawing
 void
 Square_Begin(struct SquareDrawing* d);
 void
-Square_Forget(struct SquareDrawing* d); /* its parts */
+Square_Reset(struct SquareDrawing* d); /* its parts */
 /* Of the piece that is drawn next, from `at` 0 on. -1: no more. */
 int
 Square_NextLoc(

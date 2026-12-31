@@ -64,7 +64,7 @@ struct MovingLoc
 };
 /* It plays a sequence: no model comes for it here. */
 bool
-RegionBuild_LocMoves(
+RegionBuild_IsLocAnimated(
     struct RegionBuild const* b,
     int zone,
     int at,
@@ -75,13 +75,13 @@ RegionBuild_LocMoves(
 /* Its facts are filled in here, and again when zones were made: what they lack is known only
  * then. */
 void
-RegionBuild_Facts(
+RegionBuild_ZoneFacts(
     struct RegionBuild const* b,
     struct WorldZoneFacts* out);
 /* The zone (of the world) was made of the same squares by the same rules in the map with these
  * facts. `whole`: and nothing of it was missing. */
 bool
-RegionBuild_SameZone(
+RegionBuild_IsSameZone(
     struct RegionBuild const* b,
     struct WorldZoneFacts const* before,
     int x,

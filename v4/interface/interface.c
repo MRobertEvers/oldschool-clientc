@@ -91,7 +91,7 @@ Interface_Tree(struct Interface* ui)
 }
 
 struct ToriRS_ComponentPack const*
-Interface_File(
+Interface_FindGroup(
     struct Interface* ui,
     int group)
 {
@@ -138,7 +138,7 @@ Interface_Unpack(
         return false;
     if( UITree_GroupPresent(ui->tree, group) )
         return true;
-    file = Interface_File(ui, group);
+    file = Interface_FindGroup(ui, group);
     if( !file )
         return false;
     (void)UITree_BuildFromComponentPack(ui->tree, file, assets->sprite, assets->font, assets->user);
@@ -149,14 +149,14 @@ Interface_Unpack(
 /* ---- what is open ---- */
 
 int
-Interface_Top(struct Interface const* ui)
+Interface_TopGroup(struct Interface const* ui)
 {
     assert(ui);
     return ui->top;
 }
 
 int
-Interface_InSlot(
+Interface_GroupInSlot(
     struct Interface const* ui,
     int slot)
 {
@@ -203,7 +203,7 @@ empty_slot(
     int incoming,
     struct InterfaceClosed* closed)
 {
-    int const group = Interface_InSlot(ui, slot);
+    int const group = Interface_GroupInSlot(ui, slot);
 
     if( group < 0 )
         return false;

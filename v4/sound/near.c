@@ -29,7 +29,7 @@ draw_wait(struct SoundShots* shots)
 
 /* Only the one that is due is asked for, not all that it could be. */
 void
-SoundShots_Need(
+SoundShots_RequestClips(
     struct Sound* s,
     struct SoundShots* shots)
 {
@@ -38,7 +38,7 @@ SoundShots_Need(
     if( shots->pick < 0 )
         shots->pick = shots->ids[draw(shots, shots->count)];
     if( shots->pick >= 0 )
-        SoundClip_Need(s, SOUND_EFFECT, shots->pick);
+        SoundClip_Request(s, SOUND_EFFECT, shots->pick);
 }
 
 static void
@@ -57,7 +57,7 @@ step_shots(
         shots->wait--;
         return;
     }
-    clip = shots->pick >= 0 ? SoundClip_Here(s, SOUND_EFFECT, shots->pick) : NULL;
+    clip = shots->pick >= 0 ? SoundClip_Find(s, SOUND_EFFECT, shots->pick) : NULL;
     /* The cache may not have it: then another. */
     if( !clip && shots->late++ < LATE_MOST )
         return;
@@ -119,7 +119,7 @@ new_site(
 }
 
 void
-Sound_Near(
+Sound_FindNearby(
     struct Sound* s,
     struct SoundSource const* source)
 {
@@ -136,7 +136,7 @@ Sound_Near(
     if( s->anew && (site = find(s, source)) )
         site->there = true;
     if( source->level != s->level || s->volume[TORIRS_AUDIO_BUS_AREA] == 0 ||
-        !Sound_From(s, &at, source->size_x, source->size_z, &volume, &pan) )
+        !Sound_HeardAt(s, &at, source->size_x, source->size_z, &volume, &pan) )
         return;
     if( !site && !(site = find(s, source)) && !(site = new_site(s, source)) )
         return;
@@ -159,7 +159,7 @@ step_site(
     struct SoundSite* site)
 {
     struct SoundClip* const hum =
-        site->of.hum >= 0 ? SoundClip_Here(s, SOUND_EFFECT, site->of.hum) : NULL;
+        site->of.hum >= 0 ? SoundClip_Find(s, SOUND_EFFECT, site->of.hum) : NULL;
 
     if( !site->heard )
     {
@@ -171,11 +171,11 @@ step_site(
     if( hum && site->voice == 0 )
         site->voice = Sound_Start(s, hum, TORIRS_AUDIO_BUS_AREA, site->volume, site->pan, -1, 0);
     else if( hum && site->moved )
-        *Sound_Order(s) = (struct SoundOrder){ .what = SOUND_CHANGE,
-                                               .voice = site->voice,
-                                               .volume = site->volume,
-                                               .pan = site->pan,
-                                               .fade_ms = 20 };
+        *Sound_QueueCommand(s) = (struct SoundOrder){ .what = SOUND_CHANGE,
+                                                      .voice = site->voice,
+                                                      .volume = site->volume,
+                                                      .pan = site->pan,
+                                                      .fade_ms = 20 };
     step_shots(s, &site->shots, site->volume, site->pan);
 }
 
@@ -233,7 +233,7 @@ Sound_SetAmbience(
 }
 
 void
-Sound_NeedNear(struct Sound* s)
+Sound_RequestNearby(struct Sound* s)
 {
     struct SoundAmbience* const a = &s->ambience;
 
@@ -244,15 +244,15 @@ Sound_NeedNear(struct Sound* s)
         if( site->of.loc < 0 || (!site->heard && site->voice == 0) )
             continue;
         if( site->of.hum >= 0 )
-            SoundClip_Need(s, SOUND_EFFECT, site->of.hum);
+            SoundClip_Request(s, SOUND_EFFECT, site->of.hum);
         if( site->heard )
-            SoundShots_Need(s, &site->shots);
+            SoundShots_RequestClips(s, &site->shots);
     }
     for( int i = 0; i < a->loop_count; i++ )
         if( a->loops[i].voice || s->volume[TORIRS_AUDIO_BUS_AREA] > 0 )
-            SoundClip_Need(s, SOUND_EFFECT, a->loops[i].id);
+            SoundClip_Request(s, SOUND_EFFECT, a->loops[i].id);
     for( int i = 0; s->volume[TORIRS_AUDIO_BUS_AREA] > 0 && i < a->set_count; i++ )
-        SoundShots_Need(s, &a->sets[i]);
+        SoundShots_RequestClips(s, &a->sets[i]);
 }
 
 void
@@ -264,7 +264,7 @@ Sound_StepAmbience(struct Sound* s)
         return;
     for( int i = 0; i < a->loop_count; i++ )
     {
-        struct SoundClip* const clip = SoundClip_Here(s, SOUND_EFFECT, a->loops[i].id);
+        struct SoundClip* const clip = SoundClip_Find(s, SOUND_EFFECT, a->loops[i].id);
 
         if( clip && a->loops[i].voice == 0 )
             a->loops[i].voice = Sound_Start(

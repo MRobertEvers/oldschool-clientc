@@ -36,7 +36,7 @@ Sound_Free(struct Sound* s)
 /* ---- orders ---- */
 
 struct SoundOrder*
-Sound_Order(struct Sound* s)
+Sound_QueueCommand(struct Sound* s)
 {
     struct SoundOrder* order;
 
@@ -60,7 +60,7 @@ stop(
     struct Sound* s,
     int voice)
 {
-    *Sound_Order(s) = (struct SoundOrder){ .what = SOUND_STOP, .voice = voice };
+    *Sound_QueueCommand(s) = (struct SoundOrder){ .what = SOUND_STOP, .voice = voice };
 }
 
 /* It is locked until its last play is over: what Scene lets go of falls silent. */
@@ -86,7 +86,7 @@ Sound_Start(
     int loops,
     int fade_ms)
 {
-    *Sound_Order(s) = (struct SoundOrder){
+    *Sound_QueueCommand(s) = (struct SoundOrder){
         .what = SOUND_PLAY,
         .voice = ++s->voices,
         .asset = clip->asset,
@@ -114,13 +114,13 @@ Sound_FadeOut(
 
     if( *voice == 0 )
         return;
-    clip = SoundClip_Here(s, kind, id);
+    clip = SoundClip_Find(s, kind, id);
     assert(clip); /* needed as long as it plays */
     if( fade_ms > 0 )
-        *Sound_Order(s) = (struct SoundOrder){ .what = SOUND_CHANGE,
-                                               .voice = *voice,
-                                               .pan = TORIRS_AUDIO_PAN_CENTRE,
-                                               .fade_ms = fade_ms };
+        *Sound_QueueCommand(s) = (struct SoundOrder){ .what = SOUND_CHANGE,
+                                                      .voice = *voice,
+                                                      .pan = TORIRS_AUDIO_PAN_CENTRE,
+                                                      .fade_ms = fade_ms };
     else
         stop(s, *voice);
     keep(s, clip, (fade_ms + 19) / 20);
@@ -137,7 +137,8 @@ Sound_SetVolume(
     assert(volume >= 0);
     assert(volume <= TORIRS_AUDIO_VOLUME_MAX);
     s->volume[bus] = volume;
-    *Sound_Order(s) = (struct SoundOrder){ .what = SOUND_VOLUME, .bus = bus, .volume = volume };
+    *Sound_QueueCommand(s) =
+        (struct SoundOrder){ .what = SOUND_VOLUME, .bus = bus, .volume = volume };
 }
 
 void
@@ -178,7 +179,7 @@ find(
 }
 
 void
-SoundClip_Need(
+SoundClip_Request(
     struct Sound* s,
     enum SoundKind kind,
     int id)
@@ -201,7 +202,7 @@ SoundClip_Need(
 }
 
 struct SoundClip*
-SoundClip_Here(
+SoundClip_Find(
     struct Sound* s,
     enum SoundKind kind,
     int id)
@@ -221,9 +222,9 @@ Sound_Clips(
     for( int i = 0; i < s->clip_count; i++ )
         s->clips[i].needed = s->clips[i].plays_until > s->cycle;
     for( int i = 0; i < s->effect_count; i++ )
-        SoundClip_Need(s, SOUND_EFFECT, s->effects[i].id);
-    Sound_NeedNear(s);
-    Sound_NeedSong(s);
+        SoundClip_Request(s, SOUND_EFFECT, s->effects[i].id);
+    Sound_RequestNearby(s);
+    Sound_RequestSong(s);
     *out_count = s->clip_count;
     return s->clips;
 }
@@ -245,7 +246,7 @@ forget_clips(struct Sound* s)
 /* The real client's: past the nearest edge of its tiles, along x and along z together, less half a
  * tile. And it sounds from the side where it stands on the map, however the camera is turned. */
 bool
-Sound_From(
+Sound_HeardAt(
     struct Sound const* s,
     struct SoundPlace const* at,
     int size_x,
@@ -318,7 +319,7 @@ step_effect(
 
     if( --e->delay < -LATE_MOST )
         return true;
-    clip = SoundClip_Here(s, SOUND_EFFECT, e->id);
+    clip = SoundClip_Find(s, SOUND_EFFECT, e->id);
     if( !clip )
         return false;
     if( !e->led )
@@ -326,7 +327,7 @@ step_effect(
     e->led = true;
     if( e->delay >= 0 )
         return false;
-    if( !e->placed || Sound_From(s, &e->at, 1, 1, &volume, &pan) )
+    if( !e->placed || Sound_HeardAt(s, &e->at, 1, 1, &volume, &pan) )
         (void)Sound_Start(s, clip, TORIRS_AUDIO_BUS_EFFECTS, volume, pan, e->loops, 0);
     return true;
 }

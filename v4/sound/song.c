@@ -99,16 +99,16 @@ Sound_PlayJingle(
 
 /* The next one is asked for while the old one fades: so it is here in time. */
 void
-Sound_NeedSong(struct Sound* s)
+Sound_RequestSong(struct Sound* s)
 {
     struct SoundMusic const* const m = &s->music;
 
     if( m->voice )
-        SoundClip_Need(s, kind_of(m->now), m->now.id);
+        SoundClip_Request(s, kind_of(m->now), m->now.id);
     if( s->volume[TORIRS_AUDIO_BUS_MUSIC] == 0 )
         return;
     if( m->has_next && m->next.id >= 0 )
-        SoundClip_Need(s, kind_of(m->next), m->next.id);
+        SoundClip_Request(s, kind_of(m->next), m->next.id);
 }
 
 void
@@ -135,7 +135,7 @@ Sound_StepSong(struct Sound* s)
     if( m->next.id < 0 )
         m->has_next = false;
     clip = m->next.id >= 0 && s->volume[TORIRS_AUDIO_BUS_MUSIC] > 0
-               ? SoundClip_Here(s, kind_of(m->next), m->next.id)
+               ? SoundClip_Find(s, kind_of(m->next), m->next.id)
                : NULL;
     if( !clip )
         return;

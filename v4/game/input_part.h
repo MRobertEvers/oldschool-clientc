@@ -50,45 +50,45 @@ void
 GameCore_StepInput(struct GameCore* core);
 /* The nodes of the menu and of the mark, in a new tree. */
 void
-GameCore_OpenHands(struct GameCore* core);
+GameCore_InitPointerInput(struct GameCore* core);
 /* What v3's walk asks for them. False: not one of these. (The icon of an armed item, which is white
  * round its edge, is Scene's.) */
 bool
-GameCore_AnswerForHands(
+GameCore_AnswerTreePointer(
     struct GameCore* core,
     struct UITreeHostRequest* request,
     int* answer);
 /* The item in the cell there, if there is one. */
 void
-GameCore_Hold(
+GameCore_PickUpItem(
     struct GameCore* core,
     int x,
     int y);
 /* The cell is there, and has that item still. */
 bool
-GameCore_HoldsStill(struct GameCore* core);
+GameCore_StillHoldsItem(struct GameCore* core);
 void
-GameCore_LetGo(struct GameCore* core);
+GameCore_DropHeldItem(struct GameCore* core);
 
 /* A loc by its EntityId: those under the pointer are known by their place, any other is looked for.
  * `view`: whose it is. NULL: it is gone. */
 struct WorldEntity_Scenery const*
-GameCore_LocById(
+GameCore_FindLoc(
     struct GameCore* core,
     int entity,
     int* view);
 /* v3 finds a loc by the number of its place in the pool: for as long as v3 looks, those that were
  * picked, and are there still, have such a number. */
 void
-GameCore_LendLocs(struct GameCore* core);
+GameCore_BeginPickedLocs(struct GameCore* core);
 void
-GameCore_TakeBackLocs(struct GameCore* core);
+GameCore_EndPickedLocs(struct GameCore* core);
 
 /* ---- the menu ---- */
 
 /* The pointer is over the world, and nothing of the interface. */
 bool
-GameCore_OverWorld(
+GameCore_IsPointerOverWorld(
     struct GameCore* core,
     int x,
     int y);
@@ -100,14 +100,14 @@ GameCore_OpenMenu(
 void
 GameCore_CloseMenu(struct GameCore* core);
 void
-GameCore_UseMenuRow(
+GameCore_RunShownMenuRow(
     struct GameCore* core,
     int row,
     int x,
     int y);
 /* The same, of a row that is in no menu that is shown. */
 void
-GameCore_UseRow(
+GameCore_RunMenuRow(
     struct GameCore* core,
     struct UIMinimenuOption const* row,
     int x,
@@ -121,14 +121,14 @@ GameCore_RunDefaultRow(
     bool in_world);
 /* For the line that says what the pointer is on. */
 void
-GameCore_HoverMenu(
+GameCore_BuildHoverText(
     struct GameCore* core,
     int x,
     int y,
     bool points);
 /* Nothing is to be used on anything any more. */
 void
-GameCore_Disarm(struct GameCore* core);
+GameCore_ClearTarget(struct GameCore* core);
 
 /* ---- its own files' ---- */
 
@@ -139,20 +139,20 @@ GameCore_FilterMenu(
     bool opening);
 /* The tile under the pointer is another: they mark it. */
 void
-GameCore_TellScriptsOfHover(
+GameCore_TellScriptsHoveredTile(
     struct GameCore* core,
     bool over_world);
 /* NULL: the pointer is on nothing. */
 void
-GameCore_TellScriptsOfMenu(
+GameCore_TellScriptsMenuEntry(
     struct GameCore* core,
     struct UIMinimenu const* menu);
 void
-GameCore_RunScriptsRow(
+GameCore_RunScriptMenuRow(
     struct GameCore* core,
     struct UIMinimenuOption const* row);
 void
-GameCore_RunWorldRow(
+GameCore_RunWorldMenuRow(
     struct GameCore* core,
     struct UIMinimenuOption const* row,
     int x,

@@ -53,7 +53,7 @@ make_room(
 }
 
 SceneId
-GameCore_HoldShown(
+GameCore_LockNodePicture(
     struct GameCore* core,
     SceneId id)
 {
@@ -71,7 +71,7 @@ GameCore_HoldShown(
 }
 
 void
-GameCore_LendShown(
+GameCore_LendPluginPicture(
     struct GameCore* core,
     SceneId id,
     bool lent)
@@ -103,7 +103,7 @@ by_name(
 }
 
 int
-GameCore_NameShown(
+GameCore_NameNodePicture(
     struct GameCore* core,
     enum SceneKind kind,
     int name,
@@ -112,7 +112,7 @@ GameCore_NameShown(
     struct InterfaceShows* const shows = &core->shows;
     struct ShownByName* named = by_name(shows, kind, name);
 
-    (void)GameCore_HoldShown(core, id);
+    (void)GameCore_LockNodePicture(core, id);
     if( !named )
     {
         if( shows->named_count == shows->named_cap )
@@ -174,7 +174,7 @@ show_models(struct GameCore* core)
 }
 
 void
-GameCore_HideModels(struct GameCore* core)
+GameCore_HideComponentModels(struct GameCore* core)
 {
     assert(core);
     for( int i = 0; i < core->shows.named_count; i++ )
@@ -220,9 +220,10 @@ look_at(
 }
 
 /* Those that no node has are unlocked. The fonts stay: there are few. `last`: the list that may be
- * drawn again, or NULL: it has icons that the tree asked for as it was made (GameCore_LockIcon). */
+ * drawn again, or NULL: it has icons that the tree asked for as it was made
+ * (GameCore_LockItemIcon). */
 static void
-let_go_unshown(
+unlock_hidden_pictures(
     struct GameCore* core,
     struct UITreeEmitBuffer const* last)
 {
@@ -315,7 +316,7 @@ selected_icon(
     if( !armed->active || armed->component_id != request->u.get_inv_select_icon.com_id ||
         armed->slot != request->u.get_inv_select_icon.slot )
         return 0;
-    return GameCore_LockIcon(
+    return GameCore_LockItemIcon(
         core,
         request->u.get_inv_select_icon.obj_id,
         request->u.get_inv_select_icon.count,
@@ -323,33 +324,33 @@ selected_icon(
 }
 
 int
-GameCore_AnswerTree(
+GameCore_AnswerTreeRequest(
     void* user,
     struct UITreeHostRequest* request)
 {
     struct GameCore* const core = user;
     int answer;
 
-    if( GameCore_AnswerForHands(core, request, &answer) )
+    if( GameCore_AnswerTreePointer(core, request, &answer) )
         return answer;
     switch( request->kind )
     {
     case UITREE_HOST_GET_OBJ_NAME:
         return obj_name(core, request);
     case UITREE_HOST_GET_OBJ_ICON_PLAIN:
-        return GameCore_LockIcon(
+        return GameCore_LockItemIcon(
             core,
             request->u.get_obj_icon_plain.obj_id,
             request->u.get_obj_icon_plain.count,
             SCENE_ICON_PLAIN);
     case UITREE_HOST_GET_OBJ_ICON_BORDERED:
-        return GameCore_LockIcon(
+        return GameCore_LockItemIcon(
             core,
             request->u.get_obj_icon_bordered.obj_id,
             request->u.get_obj_icon_bordered.count,
             SCENE_ICON_BLACK);
     case UITREE_HOST_GET_INV_COUNT_FONT:
-        return GameCore_ComponentFont(
+        return GameCore_FontForComponent(
             core, RevConfigRefs_FontCacheId(&core->revision->refs, "p11", false));
     case UITREE_HOST_GET_IF_EVENTS:
         return (int)Interface_Events(core->interface, request->u.get_if_events.com_id);
@@ -361,11 +362,11 @@ GameCore_AnswerTree(
     case UITREE_HOST_GET_MINIMAP_HIDDEN:
     case UITREE_HOST_GET_COMPASS_HIDDEN:
     case UITREE_HOST_GET_ENTITY_OVERLAYS:
-        return GameCore_AnswerForMap(core, request);
+        return GameCore_AnswerTreeMap(core, request);
     case UITREE_HOST_GET_INKWELL:
-        return GameCore_AnswerForTap(core, request);
+        return GameCore_AnswerTreeTap(core, request);
     case UITREE_HOST_GET_CANVAS_OVERLAYS:
-        return GameCore_AnswerForPlugins(core, request);
+        return GameCore_AnswerTreePlugins(core, request);
     case UITREE_HOST_GET_STATIC_SPRITE_SCENE:
         return GameCore_ClientSprite(core, (enum StaticSpriteSlot)request->u.static_sprite.slot);
     case UITREE_HOST_GET_SCROLLBAR_SCENE:
@@ -387,11 +388,11 @@ is_coming(
     struct GameCore const* core,
     SceneId id)
 {
-    return !Scene_Get(core->scene, id) && !Scene_Missing(core->scene, id);
+    return !Scene_Get(core->scene, id) && !Scene_IsMissing(core->scene, id);
 }
 
 static void
-wait_for(
+wait_for_picture(
     struct InterfaceShows* shows,
     struct ShownLate late)
 {
@@ -432,7 +433,7 @@ on_node(
 }
 
 /* An entry of a new list: what its node wants if that is filled, else what it had in the list
- * before. That one is locked still, for let_go_unshown() has looked at that list. */
+ * before. That one is locked still, for unlock_hidden_pictures() has looked at that list. */
 static void
 show_sprite(
     struct GameCore* core,
@@ -446,7 +447,8 @@ show_sprite(
 
     if( is_coming(core, entry->scene_id) )
     {
-        wait_for(shows, (struct ShownLate){ at, had ? entry->node_index : -1, entry->scene_id });
+        wait_for_picture(
+            shows, (struct ShownLate){ at, had ? entry->node_index : -1, entry->scene_id });
         if( had && had->list == shows->lists - 1 &&
             had->incarnation == UITree_CompIncarnation(tree, entry->node_index) )
             entry->scene_id = had->id;
@@ -501,7 +503,7 @@ GameCore_ListInterface(struct GameCore* core)
         GameCore_ListTitle(core);
         return;
     }
-    if( !core->interface || Interface_Top(core->interface) < 0 )
+    if( !core->interface || Interface_TopGroup(core->interface) < 0 )
     {
         picture->view = (struct UITreeEmitDesc){ .kind = UITREE_EMIT_WORLD,
                                                  .w = core->config.canvas_width,
@@ -510,10 +512,10 @@ GameCore_ListInterface(struct GameCore* core)
         picture->view.clip.h = picture->view.h;
         core->shows.lists += 2; /* what was in the last one may be let go */
         core->shows.late_count = 0;
-        GameCore_WorldMapListed(core, NULL);
+        GameCore_BindWorldMapEntry(core, NULL);
         return;
     }
-    let_go_unshown(core, last);
+    unlock_hidden_pictures(core, last);
     show_models(core);
     list = Interface_List(
         core->interface, &core->tree_asks, core->pointer.published_hover_com_id, &made);
@@ -549,7 +551,7 @@ GameCore_ListInterface(struct GameCore* core)
             assert(core->shows.held[list->cmds[i].scene_id]);
             show_sprite(core, list, i);
         }
-    GameCore_MapListed(core, list);
-    GameCore_PluginsListed(core, list);
-    GameCore_WorldMapListed(core, list);
+    GameCore_BindMiniMapEntries(core, list);
+    GameCore_BindPluginEntries(core, list);
+    GameCore_BindWorldMapEntry(core, list);
 }

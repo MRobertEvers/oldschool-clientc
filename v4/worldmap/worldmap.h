@@ -9,10 +9,10 @@
  * here it is only read.
  *
  * GameCore asks for each picture, while a component shows the map:
- *     while( (sprite = WorldMap_LetGo(m)) )          a square that is far away by now
- *     if( WorldMap_Look(m, &box) )
- *         WorldMap_PutSquares(m); while( WorldMap_NextIcon(m, &at, &icon) ) ... WorldMap_Put(m,
- *         ...)
+ *     while( (sprite = WorldMap_TakeUnusedSquare(m)) )          a square that is far away by now
+ *     if( WorldMap_SetView(m, &box) )
+ *         WorldMap_PutSquares(m); while( WorldMap_NextIcon(m, &at, &icon) ) ...
+ *         WorldMap_AddEntry(m, ...)
  *     m->tiles, m->tile_count                        into the interface's list
  *
  * and its Task makes what was missing, the nearest to the middle first. A square that was made for
@@ -20,7 +20,7 @@
  *     while( WorldMap_BeginSquare(m) )
  *         WorldMap_LoadTiles(m); while( WorldMap_NextFloor(m, &load) ) ...
  *         do ... while( WorldMap_DrawPiece(m) );
- *         WorldMap_TakeSquare(m), WorldMap_SquareIs(m, sprite)
+ *         WorldMap_TakeSquare(m), WorldMap_SetSquare(m, sprite)
  */
 #include "worldmap/square.h"
 
@@ -108,16 +108,16 @@ WorldMap_Free(struct WorldMap* m); /* its parts */
 /* The sprite of a square that is not wanted: one that the last picture did not show, if they are
  * many. 0: none. */
 int
-WorldMap_LetGo(struct WorldMap* m);
+WorldMap_TakeUnusedSquare(struct WorldMap* m);
 /* The same of all of them, for the map is closed. */
 int
-WorldMap_LetGoAll(struct WorldMap* m);
+WorldMap_TakeAnySquare(struct WorldMap* m);
 /* Nobody sees it any more: no square is missing. */
 void
 WorldMap_Hide(struct WorldMap* m);
 /* False: there is nothing to be drawn. */
 bool
-WorldMap_Look(
+WorldMap_SetView(
     struct WorldMap* m,
     struct WorldMapBox const* box);
 int
@@ -133,7 +133,7 @@ WorldMap_NextIcon(
 /* A tile of the world: where it is on the canvas. False: this area has it not, or it is not in the
  * box. */
 bool
-WorldMap_PlaceOf(
+WorldMap_TileToCanvas(
     struct WorldMap const* m,
     int level,
     int x,
@@ -142,7 +142,7 @@ WorldMap_PlaceOf(
     int* out_y);
 /* One more entry, on top of the others. */
 void
-WorldMap_Put(
+WorldMap_AddEntry(
     struct WorldMap* m,
     int sprite,
     struct WorldMapBox const* box,
@@ -151,7 +151,7 @@ WorldMap_Put(
 /* ---- a square ---- */
 
 bool
-WorldMap_IsWhole(struct WorldMap const* m); /* the last picture missed none */
+WorldMap_IsComplete(struct WorldMap const* m); /* the last picture missed none */
 /* False: so it is. */
 bool
 WorldMap_BeginSquare(struct WorldMap* m);
@@ -180,7 +180,7 @@ WorldMap_TakeSquare(
     struct WorldMap* m,
     int* side);
 void
-WorldMap_SquareIs(
+WorldMap_SetSquare(
     struct WorldMap* m,
     int sprite);
 

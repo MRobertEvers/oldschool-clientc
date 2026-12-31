@@ -170,7 +170,7 @@ put_arrow(
     if( !look )
     {
         *entity = GameWorld_NewId(core->world);
-        Looks_Want(&core->world->looks, *entity, Scene_Lock(core->scene, SCENE_MODEL, model));
+        Looks_SetWanted(&core->world->looks, *entity, Scene_Lock(core->scene, SCENE_MODEL, model));
         look = Looks_Find(&core->world->looks, *entity);
     }
     look->x = x;

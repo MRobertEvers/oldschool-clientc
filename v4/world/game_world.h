@@ -120,7 +120,7 @@ int
 GameWorld_NewId(struct GameWorld* w);
 /* The World_Events of `world` were read. Who has gone by them has no look any more. */
 void
-GameWorld_Heard(
+GameWorld_EventsRead(
     struct GameWorld* w,
     struct World* world);
 
@@ -128,12 +128,12 @@ GameWorld_Heard(
 
 /* Takes `ask`. An older wish is forgotten. */
 void
-GameWorld_Want(
+GameWorld_RequestMap(
     struct GameWorld* w,
     struct WorldAsk* ask);
 /* NULL: nothing is on its way. It stays where it is until another is wanted or it is installed. */
 struct WorldAsk const*
-GameWorld_Wanted(
+GameWorld_RequestedMap(
     struct GameWorld const* w,
     int view);
 bool
@@ -141,29 +141,30 @@ GameWorld_HasMap(
     struct GameWorld const* w,
     int view);
 /* `made`: the wanted one, built. It is the map now, and everybody has moved; `made` has the old
- * one, for the caller to free. Takes `multilocs`. Then, in this order: every GameWorld_NextStanding
- * is placed, every multiloc is chosen again, every packet that was kept is applied. */
+ * one, for the caller to free. Takes `multilocs`. Then, in this order: every
+ * GameWorld_NextStandingLoc is placed, every multiloc is chosen again, every packet that was kept
+ * is applied. */
 void
-GameWorld_Install(
+GameWorld_InstallMap(
     struct GameWorld* w,
     int view,
     struct World* made,
     struct RS_LocChange* multilocs,
     int multiloc_count);
 bool
-GameWorld_NextStanding(
+GameWorld_NextStandingLoc(
     struct GameWorld* w,
     int view,
     struct RS_LocChange* out);
 
 /* Can a packet for this zone be applied now? (If none for it was kept.) */
 bool
-GameWorld_HasPlace(
+GameWorld_Contains(
     struct GameWorld const* w,
     struct GameWorldZone zone);
 /* A window is wanted: will it have a place for it? */
 bool
-GameWorld_WillHavePlace(
+GameWorld_WillContain(
     struct GameWorld const* w,
     struct GameWorldZone zone);
 
@@ -176,7 +177,7 @@ GameWorld_ServerBase(
     int* out_z);
 /* For v3's rules of players and npcs. */
 void
-GameWorld_Frame(
+GameWorld_FillSceneFrame(
     struct GameWorld const* w,
     int view,
     struct RS_SceneFrame* out);
@@ -232,7 +233,7 @@ GameWorld_ResetZone(
     struct GameWorldZone zone,
     struct RS_LocChange out[RS_LOC_ZONE_KEYS]);
 void
-GameWorld_Merge(
+GameWorld_AddTimedLoc(
     struct GameWorld* w,
     int view,
     int x,
@@ -243,7 +244,7 @@ GameWorld_Merge(
     int until);
 /* The next one whose time has come. */
 bool
-GameWorld_NextMerge(
+GameWorld_NextExpiredLoc(
     struct GameWorld* w,
     int* out_view,
     struct RS_LocChange* out,
@@ -266,7 +267,7 @@ GameWorld_RemoveBoat(
     int view);
 /* A deck has come, moved or gone: whoever stands in its place is on it. */
 void
-GameWorld_FindHomes(struct GameWorld* w);
+GameWorld_AssignActorsToDecks(struct GameWorld* w);
 /* The plane that is walked on this deck. */
 int
 GameWorld_DeckLevel(
@@ -280,7 +281,7 @@ GameWorld_DeckBox(
     struct WevDeckBox* out);
 /* A place of the view's map, in fine units, becomes one of the big map: where the boat has it. */
 void
-GameWorld_ToRoot(
+GameWorld_DeckToMap(
     struct GameWorld const* w,
     int view,
     int* x,
@@ -312,6 +313,6 @@ struct WorldEntity_Player*
 GameWorld_LocalPlayer(struct GameWorld* w); /* NULL: not here yet */
 /* The level of the big map that is his: aboard, the one on which the boat floats. */
 int
-GameWorld_Floor(struct GameWorld* w);
+GameWorld_PlayerFloor(struct GameWorld* w);
 
 #endif

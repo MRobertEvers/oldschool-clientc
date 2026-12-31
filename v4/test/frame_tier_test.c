@@ -51,11 +51,11 @@ static void
 test_defaults(void)
 {
     begin();
-    CHECK(FrameTier_FrameUs(&g_tier, &g_set) == 20000);
+    CHECK(FrameTier_FrameDurationUs(&g_tier, &g_set) == 20000);
     g_tier.tier = 1;
-    CHECK(FrameTier_FrameUs(&g_tier, &g_set) == 33333);
+    CHECK(FrameTier_FrameDurationUs(&g_tier, &g_set) == 33333);
     g_tier.tier = 2;
-    CHECK(FrameTier_FrameUs(&g_tier, &g_set) == 83333);
+    CHECK(FrameTier_FrameDurationUs(&g_tier, &g_set) == 83333);
 }
 
 static void

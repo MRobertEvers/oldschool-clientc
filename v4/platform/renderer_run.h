@@ -40,19 +40,19 @@ RendererRun_Close(struct RendererRun* run); /* nothing runs: fine */
  * ToriRS_RendererKind + 1; -1, none yet), and one that has lost its GPU is started anew. True:
  * another one runs now, which knows nothing of the scene yet. */
 bool
-RendererRun_Follow(
+RendererRun_Switch(
     struct RendererRun* run,
     int choice,
     int width,
     int height);
 /* What the game has to know of it. */
 void
-RendererRun_Describe(
+RendererRun_FillFeatures(
     struct RendererRun const* run,
     struct RendererFeatures* out);
 
 /* NULL: this system has none of that name. */
 struct Renderer const*
-Renderer_Named(char const* name);
+Renderer_Find(char const* name);
 
 #endif

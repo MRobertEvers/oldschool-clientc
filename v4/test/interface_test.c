@@ -351,7 +351,7 @@ test_every_interface(void)
 
     for( int group = 1; group < GROUPS_TO_ASK; group++ )
     {
-        struct ToriRS_ComponentPack const* const file = Interface_File(ui, group);
+        struct ToriRS_ComponentPack const* const file = Interface_FindGroup(ui, group);
         struct InterfaceClosed closed;
         struct V3 v3;
         uint64_t began;
@@ -374,7 +374,7 @@ test_every_interface(void)
             longest = us;
             longest_group = group;
         }
-        CHECK(Interface_Top(ui) == group);
+        CHECK(Interface_TopGroup(ui) == group);
         CHECK(closed.count == (groups > 0));
         v3_open(&v3, group);
         for( int size = 0; size < 3; size++ )
@@ -575,7 +575,7 @@ test_open(void)
     open_ours(ui, quests_slot, QUESTS, 1, &closed);
     CHECK(UITree_CompTrans(tree, UITree_FindByComponentId(tree, text)) == 77);
     CHECK(is_under(ui, QUESTS, quests_slot));
-    CHECK(Interface_InSlot(ui, journal_slot) == JOURNAL);
+    CHECK(Interface_GroupInSlot(ui, journal_slot) == JOURNAL);
 
     /* The server's events: of a component that is open, and gone with it. */
     Interface_SetEvents(ui, text, -1, -1, 2);
@@ -585,13 +585,13 @@ test_open(void)
      * there. */
     open_ours(ui, -1, FIXED, 0, &closed);
     CHECK(closed.count == 1 && has(&closed, STRETCH));
-    CHECK(Interface_InSlot(ui, journal_slot) == JOURNAL);
+    CHECK(Interface_GroupInSlot(ui, journal_slot) == JOURNAL);
     CHECK(!is_seen(ui, JOURNAL));
     CHECK(is_under(ui, QUESTS, quests_slot));
     CHECK(Interface_Move(ui, journal_slot, COMPONENT(FIXED, 66), &closed, &resized));
     CHECK(closed.count == 1); /* as it was: nothing went */
     CHECK(is_under(ui, JOURNAL, COMPONENT(FIXED, 66)));
-    CHECK(Interface_InSlot(ui, journal_slot) == -1);
+    CHECK(Interface_GroupInSlot(ui, journal_slot) == -1);
     CHECK(UITree_CompTrans(tree, UITree_FindByComponentId(tree, text)) == 77);
     CHECK(Interface_Events(ui, text) == 2);
 
@@ -636,9 +636,9 @@ test_open(void)
 
     /* More than v3's table can hold, all in slots that are not there: the first ones are closed. */
     Interface_Clear(ui);
-    CHECK(Interface_Top(ui) == -1);
+    CHECK(Interface_TopGroup(ui) == -1);
     for( int group = 200, open = 0; open < UITREE_INTERFACE_PARENT_MAX + 3; group++ )
-        if( Interface_File(ui, group) )
+        if( Interface_FindGroup(ui, group) )
         {
             open_ours(ui, COMPONENT(1000, open), group, 1, &closed);
             CHECK(closed.count == (open < UITREE_INTERFACE_PARENT_MAX ? 0 : 1));

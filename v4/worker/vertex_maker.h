@@ -31,6 +31,6 @@ struct VertexMaker
 
 /* 1 and up. The platform's. */
 struct VertexMaker const*
-VertexMaker_Of(int number);
+VertexMaker_Get(int number);
 
 #endif

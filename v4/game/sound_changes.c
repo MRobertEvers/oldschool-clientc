@@ -59,7 +59,7 @@ GameCore_PlaySoundAt(
 
     if( !core->sound )
         return;
-    GameWorld_ToRoot(core->world, at.view, &x, &z);
+    GameWorld_DeckToMap(core->world, at.view, &x, &z);
     place.x = root->_base_tile_x + (x >> 7);
     place.z = root->_base_tile_z + (z >> 7);
     Sound_Play(core->sound, effect, loops, delay, &place);
@@ -146,7 +146,7 @@ GameCore_SetVolumes(
 }
 
 void
-GameCore_TellSoundOfSettings(struct GameCore* core)
+GameCore_ApplyVolumeSettings(struct GameCore* core)
 {
     struct RS_CS2AudioSettings now;
 
@@ -160,7 +160,7 @@ GameCore_TellSoundOfSettings(struct GameCore* core)
 }
 
 void
-GameCore_LeaveSound(struct GameCore* core)
+GameCore_StopAllSound(struct GameCore* core)
 {
     if( core->sound )
         Sound_Clear(core->sound);
@@ -170,7 +170,7 @@ GameCore_LeaveSound(struct GameCore* core)
 
 /* v3's row of numbers, so that a recording sounds the same each time. */
 static int
-throw_dice(
+next_random(
     struct GameCore* core,
     int below)
 {
@@ -186,7 +186,7 @@ weight_of(struct RSCache_Dat2ConfigFrameSound const* sound)
 
 /* A frame may have several sounds, in a row: one of them is heard, by their weights. */
 void
-GameCore_SoundOfFrame(
+GameCore_PlaySequenceSound(
     struct GameCore* core,
     int seq,
     int frame,
@@ -211,7 +211,7 @@ GameCore_SoundOfFrame(
     if( first == after )
         return;
     if( after - first > 1 )
-        for( roll = throw_dice(core, weights); roll >= weight_of(&of->sounds[first]); first++ )
+        for( roll = next_random(core, weights); roll >= weight_of(&of->sounds[first]); first++ )
             roll -= weight_of(&of->sounds[first]);
     GameCore_PlaySoundAt(
         core,
@@ -223,7 +223,7 @@ GameCore_SoundOfFrame(
         0);
 }
 
-/* `cycles` after it began (GameCore_FrameAfter). */
+/* `cycles` after it began (GameCore_SequenceFrameAt). */
 static void
 sound_of_sequence(
     struct GameCore* core,
@@ -241,9 +241,9 @@ sound_of_sequence(
     /* v3: not of one that moves by bones. */
     if( !info || info->sound_frame_count == 0 || !info->frame_delays )
         return;
-    frame = GameCore_FrameAfter(info, (uint64_t)cycles, over);
-    if( frame >= 0 && frame != GameCore_FrameAfter(info, (uint64_t)cycles - 1, over) )
-        GameCore_SoundOfFrame(core, seq, frame, view, x, z);
+    frame = GameCore_SequenceFrameAt(info, (uint64_t)cycles, over);
+    if( frame >= 0 && frame != GameCore_SequenceFrameAt(info, (uint64_t)cycles - 1, over) )
+        GameCore_PlaySequenceSound(core, seq, frame, view, x, z);
 }
 
 /* Players and npcs World steps, and it says so (World_Events). What only plays its sequence from
@@ -316,7 +316,7 @@ sounds_of_things(struct GameCore* core)
 
 /* World has the list, as its map was made; here it stays true to what is changed. */
 void
-GameCore_HumOfLoc(
+GameCore_SetLocSound(
     struct GameCore* core,
     int x,
     int z,
@@ -349,7 +349,7 @@ GameCore_HumOfLoc(
 
 /* `sound_ids` of World's list is the type's, which goes when a new map comes: so it is not read. */
 static void
-say_sources(
+log_sound_sources(
     struct GameCore* core,
     int level,
     bool all)
@@ -362,7 +362,7 @@ say_sources(
 
         if( a->level != level && !all )
             continue;
-        Sound_Near(
+        Sound_FindNearby(
             core->sound,
             &(struct SoundSource){
                 .loc = a->loc_id,
@@ -401,8 +401,8 @@ listen(struct GameCore* core)
     {
         x = (int)player->draw_position.x;
         z = (int)player->draw_position.z;
-        GameWorld_ToRoot(w, player->view_placement.view_id, &x, &z);
-        level = GameWorld_Floor(w);
+        GameWorld_DeckToMap(w, player->view_placement.view_id, &x, &z);
+        level = GameWorld_PlayerFloor(w);
     }
     Sound_Begin(
         core->sound,
@@ -411,7 +411,7 @@ listen(struct GameCore* core)
         level,
         anew);
     core->sound_places = w->root->area_sound_generation;
-    say_sources(core, level, anew);
+    log_sound_sources(core, level, anew);
 }
 
 /* When its last note ends. */
@@ -495,11 +495,11 @@ carry_out(
     };
 
     if( order->what == SOUND_PLAY )
-        Scene_Play(core->scene, order->voice, &how);
+        Scene_PlayVoice(core->scene, order->voice, &how);
     else if( order->what == SOUND_CHANGE )
-        Scene_Change(core->scene, order->voice, &how);
+        Scene_ChangeVoice(core->scene, order->voice, &how);
     else if( order->what == SOUND_STOP )
-        Scene_Stop(core->scene, order->voice);
+        Scene_StopVoice(core->scene, order->voice);
     else
         Scene_SetVolume(core->scene, order->bus, order->volume);
 }

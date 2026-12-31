@@ -17,7 +17,7 @@
 #define SAVE_SETTLES 100
 
 bool
-Plugins_SettingsSayAnything(char const* path)
+Plugins_HasSavedSettings(char const* path)
 {
     static char const flags[] = "[plugin:feature-flags]";
     char line[1024];

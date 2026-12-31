@@ -181,13 +181,13 @@ finish(struct GameCore* core)
     core->starting = false;
     TORI_TELEM_LINE(PACER, "startup: it took %u frames\n", core->tally.frames);
     GameCore_OpenLibrary(core);
-    GameCore_DecideClient(core);
+    GameCore_ChooseClientType(core);
     GameCore_OpenScene(core);
     GameCore_OpenSound(core);
     GameCore_OpenSailing(core);
     GameCore_StartInterface(core);
     GameCore_OpenOverlays(core);
-    GameCore_OpenHands(core);
+    GameCore_InitPointerInput(core);
     GameCore_OpenScripts(core);
     GameCore_OpenWorldMap(core);
     GameCore_OpenPlugins(core);
@@ -219,7 +219,7 @@ startup_step(
     /* Nothing is read of a cache that is out of date. */
     while( cache_percent(core) < 100 )
         TASK_AWAIT_NEXT_FRAME(self, core->scheduler);
-    GameCore_ShelveCache(core);
+    GameCore_ShareCacheWithWorker(core);
     TASK_AWAIT_TASK(
         self,
         CreateTask_ConfigsStartup(

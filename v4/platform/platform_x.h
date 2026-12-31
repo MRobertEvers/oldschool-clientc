@@ -24,21 +24,21 @@ PlatformX_Open(struct PlatformConfig const* config);
 void
 PlatformX_Close(struct PlatformX* px); /* NULL is fine */
 struct GameHost const*
-PlatformX_Host(struct PlatformX const* px);
+PlatformX_GetHost(struct PlatformX const* px);
 
 /* Once a frame: what it is now, when that is not what the game was told last; else NULL. For
  * GameCore_SetFeatures. */
 struct PlatformFeatures const*
-PlatformX_NewFeatures(struct PlatformX* px);
+PlatformX_TakeChangedFeatures(struct PlatformX* px);
 
 /* False: the window was closed, the frames asked for are done, or the recording is. */
 bool
-PlatformX_Running(struct PlatformX const* px);
+PlatformX_IsRunning(struct PlatformX const* px);
 
-/* Between two frames: the renderer that the player wants (GameCore_WantedRenderer). True: another
- * one runs from here on, and has to be told everything: GameCore_TellRendererAgain. */
+/* Between two frames: the renderer that the player wants (GameCore_ChosenRenderer). True: another
+ * one runs from here on, and has to be told everything: GameCore_ResendToRenderer. */
 bool
-PlatformX_FollowRenderer(
+PlatformX_SwitchRenderer(
     struct PlatformX* px,
     int choice);
 
@@ -46,7 +46,7 @@ PlatformX_FollowRenderer(
  * the client has to send, out. `network` NULL: the game has no session, and nothing is sent or
  * received. `cycle`: the client's, which a replay plays by. Returns when the frame began. */
 uint64_t
-PlatformX_Collect(
+PlatformX_CollectInput(
     struct PlatformX* px,
     struct ToriRS_CmdBus* bus,
     struct ToriRS_Network* network,
@@ -60,9 +60,9 @@ PlatformX_Present(
 
 /* What is asked at a point of the picture before a finger there turns the camera. */
 void
-PlatformX_SetOwner(
+PlatformX_SetTouchHitTest(
     struct PlatformX* px,
-    int (*owns)(
+    int (*is_on_interface)(
         void* user,
         int x,
         int y),
@@ -74,21 +74,21 @@ PlatformX_ShowKeyboard(
 /* Of a phone, since it was last asked: how long the app was away, or slept; and whether the glass,
  * which goes with that, is back and the renderer has to be told everything again. */
 uint64_t
-PlatformX_Slept(struct PlatformX* px);
+PlatformX_TakeSleptMs(struct PlatformX* px);
 bool
-PlatformX_CameBack(struct PlatformX* px);
+PlatformX_TakeResumed(struct PlatformX* px);
 
 /* From here on no wait, and few pictures: the clock jumps to the next frame. To begin late in a
  * recording. */
 void
-PlatformX_Hurry(
+PlatformX_SetFastForward(
     struct PlatformX* px,
     bool hurries);
 
 /* A millisecond, and what was read in it lands. False: the next frame is too near. In a hurry too:
  * whoever is waited for has the machine's time, and is not skipped over. */
 bool
-PlatformX_Nap(
+PlatformX_SleepBriefly(
     struct PlatformX* px,
     uint64_t when_us);
 
@@ -96,7 +96,7 @@ PlatformX_Nap(
  * server has sent until then is on the bus. False: it is not, or this run hurries. For the steps
  * that are due before the next picture. */
 bool
-PlatformX_CollectWire(
+PlatformX_WaitForStep(
     struct PlatformX* px,
     struct ToriRS_CmdBus* bus,
     struct ToriRS_Network* network,

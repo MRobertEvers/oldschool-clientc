@@ -72,7 +72,7 @@ send(
         SESSION_SEND(to, net_out_message_public(OUT, s->text, s->colour_effect));
         break;
     case RS_CS2_SOCIAL_SEND_CHEAT:
-        if( GameCore_PluginsTakeCommand(core, s->text) )
+        if( GameCore_GivePluginsCommand(core, s->text) )
             break;
         SESSION_SEND(to, net_out_client_cheat(OUT, s->text));
         break;
@@ -179,7 +179,7 @@ play(
     int const out_ms = s->fade_out_speed * 20;
     int const in_ms = s->fade_in_speed * 20;
 
-    GameCore_TellSoundOfSettings(core);
+    GameCore_ApplyVolumeSettings(core);
     if( s->kind == RS_CS2_SOUND_SYNTH )
         GameCore_PlaySound(core, s->id, s->loops, s->delay);
     else if( s->kind == RS_CS2_SOUND_JINGLE )
@@ -248,7 +248,7 @@ send_setting(
 }
 
 void
-GameCore_CarryOut(struct GameCore* core)
+GameCore_ApplyScriptRequest(struct GameCore* core)
 {
     struct RS_CS2Records* const out = &core->cs2->outbox;
 
@@ -275,14 +275,14 @@ GameCore_CarryOut(struct GameCore* core)
             play(core, RS_CS2_OutPayload(record, RS_CS2_OUT_SOUND));
             break;
         case RS_CS2_OUT_KEYBOARD:
-            GameCore_WantKeyboard(
+            GameCore_RequestKeyboard(
                 core, *(int const*)RS_CS2_OutPayload(record, RS_CS2_OUT_KEYBOARD) != 0);
             break;
         case RS_CS2_OUT_SETTINGS_VAR:
             send_setting(core, RS_CS2_OutPayload(record, RS_CS2_OUT_SETTINGS_VAR));
             break;
         case RS_CS2_OUT_WIDGET_OP:   /* GameCore_SendOperation */
-        case RS_CS2_OUT_CLOSE_MODAL: /* GameCore_ScriptEnded */
+        case RS_CS2_OUT_CLOSE_MODAL: /* GameCore_FinishScript */
         case RS_CS2_OUT_KIND_COUNT:
             assert(0 && "v3's own end of a script is not run here");
             break;

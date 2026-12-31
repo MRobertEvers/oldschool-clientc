@@ -33,7 +33,7 @@ session_packet(
     {
     case PKT_NAME_SERVER_TICK_END:
         core->server_ticks++;
-        GameCore_TellPluginsOfTick(core);
+        GameCore_TellPluginsTick(core);
         /* World was told already. */
         return true;
     case PKT_NAME_LOGOUT:
@@ -52,7 +52,7 @@ session_packet(
                 sizeof(buf),
                 packet->_send_ping.value1,
                 packet->_send_ping.value2,
-                (int)(1000000u / GameCore_FrameUs(core))));
+                (int)(1000000u / GameCore_FrameDurationUs(core))));
         return true;
     /* The real client reads these, and there is nothing to do. */
     case PKT_NAME_REFLECTION_CHECKER:
@@ -62,7 +62,7 @@ session_packet(
         return true;
     case PKT_NAME_NONE: /* a control frame. Without a server of ours it is a recording's
                            (platform/net_replay.h) */
-        GameCore_RecordedAct(core, packet->_control);
+        GameCore_ReplayPlayerAction(core, packet->_control);
         return true;
     default:
         return false;
@@ -77,13 +77,13 @@ packet_step(
     struct Task_Packet* const self = (struct Task_Packet*)task;
 
     PT_BEGIN(&self->pt);
-    if( !GameCore_WorldPacket(self->core, &self->packet) &&
-        !GameCore_SoundPacket(self->core, &self->packet) &&
-        !GameCore_CameraPacket(self->core, &self->packet) &&
+    if( !GameCore_HandleWorldPacket(self->core, &self->packet) &&
+        !GameCore_HandleSoundPacket(self->core, &self->packet) &&
+        !GameCore_HandleCameraPacket(self->core, &self->packet) &&
         !session_packet(self->core, &self->packet) &&
-        !GameCore_DataPacket(self->core, &self->packet) &&
-        !GameCore_InterfacePacket(self->core, &self->packet) &&
-        !GameCore_ScriptPacket(self->core, &self->packet) )
+        !GameCore_HandleDataPacket(self->core, &self->packet) &&
+        !GameCore_HandleInterfacePacket(self->core, &self->packet) &&
+        !GameCore_HandleScriptPacket(self->core, &self->packet) )
         if( self->core->packets_untaken[self->packet.packet_type]++ == 0 )
             TORIRS_ERR("packets: nobody takes %s\n", PacketName(self->packet.packet_type));
     PT_END(&self->pt);
@@ -120,7 +120,7 @@ CreateTask_Packet(
 }
 
 void
-GameCore_SayPackets(struct GameCore const* core)
+GameCore_PrintPacketNames(struct GameCore const* core)
 {
     assert(core);
     for( int name = 0; name < PKT_NAME_COUNT; name++ )

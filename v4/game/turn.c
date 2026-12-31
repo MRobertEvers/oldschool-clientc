@@ -1,10 +1,9 @@
-/* One frame of the game: before the picture (GameCore_Turn), and after it (GameCore_Drawn). */
+/* One frame of the game: before the picture (GameCore_Turn), and after it (GameCore_EndFrame). */
 #include "cmd/cmdbus.h"
 #include "game/background_part.h"
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
-#include "game/made_up_tasks.h"
 #include "game/paint_part.h"
 #include "game/plugin_part.h"
 #include "game/settings_part.h"
@@ -67,17 +66,17 @@ run_tasks(
 }
 
 static void
-small_slice(struct GameCore* core)
+run_short_slice(struct GameCore* core)
 {
     uint64_t const from = now_us(core);
 
-    run_tasks(core, from + GameCore_FrameUs(core) / SOON_PART, false);
+    run_tasks(core, from + GameCore_FrameDurationUs(core) / SOON_PART, false);
     core->slice_us = now_us(core) - from;
 }
 
 /* What the server sent, and nothing else: no hand has moved since the Turn. */
 static void
-take_net(struct GameCore* core)
+handle_network_commands(struct GameCore* core)
 {
     struct ToriRS_CmdHeader header;
     _Alignas(8) uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
@@ -87,13 +86,13 @@ take_net(struct GameCore* core)
         assert(
             header.type == TORIRS_CMD_NET_CONNECT || header.type == TORIRS_CMD_NET_RECV ||
             header.type == TORIRS_CMD_NET_STATUS);
-        Session_NetCommand(core->session, (int)header.type, payload, header.length);
+        Session_HandleNetCommand(core->session, (int)header.type, payload, header.length);
     }
 }
 
 /* First in the Turn, or all that the server sends would be a frame late. */
 static void
-take_bus(struct GameCore* core)
+handle_commands(struct GameCore* core)
 {
     struct ToriRS_CmdHeader header;
     _Alignas(8) uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
@@ -108,25 +107,25 @@ take_bus(struct GameCore* core)
             memcpy(&size, payload, sizeof(size));
             GameCore_SetWindow(core, size.width, size.height);
         }
-        else if( Device_Take(&core->device, &header, payload) )
+        else if( Device_HandleCommand(&core->device, &header, payload) )
             continue;
         else if(
             header.type == TORIRS_CMD_NET_CONNECT || header.type == TORIRS_CMD_NET_RECV ||
             header.type == TORIRS_CMD_NET_STATUS )
-            Session_NetCommand(core->session, (int)header.type, payload, header.length);
+            Session_HandleNetCommand(core->session, (int)header.type, payload, header.length);
         else
-            (void)GameCore_PhoneCommand(core, (int)header.type, payload, header.length);
+            (void)GameCore_HandlePhoneCommand(core, (int)header.type, payload, header.length);
     Device_End(&core->device);
     GameCore_Pick(core);
 }
 
 /* The server's part of a step. Whole ticks: what is taken here is all done before the picture. */
 static void
-serve(struct GameCore* core)
+queue_packets(struct GameCore* core)
 {
     struct RevPacket packet;
 
-    Session_Cycle(core->session, core->steps);
+    Session_StepCycles(core->session, core->steps);
     GameCore_SessionEvents(core);
     while( Session_NextPacket(core->session, &packet) )
         Strand_Post(core->main, CreateTask_Packet(core, &packet));
@@ -142,8 +141,7 @@ run_steps(
     {
         core->steps++;
         GameCore_PluginsStep(core); /* before the packets, as in v3 */
-        serve(core);
-        MadeUpTasks_Packets(core);
+        queue_packets(core);
         Strand_Run(core->main);
         GameCore_StepScripts(core); /* the timers, and who listens to what the packets changed */
         Strand_Run(core->main);
@@ -173,7 +171,7 @@ GameCore_NextStepUs(struct GameCore const* core)
 }
 
 void
-GameCore_Between(
+GameCore_StepBetweenPictures(
     struct GameCore* core,
     uint64_t at_us)
 {
@@ -181,8 +179,8 @@ GameCore_Between(
 
     assert(core);
     assert(!core->config.frame_locked);
-    GameCoreScheduler_TakeAnswers(core->scheduler);
-    take_net(core);
+    GameCoreScheduler_TakeResults(core->scheduler);
+    handle_network_commands(core);
     Strand_Run(core->main);
     run_steps(core, at_us);
     core->between_us += now_us(core) - from;
@@ -202,10 +200,12 @@ GameCore_Turn(
     core->frame_us = next_frame_us - began_us;
     core->turn_us = now_us(core);
 
-    GameCore_LookAtSwitch(core);
+    GameCore_CheckWorkerSetting(core);
     GameCoreScheduler_BeginFrame(core->scheduler);
-    take_bus(core);
+    handle_commands(core);
     GameCore_PluginsFrame(core);
+    /* The main strand is emptied, however long it takes: here of what Tasks have posted since the
+     * last picture, such as "put the new map in". */
     Strand_Run(core->main);
     run_steps(core, began_us);
     GameCore_PluginWindowFrame(core);
@@ -214,20 +214,21 @@ GameCore_Turn(
     GameCore_KeepFieldInSight(core);
     GameCore_PluginsLayout(core);
     GameCore_ListInterface(
-        core); /* so that what it shows for the first time can be filled in time */
-    small_slice(core);
-    Strand_Run(core->main); /* what that put on it is in this picture */
+        core);             /* so that what it shows for the first time can be filled in time */
+    run_short_slice(core); /* Tasks, for a limited time */
+    /* What those Tasks have posted just now, so that it is in this picture and not in the next. */
+    Strand_Run(core->main);
     if( core->starting )
         GameCore_ShowStartup(core);
     GameCore_PlaceScriptLayers(core);
     GameCore_ListInterface(core);
-    GameCore_TakeOutLocs(core);
+    GameCore_RemoveReplacedLocs(core);
     GameCore_Paint(core);
     core->draw_us = now_us(core);
 }
 
 static void
-next_tier(
+update_frame_tier(
     struct GameCore* core,
     uint64_t own_us)
 {
@@ -236,8 +237,8 @@ next_tier(
         &core->tier,
         &core->tier_settings,
         (uint32_t)own_us,
-        GameCoreScheduler_VisitsUs(core->scheduler),
-        GameCoreScheduler_Busy(core->scheduler));
+        GameCoreScheduler_FirstTurnsUs(core->scheduler),
+        GameCoreScheduler_HadWork(core->scheduler));
 
     if( now == was )
         return;
@@ -253,12 +254,12 @@ next_tier(
 
 /* A frame that is over too late: what it was made of. */
 static void
-say_late(
+log_late_frame(
     struct GameCore const* core,
     uint64_t drawn_us,
     uint64_t end_us)
 {
-    struct SchedulerTurn const longest = GameCoreScheduler_Longest(core->scheduler);
+    struct SchedulerTurn const longest = GameCoreScheduler_LongestTurn(core->scheduler);
 
     TORI_TELEM_LINE(
         PACER,
@@ -279,20 +280,20 @@ say_late(
 }
 
 bool
-GameCore_GoesOn(
+GameCore_RunUntilDeadline(
     struct GameCore* core,
-    uint64_t next_frame_us)
+    uint64_t deadline_us)
 {
     assert(core);
     if( core->config.frame_locked )
         return false;
-    GameCoreScheduler_TakeAnswers(core->scheduler);
-    run_tasks(core, next_frame_us, false);
-    return GameCoreScheduler_WaitsForOthers(core->scheduler);
+    GameCoreScheduler_TakeResults(core->scheduler);
+    run_tasks(core, deadline_us, false);
+    return GameCoreScheduler_HasOutsideWork(core->scheduler);
 }
 
 void
-GameCore_Drawn(
+GameCore_EndFrame(
     struct GameCore* core,
     uint64_t next_frame_us)
 {
@@ -313,9 +314,9 @@ GameCore_Drawn(
         return;
     end_us = now_us(core);
     if( end_us > next_frame_us && ToriTelemetry_Level(TORI_TELEM_SRC_PACER) > 0 )
-        say_late(core, drawn_us, end_us);
+        log_late_frame(core, drawn_us, end_us);
     core->tally.late += end_us > next_frame_us;
     if( end_us - core->began_us > core->tally.longest_us )
         core->tally.longest_us = end_us - core->began_us;
-    next_tier(core, core->work_us);
+    update_frame_tier(core, core->work_us);
 }

@@ -23,7 +23,7 @@ static char const k_usage[] =
     "gl3|gles3|soft|null]\n"
     "        [--user NAME] [--password TEXT] [--unlocked] [--frames N] [--present-bmp "
     "PATH[@FRAME]]\n"
-    "        [--made-up-tasks N[:US]] [--digest] [--replay-from TICK] [--turn-camera]\n"
+    "        [--digest] [--replay-from TICK] [--turn-camera]\n"
     "        [--worker 0|1] [--slower N] [--seconds N] [--zoom N] [--play INPUT [--sent FILE]]\n"
     "        [--mobile WxH@D[,L,T,R,B]] [--fingers FILE] [--show]\n"
     "  --show           a recording, or a run that ends by itself, is neither seen nor heard "
@@ -31,8 +31,6 @@ static char const k_usage[] =
     "  --unlocked       one step of the game a frame, as fast as the machine goes\n"
     "  --frames N       stop after N\n"
     "  --present-bmp    what is on the screen after that frame (at the end, if none is named)\n"
-    "  --made-up-tasks  load to watch the frame under: N Tasks of 20 pieces of US microseconds "
-    "(1000)\n"
     "  --replay-from    of a replay: quickly up to that server tick, and by the clock from there\n"
     "  --seconds        stop after N seconds by the clock\n"
     "  --zoom           how far back the camera sits (600; far out: 2160)\n"
@@ -142,16 +140,6 @@ read_bmp(
     memcpy(config->bmp_path, text, length);
     config->bmp_path[length] = '\0';
     return !at || read_count(at + 1, &config->bmp_frame);
-}
-
-static bool
-read_made_up_tasks(
-    char const* text,
-    struct GameConfig* game)
-{
-    game->made_up_piece_us = 1000;
-    return sscanf(text, "%d:%d", &game->made_up_tasks, &game->made_up_piece_us) >= 1 &&
-           game->made_up_tasks >= 0 && game->made_up_piece_us > 0;
 }
 
 /* Its packets name the types of its own revision's cache, which the manifest says where to find. */
@@ -329,7 +317,7 @@ decide_plugins(
         length ? "/" : "",
         path);
     config->game.plugin_settings = config->plugin_settings;
-    config->game.plugins_are_on |= Plugins_SettingsSayAnything(config->plugin_settings);
+    config->game.plugins_are_on |= Plugins_HasSavedSettings(config->plugin_settings);
 }
 
 static bool
@@ -443,9 +431,7 @@ PlatformConfig_Read(
         else if( strcmp(name, "--replay-from") == 0 )
             good = (config->replay_from = atoi(value)) > 0;
         else if( strcmp(name, "--renderer") == 0 )
-            good = (config->renderer = Renderer_Named(value)) != NULL;
-        else if( strcmp(name, "--made-up-tasks") == 0 )
-            good = read_made_up_tasks(value, &config->game);
+            good = (config->renderer = Renderer_Find(value)) != NULL;
         else if( strcmp(name, "--play") == 0 )
             config->play_path = value;
         else if( strcmp(name, "--play-phase") == 0 )

@@ -37,7 +37,7 @@ entity_of_look(
     int* loc_at,
     bool* box)
 {
-    struct WorldLook const* const look = Looks_Numbered(&core->world->looks, number);
+    struct WorldLook const* const look = Looks_ByNumber(&core->world->looks, number);
     struct World_EntityList* const all = &core->world->root->entities;
 
     *box = look->of == LOOK_OF_PLAYER || look->of == LOOK_OF_ITEM;
@@ -112,7 +112,7 @@ test(
     int loc = -1;
 
     if( command->_element_id <= 0 || hits->count == TORIRS_PICK_HITS_MAX ||
-        !Scene_Thing(core->scene, command->_element_id, &model.model, &model.position) )
+        !Scene_FindThing(core->scene, command->_element_id, &model.model, &model.position) )
         return;
     if( view != WORLDVIEW_ROOT )
         model.position = PictureDeck_Place(&core->picture.decks[view], &model.position);
@@ -203,7 +203,7 @@ walk(
 }
 
 struct WorldEntity_Scenery const*
-GameCore_LocById(
+GameCore_FindLoc(
     struct GameCore* core,
     int entity,
     int* view)
@@ -236,7 +236,7 @@ GameCore_LocById(
 }
 
 void
-GameCore_LendLocs(struct GameCore* core)
+GameCore_BeginPickedLocs(struct GameCore* core)
 {
     struct Picked* const picked = &core->picked;
 
@@ -254,7 +254,7 @@ GameCore_LendLocs(struct GameCore* core)
 }
 
 void
-GameCore_TakeBackLocs(struct GameCore* core)
+GameCore_EndPickedLocs(struct GameCore* core)
 {
     struct Picked* const picked = &core->picked;
 
@@ -294,7 +294,7 @@ name_them(
         &core->world->boats,
         Wevs_AboardView(&core->world->boats),
         &found->hits,
-        me ? GameWorld_Floor(core->world) : -1,
+        me ? GameWorld_PlayerFloor(core->world) : -1,
         &picked->set,
         &picked->tile);
     for( int i = 0; i < picked->set.count; i++ )
@@ -329,7 +329,8 @@ add_unseen_items(struct GameCore* core)
 
         if( item->grid_position.x == tile->hover_tile_x &&
             item->grid_position.z == tile->hover_tile_z &&
-            item->grid_position.level == GameWorld_Floor(core->world) && !(look && look->thing) )
+            item->grid_position.level == GameWorld_PlayerFloor(core->world) &&
+            !(look && look->thing) )
             World_PickSetAdd(
                 &core->picked.set,
                 item->element_id,
@@ -352,7 +353,7 @@ GameCore_Pick(struct GameCore* core)
     World_PickSetReset(&core->picked.set);
     memset(&core->picked.tile, 0, sizeof(core->picked.tile));
     if( !core->interface || !core->picture.world || view->kind != UITREE_EMIT_WORLD ||
-        !(Device_Points(&core->device) || in->curr.mouse_button_up[TORIRSM_LEFT]) ||
+        !(Device_HasPointer(&core->device) || in->curr.mouse_button_up[TORIRSM_LEFT]) ||
         point[0] < view->x || point[1] < view->y || point[0] >= view->x + view->w ||
         point[1] >= view->y + view->h )
         return;

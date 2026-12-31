@@ -429,7 +429,7 @@ frames(int count)
         serve(&g_server);
         server_give(&g_server, server_waiting(&g_server));
         GameCore_Turn(g_core, at, at + 20000);
-        GameCore_Drawn(g_core, at + 20000);
+        GameCore_EndFrame(g_core, at + 20000);
     }
 }
 
@@ -481,9 +481,9 @@ end(void)
 static void
 log_in(void)
 {
-    for( int i = 0; i < 400 && !Session_InGame(g_core->session); i++ )
+    for( int i = 0; i < 400 && !Session_IsInGame(g_core->session); i++ )
         frames(1);
-    CHECK(Session_InGame(g_core->session));
+    CHECK(Session_IsInGame(g_core->session));
 }
 
 /* ---- held against what is there ---- */
@@ -563,23 +563,23 @@ test_asked(void)
 
     snprintf(line.text, sizeof(line.text), "book of names");
     RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &line);
-    GameCore_CarryOut(g_core);
+    GameCore_ApplyScriptRequest(g_core);
     CHECK(g_book.commands == 1);
     CHECK(g_server.sent_in_game == sent);
     OK("a command goes to the plugin that has it, and not to the server");
 
     CHECK(g_book.keys == 0);
-    (void)CmdBus_PushKey(GameCore_Bus(g_core), TORIRS_CMD_INPUT_KEY_DOWN, TORIRSK_F5);
+    (void)CmdBus_PushKey(GameCore_CommandBus(g_core), TORIRS_CMD_INPUT_KEY_DOWN, TORIRSK_F5);
     frames(1);
     CHECK(g_book.keys == 1);
-    (void)CmdBus_PushKey(GameCore_Bus(g_core), TORIRS_CMD_INPUT_KEY_UP, TORIRSK_F5);
+    (void)CmdBus_PushKey(GameCore_CommandBus(g_core), TORIRS_CMD_INPUT_KEY_UP, TORIRSK_F5);
     frames(1);
     CHECK(g_book.keys == 101);
     OK("a key");
 
     text._if_settext.component_id = 153 << 16 | 4;
     text._if_settext.text = "You have completed a quest!";
-    CHECK(GameCore_InterfacePacket(g_core, &text));
+    CHECK(GameCore_HandleInterfacePacket(g_core, &text));
     CHECK(g_book.events == events + 1);
     OK("what the server writes on a component");
 }
@@ -625,13 +625,13 @@ press(
     int x,
     int y)
 {
-    (void)CmdBus_PushMouseMove(GameCore_Bus(g_core), x, y);
+    (void)CmdBus_PushMouseMove(GameCore_CommandBus(g_core), x, y);
     frames(1);
     (void)CmdBus_PushMouseButton(
-        GameCore_Bus(g_core), TORIRS_CMD_INPUT_MOUSE_DOWN, (uint8_t)button, x, y);
+        GameCore_CommandBus(g_core), TORIRS_CMD_INPUT_MOUSE_DOWN, (uint8_t)button, x, y);
     frames(1);
     (void)CmdBus_PushMouseButton(
-        GameCore_Bus(g_core), TORIRS_CMD_INPUT_MOUSE_UP, (uint8_t)button, x, y);
+        GameCore_CommandBus(g_core), TORIRS_CMD_INPUT_MOUSE_UP, (uint8_t)button, x, y);
     frames(1);
 }
 
@@ -960,9 +960,9 @@ test_off(void)
     log_in();
     CHECK(g_core->raid_group > 0);
     CHECK(nothing_of_them());
-    GameCore_TellPluginsOfInterface(g_core, TOP, true);
+    GameCore_TellPluginsInterfaceChanged(g_core, TOP, true);
     CHECK(nothing_of_them());
-    GameCore_TellPluginsOfInterface(g_core, g_core->raid_group, true);
+    GameCore_TellPluginsInterfaceChanged(g_core, g_core->raid_group, true);
     CHECK(g_core->plugins);
     end();
     OK("so they are for the raid's interface");
@@ -976,7 +976,7 @@ test_off(void)
                                                    .count = 1 };
 
         CHECK(nothing_of_them());
-        GameCore_TellPluginsOfItem(g_core, &item, PLUGIN_ITEM_CAME);
+        GameCore_TellPluginsItemAdded(g_core, &item, PLUGIN_ITEM_CAME);
     }
     CHECK(g_core->plugins);
     end();
@@ -992,10 +992,10 @@ test_off(void)
     CHECK(g_core->marks); /* the game's own */
     CHECK(nothing_of_them());
     item_falls(NEST + 100);
-    GameCore_LookForMarked(g_core);
+    GameCore_FindHighlighted(g_core);
     CHECK(nothing_of_them());
     item_falls(MARK_OF_GRACE);
-    GameCore_LookForMarked(g_core);
+    GameCore_FindHighlighted(g_core);
     CHECK(g_core->plugins);
     end();
     OK("and for a thing in the world that a script marks: a mark of grace");
@@ -1144,7 +1144,7 @@ test_window(void)
     (void)unlink(SETTINGS);
     memset(&g_surface, 0, sizeof(g_surface));
     window = PluginWindow_New(&g_surfaces);
-    g_host.plugin_window = PluginWindow_Door(window);
+    g_host.plugin_window = PluginWindow_Callbacks(window);
     start(GAME_PLUGINS_ALL, false, SETTINGS);
     log_in();
     CHECK(!g_core->plugins);
@@ -1173,7 +1173,7 @@ test_window(void)
 
     end();
     CHECK(!g_surface.begun);
-    CHECK(Plugins_SettingsSayAnything(SETTINGS));
+    CHECK(Plugins_HasSavedSettings(SETTINGS));
     g_host.plugin_window = NULL;
     PluginWindow_Free(window);
     OK("the client is closed, and so is the page; the settings say that it is on");
@@ -1193,13 +1193,13 @@ static void
 test_settings_say(void)
 {
     (void)unlink(SETTINGS);
-    CHECK(!Plugins_SettingsSayAnything(SETTINGS));
+    CHECK(!Plugins_HasSavedSettings(SETTINGS));
     write_settings("; a comment, camera=1\n[plugin:a]\nenabled=0\ncolour=#FF0000\n");
-    CHECK(!Plugins_SettingsSayAnything(SETTINGS));
+    CHECK(!Plugins_HasSavedSettings(SETTINGS));
     write_settings("[plugin:a]\nenabled=0\n\n[plugin:b]\nenabled=1\n");
-    CHECK(Plugins_SettingsSayAnything(SETTINGS));
+    CHECK(Plugins_HasSavedSettings(SETTINGS));
     write_settings("[plugin:feature-flags]\ncamera_zoom=Off\n");
-    CHECK(Plugins_SettingsSayAnything(SETTINGS));
+    CHECK(Plugins_HasSavedSettings(SETTINGS));
     (void)unlink(SETTINGS);
     OK("only settings in which one is on, or of how the client behaves, call for plugins");
 }
@@ -1264,7 +1264,7 @@ main(void)
     start(GAME_PLUGINS_NONE, false, NULL);
     log_in();
     CHECK(!g_core->plugins);
-    CHECK(!GameCore_PluginsTakeCommand(g_core, "book of names"));
+    CHECK(!GameCore_GivePluginsCommand(g_core, "book of names"));
     end();
     CHECK(g_book.frames == 0);
     OK("a client without plugins has nothing of them");

@@ -115,7 +115,7 @@ know_icon(struct GameCore* core)
         id >= 0 ? CacheProvider_MapElementGet(Configs_Provider(core->configs), id) : NULL;
 
     core->map.icons[core->map.icons_known++] =
-        element ? GameCore_KeepGraphic(core, element->sprite_id) : 0;
+        element ? GameCore_LoadGraphic(core, element->sprite_id) : 0;
 }
 
 /* Another map or floor by now, and another Task. */
@@ -176,13 +176,13 @@ draw_anew(struct GameCore* core)
     strcpy(self->task.name, "MapPicture");
     self->core = core;
     PT_INIT(&self->pt);
-    MiniMap_BeginPicture(&core->minimap, &ground, GameWorld_Floor(core->world));
+    MiniMap_BeginPicture(&core->minimap, &ground, GameWorld_PlayerFloor(core->world));
     core->map.task = &self->task;
     GameCoreScheduler_Start(core->scheduler, &self->task);
 }
 
 void
-GameCore_MapMoved(
+GameCore_ShiftMiniMap(
     struct GameCore* core,
     int tiles_x,
     int tiles_z)
@@ -190,7 +190,7 @@ GameCore_MapMoved(
     struct World const* const world = core->world->root;
     struct MapPart* const map = &core->map;
 
-    MiniMap_OtherMap(&core->minimap, tiles_x, tiles_z, world->_scene_size);
+    MiniMap_Shift(&core->minimap, tiles_x, tiles_z, world->_scene_size);
     draw_anew(core);
     map->icon_count = world->mapfunc_count;
     map->icons = ToriMem_Realloc(
@@ -200,10 +200,10 @@ GameCore_MapMoved(
 }
 
 void
-GameCore_MapFloor(struct GameCore* core)
+GameCore_UpdateMiniMapFloor(struct GameCore* core)
 {
     if( GameWorld_HasMap(core->world, WORLDVIEW_ROOT) && core->scene &&
-        MiniMap_Level(&core->minimap) != GameWorld_Floor(core->world) )
+        MiniMap_Level(&core->minimap) != GameWorld_PlayerFloor(core->world) )
         draw_anew(core);
 }
 
@@ -220,7 +220,7 @@ line_of(
 }
 
 void
-GameCore_MapLocChanged(
+GameCore_UpdateMiniMapLoc(
     struct GameCore* core,
     int x,
     int z,
@@ -243,7 +243,7 @@ GameCore_MapLocChanged(
         draw_anew(core);
     else if( minimap_dirty_count(ground.lines) > 0 )
         GameCore_DrawMapThings(core, false);
-    MiniMap_ChangesDrawn(&ground);
+    MiniMap_FinishChanges(&ground);
 }
 
 /* ---- the session ---- */
@@ -301,18 +301,18 @@ GameCore_SetMapFlag(
         /* One on a deck is drawn as if it were a tile of the big map, as in the real client. */
         MinimapView_SetFlagInView(&core->minimap.view, view, x, z);
         it.coord = RS_CLIENTOP_COORD(
-            GameWorld_Floor(core->world), world->_base_tile_x + x, world->_base_tile_z + z);
+            GameWorld_PlayerFloor(core->world), world->_base_tile_x + x, world->_base_tile_z + z);
     }
     host->dest_coord = x < 0 ? -1 : it.coord;
     if( it.coord >= 0 && host->script_highlight_dest_tile > 0 )
-        GameCore_DueAbout(core, host->script_highlight_dest_tile, &it);
+        GameCore_QueueScriptAbout(core, host->script_highlight_dest_tile, &it);
     core->seen_changed = true;
 }
 
 /* ---- the list ---- */
 
 int
-GameCore_AnswerForMap(
+GameCore_AnswerTreeMap(
     struct GameCore* core,
     struct UITreeHostRequest* request)
 {
@@ -340,7 +340,7 @@ GameCore_AnswerForMap(
 }
 
 void
-GameCore_MapListed(
+GameCore_BindMiniMapEntries(
     struct GameCore* core,
     struct UITreeEmitBuffer* list)
 {
@@ -397,7 +397,7 @@ mark_icons(
 
     for( int i = 0; i < core->map.icons_known; i++ )
         if( world->mapfuncs[i].level == level && mark_of(core, core->map.icons[i], 0, &mark) )
-            MiniMap_Mark(
+            MiniMap_AddMark(
                 &core->minimap,
                 tile_middle(world->mapfuncs[i].x),
                 tile_middle(world->mapfuncs[i].z),
@@ -418,11 +418,11 @@ mark_boats(
         struct Wev const* const boat = Wevs_ViewListAt(boats, WORLDVIEW_ROOT, i);
 
         if( boat->config->minimap_sprite_id >= 0 && !boat->flattened &&
-            mark_of(core, GameCore_KeepGraphic(core, boat->config->minimap_sprite_id), 0, &mark) )
+            mark_of(core, GameCore_LoadGraphic(core, boat->config->minimap_sprite_id), 0, &mark) )
         {
             /* Its picture has the bow up, and a boat that is not turned looks south. */
             mark.turn = (core->camera.still.yaw - boat->angle + 1024) & 0x7ff;
-            MiniMap_Mark(
+            MiniMap_AddMark(
                 &core->minimap,
                 boat->x - world->_base_tile_x * 128,
                 boat->z - world->_base_tile_z * 128,
@@ -447,7 +447,7 @@ is_on_floor(
     *out_z = (int)at->z;
     if( on->view_id == WORLDVIEW_ROOT )
         return !on->parked && level == floor;
-    GameWorld_ToRoot(core->world, on->view_id, out_x, out_z);
+    GameWorld_DeckToMap(core->world, on->view_id, out_x, out_z);
     return !core->world->boats.wevs[on->view_id].flattened;
 }
 
@@ -471,7 +471,7 @@ mark_everybody(
             struct WorldEntity_ObjStack const* const item = World_EntityPoolGet(pool, i);
 
             if( item->grid_position.level == level )
-                MiniMap_Mark(
+                MiniMap_AddMark(
                     &core->minimap,
                     tile_middle(item->grid_position.x),
                     tile_middle(item->grid_position.z),
@@ -493,7 +493,7 @@ mark_everybody(
                     level,
                     &x,
                     &z) )
-                MiniMap_Mark(&core->minimap, x, z, &mark);
+                MiniMap_AddMark(&core->minimap, x, z, &mark);
         }
     pool = &world->entities.player;
     if( mark_of(core, dots, DOT_PLAYER, &mark) )
@@ -511,7 +511,7 @@ mark_everybody(
                     level,
                     &x,
                     &z) )
-                MiniMap_Mark(&core->minimap, x, z, &mark);
+                MiniMap_AddMark(&core->minimap, x, z, &mark);
         }
 }
 
@@ -531,7 +531,7 @@ hint_place(
     {
         *out_x = (int)npc->draw_position.x;
         *out_z = (int)npc->draw_position.z;
-        GameWorld_ToRoot(core->world, npc->view_placement.view_id, out_x, out_z);
+        GameWorld_DeckToMap(core->world, npc->view_placement.view_id, out_x, out_z);
         return true;
     }
     if( hint->type == RS_HINT_ARROW_PLAYER &&
@@ -539,7 +539,7 @@ hint_place(
     {
         *out_x = (int)player->draw_position.x;
         *out_z = (int)player->draw_position.z;
-        GameWorld_ToRoot(core->world, player->view_placement.view_id, out_x, out_z);
+        GameWorld_DeckToMap(core->world, player->view_placement.view_id, out_x, out_z);
         return true;
     }
     if( hint->type != RS_HINT_ARROW_COORD )
@@ -562,7 +562,7 @@ mark_hint(
     if( core->steps % (2 * BLINK) < BLINK && hint_place(core, world, &x, &z) &&
         mark_of(core, GameCore_ClientSprite(core, STATIC_SPRITE_MAPMARKER), MARKER_HINT, &mark) &&
         mark_of(core, GameCore_ClientSprite(core, STATIC_SPRITE_MAPEDGE), 0, &edge) )
-        MiniMap_PointTo(&core->minimap, x, z, &mark, &edge, core->map.map->w);
+        MiniMap_AddHintArrow(&core->minimap, x, z, &mark, &edge, core->map.map->w);
 }
 
 /* `<img=N>` in any text is the N-th of these. */
@@ -602,11 +602,11 @@ GameCore_PaintMap(struct GameCore* core)
     if( !core->picture.interface || (!map->map && !map->compass) )
         return;
     if( self )
-        GameWorld_ToRoot(core->world, self->view_placement.view_id, &x, &z);
+        GameWorld_DeckToMap(core->world, self->view_placement.view_id, &x, &z);
     MiniMap_BeginMarks(&core->minimap, x, z, core->camera.still.yaw);
     if( self && map->map && GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
     {
-        int const level = GameWorld_Floor(core->world);
+        int const level = GameWorld_PlayerFloor(core->world);
         struct MinimapView const* const view = &core->minimap.view;
 
         mark_boats(core, world);
@@ -616,16 +616,16 @@ GameCore_PaintMap(struct GameCore* core)
         if( MinimapView_HasFlag(view) &&
             mark_of(
                 core, GameCore_ClientSprite(core, STATIC_SPRITE_MAPMARKER), MARKER_FLAG, &mark) )
-            MiniMap_Mark(
+            MiniMap_AddMark(
                 &core->minimap,
                 tile_middle(view->flag_tile_x),
                 tile_middle(view->flag_tile_z),
                 &mark);
         if( !self->hidden )
-            MiniMap_MarkMiddle(&core->minimap);
+            MiniMap_AddPlayerMark(&core->minimap);
     }
     if( map->map )
-        MiniMap_Fill(&core->minimap, &ground, map->picture, map->map);
+        MiniMap_FillEntry(&core->minimap, &ground, map->picture, map->map);
     if( map->compass )
-        MiniMap_Fill(&core->minimap, &ground, map->picture, map->compass);
+        MiniMap_FillEntry(&core->minimap, &ground, map->picture, map->compass);
 }

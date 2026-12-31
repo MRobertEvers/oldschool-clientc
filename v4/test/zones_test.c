@@ -175,7 +175,7 @@ baked(
     void const* vertices)
 {
     static Es3Vertex mine[TRSPK_POSE_MAX_VERTICES];
-    struct VertexMaker const* const maker = VertexMaker_Of(VERTICES_ES3);
+    struct VertexMaker const* const maker = VertexMaker_Get(VERTICES_ES3);
     struct Thing const* const thing = &g_things[id];
     struct ToriDraw_Position place = thing->place;
     size_t const bytes = maker->bytes(thing->model);
@@ -233,7 +233,7 @@ game_open(void)
     while( core->starting )
     {
         GameCore_Turn(core, now_us(NULL), now_us(NULL) + 1000000);
-        GameCore_Drawn(core, now_us(NULL) + 1000000);
+        GameCore_EndFrame(core, now_us(NULL) + 1000000);
     }
     return core;
 }
@@ -264,7 +264,7 @@ ends_early(
     struct DrawnZone const* const zone = DrawnMap_Zone(drawn, drawn->base_x + x, drawn->base_z + z);
 
     return zone && zone->stands_in &&
-           (zone->edges & ~DrawnMap_Edges(drawn, drawn->base_x + x, drawn->base_z + z));
+           (zone->edges & ~DrawnMap_FixEdges(drawn, drawn->base_x + x, drawn->base_z + z));
 }
 
 static int g_seam_pictures;
@@ -338,7 +338,7 @@ settle(struct GameCore* core)
         GameCore_Turn(core, began, began + 1);
         if( now_us(NULL) - began > g_longest_turn )
             g_longest_turn = now_us(NULL) - began;
-        GameCore_Drawn(core, now_us(NULL) + g_spare);
+        GameCore_EndFrame(core, now_us(NULL) + g_spare);
         watch_seams(core);
     } while( GameCoreScheduler_Count(core->scheduler) > 0 );
 }
@@ -515,7 +515,7 @@ is_from_inside(
 {
     struct DrawnZone const* const zone = DrawnMap_Zone(map, at->x >> 10, at->z >> 10);
 
-    return (DrawnMap_Edges(map, at->x >> 10, at->z >> 10) & ~zone->edges) != 0;
+    return (DrawnMap_FixEdges(map, at->x >> 10, at->z >> 10) & ~zone->edges) != 0;
 }
 
 /* What the grid says: `mine` a SceneId, or a loc that is posed; `v3` an element of its scene. */
@@ -534,7 +534,7 @@ compare_thing(
 
     if( mine > 0 && (mine & WORLD_PAINTER_ENTITY) )
     {
-        look = Looks_Numbered(&core->world->looks, mine & ~WORLD_PAINTER_ENTITY);
+        look = Looks_ByNumber(&core->world->looks, mine & ~WORLD_PAINTER_ENTITY);
         loc = World_EntityPoolGet(&core->world->root->entities.scenery, look->at);
         t->moving++;
         if( look->of != LOOK_OF_LOC || loc->element_id != look->entity || look->sequence < 0 ||
@@ -859,7 +859,7 @@ test_changes(struct GameCore* core)
             struct WorldEntity_Scenery const* const now = World_EntityPoolGet(locs, slot);
 
             CHECK(now->runtime_spawn);
-            GameCore_TakeOutLocs(core);
+            GameCore_RemoveReplacedLocs(core);
             if( !(was & WORLD_PAINTER_ENTITY) && in_grid(core, i) == was )
                 waited++;
             else
@@ -874,7 +874,7 @@ test_changes(struct GameCore* core)
         changed++;
     }
     settle(core);
-    GameCore_TakeOutLocs(core); /* the last bodies came after the last picture */
+    GameCore_RemoveReplacedLocs(core); /* the last bodies came after the last picture */
     CHECK(core->locs_to_come_count == 0);
     CHECK(waited > 0);
     /* Each has its look, or has none to be seen. */
@@ -900,7 +900,7 @@ test_leaving(struct GameCore* core)
 {
     intptr_t const held = ToriMem_LiveTotal();
 
-    GameCore_LeaveWorld(core);
+    GameCore_ClearWorld(core);
     settle(core);
     CHECK(!core->drawn[0]);
     CHECK(g_groups == 1); /* of what moves */
@@ -972,17 +972,17 @@ play(
     CHECK(PlatformConfig_Read(&config, (int)(sizeof(argv) / sizeof(argv[0])), argv));
     px = PlatformX_Open(&config);
     CHECK(px);
-    host = *PlatformX_Host(px);
+    host = *PlatformX_GetHost(px);
     host.renderer = &k_told;
     host.use_scene = use_scene;
     core = GameCore_New(&config.game, &host);
-    while( PlatformX_Running(px) )
+    while( PlatformX_IsRunning(px) )
     {
-        uint64_t const began =
-            PlatformX_Collect(px, GameCore_Bus(core), GameCore_Network(core), GameCore_Cycle(core));
+        uint64_t const began = PlatformX_CollectInput(
+            px, GameCore_CommandBus(core), GameCore_Network(core), GameCore_Cycle(core));
 
         GameCore_Turn(core, began, began + 20000);
-        GameCore_Drawn(core, began + 20000);
+        GameCore_EndFrame(core, began + 20000);
         note_asks(core, asked);
         /* No Task that can go on is left at the end of a frame of this run. A map that was put in
          * in this one has its zones in the next. */

@@ -272,7 +272,7 @@ MiniMap_DrawChanged(
 }
 
 void
-MiniMap_ChangesDrawn(struct MiniMapGround const* ground)
+MiniMap_FinishChanges(struct MiniMapGround const* ground)
 {
     assert(ground);
     minimap_dirty_clear(ground->lines);
@@ -288,7 +288,7 @@ MiniMap_Level(struct MiniMap const* m)
 /* ---- what the server says ---- */
 
 void
-MiniMap_OtherMap(
+MiniMap_Shift(
     struct MiniMap* m,
     int tiles_x,
     int tiles_z,
@@ -359,7 +359,7 @@ put(
 }
 
 void
-MiniMap_Mark(
+MiniMap_AddMark(
     struct MiniMap* m,
     int x,
     int z,
@@ -376,7 +376,7 @@ MiniMap_Mark(
 }
 
 void
-MiniMap_PointTo(
+MiniMap_AddHintArrow(
     struct MiniMap* m,
     int x,
     int z,
@@ -392,7 +392,7 @@ MiniMap_PointTo(
 
     assert(m);
     if( band == MINIMAP_HINT_ON_MAP )
-        MiniMap_Mark(m, x, z, mark);
+        MiniMap_AddMark(m, x, z, mark);
     if( band != MINIMAP_HINT_ON_RIM || radius <= 0 )
         return;
     MinimapView_PlaceRimMarker(
@@ -401,7 +401,7 @@ MiniMap_PointTo(
 }
 
 void
-MiniMap_MarkMiddle(struct MiniMap* m)
+MiniMap_AddPlayerMark(struct MiniMap* m)
 {
     struct UITreeMinimapDot* const dot = MinimapDots_Push(&m->marks);
 
@@ -411,7 +411,7 @@ MiniMap_MarkMiddle(struct MiniMap* m)
 }
 
 void
-MiniMap_Fill(
+MiniMap_FillEntry(
     struct MiniMap* m,
     struct MiniMapGround const* ground,
     int sprite,

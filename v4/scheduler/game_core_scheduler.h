@@ -67,7 +67,7 @@ GameCoreScheduler_Start(
 /* Frees one that was started and has not ended. Also from a Task on the main strand, but not from
  * one that has its turn in a slice. */
 void
-GameCoreScheduler_Drop(
+GameCoreScheduler_Cancel(
     struct GameCoreScheduler* s,
     struct ToriRS_Task* task);
 
@@ -111,12 +111,12 @@ GameCoreScheduler_RunSlice(
     bool last);
 
 /* Somebody else is at work for a Task: the platform reads, or the background thread decodes. What
- * they have finished meanwhile, _TakeAnswers takes, and who waited for it can go on. Between two
+ * they have finished meanwhile, _TakeResults takes, and who waited for it can go on. Between two
  * frames. */
 bool
-GameCoreScheduler_WaitsForOthers(struct GameCoreScheduler const* s);
+GameCoreScheduler_HasOutsideWork(struct GameCoreScheduler const* s);
 void
-GameCoreScheduler_TakeAnswers(struct GameCoreScheduler* s);
+GameCoreScheduler_TakeResults(struct GameCoreScheduler* s);
 
 /* In a Task: go on in the next frame. Startup yields for its loading bar with it. */
 #define TASK_AWAIT_NEXT_FRAME(self, scheduler)                                                     \
@@ -128,7 +128,7 @@ GameCoreScheduler_NextFrame(struct GameCoreScheduler* s);
 
 /* What this frame's visits took: the first turn of each Task in it. */
 uint32_t
-GameCoreScheduler_VisitsUs(struct GameCoreScheduler const* s);
+GameCoreScheduler_FirstTurnsUs(struct GameCoreScheduler const* s);
 /* The longest turn of this frame: whose, and of what kind (ledger/ledger_kinds.h). For the
  * telemetry. */
 struct SchedulerTurn
@@ -139,10 +139,10 @@ struct SchedulerTurn
     uint32_t us;
 };
 struct SchedulerTurn
-GameCoreScheduler_Longest(struct GameCoreScheduler const* s);
+GameCoreScheduler_LongestTurn(struct GameCoreScheduler const* s);
 /* Had a Task a turn in this frame, or could one go on now? */
 bool
-GameCoreScheduler_Busy(struct GameCoreScheduler const* s);
+GameCoreScheduler_HadWork(struct GameCoreScheduler const* s);
 
 /* ---- for v3's loaders ---- */
 
@@ -163,7 +163,7 @@ GameCoreScheduler_AllowWorker(
 /* From here on what GameHost.read_waits says of is brought into memory by the background thread
  * first, and no Task's read waits for the disk: SHELF_CACHE is on the shelf (worker/kinds.h). */
 void
-GameCoreScheduler_ReadAway(struct GameCoreScheduler* s);
+GameCoreScheduler_ReadOnWorker(struct GameCoreScheduler* s);
 
 /* ---- looking ---- */
 

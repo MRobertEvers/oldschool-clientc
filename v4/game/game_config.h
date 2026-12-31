@@ -30,8 +30,6 @@ struct GameConfig
     /* Of such a run, one that has a clock all the same: a frame has the steps that are due when it
      * began. */
     bool steps_by_clock;
-    int made_up_tasks; /* made_up_tasks.h; 0: none */
-    int made_up_piece_us;
     bool turns_camera;        /* a key is held that turns it: for a measurement */
     enum GamePlugins plugins; /* which there may be */
     bool plugins_are_on;      /* one of the player's is on: only then are they made at the start */

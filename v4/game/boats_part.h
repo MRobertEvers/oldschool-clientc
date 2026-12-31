@@ -48,7 +48,7 @@ void
 GameCore_ForgetBoats(struct GameCore* core);
 /* Something else stands on this deck. */
 void
-GameCore_DeckChanged(
+GameCore_MarkDeckChanged(
     struct GameCore* core,
     int view);
 /* 20 ms, after World's. */
@@ -56,7 +56,7 @@ void
 GameCore_StepBoats(struct GameCore* core);
 /* Before a picture: which are drawn, and which of them flat. */
 void
-GameCore_ChooseBoats(struct GameCore* core);
+GameCore_SelectVisibleBoats(struct GameCore* core);
 /* After it: core->picture.decks. */
 void
 GameCore_PlaceDecks(struct GameCore* core);

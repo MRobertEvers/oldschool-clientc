@@ -79,13 +79,13 @@ teleport(
     r.config.slower = slower;
     r.config.replay_from = TELEPORT - 3;
     begin_client(&r);
-    while( PlatformX_Running(r.px) && !(asked && !r.core->world_windows[WORLDVIEW_ROOT]) )
+    while( PlatformX_IsRunning(r.px) && !(asked && !r.core->world_windows[WORLDVIEW_ROOT]) )
     {
         bool is;
 
-        PlatformX_Hurry(r.px, GameCore_ServerTicks(r.core) < r.config.replay_from);
+        PlatformX_SetFastForward(r.px, GameCore_ServerTickCount(r.core) < r.config.replay_from);
         (void)frame(&r);
-        if( GameCore_ServerTicks(r.core) < r.config.replay_from )
+        if( GameCore_ServerTickCount(r.core) < r.config.replay_from )
         {
             maps = r.core->windows_shelved;
             continue;

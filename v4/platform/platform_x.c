@@ -8,17 +8,17 @@
 #include "mem/torirs_mem.h"
 #include "net/net.h"
 #include "platform/config.h"
+#include "platform/crash_report.h"
 #include "platform/features.h"
+#include "platform/frame_report.h"
+#include "platform/input_replay.h"
 #include "platform/io.h"
-#include "platform/last_run.h"
 #include "platform/net_replay.h"
-#include "platform/photo.h"
 #include "platform/platform_memory.h"
 #include "platform/platform_window.h"
-#include "platform/played.h"
 #include "platform/plugin_window.h"
 #include "platform/renderer_run.h"
-#include "platform/report.h"
+#include "platform/screenshot.h"
 #include "platform/sound.h"
 #include "platform/touch.h"
 #include "platform/wire.h"
@@ -46,7 +46,7 @@ struct PlatformX
     struct PlatformIo* io;
     struct PlatformWindow* window;
     struct NetTransport* wire; /* or */
-    struct Played* played;
+    struct InputReplay* played;
     bool loading;                             /* the last picture was the loading bar */
     struct ToriPlatform_WorkerThread* worker; /* NULL: it has none */
     struct PlatformSound* sound;              /* NULL: it is silent */
@@ -102,7 +102,7 @@ host_service_io(
     void* user,
     struct ToriRS_IODoor* requests)
 {
-    PlatformIo_Service(((struct PlatformX*)user)->io, requests);
+    PlatformIo_ServeRequests(((struct PlatformX*)user)->io, requests);
 }
 
 static int
@@ -116,7 +116,7 @@ host_cache_changed(
     void* user,
     int table)
 {
-    PlatformIo_CacheChanged(((struct PlatformX*)user)->io, table);
+    PlatformIo_InvalidateCache(((struct PlatformX*)user)->io, table);
 }
 
 static bool
@@ -124,7 +124,7 @@ host_read_waits(
     void* user,
     struct ToriRS_IOItem const* item)
 {
-    return PlatformIo_Waits(((struct PlatformX*)user)->io, item);
+    return PlatformIo_WouldBlock(((struct PlatformX*)user)->io, item);
 }
 
 /* A run that nobody watches opens nothing on somebody's screen. */
@@ -155,10 +155,10 @@ use_renderer(struct PlatformX* px)
 {
     struct RendererRun const* const drawer = &px->drawer;
 
-    RendererRun_Describe(drawer, &px->features.renderer);
+    RendererRun_FillFeatures(drawer, &px->features.renderer);
     px->host.use_scene = drawer->renderer->use;
     if( px->features.worker.signal )
-        Worker_HelpRenderer(px->worker, drawer->renderer, drawer->self);
+        Worker_AttachRenderer(px->worker, drawer->renderer, drawer->self);
 }
 
 static void
@@ -175,7 +175,7 @@ PlatformX_Open(struct PlatformConfig const* config)
     px->loading = true;
     px->io = PlatformIo_New(config->manifest, config->game.frame_locked);
     if( config->play_path )
-        px->played = Played_Open(config->play_path, config->sent_path, config->play_phase);
+        px->played = InputReplay_Open(config->play_path, config->sent_path, config->play_phase);
     if( !config->play_path || config->play_live )
         px->wire = Wire_New(config);
     if( !px->io || !open_window(px) || (!px->wire && !px->played) )
@@ -193,7 +193,7 @@ PlatformX_Open(struct PlatformConfig const* config)
         return NULL;
     }
     px->slept_ms = PlatformWindow_AsleepMs();
-    px->features = Features_Here();
+    px->features = Features_OfThisBuild();
     px->worker = Worker_Start(config, &px->features.worker);
     px->sound = !config->silent ? PlatformSound_Open() : NULL;
     px->features.sound = px->sound != NULL;
@@ -205,7 +205,7 @@ PlatformX_Open(struct PlatformConfig const* config)
         px->features.density_percent = config->mobile.density_percent;
         px->features.safe_area = config->mobile.safe_area;
     }
-    px->plugin_window = config->plugin_window ? PluginWindow_Beside(px->window) : NULL;
+    px->plugin_window = config->plugin_window ? PluginWindow_OpenSurfaces(px->window) : NULL;
     px->host = (struct GameHost){
         .user = px,
         .service_io = host_service_io,
@@ -214,7 +214,7 @@ PlatformX_Open(struct PlatformConfig const* config)
         .cache_percent = host_cache_percent,
         .cache_changed = host_cache_changed,
         .now_us = host_now_us,
-        .plugin_window = px->plugin_window ? PluginWindow_Door(px->plugin_window) : NULL,
+        .plugin_window = px->plugin_window ? PluginWindow_Callbacks(px->plugin_window) : NULL,
         .memory_bytes = host_memory_bytes,
         .worker = px->worker,
         .cache_dir = config->manifest->cache_dir,
@@ -243,7 +243,7 @@ PlatformX_Close(struct PlatformX* px)
     PluginWindow_Free(px->plugin_window);
     PlatformSound_Close(px->sound);
     NetTransport_Free(px->wire);
-    Played_Close(px->played);
+    InputReplay_Close(px->played);
     Touch_Free(px->touch);
     PlatformWindow_Free(px->window);
     PlatformIo_Free(px->io);
@@ -252,10 +252,10 @@ PlatformX_Close(struct PlatformX* px)
 }
 
 struct PlatformFeatures const*
-PlatformX_NewFeatures(struct PlatformX* px)
+PlatformX_TakeChangedFeatures(struct PlatformX* px)
 {
     assert(px);
-    if( px->worker && Worker_Died(px->worker, &px->features.worker) )
+    if( px->worker && Worker_TakeDied(px->worker, &px->features.worker) )
         px->new_features = true;
     if( !px->new_features )
         return NULL;
@@ -264,7 +264,7 @@ PlatformX_NewFeatures(struct PlatformX* px)
 }
 
 bool
-PlatformX_FollowRenderer(
+PlatformX_SwitchRenderer(
     struct PlatformX* px,
     int choice)
 {
@@ -276,24 +276,24 @@ PlatformX_FollowRenderer(
     /* Without a glass none can start; the first picture is what has a size. */
     if( px->away || px->shown_width == 0 )
         return false;
-    another = RendererRun_Follow(drawer, choice, px->shown_width, px->shown_height);
+    another = RendererRun_Switch(drawer, choice, px->shown_width, px->shown_height);
     if( another )
         use_renderer(px);
     else if( drawer->refused != refused )
-        RendererRun_Describe(drawer, &px->features.renderer);
+        RendererRun_FillFeatures(drawer, &px->features.renderer);
     px->new_features |= another || drawer->refused != refused;
     return another;
 }
 
 struct GameHost const*
-PlatformX_Host(struct PlatformX const* px)
+PlatformX_GetHost(struct PlatformX const* px)
 {
     assert(px);
     return &px->host;
 }
 
 bool
-PlatformX_Running(struct PlatformX const* px)
+PlatformX_IsRunning(struct PlatformX const* px)
 {
     assert(px);
     if( px->config->frames && px->frame >= px->config->frames )
@@ -302,16 +302,16 @@ PlatformX_Running(struct PlatformX const* px)
         now_us(px) - px->since_us > (uint64_t)px->config->seconds * 1000000u )
         return false;
     /* A recording that is over: the game has had its last packet in the last Turn. */
-    if( px->played && Played_Ended(px->played) )
+    if( px->played && InputReplay_IsOver(px->played) )
         return false;
-    if( px->wire && NetReplay_Is(px->wire) && NetReplay_Ended(px->wire) )
+    if( px->wire && NetReplay_IsReplay(px->wire) && NetReplay_Ended(px->wire) )
         return false;
     return !PlatformWindow_QuitRequested(px->window);
 }
 
 /* What the login block says of this machine, when it is known: before startup ends. */
 static void
-introduce(
+attach_network(
     struct PlatformX* px,
     struct ToriRS_Network* network)
 {
@@ -343,13 +343,13 @@ tell_of_mobile(
 
 /* A frame has other things to do than the network, but for those of the loading bar. */
 static void
-land(struct PlatformX* px)
+pump_network(struct PlatformX* px)
 {
-    PlatformIo_Land(px->io, px->loading ? 8000 : 1000);
+    PlatformIo_PumpNetwork(px->io, px->loading ? 8000 : 1000);
 }
 
 uint64_t
-PlatformX_Collect(
+PlatformX_CollectInput(
     struct PlatformX* px,
     struct ToriRS_CmdBus* bus,
     struct ToriRS_Network* network,
@@ -364,10 +364,11 @@ PlatformX_Collect(
     ToriTelemetry_FrameBegin(px->began_us);
     if( px->played && !px->wire )
     {
-        introduce(px, network);
-        land(px);
-        began_us = Played_Frame(px->played, Touch_Hands(px->touch, bus), network, px->loading);
-        Touch_Pass(px->touch, bus, began_us / 1000u, px->loading);
+        attach_network(px, network);
+        pump_network(px);
+        began_us =
+            InputReplay_NextFrame(px->played, Touch_InputBus(px->touch, bus), network, px->loading);
+        Touch_PushInput(px->touch, bus, began_us / 1000u, px->loading);
         return began_us;
     }
     if( !px->followed )
@@ -375,16 +376,16 @@ PlatformX_Collect(
             px->window, bus, true, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H);
     px->followed = true;
     tell_of_mobile(px, bus);
-    PlatformWindow_PollCommands(px->window, Touch_Hands(px->touch, bus));
+    PlatformWindow_PollCommands(px->window, Touch_InputBus(px->touch, bus));
     if( px->played && !px->loading )
-        Played_Hands(px->played, bus, px->began_us);
-    Touch_Pass(px->touch, bus, PlatformWindow_Ticks64(), px->loading);
+        InputReplay_PushInput(px->played, bus, px->began_us);
+    Touch_PushInput(px->touch, bus, PlatformWindow_Ticks64(), px->loading);
     if( network )
     {
-        introduce(px, network);
+        attach_network(px, network);
         Wire_Poll(px->wire, network, bus, cycle);
     }
-    land(px);
+    pump_network(px);
     return px->next_us > 0 && px->began_us < px->next_us + LATE_WAKE_US ? px->next_us
                                                                         : px->began_us;
 }
@@ -430,7 +431,7 @@ keep_shots(
     assert(pixels);
     if( px->drawer.renderer->read(px->drawer.self, pixels, picture->width, picture->height) )
         for( int i = 0; i < picture->shot_count; i++ )
-            (void)Photo_Write(picture->shots[i].path, pixels, picture->width, picture->height);
+            (void)Screenshot_Write(picture->shots[i].path, pixels, picture->width, picture->height);
     ToriMem_Free(ToriMem_Process(), pixels);
 }
 
@@ -456,7 +457,7 @@ size_window(
 
 /* Android takes the window of an app that is left, and gives another one later. */
 static bool
-has_glass(struct PlatformX* px)
+has_window(struct PlatformX* px)
 {
     bool const away = !PlatformWindow_CanPresent(px->window);
 
@@ -474,7 +475,7 @@ PlatformX_Present(
 {
     assert(px);
     px->drew =
-        has_glass(px) && picture != NULL && (!px->hurries || px->frame % HURRY_DRAWS_ONE_OF == 0);
+        has_window(px) && picture != NULL && (!px->hurries || px->frame % HURRY_DRAWS_ONE_OF == 0);
     if( px->drew )
     {
         size_window(px, picture);
@@ -502,16 +503,16 @@ PlatformX_Present(
 }
 
 void
-PlatformX_SetOwner(
+PlatformX_SetTouchHitTest(
     struct PlatformX* px,
-    int (*owns)(
+    int (*is_on_interface)(
         void* user,
         int x,
         int y),
     void* user)
 {
     assert(px);
-    Touch_SetOwner(px->touch, owns, user);
+    Touch_SetHitTest(px->touch, is_on_interface, user);
 }
 
 void
@@ -525,7 +526,7 @@ PlatformX_ShowKeyboard(
 }
 
 uint64_t
-PlatformX_Slept(struct PlatformX* px)
+PlatformX_TakeSleptMs(struct PlatformX* px)
 {
     uint64_t const all_ms = PlatformWindow_AsleepMs();
     uint64_t const ms = all_ms > px->slept_ms ? all_ms - px->slept_ms : 0;
@@ -535,7 +536,7 @@ PlatformX_Slept(struct PlatformX* px)
 }
 
 bool
-PlatformX_CameBack(struct PlatformX* px)
+PlatformX_TakeResumed(struct PlatformX* px)
 {
     bool const is = px->came_back;
 
@@ -560,7 +561,7 @@ sleep_until(
 }
 
 void
-PlatformX_Hurry(
+PlatformX_SetFastForward(
     struct PlatformX* px,
     bool hurries)
 {
@@ -574,7 +575,7 @@ PlatformX_Hurry(
 }
 
 bool
-PlatformX_Nap(
+PlatformX_SleepBriefly(
     struct PlatformX* px,
     uint64_t when_us)
 {
@@ -582,12 +583,12 @@ PlatformX_Nap(
     if( now_us(px) + 2000u * (uint64_t)px->config->slower >= when_us )
         return false;
     PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
-    land(px);
+    pump_network(px);
     return true;
 }
 
 bool
-PlatformX_CollectWire(
+PlatformX_WaitForStep(
     struct PlatformX* px,
     struct ToriRS_CmdBus* bus,
     struct ToriRS_Network* network,
@@ -613,9 +614,9 @@ PlatformX_WaitUntil(
 
     assert(px);
     ToriTelemetry_FrameWorkEnd(end_us);
-    Report_Frame(px->began_us, end_us, px->drew);
+    FrameReport_Add(px->began_us, end_us, px->drew);
     /* What the frame said, in one write, out of the wait's time. */
-    LastRun_FlushStderr();
+    CrashReport_FlushStderr();
     PlatformSound_Frame(px->sound);
     if( px->config->game.frame_locked )
         return;

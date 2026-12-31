@@ -11,6 +11,6 @@
 /* This build's row. Not in it, for they are this machine's or this run's: the thread that runs, the
  * renderer, the sound, the display. */
 struct PlatformFeatures
-Features_Here(void);
+Features_OfThisBuild(void);
 
 #endif

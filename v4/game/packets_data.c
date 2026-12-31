@@ -54,7 +54,7 @@ inventory_packet(
 }
 
 bool
-GameCore_DataPacket(
+GameCore_HandleDataPacket(
     struct GameCore* core,
     struct RevPacket* packet)
 {
@@ -101,7 +101,7 @@ GameCore_DataPacket(
         inventory_packet(core, packet);
         return true;
 
-    /* The clan's lines, the friends chat, groups and the exchange: GameCore_ScriptPacket. */
+    /* The clan's lines, the friends chat, groups and the exchange: GameCore_HandleScriptPacket. */
     case PKT_NAME_MESSAGE_GAME:
     case PKT_NAME_MESSAGE_PRIVATE:
     case PKT_NAME_MESSAGE_PRIVATE_ECHO:

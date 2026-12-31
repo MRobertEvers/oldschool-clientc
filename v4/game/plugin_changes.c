@@ -32,8 +32,8 @@ make_host(
     struct ToriRS_PluginEngine const table = PluginExec_Table(core);
 
     core->plugins = Plugins_New(&table, all, all ? core->config.plugin_settings : NULL);
-    GameCore_NamePluginParts(core);
-    GameCore_LetPluginsHearScripts(core);
+    GameCore_NameInterfaceParts(core);
+    GameCore_ConnectPluginsToScripts(core);
 }
 
 /* ---- their window: it is told whose it is, and looked after ---- */
@@ -66,7 +66,7 @@ GameCore_PluginWindowFrame(struct GameCore* core)
 /* ---- */
 
 void
-GameCore_NeedOwnPlugins(struct GameCore* core)
+GameCore_LoadBuiltInPlugins(struct GameCore* core)
 {
     if( core->plugins || core->starting || core->config.plugins == GAME_PLUGINS_NONE )
         return;
@@ -84,13 +84,13 @@ GameCore_OpenPlugins(struct GameCore* core)
     core->cannon_varp = RevConfigRefs_Get(&core->revision->refs, "varp", "varp3551_cannon_coord");
     core->raid_group = RevConfigRefs_Get(&core->revision->refs, "iface", "raids_overlay");
     if( config->plugins == GAME_PLUGINS_ALL && config->plugins_are_on )
-        GameCore_NeedAllPlugins(core);
+        GameCore_LoadAllPlugins(core);
     else
         tell_window(core);
 }
 
 void
-GameCore_NeedAllPlugins(struct GameCore* core)
+GameCore_LoadAllPlugins(struct GameCore* core)
 {
     GameCore_ClosePlugins(core); /* the client's own four are among them */
     make_host(core, true);
@@ -153,9 +153,9 @@ GameCore_PluginsStep(struct GameCore* core)
 /* ---- the player ---- */
 
 void
-GameCore_TellPluginsOfTick(struct GameCore* core)
+GameCore_TellPluginsTick(struct GameCore* core)
 {
-    GameCore_LookForMarked(core);
+    GameCore_FindHighlighted(core);
     if( core->plugins )
         PluginHost_ServerTick(core->plugins->host, core->world->root->cycle);
 }
@@ -175,7 +175,7 @@ tell_event(
 
 /* By the level that his experience makes: a potion is no advance. */
 void
-GameCore_TellPluginsOfStat(
+GameCore_TellPluginsStatChanged(
     struct GameCore* core,
     int stat)
 {
@@ -191,7 +191,7 @@ GameCore_TellPluginsOfStat(
 }
 
 void
-GameCore_TellPluginsOfInventory(
+GameCore_TellPluginsInventoryChanged(
     struct GameCore* core,
     int inv)
 {
@@ -202,7 +202,7 @@ GameCore_TellPluginsOfInventory(
 /* ---- what is said and written ---- */
 
 void
-GameCore_TellPluginsOfLine(
+GameCore_TellPluginsChatLine(
     struct GameCore* core,
     int type,
     char const* sender,
@@ -219,21 +219,21 @@ GameCore_TellPluginsOfLine(
 }
 
 void
-GameCore_TellPluginsOfChat(
+GameCore_TellPluginsChatMessage(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
     switch( packet->packet_type )
     {
     case PKT_NAME_MESSAGE_GAME:
-        GameCore_TellPluginsOfLine(
+        GameCore_TellPluginsChatLine(
             core,
             packet->_message_game.type,
             packet->_message_game.name,
             packet->_message_game.text);
         break;
     case PKT_NAME_MESSAGE_PRIVATE:
-        GameCore_TellPluginsOfLine(
+        GameCore_TellPluginsChatLine(
             core,
             RS_Chat_CrownIsStaff(packet->_message_private.staff_mod) ? RS_CHAT_TYPE_PRIVATE_FROM_MOD
                                                                      : RS_CHAT_TYPE_PRIVATE_FROM,
@@ -241,7 +241,7 @@ GameCore_TellPluginsOfChat(
             packet->_message_private.text);
         break;
     case PKT_NAME_MESSAGE_PRIVATE_ECHO:
-        GameCore_TellPluginsOfLine(
+        GameCore_TellPluginsChatLine(
             core,
             RS_CHAT_TYPE_PRIVATE_TO,
             packet->_message_private_echo.recipient,
@@ -249,7 +249,7 @@ GameCore_TellPluginsOfChat(
         break;
     default:
         assert(packet->packet_type == PKT_NAME_MESSAGE_FRIENDCHANNEL);
-        GameCore_TellPluginsOfLine(
+        GameCore_TellPluginsChatLine(
             core,
             RS_CHAT_TYPE_FRIENDS_CHAT,
             packet->_message_friendchannel.sender,
@@ -259,7 +259,7 @@ GameCore_TellPluginsOfChat(
 }
 
 void
-GameCore_TellPluginsOfText(
+GameCore_TellPluginsTextChanged(
     struct GameCore* core,
     char const* text)
 {
@@ -270,13 +270,13 @@ GameCore_TellPluginsOfText(
 }
 
 void
-GameCore_TellPluginsOfInterface(
+GameCore_TellPluginsInterfaceChanged(
     struct GameCore* core,
     int group,
     bool open)
 {
     if( open && group == core->raid_group )
-        GameCore_NeedOwnPlugins(core); /* what its helper shows */
+        GameCore_LoadBuiltInPlugins(core); /* what its helper shows */
     if( core->plugins && group > 0 )
         PluginHost_InterfaceChanged(core->plugins->host, group, open);
 }
@@ -284,7 +284,7 @@ GameCore_TellPluginsOfInterface(
 /* ---- the world ---- */
 
 void
-GameCore_TellPluginsOfNote(
+GameCore_TellPluginsNote(
     struct GameCore* core,
     struct RS_EntityNote const* note)
 {
@@ -294,7 +294,7 @@ GameCore_TellPluginsOfNote(
     if( !core->plugins )
         return;
     if( note->kind == RS_ENTITY_NOTE_CHAT )
-        GameCore_TellPluginsOfLine(
+        GameCore_TellPluginsChatLine(
             core, note->chat_type, note->sender_key ? note->sender_key : "Player", note->text);
     else if( note->kind == RS_ENTITY_NOTE_NPC_ADDED )
     {
@@ -304,7 +304,7 @@ GameCore_TellPluginsOfNote(
 }
 
 void
-GameCore_TellPluginsOfNpc(
+GameCore_TellPluginsNpcAdded(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc)
 {
@@ -317,7 +317,7 @@ GameCore_TellPluginsOfNpc(
 }
 
 void
-GameCore_TellPluginsOfNpcGone(
+GameCore_TellPluginsNpcRemoved(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc)
 {
@@ -330,7 +330,7 @@ GameCore_TellPluginsOfNpcGone(
 }
 
 void
-GameCore_TellPluginsOfMap(struct GameCore* core)
+GameCore_TellPluginsMapChanged(struct GameCore* core)
 {
     struct World const* const root = core->world->root;
 
@@ -342,7 +342,7 @@ GameCore_TellPluginsOfMap(struct GameCore* core)
 }
 
 void
-GameCore_TellPluginsOfLoc(
+GameCore_TellPluginsLocChanged(
     struct GameCore* core,
     int x,
     int z,
@@ -372,7 +372,7 @@ GameCore_TellPluginsOfLoc(
 }
 
 void
-GameCore_TellPluginsOfLocAnim(
+GameCore_TellPluginsLocAnimated(
     struct GameCore* core,
     struct ToriRS_LocAnimSnapshot const* anim)
 {
@@ -381,7 +381,7 @@ GameCore_TellPluginsOfLocAnim(
 }
 
 void
-GameCore_TellPluginsOfGraphic(
+GameCore_TellPluginsGraphicPlayed(
     struct GameCore* core,
     struct ToriRS_MapAnimEvent const* graphic)
 {
@@ -401,7 +401,7 @@ is_nest(
 }
 
 void
-GameCore_TellPluginsOfItem(
+GameCore_TellPluginsItemAdded(
     struct GameCore* core,
     struct WorldEntity_ObjStack const* item,
     enum PluginItemChange change)
@@ -409,7 +409,7 @@ GameCore_TellPluginsOfItem(
     struct ToriRS_GroundItemSnapshot snapshot;
 
     if( !core->plugins && change == PLUGIN_ITEM_CAME && is_nest(core, item->obj_id) )
-        GameCore_NeedOwnPlugins(core);
+        GameCore_LoadBuiltInPlugins(core);
     if( !core->plugins )
         return;
     GameCore_PluginItem(core, core->world->root, item, &snapshot);
@@ -422,7 +422,7 @@ GameCore_TellPluginsOfItem(
 }
 
 void
-GameCore_PluginsNoteItems(struct GameCore* core)
+GameCore_SnapshotItemsForPlugins(struct GameCore* core)
 {
     struct World* const root = core->world->root;
     struct World_EntityPool* const pool = &root->entities.obj_stack;
@@ -443,7 +443,7 @@ GameCore_PluginsNoteItems(struct GameCore* core)
 }
 
 void
-GameCore_TellPluginsOfLostItems(struct GameCore* core)
+GameCore_TellPluginsItemsRemoved(struct GameCore* core)
 {
     struct Plugins* const p = core->plugins;
 
@@ -455,7 +455,7 @@ GameCore_TellPluginsOfLostItems(struct GameCore* core)
 /* ---- keys and commands ---- */
 
 bool
-GameCore_PluginsTakeKeys(struct GameCore* core)
+GameCore_GivePluginsKeys(struct GameCore* core)
 {
     struct LibToriRS_Input* const input = core->device.input;
     struct PluginWindowDoor const* const window = core->host->plugin_window;
@@ -472,7 +472,7 @@ GameCore_PluginsTakeKeys(struct GameCore* core)
 }
 
 bool
-GameCore_PluginsTakeCommand(
+GameCore_GivePluginsCommand(
     struct GameCore* core,
     char const* text)
 {
@@ -678,7 +678,7 @@ item_search(
 }
 
 void
-GameCore_LetPluginsHearScripts(struct GameCore* core)
+GameCore_ConnectPluginsToScripts(struct GameCore* core)
 {
     struct RS_CS2Host* const host = core->cs2;
 

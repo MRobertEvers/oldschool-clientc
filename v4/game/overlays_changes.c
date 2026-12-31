@@ -176,7 +176,7 @@ font_of(
     char const* name)
 {
     int const font = RevConfigRefs_FontCacheId(&core->revision->refs, name, false);
-    int const id = font >= 0 ? GameCore_KeepFont(core, font) : 0;
+    int const id = font >= 0 ? GameCore_LoadFont(core, font) : 0;
     union SceneData const* const data = id ? Scene_Get(core->scene, id) : NULL;
 
     return (struct OverlayFont){ id, data ? data->font : NULL };
@@ -210,8 +210,8 @@ look_at_combat(
 
         a->bar = (struct OverlayBar){
             .type = type,
-            .front = sprite_of(core, GameCore_KeepGraphic(core, type->front_sprite), 0),
-            .back = sprite_of(core, GameCore_KeepGraphic(core, type->back_sprite), 0),
+            .front = sprite_of(core, GameCore_LoadGraphic(core, type->front_sprite), 0),
+            .back = sprite_of(core, GameCore_LoadGraphic(core, type->back_sprite), 0),
             .elapsed = cycle - combat->healthbar_start_cycle,
             .before = combat->healthbar_held_fill,
             .from = combat->healthbar_start_fill,
@@ -233,7 +233,7 @@ look_at_combat(
         if( type < 0 )
             continue;
         a->hits[i].sprite =
-            sprite_of(core, GameCore_KeepGraphic(core, RS_Hitsplats_SpriteFor(types, type)), 0);
+            sprite_of(core, GameCore_LoadGraphic(core, RS_Hitsplats_SpriteFor(types, type)), 0);
         a->hits[i].is = !is_late(&a->hits[i].sprite);
         a->hits[i].text_down = RS_Hitsplats_TextOffsetYFor(types, type);
         a->hits[i].damage = combat->damage_values[i];
@@ -269,9 +269,9 @@ place(
     int z = (int)at->z;
     int const ground = on->view_id != WORLDVIEW_ROOT
                            ? GameWorld_GroundAt(w, on->view_id, x, z, level, true)
-                           : ground_under(w->root, x, z, GameWorld_Floor(w), square);
+                           : ground_under(w->root, x, z, GameWorld_PlayerFloor(w), square);
 
-    GameWorld_ToRoot(w, on->view_id, &x, &z);
+    GameWorld_DeckToMap(w, on->view_id, &x, &z);
 
     a->over = point_at(core, eye, x, z, ground, height + OVER_HEAD);
     a->head = point_at(core, eye, x, z, ground, height);
@@ -301,7 +301,7 @@ look_at_npc_icons(
             core,
             group == PRAYER_ICONS_GROUP
                 ? GameCore_ClientSprite(core, STATIC_SPRITE_HEADICONS_PRAYER)
-                : GameCore_KeepGraphic(core, group),
+                : GameCore_LoadGraphic(core, group),
             frame);
         a->icon_count = i + 1;
     }
@@ -317,7 +317,7 @@ npc_height(
 
     return (type->height >= 0 ? type->height
                               : model_height(core, npc->element_id, LOOK_OF_NPC, at)) +
-           GameCore_LiftOf(core, &npc->animation);
+           GameCore_SequenceHeight(core, &npc->animation);
 }
 
 static int
@@ -328,7 +328,7 @@ player_height(
     struct WorldEntity_Player const* const player = player_at(core, at);
 
     return model_height(core, player->element_id, LOOK_OF_PLAYER, at) +
-           GameCore_LiftOf(core, &player->animation);
+           GameCore_SequenceHeight(core, &player->animation);
 }
 
 /* Whoever is on a boat that lies flat, or is not drawn, is not seen. */
@@ -407,7 +407,7 @@ put_npcs(
         if( !shows_anything(&a) )
             continue;
         place_npc(core, eye, &a, i, type);
-        (void)Overlays_Actor(&core->overlays, &a);
+        (void)Overlays_AddActor(&core->overlays, &a);
     }
 }
 
@@ -489,7 +489,7 @@ put_players(
         if( !shows_anything(&a) && !hinted )
             continue;
         place_player(core, eye, &a, i);
-        over = Overlays_Actor(&core->overlays, &a);
+        over = Overlays_AddActor(&core->overlays, &a);
         lift = hinted ? over : lift;
     }
     return lift;
@@ -524,7 +524,7 @@ put_arrow(
         if( player->hidden || !is_seen(core, &player->view_placement) )
             return;
         place_player(core, eye, &a, at);
-        Overlays_Arrow(&core->overlays, &a.over, &arrow, arrow.art->trim_height + player_lift);
+        Overlays_AddArrow(&core->overlays, &a.over, &arrow, arrow.art->trim_height + player_lift);
         return;
     }
     if( core->steps % (2 * BLINK) >= BLINK )
@@ -552,10 +552,10 @@ put_arrow(
                 eye,
                 x,
                 z,
-                World_HeightAt(world, x, z, GameWorld_Floor(core->world)),
+                World_HeightAt(world, x, z, GameWorld_PlayerFloor(core->world)),
                 hint->height * 2);
     }
-    Overlays_Arrow(&core->overlays, &a.over, &arrow, ARROW_LIFT);
+    Overlays_AddArrow(&core->overlays, &a.over, &arrow, ARROW_LIFT);
 }
 
 /* ---- the picture ---- */
@@ -584,7 +584,7 @@ GameCore_PaintOverlays(struct GameCore* core)
     put_arrow(core, &eye, put_players(core, &eye));
     Overlays_End(&core->overlays);
     GameCore_PluginsPaintWorld(core);
-    GameCore_PutTapWords(core);
+    GameCore_DrawTapText(core);
     entry->entity_overlays = core->overlays.items;
     entry->entity_overlay_count = core->overlays.count;
     entry->clip = (struct UITreeEmitClip){ view->x, view->y, view->w, view->h };
@@ -640,9 +640,9 @@ anchor_actor(
         on->view_id,
         out->x,
         out->z,
-        on->view_id != WORLDVIEW_ROOT ? level : GameWorld_Floor(w),
+        on->view_id != WORLDVIEW_ROOT ? level : GameWorld_PlayerFloor(w),
         true);
-    GameWorld_ToRoot(w, on->view_id, &out->x, &out->z);
+    GameWorld_DeckToMap(w, on->view_id, &out->x, &out->z);
 }
 
 /* Where it hangs. False: that is nowhere any more, and the script is not told. */
@@ -654,7 +654,7 @@ anchor_of(
     struct Anchor* out)
 {
     struct World* const world = core->world->root;
-    int const floor = GameWorld_Floor(core->world);
+    int const floor = GameWorld_PlayerFloor(core->world);
     struct WorldEntity_NPC const* npc;
     struct WorldEntity_Player const* player;
     int level;

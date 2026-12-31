@@ -77,7 +77,7 @@ frames(int count)
         serve(&g_server);
         server_give(&g_server, server_waiting(&g_server));
         GameCore_Turn(g_core, at, at + 20000);
-        GameCore_Drawn(g_core, at + 20000);
+        GameCore_EndFrame(g_core, at + 20000);
     }
 }
 
@@ -95,9 +95,9 @@ log_in(void)
 
     g_core = GameCore_New(&config, &g_host);
     server_start(&g_server, g_core->session);
-    for( int i = 0; i < 400 && !Session_InGame(g_core->session); i++ )
+    for( int i = 0; i < 400 && !Session_IsInGame(g_core->session); i++ )
         frames(1);
-    CHECK(Session_InGame(g_core->session));
+    CHECK(Session_IsInGame(g_core->session));
 }
 
 /* A component of the open interface that is a picture and is in the list. */
@@ -132,7 +132,7 @@ put(
     int node,
     int graphic)
 {
-    int const id = GameCore_ComponentSprite(g_core, graphic);
+    int const id = GameCore_SpriteForComponent(g_core, graphic);
 
     CHECK(UITree_SetGraphicAt(Interface_Tree(g_core->interface), node, id, 0));
     return id;
@@ -196,7 +196,7 @@ test_late(void)
 
     second = put(node, NONE);
     frames(50);
-    CHECK(Scene_Missing(g_core->scene, second));
+    CHECK(Scene_IsMissing(g_core->scene, second));
     CHECK(listed(node) == second);
     CHECK(g_core->shows.late_count == 0);
     OK("one that the cache has not: nothing, and nobody waits for it");

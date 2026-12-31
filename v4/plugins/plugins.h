@@ -108,7 +108,7 @@ struct Plugins
 
     struct ToriRS_LocAnimSnapshot loc_anims[PLUGIN_LOC_ANIMS];
     int loc_anim_count;
-    struct ToriRS_GroundItemSnapshot* items; /* GameCore_PluginsNoteItems. NULL: none */
+    struct ToriRS_GroundItemSnapshot* items; /* GameCore_SnapshotItemsForPlugins. NULL: none */
     int item_count;
     struct PluginBootConfig said; /* what the revision said of the features that plugins change */
     struct ToriTelemetrySnapshot* telemetry; /* when one asked last. NULL: none has */
@@ -148,7 +148,7 @@ struct Plugins
 /* Does the file switch one of the player's plugins on, or set how the client is to behave (v3's
  * feature-flags, which is one of them)? False too if there is no such file. */
 bool
-Plugins_SettingsSayAnything(char const* path);
+Plugins_HasSavedSettings(char const* path);
 
 /* `all`: the player's own as well; else only those that the client's settings
  * switch (nxt_highlight and the like). None is started before the Task of the

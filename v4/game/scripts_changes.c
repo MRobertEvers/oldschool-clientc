@@ -11,7 +11,7 @@
  *   viewport_zoom*, viewport_fov*, viewport_aspect*, cam_follow_height, minimap_zoom: what scripts
  *   set of the camera
  *   tables->highlight, ->clientop, ->overlay, worldmap: what scripts mark and put over the world
- * These are copies, made before each script (GameCore_LookForScript): local_coord, local_pid,
+ * These are copies, made before each script (GameCore_RefreshScriptInputs): local_coord, local_pid,
  * cam_angle_*, viewport_w, viewport_h (the canvas), client.now_ms.
  */
 #include "configs/configs.h"
@@ -60,14 +60,14 @@ varp_written(
     struct RS_CS2Host* const host = core->cs2;
 
     RS_CS2Host_SyncAudioVarp(host, varp); /* four of them are the volumes */
-    GameCore_TellSoundOfSettings(core);
-    GameCore_TellWorldOfVarp(core, varp);
+    GameCore_ApplyVolumeSettings(core);
+    GameCore_UpdateWorldForVarp(core, varp);
     if( varp == core->cannon_varp && varp > 0 && VarPManager_GetVarp(&core->varps, varp) > 0 )
-        GameCore_NeedOwnPlugins(core);
+        GameCore_LoadBuiltInPlugins(core);
     /* No listener of the labels' script names the two that turn them on. */
     if( varp == VarPManager_VarbitBaseVar(&core->varps, host->varbit_ground_items_enabled) ||
         varp == VarPManager_VarbitBaseVar(&core->varps, host->varbit_ground_items_modifier_key) )
-        GameCore_TellScriptsOfPiles(core);
+        GameCore_TellScriptsAllItemsChanged(core);
 }
 
 void
@@ -96,13 +96,13 @@ GameCore_OpenScripts(struct GameCore* core)
     host->client_clock++; /* v3's counts one step of its startup more: the recordings are compared
                              by it */
     GameCore_ApplySettings(core);
-    GameCore_BeAClient(core);
+    GameCore_TellScriptsClientType(core);
     /* What idletimer_get counts down from (click.c). */
     host->client.last_input_ms = (int64_t)core->steps * 20;
     host->client.idle_timeout_ms =
         (int64_t)ToriRS_Features_IdleLogoutCycles(&core->revision->features) *
         TORIRS_IDLE_LOGOUT_CYCLE_MS;
-    GameCore_AnswerForWorld(core);
+    GameCore_SetScriptWorldFields(core);
     VarPManager_SetChangeCallback(&core->varps, varp_written, core);
     GameCore_BeginSettings(core);
 }
@@ -226,18 +226,18 @@ run(
 {
     static struct ScriptsEvent const nothing = { .op = 1, .key_code = -1 };
 
-    GameCore_LookForScript(core);
+    GameCore_RefreshScriptInputs(core);
     note_layout(core->cs2, call);
     run_machine(core, call, event ? *event : nothing);
-    GameCore_ScriptEnded(core);
+    GameCore_FinishScript(core);
 }
 
 void
-GameCore_ScriptEnded(struct GameCore* core)
+GameCore_FinishScript(struct GameCore* core)
 {
     struct ScriptsPicked picked;
 
-    while( GameCore_TakePicked(core, &picked) )
+    while( GameCore_TakeQueuedOperations(core, &picked) )
     {
         bool const allowed =
             picked.op >= 1 && picked.op <= 10 &&
@@ -289,13 +289,13 @@ settle(struct GameCore* core)
 {
     int rounds = 0;
 
-    while( GameCore_Listen(core) )
+    while( GameCore_AddListener(core) )
     {
         struct RS_CS2Call call;
 
         if( ++rounds > ROUNDS_MOST )
             stop_client("those above make each other due");
-        while( GameCore_NextDue(core, &call) )
+        while( GameCore_NextDueListener(core, &call) )
         {
             if( rounds == ROUNDS_MOST )
                 TORIRS_ERR(
@@ -323,7 +323,7 @@ scripts_step(
     struct GameCore* const core = ((struct Task_Scripts*)task)->core;
 
     (void)pass;
-    GameCore_CycleListeners(core);
+    GameCore_BeginListenerCycle(core);
     settle(core);
     return TORIRS_STEP_DONE;
 }
@@ -345,7 +345,7 @@ GameCore_StepScripts(struct GameCore* core)
     if( !core->cs2 )
         return; /* startup */
     if( core->all_piles )
-        GameCore_AskForPiles(core);
+        GameCore_RequestAllItems(core);
     self = ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*self));
     assert(self);
     self->task.vtable = &k_scripts;
@@ -357,11 +357,11 @@ GameCore_StepScripts(struct GameCore* core)
 /* ---- of the interface ---- */
 
 void
-GameCore_InterfaceOpened(
+GameCore_RunInterfaceOpened(
     struct GameCore* core,
     int group)
 {
-    struct ToriRS_ComponentPack const* const file = Interface_File(core->interface, group);
+    struct ToriRS_ComponentPack const* const file = Interface_FindGroup(core->interface, group);
 
     assert(file);
     for( int i = 0; i < file->component_count; i++ )
@@ -392,7 +392,7 @@ GameCore_InterfaceOpened(
 }
 
 void
-GameCore_InterfaceClosed(
+GameCore_RunInterfaceClosed(
     struct GameCore* core,
     int group)
 {
@@ -415,7 +415,7 @@ run_noted(
     {
         int32_t const node = UITree_ResolveRef(tree, noted[i]);
 
-        if( node >= 0 && GameCore_HookOf(core, node, kind, &call) )
+        if( node >= 0 && GameCore_FindHook(core, node, kind, &call) )
             GameCore_RunScript(core, &call);
     }
 }
@@ -459,14 +459,14 @@ note_listeners(
     int* count)
 {
     struct UITree const* const tree = Interface_Tree(core->interface);
-    struct ToriRS_ComponentPack const* const file = Interface_File(core->interface, group);
+    struct ToriRS_ComponentPack const* const file = Interface_FindGroup(core->interface, group);
 
     assert(file);
     for( int i = 0; i < file->component_count; i++ )
     {
         int const component = file->components[i].id;
         int32_t const node = UITree_FindByComponentId(tree, component);
-        int const inside = Interface_InSlot(core->interface, component);
+        int const inside = Interface_GroupInSlot(core->interface, component);
 
         if( node < 0 )
             continue;
@@ -481,17 +481,17 @@ note_listeners(
  * arguments that it has when its turn comes, for the reference walks and runs at once
  * (class108.method3748). */
 void
-GameCore_SlotsChanged(struct GameCore* core)
+GameCore_RunSlotsChanged(struct GameCore* core)
 {
     int const listening = Interface_Tree(core->interface)->sub_change_hooks.count;
     struct UITreeNodeRef* noted;
     int count = 0;
 
-    if( Interface_Top(core->interface) < 0 || listening == 0 )
+    if( Interface_TopGroup(core->interface) < 0 || listening == 0 )
         return;
     noted = ToriMem_Alloc(ToriMem_Script(), (size_t)listening * sizeof(*noted));
     assert(noted);
-    note_listeners(core, Interface_Top(core->interface), noted, &count);
+    note_listeners(core, Interface_TopGroup(core->interface), noted, &count);
     run_noted(core, noted, count, UITREE_HOOK_ON_SUB_CHANGE);
     ToriMem_Free(ToriMem_Script(), noted);
 }
@@ -514,14 +514,14 @@ dialog_abort(struct GameCore* core)
 }
 
 void
-GameCore_ComponentShown(struct GameCore* core)
+GameCore_RunComponentShown(struct GameCore* core)
 {
     assert(core);
     core->cs2->widgets_loaded_dirty = 1;
 }
 
 void
-GameCore_ComponentsResized(
+GameCore_RunComponentsResized(
     struct GameCore* core,
     int const* components,
     int count)
@@ -682,7 +682,7 @@ clan_line(
         type = own ? RS_CHAT_TYPE_CLAN_CHAT : RS_CHAT_TYPE_CLAN_GUEST_CHAT;
     RS_Chat_AddMessage(&core->chat, type, name, channel->name, shown, core->cs2->client_clock);
     core->cs2->chat_transmit_dirty = 1;
-    GameCore_TellPluginsOfLine(core, type, system ? channel->name : p->sender, text);
+    GameCore_TellPluginsChatLine(core, type, system ? channel->name : p->sender, text);
 }
 
 /* Script 85 hears of a group that comes or goes. */
@@ -771,7 +771,7 @@ unlocks(
 }
 
 bool
-GameCore_ScriptPacket(
+GameCore_HandleScriptPacket(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
@@ -841,7 +841,7 @@ GameCore_ScriptPacket(
 #define SCRIPT_CLOSE_PROMPT 299
 
 void
-GameCore_RecordedAct(
+GameCore_ReplayPlayerAction(
     struct GameCore* core,
     struct TorirsControlFrame const* frame)
 {
@@ -873,5 +873,5 @@ GameCore_ForgetScripts(struct GameCore* core)
     RS_CS2Host_ResetSocialForLogin(core->cs2);
     RS_GroupStore_Free(&core->cs2->groups);
     core->cs2->tables->objunlock_present = false;
-    GameCore_ForgetDue(core);
+    GameCore_ClearDueListeners(core);
 }

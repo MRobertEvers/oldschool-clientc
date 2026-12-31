@@ -78,7 +78,7 @@ open_client(
     r->config.renderer = renderer;
     r->px = PlatformX_Open(&r->config);
     CHECK(r->px, "the client opens");
-    r->host = *PlatformX_Host(r->px);
+    r->host = *PlatformX_GetHost(r->px);
 }
 
 static void
@@ -99,21 +99,21 @@ close_client(struct Run* r)
 static bool
 frame(struct Run* r)
 {
-    uint64_t const began = PlatformX_Collect(
-        r->px, GameCore_Bus(r->core), GameCore_Network(r->core), GameCore_Cycle(r->core));
-    uint64_t const next = began + GameCore_FrameUs(r->core);
-    bool const anew = PlatformX_FollowRenderer(r->px, r->choice);
-    struct PlatformFeatures const* const now = PlatformX_NewFeatures(r->px);
+    uint64_t const began = PlatformX_CollectInput(
+        r->px, GameCore_CommandBus(r->core), GameCore_Network(r->core), GameCore_Cycle(r->core));
+    uint64_t const next = began + GameCore_FrameDurationUs(r->core);
+    bool const anew = PlatformX_SwitchRenderer(r->px, r->choice);
+    struct PlatformFeatures const* const now = PlatformX_TakeChangedFeatures(r->px);
 
     if( now )
         GameCore_SetFeatures(r->core, now);
-    r->host.renderer = PlatformX_Host(r->px)->renderer;
-    r->host.use_scene = PlatformX_Host(r->px)->use_scene;
+    r->host.renderer = PlatformX_GetHost(r->px)->renderer;
+    r->host.use_scene = PlatformX_GetHost(r->px)->use_scene;
     if( anew )
-        GameCore_TellRendererAgain(r->core);
+        GameCore_ResendToRenderer(r->core);
     GameCore_Turn(r->core, began, next);
     PlatformX_Present(r->px, GameCore_Picture(r->core));
-    GameCore_Drawn(r->core, next);
+    GameCore_EndFrame(r->core, next);
     PlatformX_WaitUntil(r->px, next);
     return anew;
 }
@@ -123,9 +123,9 @@ to_tick(
     struct Run* r,
     int tick)
 {
-    while( GameCore_ServerTicks(r->core) < tick && PlatformX_Running(r->px) )
+    while( GameCore_ServerTickCount(r->core) < tick && PlatformX_IsRunning(r->px) )
         (void)frame(r);
-    CHECK(GameCore_ServerTicks(r->core) == tick, "server tick %d", tick);
+    CHECK(GameCore_ServerTickCount(r->core) == tick, "server tick %d", tick);
 }
 
 /* What is shown. */

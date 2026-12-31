@@ -43,7 +43,7 @@ shared_bytes(
 
 /* v3's world_zone_get_model, which its builder has for itself. */
 struct ToriDraw_ModelHandle
-ZoneModels_Next(
+ZoneModels_ReadNext(
     struct ToriDraw_WireIn* in,
     struct ToriDraw_Scene* scene)
 {
@@ -58,7 +58,7 @@ ZoneModels_Next(
     int32_t size;
     int how;
 
-    (void)ToriDraw_WireGetI32(in); /* the sequence: RegionBuild_LocMoves */
+    (void)ToriDraw_WireGetI32(in); /* the sequence: RegionBuild_IsLocAnimated */
     how = ToriDraw_WireGetI32(in);
     if( how == NO_MODEL )
         return model;

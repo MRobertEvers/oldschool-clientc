@@ -22,23 +22,24 @@ enum
 /* ---- the ids of what it shows ---- */
 
 int
-GameCore_ComponentSprite(
+GameCore_SpriteForComponent(
     struct GameCore* core,
     int graphic)
 {
     assert(core);
-    return graphic < 0 ? -1
-                       : GameCore_HoldShown(core, Scene_Lock(core->scene, SCENE_SPRITE, graphic));
+    return graphic < 0
+               ? -1
+               : GameCore_LockNodePicture(core, Scene_Lock(core->scene, SCENE_SPRITE, graphic));
 }
 
 int
-GameCore_ComponentFont(
+GameCore_FontForComponent(
     struct GameCore* core,
     int font)
 {
     assert(core);
     return font < 0 ? -1
-                    : GameCore_NameShown(
+                    : GameCore_NameNodePicture(
                           core, SCENE_FONT, font, Scene_Lock(core->scene, SCENE_FONT, font));
 }
 
@@ -48,28 +49,28 @@ model(
     int id)
 {
     return id < 0 ? -1
-                  : GameCore_NameShown(
+                  : GameCore_NameNodePicture(
                         core, SCENE_MODEL, id, Scene_Lock(core->scene, SCENE_MODEL, id));
 }
 
 int
-GameCore_ComponentBody(
+GameCore_SetComponentBody(
     struct GameCore* core,
     int name,
     struct SceneRecipe const* recipe)
 {
     assert(core);
-    return GameCore_NameShown(core, SCENE_MODEL, name, Scene_LockBody(core->scene, recipe));
+    return GameCore_NameNodePicture(core, SCENE_MODEL, name, Scene_LockBody(core->scene, recipe));
 }
 
 void
-GameCore_HoldAnimation(
+GameCore_LockComponentAnimation(
     struct GameCore* core,
     int sequence)
 {
     assert(core);
     if( sequence >= 0 )
-        (void)GameCore_NameShown(
+        (void)GameCore_NameNodePicture(
             core, SCENE_ANIMATION, sequence, Scene_Lock(core->scene, SCENE_ANIMATION, sequence));
 }
 
@@ -90,7 +91,7 @@ lock_models(
             continue;
         (void)model(core, UITree_CompRsModel(tree, node)->gamecache_model_id);
         (void)model(core, UITree_CompRsModel(tree, node)->active_model_id);
-        GameCore_HoldAnimation(core, UITree_CompRsModel(tree, node)->anim_seq_id);
+        GameCore_LockComponentAnimation(core, UITree_CompRsModel(tree, node)->anim_seq_id);
     }
 }
 
@@ -101,7 +102,7 @@ sprite_of(
     void* core,
     int graphic)
 {
-    return GameCore_ComponentSprite(core, graphic);
+    return GameCore_SpriteForComponent(core, graphic);
 }
 
 static int
@@ -109,7 +110,7 @@ font_of(
     void* core,
     int font)
 {
-    return GameCore_ComponentFont(core, font);
+    return GameCore_FontForComponent(core, font);
 }
 
 static bool
@@ -124,13 +125,13 @@ unpack(
     if( !Interface_Unpack(core->interface, group, &assets) )
         return false;
     lock_models(core, group);
-    GameCore_BeginFigures(core, group);
+    GameCore_InitPlayerFigures(core, group);
     Interface_Layout(core->interface);
     return true;
 }
 
 int32_t
-GameCore_Component(
+GameCore_FindComponent(
     struct GameCore* core,
     int component)
 {
@@ -155,9 +156,9 @@ tell_closed(
 {
     for( int i = 0; i < closed->count; i++ )
     {
-        GameCore_ForgetFigures(core, closed->groups[i]);
-        GameCore_InterfaceClosed(core, closed->groups[i]);
-        GameCore_TellPluginsOfInterface(core, closed->groups[i], false);
+        GameCore_FreePlayerFigures(core, closed->groups[i]);
+        GameCore_RunInterfaceClosed(core, closed->groups[i]);
+        GameCore_TellPluginsInterfaceChanged(core, closed->groups[i], false);
     }
     core->shows.closed |= closed->count > 0;
 }
@@ -172,7 +173,7 @@ GameCore_OpenInterface(
     struct InterfaceClosed closed = { .count = 0 };
 
     assert(core);
-    if( slot < 0 && group == Interface_Top(core->interface) )
+    if( slot < 0 && group == Interface_TopGroup(core->interface) )
         return;
     if( !unpack(core, group) )
     {
@@ -182,14 +183,14 @@ GameCore_OpenInterface(
     Interface_Open(core->interface, slot, group, type, &closed);
     tell_closed(core, &closed);
     Interface_Layout(core->interface);
-    GameCore_InterfaceOpened(core, group);
-    GameCore_TellPluginsOfInterface(core, group, true);
+    GameCore_RunInterfaceOpened(core, group);
+    GameCore_TellPluginsInterfaceChanged(core, group, true);
     if( slot >= 0 )
     {
         Interface_Layout(core->interface);
-        GameCore_SlotsChanged(core);
+        GameCore_RunSlotsChanged(core);
     }
-    GameCore_StandFiguresStill(core);
+    GameCore_ResetFigureAnimations(core);
     Interface_Layout(core->interface);
 }
 
@@ -199,7 +200,7 @@ slots_changed(
     struct InterfaceClosed const* closed)
 {
     tell_closed(core, closed);
-    GameCore_SlotsChanged(core);
+    GameCore_RunSlotsChanged(core);
     Interface_Layout(core->interface);
 }
 
@@ -229,7 +230,7 @@ GameCore_MoveInterface(
         return;
     /* As the real client: a move is a layout that tells of new sizes, and an open is not (rev-239
      * class415, method9481 and method9507). */
-    GameCore_ComponentsResized(core, resized.components, resized.count);
+    GameCore_RunComponentsResized(core, resized.components, resized.count);
     slots_changed(core, &closed);
 }
 
@@ -241,7 +242,7 @@ GameCore_SetComponentText(
     int component,
     char const* text)
 {
-    int32_t const node = GameCore_Component(core, component);
+    int32_t const node = GameCore_FindComponent(core, component);
 
     assert(text);
     if( node >= 0 )
@@ -254,7 +255,7 @@ GameCore_SetComponentHide(
     int component,
     bool hide)
 {
-    int32_t const node = GameCore_Component(core, component);
+    int32_t const node = GameCore_FindComponent(core, component);
     struct UITree* const tree = Interface_Tree(core->interface);
     bool shown;
 
@@ -263,7 +264,7 @@ GameCore_SetComponentHide(
     shown = UITree_CompHide(tree, node) && !hide;
     (void)UITree_SetHideAt(tree, node, hide);
     if( shown )
-        GameCore_ComponentShown(core);
+        GameCore_RunComponentShown(core);
 }
 
 void
@@ -272,7 +273,7 @@ GameCore_SetComponentColour(
     int component,
     int rgb)
 {
-    int32_t const node = GameCore_Component(core, component);
+    int32_t const node = GameCore_FindComponent(core, component);
 
     if( node >= 0 )
         (void)UITree_SetColourAt(Interface_Tree(core->interface), node, rgb);
@@ -297,7 +298,7 @@ GameCore_SetComponentPosition(
     int x,
     int y)
 {
-    if( GameCore_Component(core, component) >= 0 )
+    if( GameCore_FindComponent(core, component) >= 0 )
         (void)UITree_ApplyPosition(Interface_Tree(core->interface), component, x, y);
 }
 
@@ -307,7 +308,7 @@ GameCore_SetComponentScroll(
     int component,
     int y)
 {
-    if( GameCore_Component(core, component) >= 0 )
+    if( GameCore_FindComponent(core, component) >= 0 )
         (void)UITree_ApplyScrollPos(Interface_Tree(core->interface), component, 0, y);
 }
 
@@ -319,14 +320,14 @@ GameCore_SetComponentAngle(
     int yaw,
     int zoom)
 {
-    if( GameCore_Component(core, component) >= 0 )
+    if( GameCore_FindComponent(core, component) >= 0 )
         (void)UITree_ApplyModelAngle(Interface_Tree(core->interface), component, pitch, yaw, zoom);
 }
 
 /* ---- an obj ---- */
 
 SceneId
-GameCore_LockIcon(
+GameCore_LockItemIcon(
     struct GameCore* core,
     int obj,
     int count,
@@ -350,7 +351,7 @@ GameCore_LockIcon(
             core->configs, Recipe_CountedObj(Configs_Obj(core->configs, type->cert_link), 10));
     }
     return Recipe_ObjIcon(&recipe, type, paper, border)
-               ? GameCore_HoldShown(core, Scene_LockBody(core->scene, &recipe))
+               ? GameCore_LockNodePicture(core, Scene_LockBody(core->scene, &recipe))
                : -1;
 }
 
@@ -365,7 +366,7 @@ obj_in_hand(
     if( type->inventory_model_id <= 0 )
         return -1;
     Recipe_ShownObj(&recipe, type);
-    return GameCore_ComponentBody(core, UITREE_SCENE_OBJ_MODEL_BASE | obj, &recipe);
+    return GameCore_SetComponentBody(core, UITREE_SCENE_OBJ_MODEL_BASE | obj, &recipe);
 }
 
 void
@@ -393,7 +394,7 @@ GameCore_SetComponentObj(
             node,
             obj,
             count,
-            GameCore_LockIcon(core, obj, count, SCENE_ICON_SHADOW),
+            GameCore_LockItemIcon(core, obj, count, SCENE_ICON_SHADOW),
             0,
             num_mode);
         return;
@@ -402,11 +403,11 @@ GameCore_SetComponentObj(
     name = obj_in_hand(core, Configs_Obj(core->configs, shown), shown);
     (void)UITree_SetObjectAt(tree, node, obj, count, -1, 0, num_mode);
     (void)UITree_SetModelAt(tree, node, name);
-    GameCore_PoseAsObj(core, node, obj);
+    GameCore_PoseComponentAsItem(core, node, obj);
 }
 
 void
-GameCore_PoseAsObj(
+GameCore_PoseComponentAsItem(
     struct GameCore* core,
     int32_t node,
     int obj)
@@ -453,7 +454,7 @@ npc_by_varps(
 }
 
 int
-GameCore_NpcHead(
+GameCore_LockNpcHead(
     struct GameCore* core,
     int id)
 {
@@ -467,7 +468,7 @@ GameCore_NpcHead(
     if( type->heads_count <= 0 )
         return -1;
     Recipe_NpcHead(&recipe, type, NULL);
-    return GameCore_ComponentBody(core, UITREE_SCENE_NPC_HEAD_BASE | id, &recipe);
+    return GameCore_SetComponentBody(core, UITREE_SCENE_NPC_HEAD_BASE | id, &recipe);
 }
 
 static int
@@ -483,11 +484,11 @@ loc_shown(
     if( UITreeSceneBridge_LocModelIds(type, &models) <= 0 ||
         !Recipe_Loc(&recipe, type, LOC_SHAPE_SHOWN, 0, 0, false, &yaw) )
         return -1;
-    return GameCore_ComponentBody(core, UITREE_SCENE_LOC_MODEL_BASE | id, &recipe);
+    return GameCore_SetComponentBody(core, UITREE_SCENE_LOC_MODEL_BASE | id, &recipe);
 }
 
 void
-GameCore_ShowOnComponent(
+GameCore_ShowModelOnComponent(
     struct GameCore* core,
     int32_t node,
     enum ComponentShows what,
@@ -503,8 +504,8 @@ GameCore_ShowOnComponent(
         name = id < 0 ? -1 : loc_shown(core, id);
     else
     {
-        name =
-            what == COMPONENT_SHOWS_OWN_HEAD ? GameCore_OwnHead(core) : GameCore_NpcHead(core, id);
+        name = what == COMPONENT_SHOWS_OWN_HEAD ? GameCore_LockPlayerHead(core)
+                                                : GameCore_LockNpcHead(core, id);
         if( name < 0 )
             return;
     }
@@ -520,7 +521,7 @@ GameCore_SetComponentAnim(
     struct UITree* const tree = Interface_Tree(core->interface);
 
     assert(node >= 0);
-    GameCore_HoldAnimation(core, sequence);
+    GameCore_LockComponentAnimation(core, sequence);
     (void)UITree_ApplyModelAnim(tree, UITree_CompComponentId(tree, node), sequence);
 }
 
@@ -535,14 +536,14 @@ GameCore_StartInterface(struct GameCore* core)
         Configs_Provider(core->configs), core->config.canvas_width, core->config.canvas_height);
     UITree_HostInit(&core->tree_asks);
     core->tree_asks.user = core;
-    core->tree_asks.request = GameCore_AnswerTree;
+    core->tree_asks.request = GameCore_AnswerTreeRequest;
 }
 
 void
 GameCore_FreeInterface(struct GameCore* core)
 {
     assert(core);
-    GameCore_HideModels(core);
+    GameCore_HideComponentModels(core);
     Interface_Free(core->interface);
     ToriMem_Free(ToriMem_Ui(), core->shows.held);
     ToriMem_Free(ToriMem_Ui(), core->shows.named);
@@ -572,6 +573,6 @@ GameCore_ResizeInterface(struct GameCore* core)
         return;
     Interface_Resize(
         core->interface, core->config.canvas_width, core->config.canvas_height, &resized);
-    GameCore_ComponentsResized(core, resized.components, resized.count);
+    GameCore_RunComponentsResized(core, resized.components, resized.count);
     Interface_Layout(core->interface);
 }

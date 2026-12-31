@@ -344,10 +344,10 @@ CreateTask_Packet(
 char const*
 PacketName(int name);
 void
-GameCore_SayPackets(struct GameCore const* core);
+GameCore_PrintPacketNames(struct GameCore const* core);
 /* The families. False: not one of theirs. */
 bool
-GameCore_DataPacket(
+GameCore_HandleDataPacket(
     struct GameCore* core,
     struct RevPacket* packet);
 

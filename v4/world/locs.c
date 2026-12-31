@@ -301,7 +301,7 @@ forget_merges_in(
 }
 
 void
-GameWorld_ForgetMerges(
+GameWorld_DropTimedLocs(
     struct GameWorld* w,
     int view)
 {
@@ -334,7 +334,7 @@ GameWorld_ResetZone(
 /* ---- away for a time ---- */
 
 void
-GameWorld_Merge(
+GameWorld_AddTimedLoc(
     struct GameWorld* w,
     int view,
     int x,
@@ -395,7 +395,7 @@ what_was(
 }
 
 bool
-GameWorld_NextMerge(
+GameWorld_NextExpiredLoc(
     struct GameWorld* w,
     int* out_view,
     struct RS_LocChange* out,

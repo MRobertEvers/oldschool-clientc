@@ -49,7 +49,7 @@ Wire_Poll(
     uint64_t cycle)
 {
     assert(wire);
-    if( NetReplay_Is(wire) )
+    if( NetReplay_IsReplay(wire) )
         NetReplay_SetCycle(wire, cycle);
     NetTransport_Poll(wire, network, bus);
 }

@@ -386,7 +386,7 @@ any_loc_is_marked(struct GameCore* core)
 }
 
 void
-GameCore_LookForMarked(struct GameCore* core)
+GameCore_FindHighlighted(struct GameCore* core)
 {
     struct PluginMarked found = { 0 };
     bool any;
@@ -407,11 +407,11 @@ GameCore_LookForMarked(struct GameCore* core)
         ToriMem_Free(ToriMem_Plugins(), found.items);
     }
     if( any )
-        GameCore_NeedOwnPlugins(core);
+        GameCore_LoadBuiltInPlugins(core);
 }
 
 void
-GameCore_ScriptMarked(struct GameCore* core)
+GameCore_NoteScriptHighlight(struct GameCore* core)
 {
     core->marks_or_locs_changed = true;
     core->marks = false;

@@ -91,14 +91,14 @@ Touch_Free(struct Touch* t)
 }
 
 void
-Touch_SetOwner(
+Touch_SetHitTest(
     struct Touch* t,
-    ToriRS_TouchOverlayFn owns,
+    ToriRS_TouchOverlayFn is_on_interface,
     void* user)
 {
     assert(t);
-    PlatformWindow_SetTouchOverlayTest(t->window, owns, user);
-    ToriRS_TouchSetOverlayTest(&t->fingers, owns, user);
+    PlatformWindow_SetTouchOverlayTest(t->window, is_on_interface, user);
+    ToriRS_TouchSetOverlayTest(&t->fingers, is_on_interface, user);
 }
 
 void
@@ -115,7 +115,7 @@ Touch_SetWorld(
 }
 
 struct ToriRS_CmdBus*
-Touch_Hands(
+Touch_InputBus(
     struct Touch* t,
     struct ToriRS_CmdBus* bus)
 {
@@ -169,7 +169,7 @@ take_mouse(
 }
 
 void
-Touch_Pass(
+Touch_PushInput(
     struct Touch* t,
     struct ToriRS_CmdBus* bus,
     uint64_t now_ms,
@@ -179,7 +179,7 @@ Touch_Pass(
     _Alignas(8) uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
 
     assert(t);
-    if( Touch_Hands(t, bus) == bus )
+    if( Touch_InputBus(t, bus) == bus )
         return;
     if( t->began_ms == 0 && !loading )
         t->began_ms = now_ms;

@@ -10,7 +10,7 @@
  *     b = RegionBuild_New(made);
  *     while( !RegionBuild_Step(b) ) ... another turn
  *     ... World_SwapScene(live, RegionBuild_World(b)), and the multilocs are taken
- *     RegionBuild_Installed(b, live);
+ *     RegionBuild_SetInstalled(b, live);
  *     ... its zones ...
  *     RegionBuild_Free(b);
  */
@@ -47,11 +47,11 @@ RegionBuild_TakeMultilocs(
 /* What stands on which tile, in bytes that are the Painter's to read (painter/drawn_map.h). They go
  * with `b`. */
 struct ToriDraw_WireIn
-RegionBuild_Grid(struct RegionBuild const* b);
+RegionBuild_PainterGrid(struct RegionBuild const* b);
 
 /* `live` has its map now. */
 void
-RegionBuild_Installed(
+RegionBuild_SetInstalled(
     struct RegionBuild* b,
     struct World* live);
 /* The map that `live` had before: it can take a millisecond. */

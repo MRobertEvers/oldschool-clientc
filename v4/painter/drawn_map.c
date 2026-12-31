@@ -100,7 +100,7 @@ DrawnMap_Zone(
 }
 
 uint8_t
-DrawnMap_Edges(
+DrawnMap_FixEdges(
     struct DrawnMap const* map,
     int zone_x,
     int zone_z)
@@ -131,7 +131,7 @@ drawn_of(
 }
 
 int
-DrawnMap_All(
+DrawnMap_ListIds(
     struct DrawnMap const* map,
     struct World const* world,
     int* out)
@@ -166,7 +166,7 @@ DrawnMap_Put(
 }
 
 void
-DrawnMap_TakeOut(
+DrawnMap_RemoveLoc(
     struct DrawnMap* map,
     int loc,
     int x,

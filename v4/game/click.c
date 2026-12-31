@@ -44,7 +44,7 @@ run_hook(
 {
     struct RS_CS2Call call;
 
-    if( node < 0 || !GameCore_HookOf(core, node, kind, &call) )
+    if( node < 0 || !GameCore_FindHook(core, node, kind, &call) )
         return false;
     GameCore_RunEvent(core, &call, event);
     return true;
@@ -68,14 +68,15 @@ intent_stands(
 {
     struct UITree const* const tree = Interface_Tree(core->interface);
 
-    if( intent->has_node_identity ? !is_same(tree, intent->node_index, intent->node_incarnation)
-                                  : Interface_ShownNode(core->interface, intent->component_id) < 0 )
+    if( intent->has_node_identity
+            ? !is_same(tree, intent->node_index, intent->node_incarnation)
+            : Interface_FindShownNode(core->interface, intent->component_id) < 0 )
         return false;
     if( !intent->has_drag_target || intent->drag_target_id < 0 ) /* over nothing: that is one too */
         return true;
     return intent->has_drag_target_identity
                ? is_same(tree, intent->drag_target_node_index, intent->drag_target_node_incarnation)
-               : Interface_ShownNode(core->interface, intent->drag_target_id) >= 0;
+               : Interface_FindShownNode(core->interface, intent->drag_target_id) >= 0;
 }
 
 static void
@@ -121,7 +122,7 @@ run_intent(
 
     if( node >= 0 )
     {
-        from = Interface_CellOf(core->interface, intent->component_id);
+        from = Interface_FindItemCell(core->interface, intent->component_id);
         from.obj = UITree_CompItemId(tree, node);
     }
     if( intent->has_event_mouse )
@@ -131,7 +132,7 @@ run_intent(
     }
     if( intent->has_drag_target && intent->drag_target_id >= 0 )
     {
-        to = Interface_CellOf(core->interface, intent->drag_target_id);
+        to = Interface_FindItemCell(core->interface, intent->drag_target_id);
         to.obj = UITree_CompItemId(tree, UITree_FindByComponentId(tree, intent->drag_target_id));
         event.drop_component = to.component;
         event.drop_child = to.sub;
@@ -200,14 +201,14 @@ drop(
     int scroll_x = 0;
     int scroll_y = 0;
 
-    if( !Interface_DropAt(core->interface, &core->tree_asks, x, y, &to, &node) ||
+    if( !Interface_FindDropTarget(core->interface, &core->tree_asks, x, y, &to, &node) ||
         (to.component == from.component && to.sub == from.sub) )
         return;
     UITree_LayoutGetBounds(tree, place, &box_x, &box_y, NULL, NULL);
     UITree_AccumScrollOffset(tree, place, &scroll_x, &scroll_y);
     event.mouse_x = x - (box_x - scroll_x);
     event.mouse_y = y - (box_y - scroll_y);
-    target = Interface_CellOf(core->interface, UITree_CompComponentId(tree, node));
+    target = Interface_FindItemCell(core->interface, UITree_CompComponentId(tree, node));
     event.drop_component = target.component;
     event.drop_child = target.sub;
     if( !run_hook(core, held.node_index, UITREE_HOOK_ON_DRAG_COMPLETE, &event) )
@@ -225,7 +226,8 @@ hold(
     if( !UIInvDrag_Armed(&core->held) && !taken && !core->pointer.minimenu.visible &&
         LibToriRS_Input_IsMouseDown(in, TORIRSM_LEFT) )
         /* Where the button went down: the pointer may have moved on in the same frame. */
-        GameCore_Hold(core, in->press_origin_x[TORIRSM_LEFT], in->press_origin_y[TORIRSM_LEFT]);
+        GameCore_PickUpItem(
+            core, in->press_origin_x[TORIRSM_LEFT], in->press_origin_y[TORIRSM_LEFT]);
     if( !UIInvDrag_Armed(&core->held) )
         return;
     UITree_HostInputsChanged(
@@ -237,14 +239,14 @@ hold(
         (void)UIInvDrag_Hold(&core->held, in->curr.mouse_x, in->curr.mouse_y);
         return;
     }
-    if( GameCore_HoldsStill(core) )
+    if( GameCore_StillHoldsItem(core) )
     {
         if( UIInvDrag_Promoted(&core->held) )
             drop(core, in->curr.mouse_x, in->curr.mouse_y);
         else
             (void)GameCore_RunDefaultRow(core, core->held.grab_x, core->held.grab_y, false);
     }
-    GameCore_LetGo(core);
+    GameCore_DropHeldItem(core);
 }
 
 /* ---- the clicks ---- */
@@ -300,17 +302,17 @@ route_clicks(
     bool on_item;
 
     if( out->minimenu_select >= 0 )
-        GameCore_UseMenuRow(core, out->minimenu_select, in->curr.mouse_x, in->curr.mouse_y);
+        GameCore_RunShownMenuRow(core, out->minimenu_select, in->curr.mouse_x, in->curr.mouse_y);
     if( out->right_click )
         GameCore_OpenMenu(core, out->right_click_x, out->right_click_y);
     if( out->minimap_click && menu_free )
     {
         GameCore_ClickMiniMap(core, out->minimap_click_x, out->minimap_click_y);
-        GameCore_Disarm(core);
+        GameCore_ClearTarget(core);
     }
-    on_item =
-        out->clicked_com_id >= 0 &&
-        Interface_ItemAt(core->interface, &core->tree_asks, out->clicked_x, out->clicked_y, &cell);
+    on_item = out->clicked_com_id >= 0 &&
+              Interface_FindItemAt(
+                  core->interface, &core->tree_asks, out->clicked_x, out->clicked_y, &cell);
     if( menu_free && !click_field(core, out) && !holds && !on_item && on_component &&
         GameCore_RunDefaultRow(core, out->clicked_x, out->clicked_y, false) )
         leave_out_clicks(out, false);
@@ -319,10 +321,10 @@ route_clicks(
         int const x = out->left_click_miss_x;
         int const y = out->left_click_miss_y;
 
-        if( GameCore_OverWorld(core, x, y) )
+        if( GameCore_IsPointerOverWorld(core, x, y) )
             (void)GameCore_RunDefaultRow(core, x, y, true);
         else
-            GameCore_Disarm(core);
+            GameCore_ClearTarget(core);
     }
     if( holds || on_item )
         leave_out_clicks(out, true);
@@ -406,7 +408,7 @@ route_keys(
     struct GameCore* core,
     struct UIInteractOut const* out)
 {
-    bool const taken = GameCore_PluginsTakeKeys(core);
+    bool const taken = GameCore_GivePluginsKeys(core);
 
     for( int i = 0; !taken && i < out->key_event_count; i++ )
         if( !type_into_field(core, &out->key_events[i]) )
@@ -438,10 +440,10 @@ turn_camera(
     bool const arrows = controls & REVCONFIG_CAMERA_CONTROL_ARROW_KEYS;
 
     camera->keys = (struct WorldCameraKeys){
-        .left = arrows && Device_Holds(&core->device, TORIRSK_LEFT),
-        .right = arrows && Device_Holds(&core->device, TORIRSK_RIGHT),
-        .up = arrows && Device_Holds(&core->device, TORIRSK_UP),
-        .down = arrows && Device_Holds(&core->device, TORIRSK_DOWN),
+        .left = arrows && Device_IsKeyHeld(&core->device, TORIRSK_LEFT),
+        .right = arrows && Device_IsKeyHeld(&core->device, TORIRSK_RIGHT),
+        .up = arrows && Device_IsKeyHeld(&core->device, TORIRSK_UP),
+        .down = arrows && Device_IsKeyHeld(&core->device, TORIRSK_DOWN),
     };
     /* The revision's list is of a desktop's controls. A finger has no other. */
     if( by_server || !(core->phone.fingers || (controls & REVCONFIG_CAMERA_CONTROL_MMB)) )
@@ -477,7 +479,7 @@ watch_idle(struct GameCore* core)
 
     if( FrameClockIdle_Note(
             &d->idle, by_script, d->now_ms, (uint64_t)host->client.idle_timeout_ms) &&
-        Session_InGame(core->session) )
+        Session_IsInGame(core->session) )
         SESSION_SEND(
             core->session, net_out_idle_timer(net->rev, net->random_out, buf, sizeof(buf)));
     host->client.last_input_ms = (int64_t)d->idle.last_input_ms;
@@ -522,14 +524,14 @@ play(struct GameCore* core)
     if( out.need_redraw || out.minimenu_closed )
         UITree_HostInputsChanged(
             &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
-    points = Device_Points(&core->device) && !core->pointer.minimenu.visible;
-    GameCore_HoverMenu(core, x, y, points);
+    points = Device_HasPointer(&core->device) && !core->pointer.minimenu.visible;
+    GameCore_BuildHoverText(core, x, y, points);
     route_clicks(core, &out);
     run_intents(core, &out);
     route_keys(core, &out);
     turn_camera(
         core,
-        points && !core->pointer.minimenu.visible && GameCore_OverWorld(core, x, y),
+        points && !core->pointer.minimenu.visible && GameCore_IsPointerOverWorld(core, x, y),
         !out.wheel_consumed);
     hold(core, out.minimenu_consumed_pointer != 0);
     GameCore_DragWorldMap(core, out.minimenu_consumed_pointer != 0);
@@ -541,9 +543,9 @@ GameCore_Input(struct GameCore* core)
 {
     assert(core);
     core->device.ignored = false;
-    if( core->title.title && Title_Stands(core->title.title) )
+    if( core->title.title && Title_IsBuilt(core->title.title) )
         GameCore_TitleInput(core);
-    else if( !core->title.title && core->cs2 && Interface_Top(core->interface) >= 0 )
+    else if( !core->title.title && core->cs2 && Interface_TopGroup(core->interface) >= 0 )
         play(core);
     else
         core->device.ignored = true;

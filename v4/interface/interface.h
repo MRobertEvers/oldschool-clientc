@@ -50,7 +50,7 @@ Interface_Tree(struct Interface* ui);
 /* As the cache has it, with its hooks: onLoad and what it listens for. NULL: the cache has it
  * not. */
 struct ToriRS_ComponentPack const*
-Interface_File(
+Interface_FindGroup(
     struct Interface* ui,
     int group);
 
@@ -82,10 +82,10 @@ Interface_Unpack(
  * into the new top. */
 
 int
-Interface_Top(struct Interface const* ui); /* -1: none */
+Interface_TopGroup(struct Interface const* ui); /* -1: none */
 /* Of the slot; -1: it is empty. */
 int
-Interface_InSlot(
+Interface_GroupInSlot(
     struct Interface const* ui,
     int slot);
 /* Those that went, with what was open in them. */

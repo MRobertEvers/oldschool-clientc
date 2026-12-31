@@ -27,14 +27,14 @@ forget_player(struct GameCore* core)
     if( core->interface )
     {
         GameCore_OpenOverlays(core);
-        GameCore_OpenHands(core);
+        GameCore_InitPointerInput(core);
     }
 }
 
 static void
 forget_world(struct GameCore* core)
 {
-    GameCore_LeaveWorld(core); /* the map and the actors */
+    GameCore_ClearWorld(core); /* the map and the actors */
     GameCore_ForgetMap(core);
 }
 
@@ -47,7 +47,7 @@ show_title(
     if( core->config.recorded_protocol || !core->cs2 )
         return;
     GameCore_ShowTitle(core);
-    GameCore_TitleSays(core, event);
+    GameCore_ShowLoginMessage(core, event);
 }
 
 static void
@@ -63,10 +63,10 @@ session_event(
         /* A login and a lost session taken up again (method9200, method2968): both are sent
          * anew. */
         InvManager_Free(&core->invs);
-        if( core->link_lost && Session_IsNew(core->session) )
+        if( core->link_lost && Session_IsNewLogin(core->session) )
             forget_player(core); /* what was open is opened anew */
         core->link_lost = false;
-        GameCore_LeaveTitle(core);
+        GameCore_CloseTitle(core);
         core->cs2->staff_mod_level = Session_Network(core->session)->staff_mod_level;
         core->cs2->member = Session_Network(core->session)->member;
         break;
@@ -85,7 +85,7 @@ session_event(
     case SESSION_LOST_GAVE_UP:
         forget_world(core);
         forget_player(core);
-        GameCore_LeaveSound(core); /* after a lost link the song goes on, as in v3 */
+        GameCore_StopAllSound(core); /* after a lost link the song goes on, as in v3 */
         if( event != SESSION_LOST_HOP )
             show_title(core, event);
         break;

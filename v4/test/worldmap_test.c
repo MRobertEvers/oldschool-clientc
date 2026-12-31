@@ -80,7 +80,7 @@ half_frame(void)
 static void
 rest_of_frame(void)
 {
-    GameCore_Drawn(g_core, 1 + (uint64_t)++g_frame * 20000);
+    GameCore_EndFrame(g_core, 1 + (uint64_t)++g_frame * 20000);
 }
 
 static void
@@ -108,7 +108,7 @@ frames_until_whole(void)
     int count = 0;
 
     frame();
-    while( g_core->world_map.task || !WorldMap_IsWhole(map()) ||
+    while( g_core->world_map.task || !WorldMap_IsComplete(map()) ||
            g_core->world_map.wanted_count > 0 )
     {
         CHECK(count++ < 3000);
@@ -208,7 +208,7 @@ is_as_v3(struct WorldMapSquare const* square)
         g_long_pieces += from > 1;
     }
     CHECK(memcmp(v3_pixels, again.pixels, (size_t)side * (size_t)side * 4) == 0);
-    Square_Forget(&again);
+    Square_Reset(&again);
     CacheProvider_WorldMapGeographyRelease(
         provider, CacheProvider_WorldMapGeographyKey(square->area, square->x, square->y));
     g_compared++;
@@ -260,7 +260,7 @@ test_open(void)
     CHECK(entry());
     CHECK(entry()->w > 100);
     CHECK(map()->area);
-    CHECK(!WorldMap_IsWhole(map()));
+    CHECK(!WorldMap_IsComplete(map()));
     CHECK(g_core->world_map.task);
     rest_of_frame();
     OK("the world map is open, %d x %d, and has nothing yet", entry()->w, entry()->h);
@@ -329,7 +329,7 @@ test_old_ones(void)
     frames_until_whole();
     RS_WorldMap_SetZoomInstant(said(), 100);
     half_frame();
-    CHECK(!WorldMap_IsWhole(map()));
+    CHECK(!WorldMap_IsComplete(map()));
     for( int i = 0; i < map()->visits->count; i++ )
         CHECK(map()->shown[i] >= 0);
     for( int i = 0; i < entry()->worldmap_tile_count; i++ )
@@ -359,7 +359,7 @@ test_close(void)
     /* In the middle of it. */
     RS_WorldMap_SetZoomInstant(said(), 75);
     half_frame();
-    CHECK(!WorldMap_IsWhole(map()));
+    CHECK(!WorldMap_IsComplete(map()));
     CHECK(g_core->world_map.task);
     GameCore_OpenInterface(g_core, -1, TOP, 0);
     for( int i = 0; i < 20; i++ )

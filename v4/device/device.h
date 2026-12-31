@@ -7,7 +7,7 @@
  * who wants to know looks.
  *
  *     Device_Begin(d, now_ms)
- *     Device_Take for each record of the bus
+ *     Device_HandleCommand for each record of the bus
  *     Device_End(d)
  */
 #include "input/torirs_input.h"
@@ -38,7 +38,7 @@ Device_Begin(
     uint64_t now_ms);
 /* False: it is not of the hands. */
 bool
-Device_Take(
+Device_HandleCommand(
     struct Device* d,
     struct ToriRS_CmdHeader const* header,
     uint8_t const* payload);
@@ -46,11 +46,11 @@ void
 Device_End(struct Device* d);
 
 bool
-Device_Holds(
+Device_IsKeyHeld(
     struct Device const* d,
     enum LibToriRS_KeyCode key);
 /* A finger that has left the glass is nowhere, and so is a mouse that has left the window. */
 bool
-Device_Points(struct Device const* d);
+Device_HasPointer(struct Device const* d);
 
 #endif

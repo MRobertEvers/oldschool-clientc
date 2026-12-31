@@ -59,7 +59,7 @@ frames(
     {
         now += 20000;
         GameCore_Turn(core, now, now + 20000);
-        GameCore_Drawn(core, now + 20000);
+        GameCore_EndFrame(core, now + 20000);
     }
 }
 
@@ -72,7 +72,7 @@ type(
 {
     for( ; *text; text++ )
     {
-        (void)CmdBus_PushKeyEvent(GameCore_Bus(core), -1, *text, 0);
+        (void)CmdBus_PushKeyEvent(GameCore_CommandBus(core), -1, *text, 0);
         frames(core, 1);
     }
 }
@@ -82,7 +82,7 @@ press(
     struct GameCore* core,
     int key)
 {
-    (void)CmdBus_PushKeyEvent(GameCore_Bus(core), key, 0, 0);
+    (void)CmdBus_PushKeyEvent(GameCore_CommandBus(core), key, 0, 0);
     frames(core, 1);
 }
 
@@ -130,8 +130,8 @@ button(
     int x,
     int y)
 {
-    (void)CmdBus_PushMouseMove(GameCore_Bus(core), x, y);
-    (void)CmdBus_PushMouseButton(GameCore_Bus(core), down_or_up, TORIRSM_LEFT, x, y);
+    (void)CmdBus_PushMouseMove(GameCore_CommandBus(core), x, y);
+    (void)CmdBus_PushMouseButton(GameCore_CommandBus(core), down_or_up, TORIRSM_LEFT, x, y);
     frames(core, 1);
 }
 
@@ -156,10 +156,10 @@ static int g_existing_y;
 static void
 wait_for_title(struct GameCore* core)
 {
-    for( int i = 0; i < 400 && !(core->title.title && Title_Stands(core->title.title)); i++ )
+    for( int i = 0; i < 400 && !(core->title.title && Title_IsBuilt(core->title.title)); i++ )
         frames(core, 1);
     CHECK(core->title.title);
-    CHECK(Title_Stands(core->title.title));
+    CHECK(Title_IsBuilt(core->title.title));
     frames(core, 1);
 }
 
@@ -182,7 +182,7 @@ test_comes(struct GameCore* core)
         pictures++;
     }
     CHECK(pictures >= 3); /* the wall, the logo, the box */
-    CHECK(!Title_Types(core->title.title));
+    CHECK(!Title_HasFocusedField(core->title.title));
     OK("the front menu, with %d pictures, each of them there", pictures);
 }
 
@@ -215,7 +215,7 @@ test_refused(
     static uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
 
     click(core, "Existing User");
-    CHECK(Title_Types(core->title.title));
+    CHECK(Title_HasFocusedField(core->title.title));
     log_in(core);
     serve(server); /* the first word */
     server_give(server, 1000);
@@ -242,7 +242,7 @@ test_login_and_logout(
     /* After that answer the revision may show another page than the form. */
     if( shows(core, "Try again") )
         click(core, "Try again");
-    CHECK(Title_Types(core->title.title));
+    CHECK(Title_HasFocusedField(core->title.title));
     for( int field = 0; field < 2; field++ )
     {
         for( int i = 0; i < 20; i++ )
@@ -259,13 +259,13 @@ test_login_and_logout(
         frames(core, 1);
     }
     CHECK(!core->title.title); /* it is let go */
-    CHECK(Session_InGame(core->session));
+    CHECK(Session_IsInGame(core->session));
     OK("a login: the title is let go");
 
     send_tick(server, 0);
     server_give(server, 1 << 20);
     frames(core, 20);
-    CHECK(Interface_Top(core->interface) >= 0);
+    CHECK(Interface_TopGroup(core->interface) >= 0);
     CHECK(!shows(core, "Existing User"));
     send_named(server, PKT_NAME_LOGOUT, 0, 0);
     server_give(server, 1000);
@@ -274,7 +274,7 @@ test_login_and_logout(
     CHECK(shows(core, "Existing User"));
     CHECK(!shows(core, NAME));
     click(core, "Existing User");
-    CHECK(Title_Types(core->title.title));
+    CHECK(Title_HasFocusedField(core->title.title));
     OK("a logout: it is there again, and knows no name");
 }
 
@@ -283,12 +283,12 @@ static void
 test_held_while_it_loads(struct GameCore* core)
 {
     frames(core, 1);
-    CHECK(!core->title.title || !Title_Stands(core->title.title));
+    CHECK(!core->title.title || !Title_IsBuilt(core->title.title));
     button(core, TORIRS_CMD_INPUT_MOUSE_DOWN, g_existing_x, g_existing_y);
-    CHECK(!core->title.title || !Title_Stands(core->title.title));
+    CHECK(!core->title.title || !Title_IsBuilt(core->title.title));
     wait_for_title(core);
     button(core, TORIRS_CMD_INPUT_MOUSE_UP, g_existing_x, g_existing_y);
-    CHECK(Title_Types(core->title.title));
+    CHECK(Title_HasFocusedField(core->title.title));
     OK("a button held from the loading bar into the title");
 }
 

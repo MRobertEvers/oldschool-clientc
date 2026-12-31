@@ -263,7 +263,7 @@ test_blocks(
             for( struct ToriRS_Task* at = GameCoreScheduler_Queue(g_s)->tail; at; at = at->prev )
                 if( at == task )
                 {
-                    GameCoreScheduler_Drop(g_s, task);
+                    GameCoreScheduler_Cancel(g_s, task);
                     let_go++;
                     break;
                 }
@@ -450,7 +450,7 @@ shelve_cache(void)
     snprintf(cache.dir, sizeof(cache.dir), "%s", CACHE);
     TaskParcel_Write(parcel, at, &cache, sizeof(cache));
     TaskWorkers_Shelve(GameCoreScheduler_Workers(g_s), SHELF_CACHE, parcel);
-    GameCoreScheduler_ReadAway(g_s);
+    GameCoreScheduler_ReadOnWorker(g_s);
 }
 
 #define READS 400

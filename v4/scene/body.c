@@ -412,16 +412,16 @@ CreateTask_SceneMakeBody(
 
     assert(self);
     assert(s);
-    assert(SceneSlot_Of(s, id)->u.asset.recipe);
+    assert(SceneSlot_Get(s, id)->u.asset.recipe);
     assert(out);
     assert(made);
     self->task.vtable = &k_body;
     strcpy(self->task.name, "SceneMakeBody");
     self->s = s;
-    self->recipe = SceneSlot_Of(s, id)->u.asset.recipe;
+    self->recipe = SceneSlot_Get(s, id)->u.asset.recipe;
     self->out = out;
     self->made = made;
-    self->is_icon = SceneSlot_Of(s, id)->u.asset.kind == SCENE_SPRITE;
+    self->is_icon = SceneSlot_Get(s, id)->u.asset.kind == SCENE_SPRITE;
     *made = false;
     PT_INIT(&self->pt);
     return &self->task;

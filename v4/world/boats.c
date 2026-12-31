@@ -81,21 +81,21 @@ GameWorld_RemoveBoat(
     }
     Wevs_AboardViewGone(&w->boats, view);
     Wevs_Despawn(&w->boats, view);
-    GameWorld_ForgetMerges(w, view);
+    GameWorld_DropTimedLocs(w, view);
     GameWorld_EndView(w, view);
-    GameWorld_Heard(w, w->views.views[view].world);
+    GameWorld_EventsRead(w, w->views.views[view].world);
     GameWorld_EndLocLooks(w, w->views.views[view].world);
     WorldviewRegistry_Release(&w->views, view);
 }
 
 void
-GameWorld_FindHomes(struct GameWorld* w)
+GameWorld_AssignActorsToDecks(struct GameWorld* w)
 {
     struct World_EntityPool const* const players = &w->root->entities.player;
     struct RS_SceneFrame frame;
 
     assert(w);
-    GameWorld_Frame(w, WORLDVIEW_ROOT, &frame);
+    GameWorld_FillSceneFrame(w, WORLDVIEW_ROOT, &frame);
     for( int i = World_EntityPoolHead(players); i != WORLD_ENTITY_NIL;
          i = World_EntityPoolNext(players, i) )
     {
@@ -149,7 +149,7 @@ GameWorld_DeckBox(
 }
 
 void
-GameWorld_ToRoot(
+GameWorld_DeckToMap(
     struct GameWorld const* w,
     int view,
     int* x,

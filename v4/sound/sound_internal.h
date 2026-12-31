@@ -116,18 +116,18 @@ struct Sound
 /* ---- sound.c ---- */
 
 void
-SoundClip_Need(
+SoundClip_Request(
     struct Sound* s,
     enum SoundKind kind,
     int id);
 /* NULL: it is not here. */
 struct SoundClip*
-SoundClip_Here(
+SoundClip_Find(
     struct Sound* s,
     enum SoundKind kind,
     int id);
 struct SoundOrder*
-Sound_Order(struct Sound* s);
+Sound_QueueCommand(struct Sound* s);
 /* Returns the voice. `loops` -1: for ever. */
 int
 Sound_Start(
@@ -148,7 +148,7 @@ Sound_FadeOut(
     int fade_ms);
 /* How it is heard from where the listener stands. False: not at all. */
 bool
-Sound_From(
+Sound_HeardAt(
     struct Sound const* s,
     struct SoundPlace const* at,
     int size_x,
@@ -159,11 +159,11 @@ Sound_From(
 /* ---- near.c ---- */
 
 void
-SoundShots_Need(
+SoundShots_RequestClips(
     struct Sound* s,
     struct SoundShots* shots);
 void
-Sound_NeedNear(struct Sound* s);
+Sound_RequestNearby(struct Sound* s);
 void
 Sound_StepAmbience(struct Sound* s);
 void
@@ -172,7 +172,7 @@ Sound_StepSites(struct Sound* s);
 /* ---- song.c ---- */
 
 void
-Sound_NeedSong(struct Sound* s);
+Sound_RequestSong(struct Sound* s);
 void
 Sound_StepSong(struct Sound* s);
 

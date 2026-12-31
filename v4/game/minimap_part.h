@@ -67,12 +67,12 @@ GameCore_ClientSprite(
     enum StaticSpriteSlot slot);
 /* Any sprite of the cache: locked at the first ask, and kept. -1: none, 0. */
 SceneId
-GameCore_KeepGraphic(
+GameCore_LoadGraphic(
     struct GameCore* core,
     int graphic);
 /* A font, the same. >= 0. */
 SceneId
-GameCore_KeepFont(
+GameCore_LoadFont(
     struct GameCore* core,
     int font);
 
@@ -84,7 +84,7 @@ void
 GameCore_ForgetMap(struct GameCore* core); /* the session has ended */
 /* Another map is in use, its corner so many tiles further. */
 void
-GameCore_MapMoved(
+GameCore_ShiftMiniMap(
     struct GameCore* core,
     int tiles_x,
     int tiles_z);
@@ -95,7 +95,7 @@ GameCore_DrawMapThings(
     bool coming);
 /* The player may be on another floor. */
 void
-GameCore_MapFloor(struct GameCore* core);
+GameCore_UpdateMiniMapFloor(struct GameCore* core);
 /* A loc of the big map is another one now. `type` NULL: there is none. */
 struct MapLoc
 {
@@ -104,7 +104,7 @@ struct MapLoc
     struct ToriRS_Location const* type;
 };
 void
-GameCore_MapLocChanged(
+GameCore_UpdateMiniMapLoc(
     struct GameCore* core,
     int x,
     int z,
@@ -121,12 +121,12 @@ GameCore_SetMapFlag(
 
 /* What v3's tree asks for the three entries. */
 int
-GameCore_AnswerForMap(
+GameCore_AnswerTreeMap(
     struct GameCore* core,
     struct UITreeHostRequest* request);
 /* A new list. */
 void
-GameCore_MapListed(
+GameCore_BindMiniMapEntries(
     struct GameCore* core,
     struct UITreeEmitBuffer* list);
 /* For the picture. After the world's part. */
@@ -149,7 +149,7 @@ GameCore_PaintOverlays(struct GameCore* core);
 
 /* False: not one of them. */
 bool
-GameCore_CameraPacket(
+GameCore_HandleCameraPacket(
     struct GameCore* core,
     struct RevPacket const* packet);
 

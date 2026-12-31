@@ -58,11 +58,11 @@ dressed(
 
     know_worn(core, slots);
     Recipe_Player(&recipe, slots, colours, gender);
-    return GameCore_ComponentBody(core, name, &recipe);
+    return GameCore_SetComponentBody(core, name, &recipe);
 }
 
 int
-GameCore_OwnHead(struct GameCore* core)
+GameCore_LockPlayerHead(struct GameCore* core)
 {
     static struct SceneRecipe recipe;
     struct WorldEntity_Player const* const player = GameWorld_LocalPlayer(core->world);
@@ -70,7 +70,7 @@ GameCore_OwnHead(struct GameCore* core)
     if( !player )
         return -1;
     if( player->transmog_npc_id >= 0 )
-        return GameCore_NpcHead(core, player->transmog_npc_id);
+        return GameCore_LockNpcHead(core, player->transmog_npc_id);
     know_worn(core, player->appearance.slots);
     Recipe_PlayerHead(
         &recipe,
@@ -78,7 +78,7 @@ GameCore_OwnHead(struct GameCore* core)
         player->appearance.colors,
         player->gender,
         &core->revision->features);
-    return GameCore_ComponentBody(core, UITREE_SCENE_PLAYER_HEAD_ID, &recipe);
+    return GameCore_SetComponentBody(core, UITREE_SCENE_PLAYER_HEAD_ID, &recipe);
 }
 
 /* ---- the player's figure ---- */
@@ -118,7 +118,7 @@ stand(
     int32_t node,
     int sequence)
 {
-    GameCore_HoldAnimation(core, sequence);
+    GameCore_LockComponentAnimation(core, sequence);
     (void)UITree_SetModelAnimationAt(Interface_Tree(core->interface), node, sequence, 0, 0, 1);
 }
 
@@ -129,7 +129,7 @@ standing(struct GameCore const* core)
 }
 
 void
-GameCore_BeginFigures(
+GameCore_InitPlayerFigures(
     struct GameCore* core,
     int group)
 {
@@ -153,7 +153,7 @@ GameCore_BeginFigures(
 }
 
 void
-GameCore_StandFiguresStill(struct GameCore* core)
+GameCore_ResetFigureAnimations(struct GameCore* core)
 {
     struct UITree* const tree = Interface_Tree(core->interface);
 
@@ -183,7 +183,7 @@ show_player(
     int const yaw =
         (int)(sin((double)(core->steps + 1) / 40.0) * 256.0) & 0x7ff; /* v3's clock is one ahead */
 
-    GameCore_HoldAnimation(core, sequence);
+    GameCore_LockComponentAnimation(core, sequence);
     (void)UITree_SetModelAt(
         tree,
         node,
@@ -254,7 +254,7 @@ figure_of(
 }
 
 void
-GameCore_ForgetFigures(
+GameCore_FreePlayerFigures(
     struct GameCore* core,
     int group)
 {
@@ -324,7 +324,7 @@ wear(
 }
 
 bool
-GameCore_FigurePacket(
+GameCore_HandlePlayerModelPacket(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
@@ -337,7 +337,7 @@ GameCore_FigurePacket(
     if( name != PKT_NAME_IF_SETPLAYERMODEL_SELF && name != PKT_NAME_IF_SETPLAYERMODEL_BASECOLOUR &&
         name != PKT_NAME_IF_SETPLAYERMODEL_BODYTYPE && name != PKT_NAME_IF_SETPLAYERMODEL_OBJ )
         return false;
-    node = GameCore_Component(core, p->component_id);
+    node = GameCore_FindComponent(core, p->component_id);
     if( node < 0 || !player || (name == PKT_NAME_IF_SETPLAYERMODEL_OBJ && p->value < 0) )
         return true;
     figure = figure_of(core, p->component_id, player);

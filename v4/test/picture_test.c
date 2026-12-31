@@ -698,7 +698,7 @@ mine_spawn(
         struct Mover const it = mover(place, m->side.world, i);
 
         spawn(m->side.world, &it, 1000 + i);
-        Looks_Want(&m->looks, 1000 + i, Scene_Lock(m->scene, SCENE_MODEL, it.model));
+        Looks_SetWanted(&m->looks, 1000 + i, Scene_Lock(m->scene, SCENE_MODEL, it.model));
     }
 }
 
@@ -721,7 +721,7 @@ pose_seen(
         if( list->commands[i]._element_id < 0 ||
             !(list->commands[i]._element_id & WORLD_PAINTER_ENTITY) )
             continue;
-        look = Looks_Numbered(&m->looks, list->commands[i]._element_id & ~WORLD_PAINTER_ENTITY);
+        look = Looks_ByNumber(&m->looks, list->commands[i]._element_id & ~WORLD_PAINTER_ENTITY);
         CHECK(look->shown);
         it = mover(place, m->side.world, look->entity - 1000);
         at = place_of(m->side.world, &it);
@@ -1371,7 +1371,7 @@ test_again(
         mine_draw(m, place, &views[i], got, &t);
         CHECK(different(got, pictures + (size_t)i * PIXELS) == 0);
     }
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneTellAgain(m->scene));
+    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(m->scene));
     mine_draw(m, place, &views[0], got, &t);
     settle(r, m->scene);
     for( int i = 0; i < 12; i++ )

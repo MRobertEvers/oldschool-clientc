@@ -1,4 +1,4 @@
-#include "platform/post.h"
+#include "platform/http_post.h"
 
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
@@ -12,7 +12,7 @@
 
 #define PATIENCE_MS 20000
 
-struct Post
+struct HttpPost
 {
     struct SockStream* stream;
     bool connected;
@@ -22,12 +22,12 @@ struct Post
     uint64_t began_ms;
 };
 
-struct Post*
-Post_New(
+struct HttpPost*
+HttpPost_New(
     char const* address,
     char const* text)
 {
-    struct Post* post;
+    struct HttpPost* post;
     char host[256];
     char path[256] = "/";
     int port = 80;
@@ -64,7 +64,7 @@ Post_New(
 }
 
 bool
-Post_Step(struct Post* post)
+HttpPost_Step(struct HttpPost* post)
 {
     char answer[64];
     int count;
@@ -95,7 +95,7 @@ Post_Step(struct Post* post)
 }
 
 void
-Post_Free(struct Post* post)
+HttpPost_Free(struct HttpPost* post)
 {
     if( !post )
         return;

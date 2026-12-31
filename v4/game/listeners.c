@@ -64,14 +64,14 @@ GameCore_CloseListeners(struct GameCore* core)
 }
 
 void
-GameCore_ForgetDue(struct GameCore* core)
+GameCore_ClearDueListeners(struct GameCore* core)
 {
     RS_CS2Records_Clear(&core->listeners->due);
     core->listeners->pass.at = core->listeners->pass.count = 0;
 }
 
 bool
-GameCore_HookOf(
+GameCore_FindHook(
     struct GameCore* core,
     int32_t node,
     int kind,
@@ -138,7 +138,7 @@ due_hook(
     struct Due* d;
     char* at;
 
-    if( !GameCore_HookOf(core, node, kind, &call) )
+    if( !GameCore_FindHook(core, node, kind, &call) )
         return;
     ints = (size_t)call.count * sizeof(int);
     for( int i = 0; i < call.str_count; i++ )
@@ -194,7 +194,7 @@ shown(
 /* ---- who is due ---- */
 
 void
-GameCore_DueAbout(
+GameCore_QueueScriptAbout(
     struct GameCore* core,
     int script,
     struct RS_ClientOpContext const* subject)
@@ -269,7 +269,7 @@ due_resizes(struct GameCore* core)
 }
 
 bool
-GameCore_Listen(struct GameCore* core)
+GameCore_AddListener(struct GameCore* core)
 {
     struct RS_CS2Host* const h = core->cs2;
     bool unhidden;
@@ -306,7 +306,7 @@ GameCore_Listen(struct GameCore* core)
 /* In the order of the reference's walk through the interface: a timer reads what those before it
  * wrote in this cycle. That of a hidden component does not run. */
 void
-GameCore_CycleListeners(struct GameCore* core)
+GameCore_BeginListenerCycle(struct GameCore* core)
 {
     struct UITree* const tree = core->cs2->tree;
     int32_t const* nodes = NULL;
@@ -487,7 +487,7 @@ next_of_pass(
 }
 
 bool
-GameCore_NextDue(
+GameCore_NextDueListener(
     struct GameCore* core,
     struct RS_CS2Call* out)
 {
@@ -531,7 +531,7 @@ struct PickedOp
 };
 
 void
-GameCore_PickOp(
+GameCore_QueueOperation(
     struct GameCore* core,
     int32_t node,
     int op)
@@ -546,7 +546,7 @@ GameCore_PickOp(
 
 /* What the server is told of the component is read before its script runs, which may delete it. */
 bool
-GameCore_TakePicked(
+GameCore_TakeQueuedOperations(
     struct GameCore* core,
     struct ScriptsPicked* out)
 {
@@ -567,7 +567,7 @@ GameCore_TakePicked(
         UIIfEventTable_ButtonTarget(tree, out->component, &out->target, &out->sub);
         out->obj = p.obj;
         out->op = p.op;
-        if( !GameCore_HookOf(core, node, UITREE_HOOK_ON_OP, &out->call) )
+        if( !GameCore_FindHook(core, node, UITREE_HOOK_ON_OP, &out->call) )
             out->call.script_id = 0;
         return true;
     }

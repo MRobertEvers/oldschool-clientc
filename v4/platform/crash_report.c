@@ -1,8 +1,8 @@
-#include "platform/last_run.h"
+#include "platform/crash_report.h"
 
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
-#include "platform/post.h"
+#include "platform/http_post.h"
 #include "telemetry/telemetry.h"
 #include <sys/file.h>
 #include <sys/mman.h>
@@ -40,14 +40,14 @@ struct Record
     char end[8192]; /* "": it had not come to one */
 };
 
-struct LastRun
+struct CrashReport
 {
     char const* directory;
     char path[512];
     int file;
     struct Record* record;
     void* stack; /* the signals', for one that ran out of its own */
-    struct Post* post;
+    struct HttpPost* post;
 };
 
 /* For the signals. */
@@ -61,7 +61,7 @@ static struct sigaction g_before[SIGNALS];
 /* ---- stderr ---- */
 
 void
-LastRun_TakeStderr(void)
+CrashReport_CaptureStderr(void)
 {
     void* const said =
         mmap(NULL, SAID_BYTES, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
@@ -73,7 +73,7 @@ LastRun_TakeStderr(void)
 }
 
 void
-LastRun_FlushStderr(void)
+CrashReport_FlushStderr(void)
 {
     fflush(stderr);
     /* So that what is in it at the end is of the last frame. */
@@ -228,7 +228,7 @@ die(
 }
 
 static void
-listen(struct LastRun* run)
+listen(struct CrashReport* run)
 {
     struct sigaction action = { .sa_sigaction = die, .sa_flags = SA_SIGINFO | SA_ONSTACK };
     stack_t stack = { .ss_size = STACK_BYTES };
@@ -285,7 +285,7 @@ put_quoted(
 
 static void
 send(
-    struct LastRun* run,
+    struct CrashReport* run,
     char const* report_to,
     char const* name,
     struct Record const* dead,
@@ -321,14 +321,14 @@ send(
     put_text(&w, "\",\"end\":\"");
     put_quoted(&w, dead->end);
     put_text(&w, "\"}}]}}");
-    run->post = Post_New(report_to, body);
+    run->post = HttpPost_New(report_to, body);
     ToriMem_Free(ToriMem_Process(), body);
 }
 
 /* `path` is of a run that is over, and its file is still there. */
 static void
 take_dead(
-    struct LastRun* run,
+    struct CrashReport* run,
     char const* report_to,
     char const* path,
     char const* name,
@@ -372,7 +372,7 @@ take_dead(
 /* The system lets go of a lock with the process that had it. */
 static void
 look_for_dead(
-    struct LastRun* run,
+    struct CrashReport* run,
     char const* report_to)
 {
     DIR* const directory = opendir(run->directory);
@@ -417,7 +417,7 @@ make_directory(char const* directory)
 }
 
 static bool
-open_file(struct LastRun* run)
+open_file(struct CrashReport* run)
 {
     snprintf(
         run->path,
@@ -435,12 +435,12 @@ open_file(struct LastRun* run)
     return run->record != MAP_FAILED;
 }
 
-struct LastRun*
-LastRun_Begin(
+struct CrashReport*
+CrashReport_Begin(
     char const* directory,
     char const* report_to)
 {
-    struct LastRun* run;
+    struct CrashReport* run;
 
     if( !directory )
         return NULL;
@@ -455,7 +455,7 @@ LastRun_Begin(
         TORIRS_ERR("torirs4: %s: nothing can be written: a crash leaves no report\n", directory);
         if( run->file >= 0 )
             close(run->file);
-        Post_Free(run->post);
+        HttpPost_Free(run->post);
         ToriMem_Free(ToriMem_Process(), run);
         return NULL;
     }
@@ -467,14 +467,14 @@ LastRun_Begin(
         __DATE__,
         __TIME__,
         (long long)time(NULL));
-    LastRun_Note(run, "at its start");
+    CrashReport_SetStatus(run, "at its start");
     listen(run);
     return run;
 }
 
 void
-LastRun_Note(
-    struct LastRun* run,
+CrashReport_SetStatus(
+    struct CrashReport* run,
     char const* state)
 {
     assert(state);
@@ -483,16 +483,16 @@ LastRun_Note(
 }
 
 void
-LastRun_Step(struct LastRun* run)
+CrashReport_SendPending(struct CrashReport* run)
 {
-    if( !run || !run->post || !Post_Step(run->post) )
+    if( !run || !run->post || !HttpPost_Step(run->post) )
         return;
-    Post_Free(run->post);
+    HttpPost_Free(run->post);
     run->post = NULL;
 }
 
 void
-LastRun_End(struct LastRun* run)
+CrashReport_End(struct CrashReport* run)
 {
     stack_t const none = { .ss_flags = SS_DISABLE, .ss_size = STACK_BYTES };
 
@@ -504,7 +504,7 @@ LastRun_End(struct LastRun* run)
     munmap(run->record, sizeof(*run->record));
     unlink(run->path);
     close(run->file);
-    Post_Free(run->post);
+    HttpPost_Free(run->post);
     ToriMem_Free(ToriMem_Process(), run->stack);
     ToriMem_Free(ToriMem_Process(), run);
 }

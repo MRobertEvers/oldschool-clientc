@@ -3,8 +3,8 @@
 
 /*
  * The box over the last picture: "Loading - please wait." while what is near the player takes too
- * long after a teleport (GameCore_NearIsLate), and that the connection is lost. The real client has
- * one for both. Scripts can switch it off (setshowloadingmessages: a cutscene).
+ * long after a teleport (GameCore_IsMapLoadingBoxNeeded), and that the connection is lost. The real
+ * client has one for both. Scripts can switch it off (setshowloadingmessages: a cutscene).
  *
  * It is the last entries of the picture's list. That list is the interface's, which keeps it as
  * long as nothing changes: so while there is a box, and only then, the picture has a copy.
@@ -23,7 +23,7 @@ struct LoadingBox
 
 /* One is due. */
 bool
-GameCore_IsLoading(struct GameCore const* core);
+GameCore_IsLoadingBoxNeeded(struct GameCore const* core);
 /* Last in Paint. */
 void
 GameCore_PaintLoadingBox(struct GameCore* core);

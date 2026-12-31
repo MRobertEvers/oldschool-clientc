@@ -299,7 +299,7 @@ speak(
 }
 
 int
-Overlays_Actor(
+Overlays_AddActor(
     struct Overlays* o,
     struct OverlayActor const* a)
 {
@@ -338,7 +338,7 @@ Overlays_Actor(
 }
 
 void
-Overlays_Arrow(
+Overlays_AddArrow(
     struct Overlays* o,
     struct OverlayPoint const* at,
     struct OverlaySprite const* arrow,
@@ -374,7 +374,7 @@ Overlays_End(struct Overlays* o)
 }
 
 void
-Overlays_Put(
+Overlays_AddOnTop(
     struct Overlays* o,
     struct UITreeEntityOverlay const* item)
 {

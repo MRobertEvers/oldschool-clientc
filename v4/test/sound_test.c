@@ -168,9 +168,9 @@ pull(
 #if defined(__has_feature)
 #if __has_feature(address_sanitizer) || __has_feature(thread_sanitizer)
 #define NO_SDL 1
+#include "page_cache.c"
 #include "platform/config.c"
 #include "platform/fetch.c"
-#include "platform/in_memory.c"
 #include "platform/io.c"
 #define play play_recorded /* sound.c has one */
 #include "platform/net_replay.c"
@@ -181,7 +181,7 @@ struct Renderer const Renderer_GL3 = { .name = "gl3" };
 struct Renderer const Renderer_Soft = { .name = "soft" };
 struct Renderer const Renderer_Null = { .name = "null" };
 struct Renderer const*
-Renderer_Named(char const* name)
+Renderer_Find(char const* name)
 {
     return &Renderer_Null;
 }
@@ -503,7 +503,7 @@ both_near(
     knows(source->hum);
     for( int i = 0; i < source->other_count; i++ )
         knows(source->others[i]);
-    Sound_Near(s, source);
+    Sound_FindNearby(s, source);
 }
 
 static struct SoundOrder const*
@@ -520,7 +520,7 @@ both_step(
 #define Sound_SetVolume both_volume
 #define Sound_Clear both_clear
 #define Sound_Begin both_begin
-#define Sound_Near both_near
+#define Sound_FindNearby both_near
 #define Sound_Step both_step
 #define listen listen_there /* a socket's, under the sanitizers */
 #include "game/sound_changes.c"
@@ -534,7 +534,7 @@ both_step(
 #undef Sound_SetVolume
 #undef Sound_Clear
 #undef Sound_Begin
-#undef Sound_Near
+#undef Sound_FindNearby
 #undef Sound_Step
 
 /* ---- v3's cycle ---- */
@@ -746,7 +746,7 @@ count_late(struct Sound* s)
     for( int i = 0; i < s->effect_count; i++ )
     {
         struct SoundEffect const* const e = &s->effects[i];
-        struct SoundClip const* const clip = SoundClip_Here(s, SOUND_EFFECT, e->id);
+        struct SoundClip const* const clip = SoundClip_Find(s, SOUND_EFFECT, e->id);
         int const delay = e->delay - 1 + (clip && !e->led ? clip->lead : 0);
 
         if( e->delay - 1 < -LATE_MOST )
@@ -816,10 +816,10 @@ frame(
     struct NetTransport* wire)
 {
     if( wire )
-        Wire_Poll(wire, GameCore_Network(core), GameCore_Bus(core), GameCore_Cycle(core));
-    PlatformIo_Land(io, 1000);
+        Wire_Poll(wire, GameCore_Network(core), GameCore_CommandBus(core), GameCore_Cycle(core));
+    PlatformIo_PumpNetwork(io, 1000);
     GameCore_Turn(core, 1, 2);
-    GameCore_Drawn(core, 2);
+    GameCore_EndFrame(core, 2);
 }
 
 /* All that the cold run has met is here before the first packet, and stays. */
@@ -866,7 +866,9 @@ play_recording(
     struct PlatformIo* io;
     struct NetTransport* wire;
     struct GameCore* core;
-    struct GameHost host = { .service_io = PlatformIo_Service, .now_us = now_us, .mixer = &k_told };
+    struct GameHost host = { .service_io = PlatformIo_ServeRequests,
+                             .now_us = now_us,
+                             .mixer = &k_told };
     int bytes_most = 0;
 
     CHECK(PlatformConfig_Read(&config, 6, (char**)argv));
@@ -1087,7 +1089,7 @@ test_rules(void)
 
     /* Muted: nothing is asked for. */
     Sound_Begin(s, 10, 10, 0, true);
-    Sound_Near(s, &fire);
+    Sound_FindNearby(s, &fire);
     Sound_Play(s, 1, 1, 0, NULL);
     Sound_PlaySong(s, 2, -1, 0, 0);
     Sound_SetAmbience(s, 3, 0);
@@ -1150,16 +1152,16 @@ test_rules(void)
      * leaves. */
     Sound_Clear(s);
     Sound_Begin(s, 10, 10, 0, true);
-    Sound_Near(s, &fire);
+    Sound_FindNearby(s, &fire);
     CHECK(cycle_of(s, true, SOUND_PLAY) == 1);
     Sound_Begin(s, 12, 10, 0, false);
-    Sound_Near(s, &fire);
+    Sound_FindNearby(s, &fire);
     CHECK(cycle_of(s, true, SOUND_CHANGE) == 1);
     Sound_Begin(s, 12, 10, 0, false);
-    Sound_Near(s, &fire);
+    Sound_FindNearby(s, &fire);
     CHECK(cycle_of(s, true, SOUND_CHANGE) == 0);
     Sound_Begin(s, 30, 10, 0, false);
-    Sound_Near(s, &fire);
+    Sound_FindNearby(s, &fire);
     CHECK(cycle_of(s, true, SOUND_CHANGE) == 1);
     Sound_Free(s);
     printf(
@@ -1225,7 +1227,7 @@ rig_frame(
 
     while( s && (load = Scene_NextLoad(s)) )
         GameCoreScheduler_Start(r->scheduler, load);
-    PlatformIo_Land(r->io, 1000);
+    PlatformIo_PumpNetwork(r->io, 1000);
     GameCoreScheduler_BeginFrame(r->scheduler);
     GameCoreScheduler_RunSlice(r->scheduler, now_us(NULL) + us, true);
 }
@@ -1251,8 +1253,9 @@ rig_open(struct Rig* r)
     CHECK(PlatformConfig_Read(&r->config, 3, (char**)argv));
     r->io = PlatformIo_New(r->config.manifest, false);
     CHECK(r->io);
-    r->host =
-        (struct GameHost){ .user = r->io, .service_io = PlatformIo_Service, .now_us = now_us };
+    r->host = (struct GameHost){ .user = r->io,
+                                 .service_io = PlatformIo_ServeRequests,
+                                 .now_us = now_us };
     r->scheduler = GameCoreScheduler_New(&r->host, false);
     r->revision = Revision_New(&r->config.game);
     r->configs =
@@ -1388,7 +1391,7 @@ test_song_asset(
     CHECK(!Scene_NextLoad(s));
     expect("song %d;", id, 0);
     /* The renderer's loss is not the mixer's: it is told nothing again, and has the song still. */
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneTellAgain(s));
+    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
     rig_settle(r, s);
     CHECK(Scene_Get(s, id)->song == g_song[id]);
     expect("", 0, 0);
@@ -1546,7 +1549,7 @@ test_thread(struct Rig* r)
         CHECK(Scene_Get(s, song) && Scene_Get(s, sound));
         notes = Scene_Get(s, song)->song->synth.accumulator;
         CHECK(notes);
-        Scene_Play(s, ++voice, &how);
+        Scene_PlayVoice(s, ++voice, &how);
         for( int i = 0; i < 300; i++ )
         {
             struct SceneHow const effect = { .bus = i % 2 ? TORIRS_AUDIO_BUS_EFFECTS
@@ -1557,11 +1560,11 @@ test_thread(struct Rig* r)
                                              .loop_count = i % 3 - 1,
                                              .sound = sound };
 
-            Scene_Play(s, ++voice, &effect);
-            Scene_Change(s, voice - i % 7, &effect);
+            Scene_PlayVoice(s, ++voice, &effect);
+            Scene_ChangeVoice(s, voice - i % 7, &effect);
             Scene_SetVolume(s, i % 3, 100 + i % 100);
             if( i % 4 == 0 )
-                Scene_Stop(s, voice);
+                Scene_StopVoice(s, voice);
             usleep(100);
         }
         CHECK(Scene_Get(s, song)->song->synth.accumulator == notes);
@@ -1606,7 +1609,7 @@ test_sdl(struct Rig* r)
     s = scene_open(r, PlatformSound_Table(sound), 0);
     song = Scene_Lock(s, SCENE_SONG, 76);
     rig_settle(r, s);
-    Scene_Play(
+    Scene_PlayVoice(
         s,
         1,
         &(struct SceneHow){ .bus = TORIRS_AUDIO_BUS_MUSIC,
@@ -1619,7 +1622,7 @@ test_sdl(struct Rig* r)
     {
         usleep(
             100000); /* a frame that is much too late, ten times: the device does not wait for it */
-        Scene_Change(
+        Scene_ChangeVoice(
             s,
             1,
             &(struct SceneHow){ .bus = TORIRS_AUDIO_BUS_MUSIC, .volume = 200 + i, .pan = 8192 });
@@ -1960,9 +1963,9 @@ test_song_loads(void)
         {
             rig_frame(&rig, s, 0);
             frames++;
-            all += GameCoreScheduler_VisitsUs(rig.scheduler);
-            most = GameCoreScheduler_VisitsUs(rig.scheduler) > most
-                       ? GameCoreScheduler_VisitsUs(rig.scheduler)
+            all += GameCoreScheduler_FirstTurnsUs(rig.scheduler);
+            most = GameCoreScheduler_FirstTurnsUs(rig.scheduler) > most
+                       ? GameCoreScheduler_FirstTurnsUs(rig.scheduler)
                        : most;
         } while( GameCoreScheduler_Count(rig.scheduler) > 0 );
         if( Scene_Get(s, id) )

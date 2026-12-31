@@ -92,7 +92,7 @@ frame(struct GameCore* core)
     uint64_t const began = now_us(NULL);
 
     GameCore_Turn(core, began, began + 1);
-    GameCore_Drawn(core, now_us(NULL) + 1);
+    GameCore_EndFrame(core, now_us(NULL) + 1);
 }
 
 static void
@@ -103,7 +103,7 @@ settle(struct GameCore* core)
         uint64_t const began = now_us(NULL);
 
         GameCore_Turn(core, began, began + 1);
-        GameCore_Drawn(core, now_us(NULL) + 1000000);
+        GameCore_EndFrame(core, now_us(NULL) + 1000000);
     } while( GameCoreScheduler_Count(core->scheduler) > 0 );
 }
 
@@ -215,7 +215,8 @@ test_place(
     int old_frames = 0;
 
     want(core, k_places[which].x, k_places[which].z);
-    while( !core->world_windows[WORLDVIEW_ROOT] || GameWorld_Wanted(core->world, WORLDVIEW_ROOT) )
+    while( !core->world_windows[WORLDVIEW_ROOT] ||
+           GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT) )
         frame(core);
     /* It is in; its picture comes. */
     CHECK(core->map.task);
@@ -351,7 +352,7 @@ take(
     struct GameCore* core,
     struct RevPacket packet)
 {
-    CHECK(GameCore_CameraPacket(core, &packet));
+    CHECK(GameCore_HandleCameraPacket(core, &packet));
 }
 
 static void
@@ -373,7 +374,8 @@ test_packets(struct GameCore* core)
     for( size_t i = 0; i < sizeof(plain) / sizeof(plain[0]); i++ )
         take(core, (struct RevPacket){ .packet_type = plain[i] });
     CHECK(!CamScript_IsScripted(&core->camera.server));
-    CHECK(!GameCore_CameraPacket(core, &(struct RevPacket){ .packet_type = PKT_NAME_VARP_SMALL }));
+    CHECK(!GameCore_HandleCameraPacket(
+        core, &(struct RevPacket){ .packet_type = PKT_NAME_VARP_SMALL }));
 
     take(
         core,
@@ -399,7 +401,7 @@ test_packets(struct GameCore* core)
             ._set_map_flag = { .x = x + 60, .z = z + 50, .absolute = 1 }
     });
     CHECK(core->minimap.view.flag_tile_x == 60 && core->minimap.view.flag_tile_z == 50);
-    GameCore_MapMoved(core, 8, -16);
+    GameCore_ShiftMiniMap(core, 8, -16);
     CHECK(core->minimap.view.flag_tile_x == 52 && core->minimap.view.flag_tile_z == 66);
     take(
         core,
@@ -600,22 +602,22 @@ test_marks(void)
 
     MiniMap_Clear(&m);
     MiniMap_BeginMarks(&m, 6464, 6464, 0);
-    MiniMap_Mark(&m, 6464 + 10 * 128, 6464, &mark); /* east is right, 4 pixels a tile */
-    MiniMap_Mark(&m, 6464, 6464 + 10 * 128, &mark); /* north is up */
-    MiniMap_Mark(&m, 6464 + 21 * 128, 6464, &mark); /* beyond the rim */
+    MiniMap_AddMark(&m, 6464 + 10 * 128, 6464, &mark); /* east is right, 4 pixels a tile */
+    MiniMap_AddMark(&m, 6464, 6464 + 10 * 128, &mark); /* north is up */
+    MiniMap_AddMark(&m, 6464 + 21 * 128, 6464, &mark); /* beyond the rim */
     CHECK(m.marks.count == 2);
     CHECK(m.marks.dots[0].dx > 30 && abs(m.marks.dots[0].dy) < 6);
     CHECK(m.marks.dots[1].dy < -30 && abs(m.marks.dots[1].dx) < 6);
-    MiniMap_PointTo(&m, 6464 + 10 * 128, 6464, &mark, &edge, 150);
+    MiniMap_AddHintArrow(&m, 6464 + 10 * 128, 6464, &mark, &edge, 150);
     CHECK(m.marks.count == 3 && m.marks.dots[2].scene_id == 5);
-    MiniMap_PointTo(&m, 6464 + 40 * 128, 6464, &mark, &edge, 150);
+    MiniMap_AddHintArrow(&m, 6464 + 40 * 128, 6464, &mark, &edge, 150);
     CHECK(m.marks.count == 4 && m.marks.dots[3].scene_id == 6 && m.marks.dots[3].rotate == 512);
-    MiniMap_PointTo(&m, 6464 + 400 * 128, 6464, &mark, &edge, 150);
+    MiniMap_AddHintArrow(&m, 6464 + 400 * 128, 6464, &mark, &edge, 150);
     CHECK(m.marks.count == 4);
-    MiniMap_MarkMiddle(&m);
+    MiniMap_AddPlayerMark(&m);
 
     /* Nothing is shown before there is a picture, but the entry is there. */
-    MiniMap_Fill(&m, NULL, 9, &entry);
+    MiniMap_FillEntry(&m, NULL, 9, &entry);
     CHECK(
         entry.scene_id == 0 && entry.minimap_dot_count == 5 && entry.minimap_dots == m.marks.dots);
     MiniMap_Free(&m);
@@ -652,7 +654,7 @@ main(void)
     while( core->starting )
     {
         GameCore_Turn(core, now_us(NULL), now_us(NULL) + 1000000);
-        GameCore_Drawn(core, now_us(NULL) + 1000000);
+        GameCore_EndFrame(core, now_us(NULL) + 1000000);
     }
     CHECK(core->minimap.drawing_count > 50);
     for( int slot = 0; slot < STATIC_SPRITE_COUNT; slot++ )

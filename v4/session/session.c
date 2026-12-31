@@ -135,14 +135,14 @@ Session_Records(struct Session* s)
 }
 
 bool
-Session_InGame(struct Session const* s)
+Session_IsInGame(struct Session const* s)
 {
     assert(s);
     return s->net.state == TORIRS_NET_GAME;
 }
 
 bool
-Session_IsNew(struct Session const* s)
+Session_IsNewLogin(struct Session const* s)
 {
     assert(s);
     return s->is_new;
@@ -281,7 +281,7 @@ void
 Session_Logout(struct Session* s)
 {
     assert(s);
-    if( Session_InGame(s) )
+    if( Session_IsInGame(s) )
         s->logout_wait = SESSION_END_LOGOUT_WAIT_CYCLES;
     else
         end_session(s, SESSION_LOST_LOGGED_OUT); /* nobody to ask */
@@ -317,7 +317,7 @@ Session_ServerLogout(
 }
 
 void
-Session_Slept(
+Session_CheckAfterSleep(
     struct Session* s,
     uint64_t ms)
 {
@@ -328,7 +328,7 @@ Session_Slept(
 /* ---- the link ---- */
 
 void
-Session_NetCommand(
+Session_HandleNetCommand(
     struct Session* s,
     int type,
     void const* payload,
@@ -344,7 +344,7 @@ Session_NetCommand(
         assert(payload);
     was = s->net.state;
     ToriRS_Network_HandleCmd(&s->net, (uint32_t)type, payload, bytes);
-    if( type == TORIRS_CMD_NET_RECV && Session_InGame(s) )
+    if( type == TORIRS_CMD_NET_RECV && Session_IsInGame(s) )
         s->heard = true;
     if( s->net.game_stream_serial != s->game_streams )
     {
@@ -358,7 +358,7 @@ Session_NetCommand(
     see_new_packets(s);
     /* The link closed inside a tick: what came of it counts, as in the real client, and no more
      * comes. */
-    if( !Session_InGame(s) )
+    if( !Session_IsInGame(s) )
         close_tick(s);
 }
 
@@ -381,7 +381,7 @@ watch_link(struct Session* s)
     struct NetLinkSighting seen = {
         .now_ms = (s->cycle + 1) * CYCLE_MS, /* 0 is the watch's "never" */
         .asleep_total_ms = s->slept_ms,
-        .in_game = Session_InGame(s),
+        .in_game = Session_IsInGame(s),
         .logging_in = s->net.state == TORIRS_NET_LOGIN,
         /* What came before the close is taken first. */
         .socket_closed = s->net.state == TORIRS_NET_DISCONNECTED && s->ready == 0 &&
@@ -420,14 +420,14 @@ watch_link(struct Session* s)
 }
 
 void
-Session_Cycle(
+Session_StepCycles(
     struct Session* s,
     uint64_t cycle)
 {
     assert(s);
     s->cycle = cycle;
     (void)RS_SessionInfo_StepRebootTimer(&s->records.info);
-    if( Session_InGame(s) )
+    if( Session_IsInGame(s) )
         keep_alive(s, false);
     if( s->tick_open && cycle - s->tick_opened >= TICK_OPEN_MAX_CYCLES )
     {

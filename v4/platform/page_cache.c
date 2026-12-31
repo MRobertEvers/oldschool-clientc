@@ -1,4 +1,4 @@
-#include "platform/in_memory.h"
+#include "platform/page_cache.h"
 
 #include "mem/torirs_mem.h"
 #include <sys/mman.h>
@@ -21,7 +21,7 @@ struct Mapped
     size_t size;
 };
 
-struct InMemory
+struct PageCache
 {
     struct Mapped data;
     struct Mapped tables[TABLES]; /* where each group is: main_file_cache.idx* */
@@ -56,7 +56,7 @@ map_file(
 /* The whole pages that hold the bytes [at, at + size). */
 static struct Mapped
 pages_of(
-    struct InMemory const* m,
+    struct PageCache const* m,
     struct Mapped const* in,
     size_t at,
     size_t size)
@@ -69,7 +69,7 @@ pages_of(
 
 static bool
 in_memory(
-    struct InMemory const* m,
+    struct PageCache const* m,
     struct Mapped pages)
 {
     unsigned char is[LOOK_PAGES];
@@ -95,7 +95,7 @@ in_memory(
  * such a one this may say what is not so, and then it is only read at once. */
 static struct Mapped
 group_pages(
-    struct InMemory const* m,
+    struct PageCache const* m,
     int table,
     int group)
 {
@@ -114,10 +114,10 @@ group_pages(
     return pages_of(m, &m->data, sector * SECTOR, (size / SECTOR_DATA + 1) * SECTOR);
 }
 
-struct InMemory*
-InMemory_New(char const* cache_dir)
+struct PageCache*
+PageCache_New(char const* cache_dir)
 {
-    struct InMemory* const m = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*m));
+    struct PageCache* const m = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*m));
 
     assert(m);
     assert(cache_dir);
@@ -132,12 +132,12 @@ InMemory_New(char const* cache_dir)
     }
     if( m->data.data )
         return m;
-    InMemory_Free(m);
+    PageCache_Free(m);
     return NULL;
 }
 
 void
-InMemory_Free(struct InMemory* m)
+PageCache_Free(struct PageCache* m)
 {
     if( !m )
         return;
@@ -150,8 +150,8 @@ InMemory_Free(struct InMemory* m)
 }
 
 bool
-InMemory_Has(
-    struct InMemory const* m,
+PageCache_Contains(
+    struct PageCache const* m,
     int table,
     int first,
     int count)

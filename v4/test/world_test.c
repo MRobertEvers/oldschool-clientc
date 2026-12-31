@@ -343,7 +343,7 @@ static bool
 is_whole(struct GameWorld const* w)
 {
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
-        if( WorldviewRegistry_IsLive(&w->views, view) && GameWorld_Wanted(w, view) )
+        if( WorldviewRegistry_IsLive(&w->views, view) && GameWorld_RequestedMap(w, view) )
             return false;
     return true;
 }
@@ -483,7 +483,7 @@ deck_is_late(struct GameCore const* core)
 {
     for( int view = 1; view < WORLDVIEW_MAX; view++ )
         if( WorldviewRegistry_IsLive(&core->world->views, view) &&
-            GameWorld_Wanted(core->world, view) )
+            GameWorld_RequestedMap(core->world, view) )
             return true;
     return false;
 }
@@ -495,7 +495,7 @@ leave(
     struct GameCore* core,
     uint64_t now)
 {
-    GameCore_LeaveWorld(core);
+    GameCore_ClearWorld(core);
     /* Longer while sprites and models come, that may ask for more when they are read. */
     for( uint64_t i = 0; i < g_late + 100 || (g_later > 0 && i < 100 * (g_late + 100));
          i++, now += 20000 )
@@ -503,9 +503,9 @@ leave(
         g_cycle = core->steps;
         tell_reads();
         GameCore_Turn(core, now, now + 20000);
-        GameCore_Drawn(core, now + 20000);
+        GameCore_EndFrame(core, now + 20000);
         CHECK(!GameWorld_HasMap(core->world, WORLDVIEW_ROOT));
-        CHECK(!GameWorld_Wanted(core->world, WORLDVIEW_ROOT));
+        CHECK(!GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT));
     }
     CHECK(g_later == 0);
     CHECK(core->world->looks.used == 0);
@@ -539,7 +539,7 @@ play(
     CHECK(PlatformConfig_Read(&config, (int)(sizeof(argv) / sizeof(argv[0])), argv));
     px = PlatformX_Open(&config);
     CHECK(px);
-    g_platform = *PlatformX_Host(px);
+    g_platform = *PlatformX_GetHost(px);
     host = (struct GameHost){ .service_io = service_io,
                               .now_us = g_platform.now_us,
                               .user = g_platform.user,
@@ -550,17 +550,17 @@ play(
     g_in_game = false;
     g_door = NULL;
     core = GameCore_New(&config.game, &host);
-    while( PlatformX_Running(px) )
+    while( PlatformX_IsRunning(px) )
     {
-        began =
-            PlatformX_Collect(px, GameCore_Bus(core), GameCore_Network(core), GameCore_Cycle(core));
+        began = PlatformX_CollectInput(
+            px, GameCore_CommandBus(core), GameCore_Network(core), GameCore_Cycle(core));
         g_cycle = core->steps;
-        g_in_game = Session_InGame(core->session);
+        g_in_game = Session_IsInGame(core->session);
         tell_reads();
         GameCore_Turn(core, began, began + 20000);
         /* All that came in this cycle is done in it. */
         CHECK(Strand_Count(core->main) == 0);
-        if( GameCore_ServerTicks(core) > run.count )
+        if( GameCore_ServerTickCount(core) > run.count )
         {
             if( ++run.count >= run.cap )
             {
@@ -568,7 +568,7 @@ play(
                 run.ticks = realloc(run.ticks, (size_t)run.cap * sizeof(*run.ticks));
                 CHECK(run.ticks);
             }
-            CHECK(run.count == GameCore_ServerTicks(core));
+            CHECK(run.count == GameCore_ServerTickCount(core));
             g_dump = dump_of(run.count);
             run.ticks[run.count] = see(core);
             if( g_dump )
@@ -578,11 +578,11 @@ play(
         run.waited += !is_whole(core->world);
         run.kept_most = core->kept_count > run.kept_most ? core->kept_count : run.kept_most;
         run.unwanted += count_unwanted(core, was);
-        GameCore_Drawn(core, began + 20000);
-        if( g_later > 0 &&
-            (ending == SINKS_AT_A_LATE_DECK ? deck_is_late(core)
-                                            : ending != ENDS_WITH_THE_RECORDING &&
-                                                  GameWorld_Wanted(core->world, WORLDVIEW_ROOT)) )
+        GameCore_EndFrame(core, began + 20000);
+        if( g_later > 0 && (ending == SINKS_AT_A_LATE_DECK
+                                ? deck_is_late(core)
+                                : ending != ENDS_WITH_THE_RECORDING &&
+                                      GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT)) )
             break;
     }
     run.late_reads = g_late_reads;

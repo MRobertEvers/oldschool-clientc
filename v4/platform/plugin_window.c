@@ -353,7 +353,7 @@ press_button(struct PluginWindow* w)
     if( !drained.have_select )
         return;
     w->pressed = true;
-    GameCore_NeedAllPlugins(w->core);
+    GameCore_LoadAllPlugins(w->core);
 }
 
 static void
@@ -455,7 +455,7 @@ PluginWindow_Free(struct PluginWindow* w)
 }
 
 struct PluginWindowDoor const*
-PluginWindow_Door(struct PluginWindow const* w)
+PluginWindow_Callbacks(struct PluginWindow const* w)
 {
     assert(w);
     return &w->door;

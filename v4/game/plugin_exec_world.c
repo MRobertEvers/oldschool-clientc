@@ -439,7 +439,7 @@ boat_to_main(
 
     if( !boat_of(w, view) || !GameWorld_HasMap(w, WORLDVIEW_ROOT) )
         return 0;
-    GameWorld_ToRoot(w, view, &deck_x, &deck_z);
+    GameWorld_DeckToMap(w, view, &deck_x, &deck_z);
     *out_x = deck_x + w->root->_base_tile_x * 128;
     *out_z = deck_z + w->root->_base_tile_z * 128;
     return 1;

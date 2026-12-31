@@ -56,7 +56,7 @@ RegionBuild_LocName(
 }
 
 bool
-RegionBuild_LocMoves(
+RegionBuild_IsLocAnimated(
     struct RegionBuild const* b,
     int zone,
     int at,
@@ -73,7 +73,7 @@ RegionBuild_LocMoves(
 /* ---- the zones of the map before ---- */
 
 void
-RegionBuild_Facts(
+RegionBuild_ZoneFacts(
     struct RegionBuild const* b,
     struct WorldZoneFacts* out)
 {
@@ -81,7 +81,7 @@ RegionBuild_Facts(
 }
 
 bool
-RegionBuild_SameZone(
+RegionBuild_IsSameZone(
     struct RegionBuild const* b,
     struct WorldZoneFacts const* before,
     int x,
@@ -163,7 +163,7 @@ next_model(
         if( from[1] > from[0] )
             *vertices = TASK_PARCEL_READ_AT(b->zone_made, head->vertices, uint8_t) + from[0];
     }
-    return ZoneModels_Next(&b->in, drawn);
+    return ZoneModels_ReadNext(&b->in, drawn);
 }
 
 int

@@ -16,7 +16,7 @@ GameWorld_EndLocLooks(
     struct World const* world);
 /* A window is wanted: locs that are away are so in the old map alone. */
 void
-GameWorld_ForgetMerges(
+GameWorld_DropTimedLocs(
     struct GameWorld* w,
     int view);
 

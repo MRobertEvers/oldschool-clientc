@@ -16,7 +16,7 @@ _Static_assert(
 static bool
 is_shifted(struct GameCore* core)
 {
-    return core->cs2->client.simulated_shift || Device_Holds(&core->device, TORIRSK_SHIFT);
+    return core->cs2->client.simulated_shift || Device_IsKeyHeld(&core->device, TORIRSK_SHIFT);
 }
 
 /* What in the world a row is about. -1: nothing. */
@@ -59,7 +59,7 @@ add_scripts_rows(
         struct RS_ClientOpContext about = { .name = "" };
 
         if( kind < 0 || (seen & (1u << kind)) ||
-            (kind != RS_CLIENTOP_TILE && !GameCore_SubjectOf(core, kind, pick.id, &about)) )
+            (kind != RS_CLIENTOP_TILE && !GameCore_FindScriptSubject(core, kind, pick.id, &about)) )
             continue;
         seen |= 1u << kind;
         for( int slot = 0; slot < RS_CLIENTOP_SLOT_MAX; slot++ )
@@ -82,7 +82,7 @@ add_scripts_rows(
 }
 
 void
-GameCore_RunScriptsRow(
+GameCore_RunScriptMenuRow(
     struct GameCore* core,
     struct UIMinimenuOption const* row)
 {
@@ -101,10 +101,10 @@ GameCore_RunScriptsRow(
             row->pick.quaternary_id,
             world->_base_tile_x + row->pick.secondary_id,
             world->_base_tile_z + row->pick.tertiary_id);
-    else if( !GameCore_SubjectOf(core, kind, row->pick.id, &about) )
+    else if( !GameCore_FindScriptSubject(core, kind, row->pick.id, &about) )
         return;
     about.script_id = op->script_id;
-    GameCore_DueAbout(core, op->script_id, &about);
+    GameCore_QueueScriptAbout(core, op->script_id, &about);
 }
 
 /* ---- the modes: a row goes when a property of it is blocked, or none of them may be added ---- */
@@ -206,7 +206,8 @@ type_of(
                                           .coord = -1 };
     if( pick->kind == UI_MINIMENU_PICK_UI || pick->kind == UI_MINIMENU_PICK_INV_SLOT )
         return RS_MINIMENU_TYPE_COMPONENT;
-    if( kind < 0 || kind == RS_CLIENTOP_TILE || !GameCore_SubjectOf(core, kind, pick->id, about) )
+    if( kind < 0 || kind == RS_CLIENTOP_TILE ||
+        !GameCore_FindScriptSubject(core, kind, pick->id, about) )
         return RS_MINIMENU_TYPE_NONE;
     return kind == RS_CLIENTOP_NPC   ? RS_MINIMENU_TYPE_NPC
            : kind == RS_CLIENTOP_LOC ? RS_MINIMENU_TYPE_LOC
@@ -215,7 +216,7 @@ type_of(
 }
 
 void
-GameCore_TellScriptsOfHover(
+GameCore_TellScriptsHoveredTile(
     struct GameCore* core,
     bool over_world)
 {
@@ -241,11 +242,11 @@ GameCore_TellScriptsOfHover(
         return;
     core->picked.told_coord = tile.coord;
     if( tile.coord >= 0 && script > 0 )
-        GameCore_DueAbout(core, script, &tile);
+        GameCore_QueueScriptAbout(core, script, &tile);
 }
 
 void
-GameCore_TellScriptsOfMenu(
+GameCore_TellScriptsMenuEntry(
     struct GameCore* core,
     struct UIMinimenu const* menu)
 {

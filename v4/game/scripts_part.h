@@ -53,10 +53,11 @@ GameCore_RunEvent(
  * mark it, and so do its `..._transmit_dirty`. That only marks. The due ones run at one place in
  * the Turn: ten changes of a varp in one server tick are one run.
  *
- *     GameCore_CycleListeners(core)             20 ms are over: the clock, the timers
- *     while( GameCore_Listen(core) )            and who listens to what has changed, behind them
+ *     GameCore_BeginListenerCycle(core)             20 ms are over: the clock, the timers
+ *     while( GameCore_AddListener(core) )            and who listens to what has changed, behind
+ *                                                    them
  *     {
- *         while( GameCore_NextDue(core, &call) )    the next one
+ *         while( GameCore_NextDueListener(core, &call) )    the next one
  *             GameCore_RunScript(core, &call)
  *         the layout
  *     }
@@ -68,29 +69,29 @@ GameCore_OpenListeners(struct GameCore* core);
 void
 GameCore_CloseListeners(struct GameCore* core);
 void
-GameCore_ForgetDue(struct GameCore* core); /* nobody is */
+GameCore_ClearDueListeners(struct GameCore* core); /* nobody is */
 void
-GameCore_CycleListeners(struct GameCore* core);
+GameCore_BeginListenerCycle(struct GameCore* core);
 /* Marks become calls. False: nobody is due. */
 bool
-GameCore_Listen(struct GameCore* core);
+GameCore_AddListener(struct GameCore* core);
 /* The next one, and it is not due any more. False: none is left. */
 bool
-GameCore_NextDue(
+GameCore_NextDueListener(
     struct GameCore* core,
     struct RS_CS2Call* out);
 /* A script about somebody or some place, which the client itself knows of: an npc came, a tile is
  * marked. */
 void
-GameCore_DueAbout(
+GameCore_QueueScriptAbout(
     struct GameCore* core,
     int script,
     struct RS_ClientOpContext const* subject);
 /* The call that a node's hook is, `kind` enum UITreeHookKind. False: it has none. The arguments are
- * good until the next GameCore_HookOf or GameCore_NextDue; the machine reads them before the script
- * begins. */
+ * good until the next GameCore_FindHook or GameCore_NextDueListener; the machine reads them before
+ * the script begins. */
 bool
-GameCore_HookOf(
+GameCore_FindHook(
     struct GameCore* core,
     int32_t node,
     int kind,
@@ -108,41 +109,41 @@ struct ScriptsPicked
     struct RS_CS2Call call; /* its onOp; script_id 0: none */
 };
 void
-GameCore_PickOp(
+GameCore_QueueOperation(
     struct GameCore* core,
     int32_t node,
     int op); /* from inside a script */
 bool
-GameCore_TakePicked(
+GameCore_TakeQueuedOperations(
     struct GameCore* core,
     struct ScriptsPicked* out);
 
 /* What it left for its end: what it picked, that one's own scripts first, then the packet; and then
  * its close. */
 void
-GameCore_ScriptEnded(struct GameCore* core);
+GameCore_FinishScript(struct GameCore* core);
 
 /* ---- of the interface ---- */
 
 /* It is in its slot and laid out: who listens there, then each onLoad. */
 void
-GameCore_InterfaceOpened(
+GameCore_RunInterfaceOpened(
     struct GameCore* core,
     int group);
 /* Its nodes are gone. */
 void
-GameCore_InterfaceClosed(
+GameCore_RunInterfaceClosed(
     struct GameCore* core,
     int group);
 /* A slot was filled, emptied or moved: the onSubChange hooks. */
 void
-GameCore_SlotsChanged(struct GameCore* core);
+GameCore_RunSlotsChanged(struct GameCore* core);
 /* One was hidden and is not now: those that slept through a change. */
 void
-GameCore_ComponentShown(struct GameCore* core);
+GameCore_RunComponentShown(struct GameCore* core);
 /* By a new canvas: their onResize hooks. */
 void
-GameCore_ComponentsResized(
+GameCore_RunComponentsResized(
     struct GameCore* core,
     int const* components,
     int count);
@@ -158,55 +159,55 @@ GameCore_StepScripts(struct GameCore* core);
 /* What a PLAYER_INFO or NPC_INFO says: an npc came or went, a line that somebody said, the player's
  * name. */
 void
-GameCore_TellScriptsOfNote(
+GameCore_TellScriptsNote(
     struct GameCore* core,
     struct RS_EntityNote const* note);
 /* The local player has another route or tile. */
 void
-GameCore_TellScriptsOfPlayer(struct GameCore* core);
+GameCore_TellScriptsPlayerMoved(struct GameCore* core);
 /* A packet put a loc there; a new map has all of its own, and what lies on it has moved. */
 void
-GameCore_TellScriptsOfLoc(
+GameCore_TellScriptsLocChanged(
     struct GameCore* core,
     struct World const* world,
     struct WorldEntity_Scenery const* loc);
 void
-GameCore_TellScriptsOfMap(
+GameCore_TellScriptsMapChanged(
     struct GameCore* core,
     int view);
 /* What lies on this tile (absolute) of the map is another; every pile. */
 void
-GameCore_TellScriptsOfPile(
+GameCore_TellScriptsItemsChanged(
     struct GameCore* core,
     int x,
     int z,
     int level);
 void
-GameCore_TellScriptsOfPiles(struct GameCore* core); /* asked for once a step */
+GameCore_TellScriptsAllItemsChanged(struct GameCore* core); /* asked for once a step */
 void
-GameCore_AskForPiles(struct GameCore* core);
+GameCore_RequestAllItems(struct GameCore* core);
 /* Of an npc, a player, a loc or an item, by its EntityId. False: it is gone. */
 bool
-GameCore_SubjectOf(
+GameCore_FindScriptSubject(
     struct GameCore* core,
     int kind,
     int entity,
     struct RS_ClientOpContext* out);
 /* Before the world's step: where the scripted projectiles are in it. */
 void
-GameCore_GiveCurves(struct GameCore* core);
+GameCore_UpdateScriptedPaths(struct GameCore* core);
 
 /* ---- packets ---- */
 
 /* RUNCLIENTSCRIPT, TRIGGER_ONDIALOGABORT, and what scripts alone show: friends chat, clans, groups,
  * the exchange, what is unlocked. False: another's. */
 bool
-GameCore_ScriptPacket(
+GameCore_HandleScriptPacket(
     struct GameCore* core,
     struct RevPacket const* packet);
 /* What a recording's player did himself: he answered a prompt, his window has another class. */
 void
-GameCore_RecordedAct(
+GameCore_ReplayPlayerAction(
     struct GameCore* core,
     struct TorirsControlFrame const* frame);
 /* The session has ended. */
@@ -222,7 +223,7 @@ GameCore_HostExec(
     struct CS2VM_HostRequest* request);
 /* What v3's op code wrote down in this op. */
 void
-GameCore_CarryOut(struct GameCore* core);
+GameCore_ApplyScriptRequest(struct GameCore* core);
 /* v3's `client.pending_open_url`: a script's, or a packet's. */
 void
 GameCore_OpenPage(struct GameCore* core);
@@ -233,9 +234,9 @@ GameCore_SendOperation(
     struct ScriptsPicked const* picked);
 /* v3's ops of the world ask through these fields of its host. */
 void
-GameCore_AnswerForWorld(struct GameCore* core);
+GameCore_SetScriptWorldFields(struct GameCore* core);
 /* Before each script: where the player stands, where the camera looks, the canvas. */
 void
-GameCore_LookForScript(struct GameCore* core);
+GameCore_RefreshScriptInputs(struct GameCore* core);
 
 #endif

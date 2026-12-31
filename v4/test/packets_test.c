@@ -52,7 +52,7 @@ frame(struct Rig* r)
     serve(&r->server);
     server_give(&r->server, server_waiting(&r->server));
     GameCore_Turn(r->core, at, at + 20000);
-    GameCore_Drawn(r->core, at + 20000);
+    GameCore_EndFrame(r->core, at + 20000);
 }
 
 static void
@@ -80,9 +80,9 @@ rig_logged_in(void)
     memset(&r, 0, sizeof(r));
     r.core = GameCore_New(&config, &g_host);
     server_start(&r.server, r.core->session);
-    for( int i = 0; i < 400 && !Session_InGame(r.core->session); i++ )
+    for( int i = 0; i < 400 && !Session_IsInGame(r.core->session); i++ )
         frame(&r);
-    CHECK(Session_InGame(r.core->session));
+    CHECK(Session_IsInGame(r.core->session));
     CHECK(!r.core->starting);
     CHECK(r.server.connects == 1);
     return &r;
@@ -416,10 +416,10 @@ test_lost_in_tick(void)
     OK("a link lost in the middle of a tick: what came is done, and what the player has stays on "
        "the screen");
 
-    for( int i = 0; i < 200 && !Session_InGame(core->session); i++ )
+    for( int i = 0; i < 200 && !Session_IsInGame(core->session); i++ )
         frame(r);
     frame(r);
-    CHECK(Session_InGame(core->session));
+    CHECK(Session_IsInGame(core->session));
     CHECK(r->server.logged_in_as == 18);
     CHECK(core->invs.container_count == 0);
     CHECK(VarPManager_GetVarp(&core->varps, VARP) == 5);
@@ -485,7 +485,7 @@ test_logout(void)
         &r->server, Session_Network(core->session)->rev->packetin_wire(PKT_NAME_LOGOUT), NULL, 0);
     send_named(&r->server, PKT_NAME_UPDATE_RUNENERGY, 0x56, 0x78);
     frame(r);
-    CHECK(!Session_InGame(core->session));
+    CHECK(!Session_IsInGame(core->session));
     CHECK(core->stats.run_energy_raw == 0x1234);
     CHECK(nothing_left(core));
     CHECK(core->varps.varp_count == varps);
@@ -495,9 +495,9 @@ test_logout(void)
        "nobody dials");
 
     Session_Login(core->session, "replay", "replay");
-    for( int i = 0; i < 10 && !Session_InGame(core->session); i++ )
+    for( int i = 0; i < 10 && !Session_IsInGame(core->session); i++ )
         frame(r);
-    CHECK(Session_InGame(core->session));
+    CHECK(Session_IsInGame(core->session));
     CHECK(r->server.logged_in_as == 16);
     play(r, second);
     for( int tick = 0; tick < TICKS; tick++ )
@@ -531,7 +531,7 @@ test_hop(void)
     frame(r);
     CHECK(nothing_left(core));
     frames(r, 10);
-    CHECK(Session_InGame(core->session));
+    CHECK(Session_IsInGame(core->session));
     CHECK(r->server.connects == 2);
     CHECK(r->server.logged_in_as == 16);
     play(r, second);

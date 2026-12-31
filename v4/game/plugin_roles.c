@@ -76,7 +76,7 @@ chat_plate(
     struct CfgStore const* const store = Configs_Store(core->configs);
     int const filters = RevConfigRefs_Get(refs, "enum", "chat_filters");
     struct ToriRS_ComponentPack const* const chat =
-        Interface_File(core->interface, RevConfigRefs_Get(refs, "iface", "chat"));
+        Interface_FindGroup(core->interface, RevConfigRefs_Get(refs, "iface", "chat"));
     int container = -1;
     int plate = -1;
     int first;
@@ -124,10 +124,10 @@ on_this_frame(
     struct GameCore* core,
     int component)
 {
-    int const top = Interface_Top(core->interface);
+    int const top = Interface_TopGroup(core->interface);
     int const script = RevConfigRefs_Get(&core->revision->refs, "script", "frame_init");
     struct ToriRS_ComponentPack const* const file =
-        top >= 0 ? Interface_File(core->interface, top) : NULL;
+        top >= 0 ? Interface_FindGroup(core->interface, top) : NULL;
     int control;
     int map = -1;
     int found = -1;
@@ -174,7 +174,7 @@ look_up(
 }
 
 void
-GameCore_NamePluginParts(struct GameCore* core)
+GameCore_NameInterfaceParts(struct GameCore* core)
 {
     /* Its rows are the revision's: only plugins ask by name. */
     core->plugins->roles = core->revision->roles;
@@ -191,7 +191,7 @@ named(
 }
 
 int32_t
-GameCore_PluginPartMember(
+GameCore_InterfacePartMember(
     struct GameCore* core,
     int slot,
     int member)
@@ -211,7 +211,7 @@ sidebar(struct GameCore* core)
 
     for( int i = 0; i < UITREE_FRAME_SLOT_NODES_MAX; i++ )
     {
-        int32_t const tab = GameCore_PluginPartMember(core, UITREE_FRAME_SLOT_SIDEBAR, i);
+        int32_t const tab = GameCore_InterfacePartMember(core, UITREE_FRAME_SLOT_SIDEBAR, i);
         int32_t const in = tab >= 0 ? UITree_CompParent(tree, tab) : -1;
 
         if( in < 0 )
@@ -224,7 +224,7 @@ sidebar(struct GameCore* core)
 }
 
 int32_t
-GameCore_PluginPart(
+GameCore_InterfacePart(
     struct GameCore* core,
     char const* name)
 {
@@ -249,7 +249,7 @@ GameCore_PluginPart(
     snprintf(part, sizeof(part), "%.*s", (int)(colon - name), name);
     if( UITree_RoleSlotFromName(part) < 0 )
         return -1;
-    return GameCore_PluginPartMember(
+    return GameCore_InterfacePartMember(
         core,
         UITree_RoleSlotFromName(part),
         UITree_RoleSlotMemberFromName(UITree_RoleSlotFromName(part), colon + 1));

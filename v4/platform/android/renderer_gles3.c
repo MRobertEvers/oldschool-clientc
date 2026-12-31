@@ -116,7 +116,7 @@ bake_record(
     uint32_t base)
 {
     struct TRSPK_ZoneRecord const* const at = trspk_zone_record(es3->bake.zones, record);
-    Es3Vertex const* const baked = RendererGpu_BakedOf(&g_running->gpu, at->element_id);
+    Es3Vertex const* const baked = RendererGpu_FindVertices(&g_running->gpu, at->element_id);
 
     if( !baked )
     {
@@ -222,7 +222,7 @@ gles3_start(
     g_running = self;
     g_check.on = ToriTelemetry_DebugEnv("TORIRS_BAKE_CHECK") != NULL;
     es3_zone_set_bake(self->es3, bake_record, es3_zbuffer_zone_dropped);
-    RendererGpu_BarFont(&self->gpu, true);
+    RendererGpu_LoadBarFont(&self->gpu, true);
     /* The zones are this one's. */
     TRSPK_Renderer_ES3_Ready(self->es3);
     self->display = eglGetCurrentDisplay();
@@ -240,7 +240,7 @@ gles3_use(
 
     assert(scene);
     if( self->es3->scene == self->empty )
-        RendererGpu_BarFont(&self->gpu, false);
+        RendererGpu_LoadBarFont(&self->gpu, false);
     self->es3->scene = scene;
     RendererGpu_UseScene(&self->gpu, scene);
 }
@@ -257,7 +257,7 @@ draw_list(
     if( !es3z_render_frame_begin(self->es3) )
         return;
     ToriRS_FrameBegin(&frame);
-    RendererGpu_Walk(&self->gpu, picture, &frame);
+    RendererGpu_DrawPicture(&self->gpu, picture, &frame);
     ToriRS_FrameEnd(&frame);
     es3z_render_frame_end(self->es3);
     trspk_bake_drawn(&self->es3->bake, began_us);
@@ -277,7 +277,7 @@ gles3_draw(
     else
     {
         if( picture->world )
-            RendererGpu_UseMap(&self->gpu, picture);
+            RendererGpu_SetMap(&self->gpu, picture);
         draw_list(self, picture);
     }
     PlatformWindow_PresentGL(self->window);

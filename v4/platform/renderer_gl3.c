@@ -71,7 +71,7 @@ gl3_start(
         gl3_stop(self);
         return NULL;
     }
-    RendererGpu_BarFont(&self->gpu, true);
+    RendererGpu_LoadBarFont(&self->gpu, true);
     /* The zones are this one's. */
     ToriPlatformSDL2_Renderer_GL3_Ready(self->gl3);
     return self;
@@ -86,7 +86,7 @@ gl3_use(
 
     assert(scene);
     if( self->gl3->scene == self->empty )
-        RendererGpu_BarFont(&self->gpu, false);
+        RendererGpu_LoadBarFont(&self->gpu, false);
     self->gl3->scene = scene;
     RendererGpu_UseScene(&self->gpu, scene);
 }
@@ -101,7 +101,7 @@ draw_list(
 
     ToriRS_FrameSetScene(&frame, self->gl3->scene);
     gl3_frame_begin(self->gl3, &frame, &state);
-    RendererGpu_Walk(&self->gpu, picture, &frame);
+    RendererGpu_DrawPicture(&self->gpu, picture, &frame);
     gl3_frame_present(self->gl3, &frame, &state);
     gl3_bake_frame(self->gl3, &state);
     gl3_frame_finish(self->gl3, &state);
@@ -121,7 +121,7 @@ gl3_draw(
     else
     {
         if( picture->world )
-            RendererGpu_UseMap(&self->gpu, picture);
+            RendererGpu_SetMap(&self->gpu, picture);
         draw_list(self, picture);
     }
     PlatformWindow_PresentGL(self->window);

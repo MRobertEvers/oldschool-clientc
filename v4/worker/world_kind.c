@@ -299,7 +299,7 @@ bake_next(
     bool wanted,
     struct ToriDraw_Position const* place)
 {
-    struct ToriDraw_ModelHandle const model = ZoneModels_Next(&b->in, b->scene);
+    struct ToriDraw_ModelHandle const model = ZoneModels_ReadNext(&b->in, b->scene);
     size_t const bytes = wanted ? b->maker->bytes(model) : 0;
     int32_t* const from = &b->from[b->count++];
 
@@ -368,7 +368,7 @@ made_zone(
     {
         head.vertices_from = TaskLayout_Add(&layout, (size_t)(of.models + 1) * sizeof(int32_t));
         head.vertices =
-            TaskLayout_Add(&layout, (size_t)of.faces * VertexMaker_Of(vertex_maker)->face_bytes);
+            TaskLayout_Add(&layout, (size_t)of.faces * VertexMaker_Get(vertex_maker)->face_bytes);
     }
     part = TaskParcel_New(&layout);
     TaskParcel_Write(part, head.bytes, out->base, out->at);
@@ -377,7 +377,7 @@ made_zone(
             builder,
             zone,
             out,
-            VertexMaker_Of(vertex_maker),
+            VertexMaker_Get(vertex_maker),
             TASK_PARCEL_AT(part, head.vertices, uint8_t),
             TASK_PARCEL_AT(part, head.vertices_from, int32_t));
     TaskParcel_Write(part, at, &head, sizeof(head));

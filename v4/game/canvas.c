@@ -55,7 +55,7 @@ GameCore_FitCanvas(struct GameCore* core)
     if( core->picture.fixed )
         width += UITree_MeasureRightChromeStripWidth(Interface_Tree(core->interface));
     else if( core->phone.mobile )
-        GameCore_PhoneCanvas(core, &width, &height);
+        GameCore_ChoosePhoneCanvasSize(core, &width, &height);
     else
     {
         width = core->window_width > width ? core->window_width : width;

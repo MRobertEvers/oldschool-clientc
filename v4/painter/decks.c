@@ -141,7 +141,7 @@ hang(
 }
 
 void
-WorldPainter_HangDecks(
+WorldPainter_AttachDecks(
     struct Put const* root,
     int eye_x,
     int eye_z)
@@ -215,7 +215,7 @@ span_of(
 }
 
 void
-WorldPainter_OrderSea(
+WorldPainter_SortWater(
     struct GameWorld* boats,
     struct PaintersBuffer* list)
 {

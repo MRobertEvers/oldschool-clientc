@@ -84,13 +84,13 @@ Scene_Get(
     SceneId id);
 /* It stays empty for good: the cache has it not. So nothing is to be drawn, not even an old one. */
 bool
-Scene_Missing(
+Scene_IsMissing(
     struct Scene const* s,
     SceneId id);
 
 /* A sprite's number in the cache. -1: it was made. */
 int
-Scene_GraphicOf(
+Scene_GraphicId(
     struct Scene const* s,
     SceneId id);
 
@@ -121,7 +121,7 @@ Scene_GroupAdd(
 /* The thing's vertices are made already (scene_host.h, `baked`). Before the group's end; good until
  * it is up or dropped. */
 void
-Scene_Baked(
+Scene_SetVertices(
     struct Scene* s,
     SceneId id,
     void const* vertices);
@@ -140,7 +140,7 @@ Scene_GroupDrop(
     SceneId group);
 /* A thing of a moving group: its model was posed where it is, or is another one, which is taken. */
 void
-Scene_Posed(
+Scene_SetPosed(
     struct Scene* s,
     SceneId id,
     struct ToriDraw_ModelHandle model,
@@ -152,7 +152,7 @@ Scene_Remove(
 /* What the pointer is asked against: the thing's model as it stands, and its place. False: it is no
  * thing any more, or it has no model yet. */
 bool
-Scene_Thing(
+Scene_FindThing(
     struct Scene const* s,
     SceneId id,
     struct ToriDraw_ModelHandle* model,
@@ -161,7 +161,7 @@ Scene_Thing(
 /* A new thing of the moving group: what these things cover of the ground, as one flat patch of this
  * colour, as low as the lowest of them. 0: they cover nothing. */
 SceneId
-Scene_AddPatch(
+Scene_AddGroundPatch(
     struct Scene* s,
     SceneId group,
     SceneId const* things,
@@ -231,9 +231,9 @@ CreateTask_SceneUpload(
 /* The renderer lost its GPU, or is another one: it is told cleared() here and now, and by the Task
  * everything again, each followed by its upload. What was not uploaded again is empty. */
 struct ToriRS_Task*
-CreateTask_SceneTellAgain(struct Scene* s);
+CreateTask_SceneResend(struct Scene* s);
 /* Another one from here on; the one before is told nothing any more. Then
- * CreateTask_SceneTellAgain.
+ * CreateTask_SceneResend.
  */
 void
 Scene_SetRenderer(
@@ -248,17 +248,17 @@ Scene_SetVolume(
     enum ToriRS_AudioBus bus,
     int volume);
 void
-Scene_Play(
+Scene_PlayVoice(
     struct Scene* s,
     int voice,
     struct SceneHow const* how); /* its sound is filled */
 void
-Scene_Change(
+Scene_ChangeVoice(
     struct Scene* s,
     int voice,
     struct SceneHow const* how);
 void
-Scene_Stop(
+Scene_StopVoice(
     struct Scene* s,
     int voice);
 

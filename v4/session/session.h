@@ -4,8 +4,8 @@
 /*
  * The server: the link, the login, and packets out of bytes. It calls nobody; GameCore asks it.
  *
- *     Session_NetCommand       for each record of the bus
- *     Session_Cycle            every 20 ms
+ *     Session_HandleNetCommand       for each record of the bus
+ *     Session_StepCycles            every 20 ms
  *     Session_TakeEvent        until SESSION_NOTHING
  *     Session_NextPacket       until false
  *
@@ -79,14 +79,14 @@ Session_Free(struct Session* s); /* NULL is fine */
 
 /* A TORIRS_CMD_NET_* record of the command bus. */
 void
-Session_NetCommand(
+Session_HandleNetCommand(
     struct Session* s,
     int type,
     void const* payload,
     int bytes);
 /* All times are such cycles: no clock is read. */
 void
-Session_Cycle(
+Session_StepCycles(
     struct Session* s,
     uint64_t cycle);
 /* Ask before Session_NextPacket, in every frame. */
@@ -114,16 +114,16 @@ Session_ServerLogout(
     struct Session* s,
     struct RevPacket const* packet);
 bool
-Session_InGame(struct Session const* s);
+Session_IsInGame(struct Session const* s);
 /* The game stream is a new session's: also after a lost link, if the server had forgotten the old
  * one. It says everything anew. */
 bool
-Session_IsNew(struct Session const* s);
+Session_IsNewLogin(struct Session const* s);
 bool
 Session_Reconnecting(struct Session const* s);
 /* The machine slept, or the page was hidden: the server is asked whether it is still there. */
 void
-Session_Slept(
+Session_CheckAfterSleep(
     struct Session* s,
     uint64_t ms);
 

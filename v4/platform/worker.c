@@ -111,7 +111,7 @@ Worker_Stop(struct ToriPlatform_WorkerThread* worker)
 }
 
 bool
-Worker_Died(
+Worker_TakeDied(
     struct ToriPlatform_WorkerThread* worker,
     struct WorkerFeatures* out)
 {
@@ -162,7 +162,7 @@ yield(void* worker)
 }
 
 void
-Worker_HelpRenderer(
+Worker_AttachRenderer(
     struct ToriPlatform_WorkerThread* worker,
     struct Renderer const* renderer,
     void* renderer_self)

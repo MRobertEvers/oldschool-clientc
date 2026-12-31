@@ -31,11 +31,11 @@ words_of(struct GameCore const* core)
         return NULL;
     if( core->link_lost )
         return "Connection lost<br>Please wait - attempting to reestablish";
-    return GameCore_NearIsLate(core) ? "Loading - please wait." : NULL;
+    return GameCore_IsMapLoadingBoxNeeded(core) ? "Loading - please wait." : NULL;
 }
 
 bool
-GameCore_IsLoading(struct GameCore const* core)
+GameCore_IsLoadingBoxNeeded(struct GameCore const* core)
 {
     return words_of(core) != NULL;
 }
@@ -67,7 +67,7 @@ GameCore_PaintLoadingBox(struct GameCore* core)
     struct UITreeEmitBuffer* const list = &core->loading_box.list;
     char* const words = words_of(core);
     int const name = RevConfigRefs_FontCacheId(&core->revision->refs, "p12", false);
-    SceneId const id = words && name >= 0 ? GameCore_KeepFont(core, name) : 0;
+    SceneId const id = words && name >= 0 ? GameCore_LoadFont(core, name) : 0;
     union SceneData const* const font = id ? Scene_Get(core->scene, id) : NULL;
     int const count = picture->interface ? picture->interface->count : 0;
     struct UITreeEmitDesc* const kept = list->cmds;

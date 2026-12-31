@@ -8,7 +8,7 @@
 #include <assert.h>
 
 int
-Interface_EventsAt(
+Interface_FindEvents(
     struct Interface const* ui,
     int component,
     int sub)
@@ -19,7 +19,7 @@ Interface_EventsAt(
 }
 
 struct InterfaceCell
-Interface_CellOf(
+Interface_FindItemCell(
     struct Interface const* ui,
     int component)
 {
@@ -31,7 +31,7 @@ Interface_CellOf(
 }
 
 int32_t
-Interface_ShownNode(
+Interface_FindShownNode(
     struct Interface* ui,
     int component)
 {
@@ -53,7 +53,7 @@ is_in(
 }
 
 bool
-Interface_LeavesWorld(
+Interface_IsWorldUncovered(
     struct Interface* ui,
     struct UITreeHost const* host,
     struct UITreeEmitDesc const* view,
@@ -75,7 +75,7 @@ Interface_LeavesWorld(
 /* ---- an item in a cell ---- */
 
 bool
-Interface_ItemAt(
+Interface_FindItemAt(
     struct Interface* ui,
     struct UITreeHost const* host,
     int x,
@@ -104,7 +104,8 @@ empty_cell_at(
         int32_t node = -1;
         int slot;
 
-        if( !(range->events & UITREE_FLAG_DRAG_ON) || Interface_ShownNode(ui, range->com_id) < 0 )
+        if( !(range->events & UITREE_FLAG_DRAG_ON) ||
+            Interface_FindShownNode(ui, range->com_id) < 0 )
             continue;
         slot = UITree_ObjCellDynamicSlotNodeAt(ui->tree, range->com_id, x, y, &node);
         if( slot < 0 || node < 0 ||
@@ -118,7 +119,7 @@ empty_cell_at(
 }
 
 bool
-Interface_DropAt(
+Interface_FindDropTarget(
     struct Interface* ui,
     struct UITreeHost const* host,
     int x,
@@ -128,7 +129,7 @@ Interface_DropAt(
 {
     struct UITreeObjCell cell;
 
-    if( !Interface_ItemAt(ui, host, x, y, &cell) || !cell.can_drop )
+    if( !Interface_FindItemAt(ui, host, x, y, &cell) || !cell.can_drop )
         return empty_cell_at(ui, x, y, out, out_node);
     *out = (struct InterfaceCell){ cell.component_id, cell.slot, cell.obj_id };
     *out_node = cell.node_index;
@@ -138,7 +139,7 @@ Interface_DropAt(
 /* ---- the menu ---- */
 
 int32_t
-Interface_RowNode(
+Interface_MenuRowNode(
     struct Interface* ui,
     struct UIMinimenuPick const* pick)
 {
@@ -160,19 +161,19 @@ row_events(
     struct Interface const* ui,
     struct UIMinimenuPick const* pick)
 {
-    return (uint32_t)Interface_EventsAt(
+    return (uint32_t)Interface_FindEvents(
         ui, pick->id, pick->kind == UI_MINIMENU_PICK_INV_SLOT ? pick->secondary_id : -1);
 }
 
 void
-Interface_StampRows(
+Interface_StampMenuRows(
     struct Interface* ui,
     struct UIMinimenu* menu)
 {
     for( int i = 0; i < menu->option_count; i++ )
     {
         struct UIMinimenuPick* const pick = &menu->options[i].pick;
-        int32_t const node = Interface_RowNode(ui, pick);
+        int32_t const node = Interface_MenuRowNode(ui, pick);
 
         if( node < 0 )
             continue;
@@ -183,7 +184,7 @@ Interface_StampRows(
 }
 
 bool
-Interface_RowStands(
+Interface_IsMenuRowValid(
     struct Interface* ui,
     struct UIMinimenuPick const* pick)
 {
@@ -194,7 +195,7 @@ Interface_RowStands(
         return true;
     if( !pick->has_node_identity )
         return pick->id < 0;
-    node = Interface_RowNode(ui, pick);
+    node = Interface_MenuRowNode(ui, pick);
     if( node < 0 || node != pick->node_index || !UITree_MenuPickCurrent(ui->tree, pick) ||
         UITree_NodeOrAncestorDisplayHidden(ui->tree, node) ||
         row_events(ui, pick) != pick->native_events )

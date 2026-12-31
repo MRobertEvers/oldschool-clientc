@@ -62,7 +62,7 @@ drop(
 }
 
 int
-WorldMap_LetGo(struct WorldMap* m)
+WorldMap_TakeUnusedSquare(struct WorldMap* m)
 {
     assert(m);
     while( m->bytes > KEEPS )
@@ -83,7 +83,7 @@ WorldMap_LetGo(struct WorldMap* m)
 }
 
 int
-WorldMap_LetGoAll(struct WorldMap* m)
+WorldMap_TakeAnySquare(struct WorldMap* m)
 {
     int sprite = 0;
 
@@ -112,9 +112,9 @@ void
 WorldMap_Free(struct WorldMap* m)
 {
     assert(m);
-    while( WorldMap_LetGoAll(m) )
+    while( WorldMap_TakeAnySquare(m) )
         ;
-    Square_Forget(&m->drawing);
+    Square_Reset(&m->drawing);
 }
 
 /* ---- a picture ---- */
@@ -188,7 +188,7 @@ WorldMap_Hide(struct WorldMap* m)
 }
 
 bool
-WorldMap_Look(
+WorldMap_SetView(
     struct WorldMap* m,
     struct WorldMapBox const* box)
 {
@@ -253,7 +253,7 @@ canvas_y(
 }
 
 void
-WorldMap_Put(
+WorldMap_AddEntry(
     struct WorldMap* m,
     int sprite,
     struct WorldMapBox const* box,
@@ -286,7 +286,7 @@ WorldMap_PutSquares(struct WorldMap* m)
             m->shown[i] < 0 ? NULL : &m->squares[m->shown[i]];
 
         if( square && square->sprite )
-            WorldMap_Put(
+            WorldMap_AddEntry(
                 m,
                 square->sprite,
                 &(struct WorldMapBox){ canvas_x(m, square->x * SQUARE_TILES),
@@ -346,7 +346,7 @@ WorldMap_NextIcon(
 }
 
 bool
-WorldMap_PlaceOf(
+WorldMap_TileToCanvas(
     struct WorldMap const* m,
     int level,
     int x,
@@ -377,7 +377,7 @@ missing(struct WorldMap const* m)
 }
 
 bool
-WorldMap_IsWhole(struct WorldMap const* m)
+WorldMap_IsComplete(struct WorldMap const* m)
 {
     assert(m);
     return missing(m) < 0;
@@ -397,7 +397,7 @@ WorldMap_BeginSquare(struct WorldMap* m)
         .y = m->visits->items[at].region_y,
         .scale = m->scale,
     };
-    Square_Forget(&m->drawing);
+    Square_Reset(&m->drawing);
     m->drawing = (struct SquareDrawing){ .provider = m->provider,
                                          .background = WorldMap_Background(m),
                                          .scale = m->scale,
@@ -523,7 +523,7 @@ WorldMap_TakeSquare(
 }
 
 void
-WorldMap_SquareIs(
+WorldMap_SetSquare(
     struct WorldMap* m,
     int sprite)
 {

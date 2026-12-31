@@ -27,7 +27,7 @@ GameCore_PoseEntity(
     struct WorldLook* look);
 /* How high its sequence lifts an actor. */
 int
-GameCore_LiftOf(
+GameCore_SequenceHeight(
     struct GameCore* core,
     struct WorldEntityFacet_Animation const* anim);
 /* The picture, if anything that is seen has changed. */

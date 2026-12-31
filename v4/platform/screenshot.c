@@ -1,4 +1,4 @@
-#include "platform/photo.h"
+#include "platform/screenshot.h"
 
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
@@ -26,7 +26,7 @@ make_folders(char const* path)
 }
 
 bool
-Photo_Write(
+Screenshot_Write(
     char const* path,
     int const* pixels,
     int width,

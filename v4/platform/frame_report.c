@@ -1,4 +1,4 @@
-#include "platform/report.h"
+#include "platform/frame_report.h"
 
 #include "telemetry/telemetry.h"
 
@@ -19,7 +19,7 @@ compare_us(
 }
 
 void
-Report_Frame(
+FrameReport_Add(
     uint64_t begin_us,
     uint64_t end_us,
     bool drew)

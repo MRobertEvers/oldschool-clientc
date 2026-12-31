@@ -53,7 +53,7 @@ mark(
     int x,
     int y)
 {
-    GameCore_MarkTap(core, words, x, y);
+    GameCore_ShowTapFeedback(core, words, x, y);
     UICross_Show(&core->click_mark, mode, x, y);
     UITree_HostInputsChanged(&core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
 }
@@ -103,7 +103,7 @@ send_walk(
     int x,
     int z)
 {
-    bool const runs = Device_Holds(&core->device, TORIRSK_CTRL);
+    bool const runs = Device_IsKeyHeld(&core->device, TORIRSK_CTRL);
 
     SESSION_SEND(
         core->session,
@@ -162,7 +162,7 @@ GameCore_ClickMiniMap(
             &tile_x,
             &tile_z,
             1,
-            Device_Holds(&core->device, TORIRSK_CTRL),
+            Device_IsKeyHeld(&core->device, TORIRSK_CTRL),
             at_x,
             at_y,
             yaw,
@@ -225,7 +225,7 @@ on_loc(struct Click const* c)
     int const z = c->map->_base_tile_z + c->pick->quaternary_id;
     struct RS_ClientOpContext about;
 
-    if( !GameCore_SubjectOf(c->core, RS_CLIENTOP_LOC, c->pick->id, &about) )
+    if( !GameCore_FindScriptSubject(c->core, RS_CLIENTOP_LOC, c->pick->id, &about) )
         return; /* gone since the menu was opened */
     put_flag(c, c->pick->tertiary_id, c->pick->quaternary_id);
     if( c->armed && c->with.obj >= 0 )
@@ -298,10 +298,10 @@ tell_scripts(struct Click const* c)
         kind = RS_CLIENTOP_PLAYER;
         script = host->script_onclick_player;
     }
-    if( script < 0 || !GameCore_SubjectOf(c->core, kind, c->pick->id, &about) )
+    if( script < 0 || !GameCore_FindScriptSubject(c->core, kind, c->pick->id, &about) )
         return;
     about.script_id = script;
-    GameCore_DueAbout(c->core, script, &about);
+    GameCore_QueueScriptAbout(c->core, script, &about);
 }
 
 /* Of a loc and an npc the server says it. */
@@ -320,7 +320,7 @@ examine(
 }
 
 void
-GameCore_RunWorldRow(
+GameCore_RunWorldMenuRow(
     struct GameCore* core,
     struct UIMinimenuOption const* row,
     int x,
@@ -347,7 +347,7 @@ GameCore_RunWorldRow(
         click.with =
             (struct InterfaceCell){ armed->obj.component_id, armed->obj.slot, armed->obj.obj_id };
     else if( armed->target.active )
-        click.with = Interface_CellOf(core->interface, armed->target.component_id);
+        click.with = Interface_FindItemCell(core->interface, armed->target.component_id);
     else
         click.armed = false;
     switch( row->pick.kind )

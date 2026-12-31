@@ -209,7 +209,7 @@ GameCore_ApplyZonePacket(
             p->_loc_anim.seq_id,
             age);
         if( zone.view == WORLDVIEW_ROOT )
-            GameCore_TellPluginsOfLocAnim(
+            GameCore_TellPluginsLocAnimated(
                 core,
                 &(struct ToriRS_LocAnimSnapshot){
                     .tile_x = tile_in(zone, p->_loc_anim.pos).x,
@@ -258,7 +258,7 @@ keep(
     struct GameWorldZone zone,
     struct PktZoneSubPacket const* packet)
 {
-    if( !GameWorld_WillHavePlace(core->world, zone) )
+    if( !GameWorld_WillContain(core->world, zone) )
         return;
     if( core->kept_count == core->kept_cap )
     {
@@ -279,7 +279,7 @@ is_effect(enum GameProtoPktName name)
 
 /* What flies ends at a rebuild, as in the real client. */
 void
-GameCore_ForgetKept(
+GameCore_DropWaitingPackets(
     struct GameCore* core,
     int view)
 {
@@ -287,15 +287,15 @@ GameCore_ForgetKept(
 
     for( int i = 0; i < core->kept_count; i++ )
         if( core->kept[i].zone.view != view ||
-            (GameWorld_Wanted(core->world, view) &&
-             GameWorld_WillHavePlace(core->world, core->kept[i].zone) &&
+            (GameWorld_RequestedMap(core->world, view) &&
+             GameWorld_WillContain(core->world, core->kept[i].zone) &&
              !is_effect(core->kept[i].packet.name)) )
             core->kept[count++] = core->kept[i];
     core->kept_count = count;
 }
 
 void
-GameCore_ApplyKept(
+GameCore_ApplyWaitingPackets(
     struct GameCore* core,
     int view)
 {
@@ -326,9 +326,9 @@ has_place(
     struct GameCore const* core,
     struct GameWorldZone zone)
 {
-    if( !GameWorld_HasPlace(core->world, zone) )
+    if( !GameWorld_Contains(core->world, zone) )
         return false;
-    for( int i = 0; GameWorld_Wanted(core->world, zone.view) && i < core->kept_count; i++ )
+    for( int i = 0; GameWorld_RequestedMap(core->world, zone.view) && i < core->kept_count; i++ )
         if( core->kept[i].zone.view == zone.view && core->kept[i].zone.x == zone.x &&
             core->kept[i].zone.z == zone.z )
             return false;
@@ -372,7 +372,7 @@ zone_packet(
     struct PktZoneSubPacket const* p)
 {
     struct GameWorld* const w = core->world;
-    bool const comes = GameWorld_Wanted(w, zone.view) != NULL;
+    bool const comes = GameWorld_RequestedMap(w, zone.view) != NULL;
 
     /* A loc that is away is so in one map alone: the one that comes. */
     if( has_place(core, zone) &&
@@ -704,7 +704,7 @@ rebuild(
 }
 
 void
-GameCore_MakeMapAgain(struct GameCore* core)
+GameCore_RebuildMap(struct GameCore* core)
 {
     struct RS_RebuildRegion const* const last = &core->rebuild;
 
@@ -755,7 +755,7 @@ set_active_world(
 }
 
 bool
-GameCore_WorldPacket(
+GameCore_HandleWorldPacket(
     struct GameCore* core,
     struct RevPacket* packet)
 {
@@ -767,7 +767,7 @@ GameCore_WorldPacket(
     case PKT_NAME_NONE: /* a control frame of our own server's */
         if( packet->_control->type != TORIRS_CONTROL_CACHE_INVALIDATE )
             return false;
-        GameCore_CacheChanged(core, packet->_control);
+        GameCore_HandleCacheChange(core, packet->_control);
         return true;
     case PKT_NAME_REBUILD_NORMAL:
     case PKT_NAME_REBUILD_REGION:

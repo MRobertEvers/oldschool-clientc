@@ -16,12 +16,12 @@ struct PluginWindow*
 PluginWindow_New(struct ToriRSChromeExec const* surfaces);
 /* The one in this process, on surfaces of the client's own window. NULL: this build has none. */
 struct PluginWindow*
-PluginWindow_Beside(struct PlatformWindow* window);
+PluginWindow_OpenSurfaces(struct PlatformWindow* window);
 /* After GameCore. NULL is fine. */
 void
 PluginWindow_Free(struct PluginWindow* w);
 /* What GameHost has of it. */
 struct PluginWindowDoor const*
-PluginWindow_Door(struct PluginWindow const* w);
+PluginWindow_Callbacks(struct PluginWindow const* w);
 
 #endif

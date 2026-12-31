@@ -37,15 +37,15 @@ struct WorldEntity_ObjCustomise;
 /* False: it is another part's. (UPDATE_PID and SERVER_TICK_END are others' too: what World must
  * know of them is written, and it is still false.) */
 bool
-GameCore_WorldPacket(
+GameCore_HandleWorldPacket(
     struct GameCore* core,
     struct RevPacket* packet);
 /* Of the big map, as it is: the cache that it is made of has changed. */
 void
-GameCore_MakeMapAgain(struct GameCore* core);
+GameCore_RebuildMap(struct GameCore* core);
 /* CACHE_INVALIDATE (cache_changes.c). */
 void
-GameCore_CacheChanged(
+GameCore_HandleCacheChange(
     struct GameCore* core,
     struct TorirsControlFrame const* frame);
 /* One of a zone's, for a map that has the zone. `age`: the cycles that it has waited for that
@@ -58,12 +58,12 @@ GameCore_ApplyZonePacket(
     int age);
 /* What was said of a map that is not there yet waits for it. The map is in: */
 void
-GameCore_ApplyKept(
+GameCore_ApplyWaitingPackets(
     struct GameCore* core,
     int view);
 /* Another one is wanted, or none (all of them go): what is outside of it is forgotten. */
 void
-GameCore_ForgetKept(
+GameCore_DropWaitingPackets(
     struct GameCore* core,
     int view);
 
@@ -74,12 +74,12 @@ void
 GameCore_StepWorld(struct GameCore* core);
 /* A varp has another value: some locs and npcs look different by it. -1: any of them. */
 void
-GameCore_TellWorldOfVarp(
+GameCore_UpdateWorldForVarp(
     struct GameCore* core,
     int varp);
 /* The session has ended, or its link is lost. */
 void
-GameCore_LeaveWorld(struct GameCore* core);
+GameCore_ClearWorld(struct GameCore* core);
 /* The domains of World (compare/digest.h). */
 void
 GameCore_DigestWorld(
@@ -89,7 +89,7 @@ GameCore_DigestWorld(
 
 /* What World has to say after a change or a step. */
 void
-GameCore_WorldSays(struct GameCore* core);
+GameCore_HandleWorldEvents(struct GameCore* core);
 
 /* ---- the map ---- */
 
@@ -111,13 +111,13 @@ struct ToriRS_Task*
 CreateTask_WorldWindow(
     struct GameCore* core,
     int view);
-/* What is near the player is not there yet, after the time that the revision gives it ([frame]
- * work_slice_near_ms): the loading box is due. */
+/* The zones round the player are not shown yet, although the time is over that the revision gives
+ * them ([frame] work_slice_near_ms). Then the loading box is shown. */
 bool
-GameCore_NearIsLate(struct GameCore const* core);
+GameCore_IsMapLoadingBoxNeeded(struct GameCore const* core);
 /* Each step: a line about a map that is wanted for ten seconds. */
 void
-GameCore_SayLateWindows(struct GameCore const* core);
+GameCore_LogSlowMaps(struct GameCore const* core);
 /* Nobody wants the one that is on its way, if there is one. */
 void
 GameCore_DropWorldWindow(
@@ -126,11 +126,11 @@ GameCore_DropWorldWindow(
 
 /* What Scene has of the view's map goes, a zone at a time. */
 void
-GameCore_LetGoZones(
+GameCore_FreeZones(
     struct GameCore* core,
     int view);
 void
-GameCore_FreeDrawn(struct GameCore* core); /* at the end: Scene frees the groups itself */
+GameCore_FreeDrawnMaps(struct GameCore* core); /* at the end: Scene frees the groups itself */
 
 struct GameWorldTile
 {
@@ -148,14 +148,14 @@ struct GameWorldTile
 /* A loc's type as it is shown as `shown`, with the size of the loc itself, and its sequence if that
  * has none. */
 struct ToriRS_Location const*
-GameCore_LocAs(
+GameCore_ShownLocType(
     struct GameCore* core,
     int loc,
     int shown,
     struct ToriRS_Location* storage);
 /* What stood there gives way to what stands there now, once that is here. */
 void
-GameCore_PassLocLooks(
+GameCore_ReplaceLocModel(
     struct GameCore* core,
     int view,
     struct RS_LocChange const* c,
@@ -163,7 +163,7 @@ GameCore_PassLocLooks(
 /* `at`: its place in World's pool. `type`: as it is shown; `half`: which of two (PlacedLoc);
  * `replaced`: another one stood there. */
 void
-GameCore_LookLoc(
+GameCore_UpdateLocModel(
     struct GameCore* core,
     int view,
     int at,
@@ -179,7 +179,7 @@ GameCore_AnimateLoc(
     int age);
 /* The view has another map, or none. */
 void
-GameCore_ForgetLocsToCome(
+GameCore_DropPendingLocs(
     struct GameCore* core,
     int view);
 /* The locs of a zone that play a sequence: each has its look from now on. */
@@ -192,7 +192,7 @@ GameCore_ShowMovingLocs(
 /* Before a picture. A loc of the map that was changed is drawn until the new one's body is
  * there. */
 void
-GameCore_TakeOutLocs(struct GameCore* core);
+GameCore_RemoveReplacedLocs(struct GameCore* core);
 /* One that is shown. `place` is counted from the world's corner. */
 void
 GameCore_PoseLoc(

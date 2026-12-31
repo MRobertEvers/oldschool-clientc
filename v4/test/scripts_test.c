@@ -94,7 +94,7 @@ static void
 frame(void)
 {
     GameCore_Turn(g_core, g_at, g_at + 20000);
-    GameCore_Drawn(g_core, g_at + 20000);
+    GameCore_EndFrame(g_core, g_at + 20000);
     g_at += 20000;
 }
 
@@ -149,7 +149,7 @@ take_due(void)
     struct RS_CS2Call call;
 
     g_call_count = 0;
-    while( GameCore_NextDue(g_core, &call) )
+    while( GameCore_NextDueListener(g_core, &call) )
     {
         CHECK_QUIET(g_call_count < CALLS_MOST);
         g_calls[g_call_count++] =
@@ -200,7 +200,7 @@ test_marks(void)
     int nobody = 0;
     int bad = 0;
 
-    while( GameCore_Listen(g_core) ) /* nothing is left of before */
+    while( GameCore_AddListener(g_core) ) /* nothing is left of before */
         take_due();
     for( int varp = 0; varp < 4000; varp++ )
     {
@@ -208,13 +208,13 @@ test_marks(void)
 
         for( int i = 0; i < 10; i++ )
             RS_CS2Host_NotifyVarChanged(g_core->cs2, varp);
-        (void)GameCore_Listen(g_core);
+        (void)GameCore_AddListener(g_core);
         take_due();
         due = are_the_listeners(h->var_transmit_hooks, h->var_transmit_hook_count, varp);
         bad += due < 0;
         runs += due > 0 ? due : 0;
         nobody += due == 0;
-        bad += GameCore_Listen(g_core); /* once */
+        bad += GameCore_AddListener(g_core); /* once */
     }
     CHECK(
         bad == 0 && runs > 200,
@@ -231,7 +231,7 @@ test_marks(void)
 
         RS_CS2Host_NotifyStatChanged(g_core->cs2, stat);
         RS_CS2Host_NotifyStatChanged(g_core->cs2, stat);
-        (void)GameCore_Listen(g_core);
+        (void)GameCore_AddListener(g_core);
         take_due();
         due = are_the_listeners(h->stat_transmit_hooks, h->stat_transmit_hook_count, stat);
         bad += due < 0;
@@ -244,7 +244,7 @@ test_marks(void)
         int due;
 
         RS_CS2Host_NotifyInvChanged(g_core->cs2, inv);
-        (void)GameCore_Listen(g_core);
+        (void)GameCore_AddListener(g_core);
         take_due();
         due = are_the_listeners(h->inv_transmit_hooks, h->inv_transmit_hook_count, inv);
         bad += due < 0;
@@ -275,14 +275,14 @@ test_hidden(void)
     node = UITree_FindByComponentId(tree, component);
     (void)UITree_SetHideAt(tree, node, 1);
     RS_CS2Host_NotifyVarChanged(g_core->cs2, varp);
-    (void)GameCore_Listen(g_core);
+    (void)GameCore_AddListener(g_core);
     take_due();
     for( int i = 0; i < g_call_count; i++ )
         found += g_calls[i].component == component;
     CHECK(found == 0, "one that is hidden does not run");
     (void)UITree_SetHideAt(tree, node, 0);
-    GameCore_ComponentShown(g_core);
-    (void)GameCore_Listen(g_core);
+    GameCore_RunComponentShown(g_core);
+    (void)GameCore_AddListener(g_core);
     take_due();
     for( int i = 0; i < g_call_count; i++ )
         found += g_calls[i].component == component;
@@ -334,8 +334,8 @@ test_order(void)
     listen_with(timer, UITREE_HOOK_ON_TIMER, 11, 1);
     listen_with(chat, UITREE_HOOK_ON_CHAT_TRANSMIT, 12, 1);
     g_core->cs2->chat_transmit_dirty = 1;
-    GameCore_CycleListeners(g_core);
-    (void)GameCore_Listen(g_core);
+    GameCore_BeginListenerCycle(g_core);
+    (void)GameCore_AddListener(g_core);
     /* Another script would do this: it is set anew before its turn. */
     listen_with(timer, UITREE_HOOK_ON_TIMER, 11, 2);
     take_due();
@@ -354,7 +354,7 @@ test_order(void)
     CHECK(g_calls[at_timer].first == 1, "with the arguments that it had when the cycle began");
     listen_with(timer, UITREE_HOOK_ON_TIMER, -1, 0);
     g_core->cs2->chat_transmit_dirty = 1;
-    (void)GameCore_Listen(g_core);
+    (void)GameCore_AddListener(g_core);
     listen_with(chat, UITREE_HOOK_ON_CHAT_TRANSMIT, -1, 0);
     take_due();
     CHECK(g_call_count > 0, "and one that is taken off after it was chosen still runs");
@@ -370,14 +370,14 @@ test_gone(void)
     int left = 0;
 
     RS_CS2Host_NotifyVarChanged(g_core->cs2, -1);
-    (void)GameCore_Listen(g_core);
+    (void)GameCore_AddListener(g_core);
     take_due();
     for( int i = 0; i < g_call_count; i++ )
         of_it += g_calls[i].component >> 16 == group;
     CHECK(of_it > 0, "the chatbox listens for varps (%d of %d)", of_it, g_call_count);
     RS_CS2Host_NotifyVarChanged(g_core->cs2, -1);
     g_core->cs2->chat_transmit_dirty = 1;
-    (void)GameCore_Listen(g_core);
+    (void)GameCore_AddListener(g_core);
     GameCore_CloseInterface(g_core, slot);
     take_due();
     for( int i = 0; i < g_call_count; i++ )
@@ -436,7 +436,7 @@ test_slots(void)
     g_exec = g_core->scripts.exec;
     g_core->scripts.exec = listening_exec;
     g_ran_count = 0;
-    GameCore_SlotsChanged(g_core);
+    GameCore_RunSlotsChanged(g_core);
     g_core->scripts.exec = g_exec;
     for( int i = 0; i < g_ran_count; i++ )
         for( int k = 0; k < 3; k++ )
@@ -467,7 +467,7 @@ test_every_interface(void)
     g_asked = 0;
     for( int group = 0; group < GROUPS; group++ )
     {
-        if( group == TOP || !Interface_File(g_core->interface, group) ||
+        if( group == TOP || !Interface_FindGroup(g_core->interface, group) ||
             UITree_InterfaceParentIsMountedGroup(Interface_Tree(g_core->interface), group) )
             continue;
         GameCore_OpenInterface(g_core, slot, group, 0);
@@ -475,7 +475,8 @@ test_every_interface(void)
         Strand_Run(g_core->main);
         opened++;
         CHECK_QUIET(
-            Interface_InSlot(g_core->interface, slot) == group || !g_core->cs2->script_running);
+            Interface_GroupInSlot(g_core->interface, slot) == group ||
+            !g_core->cs2->script_running);
     }
     GameCore_CloseInterface(g_core, slot);
     g_core->scripts.exec = g_exec;
@@ -496,7 +497,7 @@ test_forget(void)
 {
     g_core->cs2->chat_transmit_dirty = 1;
     RS_CS2Host_NotifyVarChanged(g_core->cs2, -1);
-    CHECK(GameCore_Listen(g_core), "something is due");
+    CHECK(GameCore_AddListener(g_core), "something is due");
     GameCore_ForgetScripts(g_core);
     take_due();
     CHECK(g_call_count == 0, "and is not, once the session has ended");

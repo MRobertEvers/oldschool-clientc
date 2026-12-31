@@ -8,7 +8,8 @@
  *
  *     a read whose groups are not all here     is left waiting (IO_NOT_YET, game/game_host.h) and
  *                                              what it lacks is asked for, once
- *     Fetch_Pump                               what came is tested against the server's list and
+ *     Fetch_PumpNetwork                               what came is tested against the server's list
+ *                                                     and
  *                                              written; what came wrong is asked again
  *     the same read, offered again             is let through
  *
@@ -19,8 +20,8 @@
  * waits. A group that another version of the list has otherwise is taken off the disk there and
  * then: the background thread reads the disk by itself and tests nothing.
  *
- * It is done on the game's thread, by a socket that never waits, for as long as Fetch_Pump is
- * given.
+ * It is done on the game's thread, by a socket that never waits, for as long as Fetch_PumpNetwork
+ * is given.
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -52,7 +53,7 @@ Fetch_Has(
     struct ToriRS_IOItem const* item);
 /* `us`: what it may take, about. */
 void
-Fetch_Pump(
+Fetch_PumpNetwork(
     struct Fetch* f,
     uint32_t us);
 

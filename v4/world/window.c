@@ -65,7 +65,7 @@ view_of(
 }
 
 struct WorldAsk const*
-GameWorld_Wanted(
+GameWorld_RequestedMap(
     struct GameWorld const* w,
     int view)
 {
@@ -91,7 +91,7 @@ GameWorld_ServerBase(
     int* out_x,
     int* out_z)
 {
-    struct WorldAsk const* const wanted = GameWorld_Wanted(w, view);
+    struct WorldAsk const* const wanted = GameWorld_RequestedMap(w, view);
     struct World const* const world = w->views.views[view].world;
 
     *out_x = wanted ? WorldAsk_Window(wanted).base_x * 8 : world->_base_tile_x;
@@ -99,7 +99,7 @@ GameWorld_ServerBase(
 }
 
 void
-GameWorld_Frame(
+GameWorld_FillSceneFrame(
     struct GameWorld const* w,
     int view,
     struct RS_SceneFrame* out)
@@ -115,13 +115,13 @@ GameWorld_Frame(
         z,
         world->_base_tile_x,
         world->_base_tile_z,
-        GameWorld_Wanted(w, view) && GameWorld_HasMap(w, view));
+        GameWorld_RequestedMap(w, view) && GameWorld_HasMap(w, view));
 }
 
 /* ---- packets that wait ---- */
 
 bool
-GameWorld_HasPlace(
+GameWorld_Contains(
     struct GameWorld const* w,
     struct GameWorldZone zone)
 {
@@ -135,11 +135,11 @@ GameWorld_HasPlace(
 }
 
 bool
-GameWorld_WillHavePlace(
+GameWorld_WillContain(
     struct GameWorld const* w,
     struct GameWorldZone zone)
 {
-    struct WorldAsk const* const wanted = GameWorld_Wanted(w, zone.view);
+    struct WorldAsk const* const wanted = GameWorld_RequestedMap(w, zone.view);
 
     assert(wanted);
     return has_zone(wanted, zone);
@@ -184,7 +184,7 @@ forget_outside(
             world->loc_changes[count++] = change;
     }
     world->loc_change_count = count;
-    GameWorld_ForgetMerges(w, view);
+    GameWorld_DropTimedLocs(w, view);
 }
 
 /* A map of nothing, where the wanted one is to be. Time goes on in it: who stands there moves and
@@ -198,7 +198,7 @@ empty_map(
     int const old_x = world->_base_tile_x;
     int const old_z = world->_base_tile_z;
 
-    GameWorld_Heard(w, world);
+    GameWorld_EventsRead(w, world);
     GameWorld_EndLocLooks(w, world);
     World_ResetScene(world, ask->zone_x, ask->zone_z, ask->scene_size);
     World_SetLoadComplete(world, true);
@@ -224,7 +224,7 @@ deck_wanted(
 }
 
 void
-GameWorld_Want(
+GameWorld_RequestMap(
     struct GameWorld* w,
     struct WorldAsk* ask)
 {
@@ -245,7 +245,7 @@ GameWorld_Want(
         empty_map(w, &v->wanted);
     if( view != WORLDVIEW_ROOT )
     {
-        GameWorld_FindHomes(w);
+        GameWorld_AssignActorsToDecks(w);
         return;
     }
     /* v3's rules for movers judge the edge of the map by the one that the server speaks of. */
@@ -325,7 +325,7 @@ move_everybody(
 }
 
 void
-GameWorld_Install(
+GameWorld_InstallMap(
     struct GameWorld* w,
     int view,
     struct World* made,
@@ -341,7 +341,7 @@ GameWorld_Install(
     assert(v->wanted.kind != WORLD_BUILD_NONE);
     assert(WorldAsk_Window(&v->wanted).base_x * 8 == made->_base_tile_x);
     assert(WorldAsk_Window(&v->wanted).base_z * 8 == made->_base_tile_z);
-    GameWorld_Heard(w, world);
+    GameWorld_EventsRead(w, world);
     GameWorld_EndLocLooks(w, world);
     number_locs(w, made);
     World_SwapScene(world, made);
@@ -362,7 +362,7 @@ GameWorld_Install(
 }
 
 bool
-GameWorld_NextStanding(
+GameWorld_NextStandingLoc(
     struct GameWorld* w,
     int view,
     struct RS_LocChange* out)

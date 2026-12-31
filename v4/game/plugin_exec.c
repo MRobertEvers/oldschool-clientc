@@ -51,7 +51,7 @@ screen(void* user)
 
     if( core->starting )
         return TORIRS_SCREEN_BOOT;
-    if( Session_InGame(core->session) )
+    if( Session_IsInGame(core->session) )
         return TORIRS_SCREEN_GAME;
     return Session_Network(core->session)->state == TORIRS_NET_LOGIN ? TORIRS_SCREEN_CONNECTING
                                                                      : TORIRS_SCREEN_TITLE;
@@ -218,7 +218,7 @@ key_held(
     int key)
 {
     return key >= 0 && key < TORIRSK_COUNT &&
-           Device_Holds(&((struct GameCore*)user)->device, (enum LibToriRS_KeyCode)key);
+           Device_IsKeyHeld(&((struct GameCore*)user)->device, (enum LibToriRS_KeyCode)key);
 }
 
 static int
@@ -229,7 +229,7 @@ mouse_pos(
 {
     struct Device const* const device = &((struct GameCore*)user)->device;
 
-    if( !Device_Points(device) )
+    if( !Device_HasPointer(device) )
         return 0;
     *out_x = device->input->curr.mouse_x;
     *out_y = device->input->curr.mouse_y;
@@ -823,7 +823,7 @@ script_run(
         *(args[i].is_string ? &strings : &ints) += 1;
     if( ints > script->int_argument_count || strings > script->string_argument_count )
         return TORIRS_CONTRACT_INVALID_ARGUMENT;
-    GameCore_LookForScript(core);
+    GameCore_RefreshScriptInputs(core);
     host->script_running = host->script_callback_running = true;
     vm = CS2VM2_Acquire(host->vms);
     CS2VM2_BindHost(vm, host, GameCore_HostExec);
@@ -845,7 +845,7 @@ script_run(
         TORIRS_ERR("plugins: script %d failed\n", id);
     CS2VM2_Release(vm);
     host->script_running = host->script_callback_running = false;
-    GameCore_ScriptEnded(core);
+    GameCore_FinishScript(core);
     return result;
 }
 
@@ -870,7 +870,7 @@ script_invalidate(
     if( strcmp(callback, "groundItemCaption") != 0 ||
         named(core, "script", "ground_items_overlay") <= 0 )
         return false;
-    GameCore_TellScriptsOfPiles(core);
+    GameCore_TellScriptsAllItemsChanged(core);
     return true;
 }
 

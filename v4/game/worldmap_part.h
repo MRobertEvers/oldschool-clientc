@@ -56,7 +56,7 @@ void
 GameCore_FreeWorldMap(struct GameCore* core); /* before Scene */
 /* A new list, or none (NULL). */
 void
-GameCore_WorldMapListed(
+GameCore_BindWorldMapEntry(
     struct GameCore* core,
     struct UITreeEmitBuffer* list);
 /* For the picture. */

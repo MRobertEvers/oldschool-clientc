@@ -62,7 +62,7 @@ know_element(struct GameCore* core)
 
     part->elements[id].known = true;
     part->elements[id].category = element ? element->category : -1;
-    part->elements[id].sprite = element ? GameCore_KeepGraphic(core, element->sprite_id) : 0;
+    part->elements[id].sprite = element ? GameCore_LoadGraphic(core, element->sprite_id) : 0;
 }
 
 static bool
@@ -83,7 +83,7 @@ show_square(struct GameCore* core)
     int side;
     uint32_t* const pixels = WorldMap_TakeSquare(map, &side);
 
-    WorldMap_SquareIs(
+    WorldMap_SetSquare(
         map,
         pixels ? Scene_LockMade(core->scene, ToriDraw_SpriteNewFromArgbOwned(pixels, side, side))
                : 0);
@@ -136,7 +136,7 @@ make_missing(struct GameCore* core)
     struct WorldMapPart* const part = &core->world_map;
     struct Task_WorldMap* self;
 
-    if( part->task || (part->wanted_count == 0 && WorldMap_IsWhole(&part->map)) )
+    if( part->task || (part->wanted_count == 0 && WorldMap_IsComplete(&part->map)) )
         return;
     self = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*self));
     assert(self);
@@ -226,7 +226,7 @@ put_sprite(
     sprite = data->sprite.frames[0];
     width = sprite->crop_width > 0 ? sprite->crop_width : sprite->width;
     height = sprite->crop_height > 0 ? sprite->crop_height : sprite->height;
-    WorldMap_Put(
+    WorldMap_AddEntry(
         &core->world_map.map,
         id,
         &(struct WorldMapBox){ x - width / 2, y - height / 2, width, height },
@@ -252,7 +252,7 @@ put_icons(struct GameCore* core)
         put_sprite(core, element->sprite, icon.x, icon.y);
     }
     if( hint->type == RS_HINT_ARROW_COORD &&
-        WorldMap_PlaceOf(&part->map, 0, hint->target, hint->tile_z, &icon.x, &icon.y) )
+        WorldMap_TileToCanvas(&part->map, 0, hint->target, hint->tile_z, &icon.x, &icon.y) )
         put_sprite(core, disc(core), icon.x, icon.y);
 }
 
@@ -264,9 +264,9 @@ paint_map(struct GameCore* core)
     struct WorldMapBox const box = { entry->x, entry->y, entry->w, entry->h };
     int sprite;
 
-    while( (sprite = WorldMap_LetGo(&part->map)) )
+    while( (sprite = WorldMap_TakeUnusedSquare(&part->map)) )
         Scene_Unlock(core->scene, sprite);
-    if( WorldMap_Look(&part->map, &box) )
+    if( WorldMap_SetView(&part->map, &box) )
     {
         WorldMap_PutSquares(&part->map);
         put_icons(core);
@@ -324,7 +324,7 @@ close_map(struct GameCore* core)
     struct WorldMapPart* const part = &core->world_map;
     int sprite;
 
-    while( (sprite = WorldMap_LetGoAll(&part->map)) )
+    while( (sprite = WorldMap_TakeAnySquare(&part->map)) )
         Scene_Unlock(core->scene, sprite);
     if( part->disc )
         Scene_Unlock(core->scene, part->disc);
@@ -355,7 +355,7 @@ GameCore_PaintWorldMap(struct GameCore* core)
 }
 
 void
-GameCore_WorldMapListed(
+GameCore_BindWorldMapEntry(
     struct GameCore* core,
     struct UITreeEmitBuffer* list)
 {

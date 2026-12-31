@@ -23,7 +23,7 @@ struct TitlePart
 void
 GameCore_ShowTitle(struct GameCore* core);
 void
-GameCore_LeaveTitle(struct GameCore* core);
+GameCore_CloseTitle(struct GameCore* core);
 /* A frame's keys and clicks: a login may begin. */
 void
 GameCore_TitleInput(struct GameCore* core);
@@ -32,7 +32,7 @@ void
 GameCore_ListTitle(struct GameCore* core);
 /* The session has ended, or did not begin: what the title says of it. */
 void
-GameCore_TitleSays(
+GameCore_ShowLoginMessage(
     struct GameCore* core,
     int event); /* enum SessionEvent */
 

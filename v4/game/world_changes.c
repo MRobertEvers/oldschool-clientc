@@ -50,7 +50,7 @@ protocol(struct GameCore* core)
 }
 
 void
-GameCore_WorldSays(struct GameCore* core)
+GameCore_HandleWorldEvents(struct GameCore* core)
 {
     struct World* const root = core->world->root;
     int const* graphics;
@@ -64,9 +64,9 @@ GameCore_WorldSays(struct GameCore* core)
             World_SeqTableSet(
                 root, event->seq_id, &Configs_Seq(core->configs, event->seq_id)->info);
         else if( event->kind == WorldEventKind_EntityRemoved && event->removed_npc )
-            GameCore_TellPluginsOfNpcGone(core, event->removed_npc);
+            GameCore_TellPluginsNpcRemoved(core, event->removed_npc);
         else if( event->kind == WorldEventKind_AnimFrameSound )
-            GameCore_SoundOfFrame(
+            GameCore_PlaySequenceSound(
                 core,
                 event->seq_id,
                 event->frame,
@@ -74,7 +74,7 @@ GameCore_WorldSays(struct GameCore* core)
                 event->x,
                 event->z);
     }
-    GameWorld_Heard(core->world, root);
+    GameWorld_EventsRead(core->world, root);
     /* step 5: Scene: is given back what Looks_NextUnused says */
     while( (count = World_SeqTableSpotanimPending(root, &graphics)) > 0 )
     {
@@ -271,7 +271,7 @@ npc_origin(
     struct RS_SceneFrame frame;
     int const aboard = me ? me->view_placement.home_view : WORLDVIEW_ROOT;
 
-    GameWorld_Frame(w, view, &frame);
+    GameWorld_FillSceneFrame(w, view, &frame);
     *out_x = 52;
     *out_z = 52;
     *out_level = view != WORLDVIEW_ROOT ? GameWorld_DeckLevel(w, view)
@@ -299,7 +299,7 @@ npc_origin(
 }
 
 static bool
-is_heard(
+is_event_wanted(
     void* c,
     char const* sender,
     bool ignorable,
@@ -354,7 +354,7 @@ npc_new(
     if( outer >= 0 )
         npc->base_npc_id = outer;
     RS_EntityApply_NpcSpawned(w->root, index, &facts);
-    GameCore_LookNpc(c, npc);
+    GameCore_UpdateNpcModel(c, npc);
     return index;
 }
 
@@ -371,8 +371,9 @@ npc_turned(
 
     if( npc_facts(core, id, outer, &facts) )
         RS_EntityApply_NpcRetyped(core->world->root, index, id, &facts);
-    GameCore_LookNpc(core, World_EntityPoolGet(&core->world->root->entities.npc, index));
-    GameCore_TellPluginsOfNpc(core, World_EntityPoolGet(&core->world->root->entities.npc, index));
+    GameCore_UpdateNpcModel(core, World_EntityPoolGet(&core->world->root->entities.npc, index));
+    GameCore_TellPluginsNpcAdded(
+        core, World_EntityPoolGet(&core->world->root->entities.npc, index));
 }
 
 static void
@@ -383,7 +384,7 @@ look_player(
     struct WorldEntity_Player* const player =
         World_EntityPoolGet(&core->world->root->entities.player, index);
 
-    GameCore_LookPlayer(core, player, npc_shown(core, player->transmog_npc_id));
+    GameCore_UpdatePlayerModel(core, player, npc_shown(core, player->transmog_npc_id));
 }
 
 static void
@@ -397,16 +398,16 @@ told(
     if( n->kind == RS_ENTITY_NOTE_PLAYER_APPEARANCE )
         look_player(core, n->idx);
     if( n->kind == RS_ENTITY_NOTE_PLAYER_SEQ )
-        GameCore_FillHands(core, n->pid, n->seq);
+        GameCore_SetHeldItemsOfSequence(core, n->pid, n->seq);
     if( n->kind == RS_ENTITY_NOTE_SPOTANIM && n->pid >= 0 )
-        GameCore_LookWorn(
+        GameCore_UpdateActorGraphicModels(
             core,
             &((struct WorldEntity_Player*)World_EntityPoolGet(&all->player, n->idx))->spotanims);
     if( n->kind == RS_ENTITY_NOTE_SPOTANIM && n->pid < 0 )
-        GameCore_LookWorn(
+        GameCore_UpdateActorGraphicModels(
             core, &((struct WorldEntity_NPC*)World_EntityPoolGet(&all->npc, n->idx))->spotanims);
-    GameCore_TellScriptsOfNote(core, n);
-    GameCore_TellPluginsOfNote(core, n);
+    GameCore_TellScriptsNote(core, n);
+    GameCore_TellPluginsNote(core, n);
 }
 
 static struct RS_EntityApplyIn
@@ -426,23 +427,23 @@ apply_in(
         .headbar_persist = healthbar_stays,
         .home_view = home_view,
         .npc_origin = npc_origin,
-        .public_chat_shown = is_heard,
+        .public_chat_shown = is_event_wanted,
         .player_spawn = player_new,
         .npc_spawn = npc_new,
         .npc_retype = npc_turned,
         .present = told,
     };
-    GameWorld_Frame(core->world, WORLDVIEW_ROOT, &in.frame);
+    GameWorld_FillSceneFrame(core->world, WORLDVIEW_ROOT, &in.frame);
     return in;
 }
 
 /* Has the server said where the map is? Before that no tile means anything, and nobody is let
  * in. */
 static bool
-knows_where(struct GameCore const* core)
+has_tile(struct GameCore const* core)
 {
     return GameWorld_HasMap(core->world, WORLDVIEW_ROOT) ||
-           GameWorld_Wanted(core->world, WORLDVIEW_ROOT);
+           GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT);
 }
 
 void
@@ -461,17 +462,17 @@ GameCore_ApplyPlayers(
     struct RS_EntityApplyIn in;
     int count;
 
-    if( length <= 0 || !knows_where(core) )
+    if( length <= 0 || !has_tile(core) )
         return;
     EntityInfoScratch_Borrow(&core->info_lists.player, &list);
     count = EntityInfoScratch_Read(&core->info_lists.player, &list, &reader, info, length);
     in = apply_in(core, &host);
     RS_EntityApply_PlayerInfo(&in, list.ops, count);
     EntityInfoScratch_Release(&core->info_lists.player, &list);
-    GameCore_TellScriptsOfPlayer(core);
-    GameCore_WorldSays(core);
+    GameCore_TellScriptsPlayerMoved(core);
+    GameCore_HandleWorldEvents(core);
     core->seen_changed = true;
-    GameCore_MapFloor(core);
+    GameCore_UpdateMiniMapFloor(core);
 }
 
 /* As a PLAYER_INFO that moves him and keeps the others. */
@@ -553,15 +554,16 @@ GameCore_ApplyNpcs(
     struct RS_EntityApplyIn in;
     int count;
 
-    if( info->length <= 0 || !knows_where(core) )
+    if( info->length <= 0 || !has_tile(core) )
         return;
     EntityInfoScratch_Borrow(&core->info_lists.npc, &list);
     count = EntityInfoScratch_Read(&core->info_lists.npc, &list, &reader, info->data, info->length);
     in = apply_in(core, &host);
     RS_EntityApply_NpcInfo(&in, WorldviewRegistry_Active(&core->world->views), list.ops, count);
-    GameCore_LookChangedNpcs(core, WorldviewRegistry_Active(&core->world->views), list.ops, count);
+    GameCore_UpdateChangedNpcModels(
+        core, WorldviewRegistry_Active(&core->world->views), list.ops, count);
     EntityInfoScratch_Release(&core->info_lists.npc, &list);
-    GameCore_WorldSays(core);
+    GameCore_HandleWorldEvents(core);
     core->seen_changed = true;
 }
 
@@ -580,7 +582,7 @@ GameCore_ClearEntities(struct GameCore* core)
     if( view == WORLDVIEW_ROOT )
         w->sync.active_npc_count = 0;
     WorldviewRegistry_ResetActive(&w->views);
-    GameCore_WorldSays(core);
+    GameCore_HandleWorldEvents(core);
     core->seen_changed = true;
 }
 
@@ -599,8 +601,8 @@ GameCore_AnimatePlayer(
 
     if( RS_EntitySync_FindPlayer(&core->world->sync, pid, &index, NULL) )
         World_PlayerSetPrimaryAnimation(core->world->root, index, seq, delay);
-    GameCore_FillHands(core, pid, seq);
-    GameCore_WorldSays(core);
+    GameCore_SetHeldItemsOfSequence(core, pid, seq);
+    GameCore_HandleWorldEvents(core);
 }
 
 void
@@ -614,7 +616,7 @@ GameCore_AnimateNpc(
 
     if( RS_EntitySync_FindNpc(&core->world->sync, slot, &index, NULL) )
         World_NpcSetPrimaryAnimation(core->world->root, index, seq, delay);
-    GameCore_WorldSays(core);
+    GameCore_HandleWorldEvents(core);
 }
 
 void
@@ -630,18 +632,18 @@ GameCore_SetActorGraphic(
     if( npc && RS_EntitySync_FindNpc(sync, g->index, &index, NULL) )
     {
         World_NpcSetSpotanim(core->world->root, index, g->slot, g->id, g->height, g->delay, false);
-        GameCore_LookWorn(
+        GameCore_UpdateActorGraphicModels(
             core, &((struct WorldEntity_NPC*)World_EntityPoolGet(&all->npc, index))->spotanims);
     }
     else if( !npc && RS_EntitySync_FindPlayer(sync, g->index, &index, NULL) )
     {
         World_PlayerSetSpotanim(
             core->world->root, index, g->slot, g->id, g->height, g->delay, false);
-        GameCore_LookWorn(
+        GameCore_UpdateActorGraphicModels(
             core,
             &((struct WorldEntity_Player*)World_EntityPoolGet(&all->player, index))->spotanims);
     }
-    GameCore_WorldSays(core);
+    GameCore_HandleWorldEvents(core);
 }
 
 void
@@ -692,28 +694,28 @@ place_loc(
     struct MapLoc const was = {
         old ? old->shape : 0,
         old ? old->angle : 0,
-        old ? GameCore_LocAs(core, old->loc_id, old->shown_loc_id, &old_type) : NULL
+        old ? GameCore_ShownLocType(core, old->loc_id, old->shown_loc_id, &old_type) : NULL
     };
-    struct MapLoc const now = { c->shape,
-                                c->angle,
-                                shown >= 0 ? GameCore_LocAs(core, c->loc_id, shown, &type) : NULL };
+    struct MapLoc const now = {
+        c->shape, c->angle, shown >= 0 ? GameCore_ShownLocType(core, c->loc_id, shown, &type) : NULL
+    };
 
     struct PluginLoc const old_loc = { old ? old->loc_id : -1, was.shape, was.angle };
 
     GameWorld_PlaceLoc(core->world, view, c, was.type, now.type, turns, until, &placed);
-    GameCore_PassLocLooks(core, view, c, &placed);
+    GameCore_ReplaceLocModel(core, view, c, &placed);
     for( int i = 0; i < placed.count; i++ )
     {
         WorldPainter_SetRule(world, placed.at[i], i);
-        GameCore_LookLoc(core, view, placed.at[i], &type, i, placed.gone_count > 0);
+        GameCore_UpdateLocModel(core, view, placed.at[i], &type, i, placed.gone_count > 0);
     }
     core->seen_changed = true;
-    GameCore_DeckChanged(core, view);
+    GameCore_MarkDeckChanged(core, view);
     if( view == WORLDVIEW_ROOT )
     {
-        GameCore_HumOfLoc(core, c->x, c->z, c->level, c->angle, placed.count > 0 ? &type : NULL);
-        GameCore_MapLocChanged(core, c->x, c->z, c->level, &was, &now);
-        GameCore_TellPluginsOfLoc(
+        GameCore_SetLocSound(core, c->x, c->z, c->level, c->angle, placed.count > 0 ? &type : NULL);
+        GameCore_UpdateMiniMapLoc(core, c->x, c->z, c->level, &was, &now);
+        GameCore_TellPluginsLocChanged(
             core,
             c->x,
             c->z,
@@ -722,7 +724,7 @@ place_loc(
             (struct PluginLoc){ c->loc_id, c->shape, c->angle });
     }
     if( placed.count > 0 )
-        GameCore_TellScriptsOfLoc(
+        GameCore_TellScriptsLocChanged(
             core, world, World_EntityPoolGet(&world->entities.scenery, placed.at[0]));
 }
 
@@ -779,7 +781,7 @@ GameCore_MergeLoc(
     struct World const* const world = in_map(core, at, &x, &z);
 
     if( until > 0 )
-        GameWorld_Merge(
+        GameWorld_AddTimedLoc(
             core->world,
             at.view,
             x,
@@ -807,13 +809,13 @@ GameCore_ClearZone(
     int count;
 
     assert(back);
-    GameCore_PluginsNoteItems(core);
+    GameCore_SnapshotItemsForPlugins(core);
     count = GameWorld_ResetZone(core->world, zone, back);
-    GameCore_TellPluginsOfLostItems(core);
+    GameCore_TellPluginsItemsRemoved(core);
     for( int i = 0; i < count; i++ )
         place_loc(core, zone.view, &back[i], -1);
     ToriMem_Free(ToriMem_Scene(), back);
-    GameCore_TellScriptsOfPiles(core);
+    GameCore_TellScriptsAllItemsChanged(core);
 }
 
 /* The locs of a map that are something else than they were, by `varp`, or -1: by any. */
@@ -889,7 +891,7 @@ turn_players(
 }
 
 void
-GameCore_TellWorldOfVarp(
+GameCore_UpdateWorldForVarp(
     struct GameCore* core,
     int varp)
 {
@@ -898,7 +900,7 @@ GameCore_TellWorldOfVarp(
             turn_locs(core, view, varp);
     turn_npcs(core, varp);
     turn_players(core, varp);
-    GameCore_WorldSays(core);
+    GameCore_HandleWorldEvents(core);
 }
 
 /* ---- ground items ---- */
@@ -922,7 +924,7 @@ tell_of_pile(
     struct GameWorldTile at)
 {
     if( at.view == WORLDVIEW_ROOT )
-        GameCore_TellScriptsOfPile(core, at.x, at.z, at.level);
+        GameCore_TellScriptsItemsChanged(core, at.x, at.z, at.level);
 }
 
 static void
@@ -933,7 +935,7 @@ tell_of_item(
     enum PluginItemChange change)
 {
     if( at.view == WORLDVIEW_ROOT )
-        GameCore_TellPluginsOfItem(
+        GameCore_TellPluginsItemAdded(
             core, World_EntityPoolGet(&core->world->root->entities.obj_stack, index), change);
 }
 
@@ -981,7 +983,7 @@ GameCore_AddItem(
         item->time_until_despawn > 0 ? now + item->time_until_despawn * CYCLES_A_TICK : -1,
         item->ownership_type,
         item->never_becomes_public);
-    GameCore_LookItem(core, World_EntityPoolGet(&world->entities.obj_stack, index));
+    GameCore_UpdateItemModel(core, World_EntityPoolGet(&world->entities.obj_stack, index));
     tell_of_pile(core, at);
     tell_of_item(core, at, index, PLUGIN_ITEM_CAME);
 }
@@ -1021,7 +1023,7 @@ GameCore_CountItem(
     if( index < 0 )
         return;
     World_ObjStackSetCount(world, index, count);
-    GameCore_LookItem(core, World_EntityPoolGet(&world->entities.obj_stack, index));
+    GameCore_UpdateItemModel(core, World_EntityPoolGet(&world->entities.obj_stack, index));
     tell_of_pile(core, at);
     tell_of_item(core, at, index, PLUGIN_ITEM_COUNTS);
 }
@@ -1070,7 +1072,7 @@ GameCore_CustomiseItem(
         item->custom_tint = -1;
         item->custom_recol_mask = 0;
         item->custom_retex_mask = 0;
-        GameCore_LookItem(core, item);
+        GameCore_UpdateItemModel(core, item);
         return;
     }
     if( as->model > -1 )
@@ -1088,13 +1090,13 @@ GameCore_CustomiseItem(
             item->custom_retex[as->retex_index[i]] = (int16_t)as->retex_value[i];
             item->custom_retex_mask |= 1u << as->retex_index[i];
         }
-    GameCore_LookItem(core, item);
+    GameCore_UpdateItemModel(core, item);
 }
 
 /* ---- effects ---- */
 
 /* How long a graphic is there: as long as it moves, and its first frame is a cycle longer
- * (GameCore_FrameAfter). */
+ * (GameCore_SequenceFrameAt). */
 static int
 length_of(
     struct GameCore* core,
@@ -1148,9 +1150,9 @@ GameCore_AddGraphic(
     it = World_EntityPoolGet(&world->entities.spotanim, index);
     it->spotanim_id = graphic->id;
     it->active_cycle = shown;
-    GameCore_LookGraphic(core, it);
+    GameCore_UpdateGraphicModel(core, it);
     if( at.view == WORLDVIEW_ROOT )
-        GameCore_TellPluginsOfGraphic(
+        GameCore_TellPluginsGraphicPlayed(
             core,
             &(struct ToriRS_MapAnimEvent){ .tile_x = at.x,
                                            .tile_z = at.z,
@@ -1238,7 +1240,7 @@ GameCore_AddProjectile(
     /* It has landed, unseen. */
     if( age > 0 && p.end_delay <= 0 )
         return;
-    GameCore_LookProjectile(
+    GameCore_UpdateProjectileModel(
         core,
         World_EntityPoolGet(
             &core->world->root->entities.projectile,
@@ -1283,7 +1285,7 @@ GameCore_AddScriptedProjectile(
         s->target_offset_x,
         s->target_offset_z,
         s->slot);
-    GameCore_LookProjectile(core, World_EntityPoolGet(&root->entities.projectile, index));
+    GameCore_UpdateProjectileModel(core, World_EntityPoolGet(&root->entities.projectile, index));
 }
 
 void
@@ -1337,17 +1339,17 @@ GameCore_WantWorldWindow(
     ask->loc_occluders_off = core->revision->features.loc_occluders_off;
     ask->ground_decor_blocks_inactive = core->revision->features.ground_decor_blocks_inactive;
     WorldAsk_TakeVarps(ask, &core->varps);
-    GameCore_PluginsNoteItems(core);
+    GameCore_SnapshotItemsForPlugins(core);
     if( view == WORLDVIEW_ROOT )
         RS_RebuildRegion_SetCentre(&core->rebuild, ask->zone_x, ask->zone_z);
-    GameWorld_Want(core->world, ask);
-    GameCore_ForgetKept(core, view);
-    GameCore_TellPluginsOfLostItems(core);
+    GameWorld_RequestMap(core->world, ask);
+    GameCore_DropWaitingPackets(core, view);
+    GameCore_TellPluginsItemsRemoved(core);
     /* A deck that has moved: World has an empty map there until this one is in. */
     if( !GameWorld_HasMap(core->world, view) )
     {
-        GameCore_LetGoZones(core, view);
-        GameCore_ForgetLocsToCome(core, view);
+        GameCore_FreeZones(core, view);
+        GameCore_DropPendingLocs(core, view);
     }
     core->world_windows[view] = CreateTask_WorldWindow(core, view);
     GameCoreScheduler_Start(core->scheduler, core->world_windows[view]);
@@ -1367,40 +1369,40 @@ GameCore_InstallWorldWindow(
     int const was_x = w->root->_base_tile_x;
     int const was_z = w->root->_base_tile_z;
 
-    GameCore_WorldSays(core); /* of the old map */
-    GameCore_PluginsNoteItems(core);
+    GameCore_HandleWorldEvents(core); /* of the old map */
+    GameCore_SnapshotItemsForPlugins(core);
     if( view == WORLDVIEW_ROOT )
         RS_RebuildRegion_KeepInstance(
             &core->rebuild,
-            GameWorld_Wanted(w, view)->kind == WORLD_BUILD_INSTANCE
-                ? GameWorld_Wanted(w, view)->templates
+            GameWorld_RequestedMap(w, view)->kind == WORLD_BUILD_INSTANCE
+                ? GameWorld_RequestedMap(w, view)->templates
                 : NULL,
-            GameWorld_Wanted(w, view)->zone_x,
-            GameWorld_Wanted(w, view)->zone_z);
-    GameWorld_Install(w, view, RegionBuild_World(made), multilocs, count);
-    GameCore_TellPluginsOfLostItems(core);
-    RegionBuild_Installed(made, w->views.views[view].world);
+            GameWorld_RequestedMap(w, view)->zone_x,
+            GameWorld_RequestedMap(w, view)->zone_z);
+    GameWorld_InstallMap(w, view, RegionBuild_World(made), multilocs, count);
+    GameCore_TellPluginsItemsRemoved(core);
+    RegionBuild_SetInstalled(made, w->views.views[view].world);
     /* What the map before had already of its zones goes on. */
     core->drawn[view] = drawn;
-    GameCore_ForgetLocsToCome(core, view);
+    GameCore_DropPendingLocs(core, view);
     for( int zone = 0; zone < drawn->side * drawn->side; zone++ )
         if( drawn->zones[zone].group )
             GameCore_ShowMovingLocs(core, view, made, zone);
     if( view == WORLDVIEW_ROOT )
     {
         GameCore_ShiftCamera(core, w->root->_base_tile_x - was_x, w->root->_base_tile_z - was_z);
-        GameCore_MapMoved(core, w->root->_base_tile_x - was_x, w->root->_base_tile_z - was_z);
+        GameCore_ShiftMiniMap(core, w->root->_base_tile_x - was_x, w->root->_base_tile_z - was_z);
         GameCore_CloseMenu(core); /* its rows name tiles of the old map */
-        GameCore_TellPluginsOfMap(core);
+        GameCore_TellPluginsMapChanged(core);
     }
-    GameCore_TellScriptsOfMap(core, view); /* the others tell of themselves */
+    GameCore_TellScriptsMapChanged(core, view); /* the others tell of themselves */
     /* It is as the cache has it. What packets have changed since, first; then what varps have, for
      * it was made by those of the rebuild packet; then what waited for it. */
-    while( GameWorld_NextStanding(w, view, &change) )
+    while( GameWorld_NextStandingLoc(w, view, &change) )
         place_loc(core, view, &change, -1);
     turn_locs(core, view, -1);
-    GameCore_ApplyKept(core, view);
-    GameCore_WorldSays(core);
+    GameCore_ApplyWaitingPackets(core, view);
+    GameCore_HandleWorldEvents(core);
     core->seen_changed = true;
     if( view == WORLDVIEW_ROOT )
         SESSION_SEND(
@@ -1419,27 +1421,27 @@ GameCore_StepWorld(struct GameCore* core)
     int view;
     int until;
 
-    GameCore_SayLateWindows(core);
-    GameCore_WorldSays(core); /* what it steps by is there */
-    GameCore_GiveCurves(core);
+    GameCore_LogSlowMaps(core);
+    GameCore_HandleWorldEvents(core); /* what it steps by is there */
+    GameCore_UpdateScriptedPaths(core);
     steps_left = me ? me->pathing.route_length : 0;
     GameWorld_Step(core->world);
     GameCore_StepBoats(core);
     if( me && me->pathing.route_length != steps_left )
-        GameCore_TellScriptsOfPlayer(core); /* he took one: v3's world says nothing of it */
-    GameCore_StepHands(core);
-    while( GameWorld_NextMerge(core->world, &view, &change, &until) )
+        GameCore_TellScriptsPlayerMoved(core); /* he took one: v3's world says nothing of it */
+    GameCore_StepHeldItems(core);
+    while( GameWorld_NextExpiredLoc(core->world, &view, &change, &until) )
         place_loc(core, view, &change, until);
-    GameCore_WorldSays(core);
+    GameCore_HandleWorldEvents(core);
 }
 
 void
-GameCore_LeaveWorld(struct GameCore* core)
+GameCore_ClearWorld(struct GameCore* core)
 {
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
     {
         GameCore_DropWorldWindow(core, view);
-        GameCore_LetGoZones(core, view);
+        GameCore_FreeZones(core, view);
     }
     core->picture.world = NULL; /* what it lists has gone, and nobody points at it any more */
     core->locs_to_come_count = 0;

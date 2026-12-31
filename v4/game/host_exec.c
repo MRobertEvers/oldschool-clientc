@@ -97,19 +97,19 @@ set_model(
     switch( kind )
     {
     case CS2VM_MODEL_KIND_PLAIN:
-        GameCore_ShowOnComponent(core, node, COMPONENT_SHOWS_MODEL, id);
+        GameCore_ShowModelOnComponent(core, node, COMPONENT_SHOWS_MODEL, id);
         break;
     case CS2VM_MODEL_KIND_LOC:
-        GameCore_ShowOnComponent(core, node, COMPONENT_SHOWS_LOC, id);
+        GameCore_ShowModelOnComponent(core, node, COMPONENT_SHOWS_LOC, id);
         break;
     case CS2VM_MODEL_KIND_NPC_HEAD:
         if( id >= 0 )
-            GameCore_ShowOnComponent(core, node, COMPONENT_SHOWS_NPC_HEAD, id);
+            GameCore_ShowModelOnComponent(core, node, COMPONENT_SHOWS_NPC_HEAD, id);
         break;
     case CS2VM_MODEL_KIND_PLAYER_HEAD:
     case CS2VM_MODEL_KIND_PLAYER_SELF:
     case CS2VM_MODEL_KIND_PLAYER_CHATHEAD:
-        GameCore_ShowOnComponent(core, node, COMPONENT_SHOWS_OWN_HEAD, 0);
+        GameCore_ShowModelOnComponent(core, node, COMPONENT_SHOWS_OWN_HEAD, 0);
         break;
     default:
         break;
@@ -152,7 +152,7 @@ pick(
 {
     if( node < 0 )
         return CS2VM_EXECNO_ERROR; /* as the reference: the script ends there */
-    GameCore_PickOp(core, node, op);
+    GameCore_QueueOperation(core, node, op);
     return CS2VM_EXECNO_OK;
 }
 
@@ -207,7 +207,7 @@ GameCore_HostExec(
     int answer;
 
     if( names_component(request->kind) )
-        (void)GameCore_Component(core, request->u.IF_FIND.component_id);
+        (void)GameCore_FindComponent(core, request->u.IF_FIND.component_id);
 
 #define SET_OBJECT(name)                                                                           \
     case CS2VM_HOST_REQUEST_##name:                                                                \
@@ -233,7 +233,7 @@ GameCore_HostExec(
         (void)UITree_ApplyGraphic(
             tree,
             request->u.CC_SETGRAPHIC.component_id,
-            GameCore_ComponentSprite(core, request->u.CC_SETGRAPHIC.graphic_id),
+            GameCore_SpriteForComponent(core, request->u.CC_SETGRAPHIC.graphic_id),
             0); /* the IF_ form has the same fields */
         return CS2VM_EXECNO_OK;
     case CS2VM_HOST_REQUEST_CC_SETTEXTFONT:
@@ -241,7 +241,7 @@ GameCore_HostExec(
         (void)UITree_ApplyTextFont(
             tree,
             request->u.CC_SETTEXTFONT.component_id,
-            GameCore_ComponentFont(core, request->u.CC_SETTEXTFONT.font_id));
+            GameCore_FontForComponent(core, request->u.CC_SETTEXTFONT.font_id));
         return CS2VM_EXECNO_OK;
     case CS2VM_HOST_REQUEST_CC_SETMODEL:
         set_model(
@@ -297,7 +297,7 @@ GameCore_HostExec(
             request->u.IF_TRIGGEROP.op_index);
 
     case CS2VM_HOST_REQUEST_IF_GETTOP:
-        return CS2VM2_PushInt(thread, Interface_Top(core->interface));
+        return CS2VM2_PushInt(thread, Interface_TopGroup(core->interface));
     case CS2VM_HOST_REQUEST_CC_GETTARGETMASK:
         return target_mask(core, thread, request->u.CC_GETTARGETMASK.component_id);
     case CS2VM_HOST_REQUEST_IF_GETTARGETMASK:
@@ -309,18 +309,18 @@ GameCore_HostExec(
 #undef SET_MODEL
     answer = RS_CS2Host_Exec(thread, request);
     if( host->outbox.count > 0 )
-        GameCore_CarryOut(core);
+        GameCore_ApplyScriptRequest(core);
     if( host->client.pending_open_url[0] )
         GameCore_OpenPage(core);
     /* The player's own lists of items to leave out and to show: the labels on the ground go by
      * them. */
     if( request->kind >= CS2VM_HOST_REQUEST_STRINGVECTOR_ADD &&
         request->kind <= CS2VM_HOST_REQUEST_STRINGVECTOR_CLEAR && writes_label_list(request) )
-        GameCore_TellScriptsOfPiles(core);
+        GameCore_TellScriptsAllItemsChanged(core);
     if( host->audio_settings_dirty )
-        GameCore_TellSoundOfSettings(core);
+        GameCore_ApplyVolumeSettings(core);
     if( request->kind >= CS2VM_HOST_REQUEST_HIGHLIGHT_NPC_SETUP &&
         request->kind <= CS2VM_HOST_REQUEST_HIGHLIGHT_TILE_CLEAR )
-        GameCore_ScriptMarked(core);
+        GameCore_NoteScriptHighlight(core);
     return answer;
 }
