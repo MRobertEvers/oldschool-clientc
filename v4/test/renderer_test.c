@@ -1,7 +1,9 @@
 /* The renderer that runs (platform/renderer_run.c), in the real client with a hidden window: one
  * that does not start, one that is changed for another while the client runs, and one that loses
- * its GPU in the middle of a map. What is drawn after it is as before it. */
+ * its GPU in the middle of a map. What is drawn after it is as before it. And after many maps the
+ * GPU holds the zones of the last one alone. */
 #include "client_run.h"
+#include "core/trspk_bake.h"
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
@@ -152,6 +154,36 @@ loses_its_gpu(int const* wanted)
     g_starts = true;
 }
 
+/* A walk through seven maps. A zone that was drawn goes after its last picture. If it stays, v3's
+ * table is full after some sixty maps, and v3 ends the program. */
+static void
+gives_zones_back(void)
+{
+    struct TRSPK_Bake const* bake;
+    struct Run r;
+    int zones = 0;
+    int shown = 0;
+
+    open_run(&r);
+    to_tick(&r, 150);
+    bake = trspk_bake_host_active();
+    for( uint32_t i = 0; i < bake->zones->high; i++ )
+    {
+        zones += bake->zones->zones[i].state != TRSPK_ZONE_FREE;
+        shown += bake->zones->zones[i].presented;
+    }
+    CHECK(
+        shown > 0 && zones == shown,
+        "after the walk the GPU has %d zones, of which the map has %d",
+        zones,
+        shown);
+    CHECK(
+        !trspk_zone_over_budget(bake),
+        "and %.0f MB for them, as v3 allows",
+        (double)trspk_bake_pool_bytes(bake) / 1048576.0);
+    close_client(&r);
+}
+
 int
 main(void)
 {
@@ -162,6 +194,7 @@ main(void)
     wanted = undisturbed(80);
     is_changed(wanted);
     loses_its_gpu(wanted);
+    gives_zones_back();
     ToriMem_Free(ToriMem_Process(), wanted);
     end_client_test();
     return 0;

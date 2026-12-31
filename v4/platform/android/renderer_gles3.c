@@ -277,6 +277,7 @@ gles3_draw(
 {
     struct RendererGLES3* const self = user;
 
+    RendererGpu_FreeUnusedZones();
     TRSPK_Renderer_ES3_SetViewport(self->es3, picture->width, picture->height);
     if( picture->loading_percent >= 0 || picture->loading_words )
         TRSPK_Renderer_ES3_ZBufferDrawBootBar(

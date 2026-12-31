@@ -6,10 +6,13 @@
  */
 #include "platform/renderer_gpu.h"
 
+#include "core/trspk_bake.h"
 #include "core/trspk_host.h"
 #include "core/trspk_zone.h"
 #include "engine/torirs_debug_font_baked.h"
 #include "game/picture.h"
+#include "ledger/ledger.h"
+#include "ledger/ledger_kinds.h"
 #include "mem/torirs_mem.h"
 #include "painters/painters.h"
 #include "render/trspk_toridraw.h"
@@ -21,6 +24,11 @@
 
 /* As v3's loads want it: 128 x 128. */
 #define TEXTURE_BYTES (128 * 128 * 4)
+
+enum
+{
+    BUFFERS_FREED_A_PICTURE = 4 /* a map has some 300: they are gone after two seconds */
+};
 
 /* An asset that is sent: a texture, a font or a sprite. By id. */
 struct Asset
@@ -460,6 +468,26 @@ RendererGpu_Send(
 }
 
 /* ---- draws ---- */
+
+static uint64_t
+no_clock(void* user)
+{
+    (void)user;
+    return 0;
+}
+
+void
+RendererGpu_FreeUnusedZones(void)
+{
+    /* v3 counts its pictures here. Without it each buffer that was ever drawn from is taken to be
+     * in use still, and none is free again. */
+    struct Ledger ledger;
+
+    Ledger_Init(&ledger, no_clock, NULL);
+    Ledger_SetCounted(&ledger, true);
+    ledger.kind[LEDGER_BUFFER].counted_amount = BUFFERS_FREED_A_PICTURE;
+    trspk_bake_host_step(&ledger, true);
+}
 
 void
 RendererGpu_SetMap(

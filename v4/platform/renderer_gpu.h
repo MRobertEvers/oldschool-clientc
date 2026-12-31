@@ -63,6 +63,11 @@ RendererGpu_FindVertices(
     struct RendererGpu const* gpu,
     SceneId thing);
 
+/* Before each picture. What no picture on its way to the screen needs any more goes: the zones that
+ * were dropped, and the buffers beyond what v3 keeps for the next ones. */
+void
+RendererGpu_FreeUnusedZones(void);
+
 /* Which square of zones is drawn, and where the player is, from whom the farthest zones go first
  * when the GPU is full. */
 void

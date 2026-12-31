@@ -122,6 +122,7 @@ gl3_draw(
 {
     struct RendererGL3* const self = user;
 
+    RendererGpu_FreeUnusedZones();
     ToriPlatformSDL2_Renderer_GL3_SetViewport(self->gl3, picture->width, picture->height);
     if( picture->loading_percent >= 0 || picture->loading_words )
         ToriPlatformSDL2_Renderer_GL3_DrawBootBar(
