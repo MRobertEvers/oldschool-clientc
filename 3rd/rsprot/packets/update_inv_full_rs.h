@@ -27,15 +27,15 @@ typedef struct MsgUpdateInvFullRs {
 
 #define MSG_UPDATE_INV_FULL_RS_MAX_SLOTS 2048
 
-/* v1 -- revs rs245.2, rs254, rs289. */
+/* v1 -- revs rs289. */
 void packet_update_inv_full_rs_v1_out(RsprotExec *x, MsgUpdateInvFullRs *m);
-/* v2 -- revs rs225. */
+/* v2 -- revs rs225, rs245.2, rs254. */
 void packet_update_inv_full_rs_v2_out(RsprotExec *x, MsgUpdateInvFullRs *m);
 
 /* Per-revision entry points: what revision R calls is packet_update_inv_full_rs_<R>_out. */
 #define packet_update_inv_full_rs_rs225_out packet_update_inv_full_rs_v2_out
-#define packet_update_inv_full_rs_rs245_2_out packet_update_inv_full_rs_v1_out
-#define packet_update_inv_full_rs_rs254_out packet_update_inv_full_rs_v1_out
+#define packet_update_inv_full_rs_rs245_2_out packet_update_inv_full_rs_v2_out
+#define packet_update_inv_full_rs_rs254_out packet_update_inv_full_rs_v2_out
 #define packet_update_inv_full_rs_rs289_out packet_update_inv_full_rs_v1_out
 
 /** Revision -> layout. See the .c for the rows. */
