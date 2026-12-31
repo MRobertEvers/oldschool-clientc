@@ -4,6 +4,7 @@
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
+#include "game/old_combat_area.h"
 #include "game/paint.h"
 #include "game/private_messages_2004.h"
 #include "game/revision_rules.h"
@@ -16,6 +17,7 @@
 #include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "interface/layers.h"
+#include "painter/world_painter.h"
 #include "render/torirs_world_projection.h"
 #include "revconfig/revconfig_refs.h"
 #include "revision/revision.h"
@@ -23,6 +25,7 @@
 #include "toridraw_model.h"
 #include "ui/uitree_emit.h"
 #include "ui/uitree_host.h"
+#include "world/boats.h"
 #include "world/entities.h"
 #include "world/ground.h"
 
@@ -108,16 +111,16 @@ get_model_height(
     struct ToriDraw_Model const* model = NULL;
     int height = 0;
 
+    /* The Painter may not have met him yet. */
+    struct PaintedEntity const where = { of,
+                                         at,
+                                         -1,
+                                         of == ENTITY_MODEL_NPC
+                                             ? get_npc(core, at)->view_placement.view_id
+                                             : get_player(core, at)->view_placement.view_id };
+
     if( look )
-    {
-        /* The Painter may not have met him yet. */
-        look->kind = of;
-        look->pool_index = at;
-        look->spotanim_slot = -1;
-        look->view = of == ENTITY_MODEL_NPC ? get_npc(core, at)->view_placement.view_id
-                                            : get_player(core, at)->view_placement.view_id;
-        model = GameCore_PoseEntity(core, look);
-    }
+        model = GameCore_PoseEntity(core, look, &where);
     for( int i = 0; model && i < model->vertex_count; i++ )
         height = -(int)model->vertices_y[i] > height ? -(int)model->vertices_y[i] : height;
     return height > 0 ? height : DEFAULT_ACTOR_HEIGHT;
@@ -310,7 +313,8 @@ set_overlay_points(
     int const ground =
         on->view_id != WORLDVIEW_ROOT
             ? GameWorld_GroundHeightAt(w, on->view_id, x, z, level, true)
-            : Ground_GetHeightUnderSquare(w->root, x, z, GameWorld_GetPlayerLevel(w), square);
+            : Ground_GetHeightUnderSquare(
+                  GameWorld_GetRootMap(w), x, z, GameWorld_GetPlayerLevel(w), square);
 
     GameWorld_DeckToRootPosition(w, on->view_id, &x, &z);
 
@@ -378,8 +382,7 @@ is_actor_visible(
     struct GameCore const* core,
     struct WorldEntityFacet_ViewPlacement const* where)
 {
-    struct Wev const* const boat =
-        where->view_id != WORLDVIEW_ROOT ? &core->world->boats.wevs[where->view_id] : NULL;
+    struct Wev const* const boat = GameWorld_GetBoat(core->world, where->view_id);
 
     return !where->parked && (!boat || (boat->render_visible && !boat->flattened));
 }
@@ -462,6 +465,7 @@ add_npc_overlays(
 static bool
 is_name_visible(
     struct GameCore* core,
+    int at,
     struct WorldEntity_Player const* player,
     char const* name)
 {
@@ -472,7 +476,7 @@ is_name_visible(
 
     /* Of a pile only one stands there. */
     if( !names || player->hidden ||
-        player->drawn_scene_cycle != GameWorld_GetRootMap(core->world)->scene_cycle )
+        !WorldPainter_IsPlayerPainted(core->painter, at, player->element_id) )
         return false;
     if( player->server_pid == GameWorld_LocalPid(core->world) )
         return (names & RS_CS2_DRAW_NAMES_SELF) != 0;
@@ -529,7 +533,7 @@ add_player_overlays(
             fill_speech(core, &player->chat, &a);
         (old ? fill_combat_2004 : fill_combat)(core, &player->combat, &a);
         (old ? fill_icons_2004 : fill_player_icons)(core, player, &a);
-        if( is_name_visible(core, player, name) )
+        if( is_name_visible(core, i, player, name) )
             a.name = name;
         if( !has_any_overlay(&a) && !hinted )
             continue;
@@ -671,6 +675,7 @@ GameCore_PaintOverlays(struct GameCore* core)
     add_npc_overlays(core, &eye);
     add_hint_arrow(core, &eye, add_player_overlays(core, &eye));
     Overlays_EndFrame(&core->overlays);
+    GameCore_DrawCombatAreaSign(core);
     GameCore_PaintPrivateMessages(core);
     GameCore_PaintPluginsOverWorld(core);
     GameCore_DrawTapText(core);

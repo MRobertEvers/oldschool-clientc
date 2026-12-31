@@ -6,6 +6,7 @@
 #include "interface/nodes.h"
 #include "mem/torirs_mem.h"
 #include "plugins/plugins.h"
+#include "pluginsnapshots/widget_snapshots.h"
 #include "revconfig/revconfig.h"
 #include "ui/uitree_minimenu.h"
 #include "world/entities.h"
@@ -341,7 +342,7 @@ GameCore_SendMenuOptionToPlugins(
     (void)PluginHost_WidgetOperation(
         core->plugins->host,
         on.owner,
-        GameCore_MakeWidgetRef(core, pick->node_index),
+        PluginSnapshots_MakeWidgetRef(core->interface, pick->node_index),
         on.operation,
         option->action_index + 1);
     return true;

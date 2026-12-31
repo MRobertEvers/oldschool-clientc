@@ -14,7 +14,7 @@ engine/torirs_types\.h engine/cache_provider\.h ui/uitree_emit\.h"""
 
 OWN = {
     # v3's rules of PLAYER_INFO and NPC_INFO, and what these ask of the look and the chat in it.
-    "actors": r"game/rs_entity_apply game/rs_server_state game/rs_social\.h net/rev/gameproto_revisions\.h net/rev/packets/pkt_player_appearance world/entity_npc",
+    "actors": r"game/rs_entity_apply game/rs_chat_text\.h game/rs_social\.h net/rev/gameproto_revisions\.h net/rev/packets/pkt_player_appearance world/entity_npc",
     # v3's rules, which are functions in a header and know no window.
     "canvas": r"platform/client_scale\.h",
     # v3's host of them writes the results into the nodes.
@@ -40,6 +40,8 @@ OWN = {
     "plugins": r"plugin/ game/rs_save_debounce ui/uitree_entity_overlay render/panel_overlay_stage render/torirs_polygon",
     # v3's panel, in which a page is made, and the chrome toolkit that it is made of.
     "pluginpage": r"plugin/ sideapp/side_app\.h input/torirs_input\.h perf/frame_clock revconfig/revconfig\.h render/panel_overlay_stage render/redraw_request render/torirs_frame ui/",
+    # The contract with plugins, and v3's records that are copied into its words.
+    "pluginsnapshots": r"plugin/torirs_plugin_(host|types|contract|api)\.h ui/ engine/uitree_scene_bridge\.h engine/torirs_types\.h cfgstore/ world/world_seq_table game/rs_cs2_host\.h game/rs_entity_overlay\.h game/rs_loot_store\.h game/rs_player_stats\.h inv/inv_manager\.h",
     # v3's walk over the tree, and what it keeps of a hand: the interface hands over its tree for that.
     "pointer": r"ui/ input/torirs_input\.h game/rs_clientop\.h game/rs_minimenu_build\.h game/rs_cs2_host\.h revconfig/revconfig\.h render/torirs_pick\.h render/torirs_render\.h painters/painters\.h world/world_pickset\.h world/entity_scenery\.h world/world\.h world/wev\.h ui/minimap_view\.h game/rs_minimap_state\.h",
     # It runs the queue of reads.
@@ -64,3 +66,36 @@ OWN = {
 # the boundary in the wrong place.
 OWED = {(module, header) for module, headers in {
 }.items() for header in headers.split()}
+
+# What a module only reads: it names these structs of another module with `const`, so that the compiler refuses a write.
+# What the module wants to remember of them it keeps in a state of its own.
+READ_ONLY = {
+    "painter": r"World|GameWorld|Looks|EntityModel|WorldEntity_\w+|Wevs?|Worldview",
+}
+
+# WHO MAY CALL v3's FUNCTIONS OF THE WORLD. World is changed and asked by the functions of v4/world/ alone. Besides it:
+# actors runs v3's rules of the info packets on it, painter reads it (READ_ONLY), worldbuilder and mapmaking make a new
+# World before World has it, compare reads both clients. All others, and GameCore above all, are refused.
+WORLD_CALLERS = ("world", "actors", "painter", "worldbuilder", "mapmaking", "compare")
+WORLD_CALL = r"\b((?:World_|WorldEntity_|RS_Entity|collision_map_|heightmap_|Wevs?_|WorldviewRegistry_|WorldSet_)[A-Za-z]\w*)\s*\("
+# These have no state and are given all that they need. One a line, with what it works out. Nothing that reads or writes a
+# World is ever added here: World gets a function for it.
+WORLD_CALCULATIONS = {
+    "World_LocShapeToLayer": "which of the four layers of a tile a loc of this shape is in",
+    "World_NpcRecolourAll": "the one colour for all of an npc, from an override that World handed out",
+    "World_NpcOverrideRecolour": "a colour of that override, or the type's",
+    "World_NpcOverrideRetexture": "a texture of that override, or the type's",
+    "World_PickSetReset": "empties a list of the pointer's, which v3 has given World's name",
+    "World_PickSetAdd": "adds a row to that list",
+    "Wev_ParentFromDeck": "turns a point by a deck's box",
+    "Wev_SmoothCameraFocus": "moves two numbers of the camera nearer to two others",
+}
+# What World has inside is not read past its functions either; its entity looks (GameWorld.looks) and its cycle are public.
+WORLD_INSIDE = r"\b(?:world|w)->(root|views|boats|sync|set|view|route|merges)\b"
+# Files that hand the whole of it to a function of v3 which wants that (GameWorld_GetV3World), and to which.
+V3_WORLD_USERS = {
+    "game/changes.c": "v3's rules of the server's packets (RS_ServerState_Apply)",
+    "game/menu.c": "v3's menu (RS_Minimenu_Build)",
+    "game/world_changes.c": "v3's builder, which goes on in the installed World; the digest of the comparison",
+    "pointer/pick.c": "v3's picking (ToriRS_PickHitsClassifyViews)",
+}

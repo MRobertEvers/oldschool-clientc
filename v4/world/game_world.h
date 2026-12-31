@@ -214,6 +214,18 @@ GameWorld_FindInstanceSource(
     int zone_x,
     int zone_z,
     int level);
+/* Since which cycle the map in use is not the server's any more. A map was wanted for this view. */
+uint64_t
+GameWorld_GetMapWantedSince(
+    struct GameWorld const* w,
+    int view);
+/* The locs of the map in use that varps choose, one by one. False: there are not so many. */
+bool
+GameWorld_GetMultiloc(
+    struct GameWorld const* w,
+    int view,
+    int index,
+    struct RS_LocChange* out);
 /* Puts the requested map in, now that it was built (`made`), and moves all actors. `made` then
  * holds the old map, for the caller to free. Takes `multilocs`. After it the caller, in this
  * order: makes the changes of GameWorld_TakeCarriedLocChange, chooses every multiloc again, and
@@ -349,20 +361,8 @@ GameWorld_TakeDueHiddenLoc(
     struct RS_LocChange* out,
     int* out_until);
 
-/* ---- boats: boats.c ---- */
+/* ---- boats: boats.c; the boats themselves: boats.h ---- */
 
-/* A new map view for the deck of a boat, `size_x` by `size_z` tiles; the boat itself is added
- * later (Wevs_Spawn). `id`: the server's number for the boat. -1: too many, or a wrong size. */
-int
-GameWorld_AddDeckView(
-    struct GameWorld* w,
-    int id,
-    int size_x,
-    int size_z);
-void
-GameWorld_RemoveBoat(
-    struct GameWorld* w,
-    int view);
 /* A deck was added, moved or removed: finds out again which actors stand on which deck. */
 void
 GameWorld_AssignActorsToDecks(struct GameWorld* w);
@@ -402,11 +402,42 @@ GameWorld_GroundHeightAt(
     int level,
     bool bobs);
 
+/* ---- what v3 wants all of ---- */
+
+/* v3's own functions that ask for the whole world (its menu, its picking, its rules of the server's
+ * packets) are handed this, and nobody else. */
+struct V3World
+{
+    struct World* root;
+    struct WorldviewRegistry* views;
+    struct Wevs* boats;
+    struct RS_EntitySync* sync;
+};
+struct V3World
+GameWorld_GetV3World(struct GameWorld* w);
+
 /* ---- who the player is ---- */
+
+/* UPDATE_PID. v3's World is told too: it sets the local player down, where it would let another
+ * walk, near the edge of the map; its menu and the painter look for them by it. */
+void
+GameWorld_SetLocalPid(
+    struct GameWorld* w,
+    int pid);
+/* The pids of the players in sight, in the server's order: not the local player. */
+int const*
+GameWorld_GetTrackedPlayers(
+    struct GameWorld const* w,
+    int* count);
 
 /* The local player's index. */
 int
 GameWorld_LocalPid(struct GameWorld const* w);
+/* Is this pid the local player's? Also as long as the server has not said which is. */
+bool
+GameWorld_MayBeLocalPid(
+    struct GameWorld const* w,
+    int pid);
 struct WorldEntity_Player*
 GameWorld_LocalPlayer(struct GameWorld* w); /* NULL: not here yet */
 /* The level of the big map that is his: aboard, the one on which the boat floats. */

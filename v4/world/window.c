@@ -95,6 +95,34 @@ GameWorld_HasMap(
     return GameWorld_GetCurrentMap(w, view) != NULL;
 }
 
+uint64_t
+GameWorld_GetMapWantedSince(
+    struct GameWorld const* w,
+    int view)
+{
+    struct GameWorldView const* const v = find_view(w, view);
+
+    assert(v);
+    return v->requested_cycle;
+}
+
+bool
+GameWorld_GetMultiloc(
+    struct GameWorld const* w,
+    int view,
+    int index,
+    struct RS_LocChange* out)
+{
+    struct GameWorldView const* const v = find_view(w, view);
+
+    assert(v);
+    assert(index >= 0);
+    if( index >= v->multiloc_count )
+        return false;
+    *out = v->multilocs[index];
+    return true;
+}
+
 int32_t
 GameWorld_FindInstanceSource(
     struct GameWorld const* w,

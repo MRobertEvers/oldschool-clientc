@@ -155,7 +155,7 @@ Configs_FindComponentPack(
     struct Configs* c,
     int group);
 /* It is not here, and there may be one in the cache. GameCore reads it and gives it: then it is
- * Configs', and those of 2004 get the numbers that they have here. */
+ * Configs'. One of 2004 gets the numbers that it has here, and its texts are escaped. */
 bool
 Configs_LacksComponents(
     struct Configs* c,

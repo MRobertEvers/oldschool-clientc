@@ -30,6 +30,9 @@ Background_New(
 /* After GameCoreScheduler_FreeTasks, and before GameCoreScheduler_Free. NULL is fine. */
 void
 Background_Free(struct Background* b);
+/* False too when the renderer alone has it. */
+bool
+Background_HasThread(struct Background const* b);
 /* v3's, to start one (CreateTask_Sealed), and to put onto the shelf what they are to find. */
 struct TaskWorkers*
 Background_Workers(struct Background* b);

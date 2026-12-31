@@ -48,6 +48,10 @@ RegionBuild_TakeMultilocs(
  * long as `b`. */
 struct ToriDraw_WireIn
 RegionBuild_PainterGrid(struct RegionBuild const* b);
+/* The World and the grid are read: their bytes, some megabytes, are freed. What stays says which
+ * locs there are. */
+void
+RegionBuild_FreeMapBytes(struct RegionBuild* b);
 
 /* The map was put into `live`: from now on that is the World with this map. */
 void

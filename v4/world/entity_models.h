@@ -15,6 +15,7 @@
 
 enum EntityModelKind
 {
+    LOOK_OF_NOTHING,
     ENTITY_MODEL_LOC,
     ENTITY_MODEL_ITEM,
     ENTITY_MODEL_PLAYER,
@@ -30,12 +31,13 @@ struct EntityModel
     /* From 1 on, and used again: what the grid says of it, for v3's painter takes no number as
      * large as an EntityId becomes. */
     int number;
-    /* Where the Painter met it last: World's pool of this kind, and its index there. A graphic that
-     * an actor wears is met with him: `worn` is which of his it is, and -1 for all others. */
+    /* A loc's and an arrow's alone, which stand still: World's pool of this kind, its place there,
+     * and the map that it stands on (a boat's deck, or 0). Of all others the Painter says it, for
+     * each picture (painter/world_painter.h). */
     enum EntityModelKind kind;
     int pool_index;
-    int spotanim_slot;
-    int view; /* the map it stands on: a boat's deck, or 0 */
+    int view;
+    int half; /* a loc: which of two it is (PlacedLoc) */
     /* Locked assets. */
     int requested_asset; /* 0: nothing is to be seen of it */
     int shown_asset;     /* 0: nothing yet */

@@ -16,6 +16,9 @@ enum MapStage
 {
     STAGE_NONE, /* nothing is being loaded */
     STAGE_REQUESTED,
+    STAGE_RECORDS,
+    STAGE_RECORDS_READ,
+    STAGE_OLD_DROPPED,
     STAGE_BUILD_REGION,
     STAGE_COMPARE_ZONES,
     STAGE_INSTALL,
@@ -168,7 +171,19 @@ MapLoading_RequestMap(
     v->zones_building = 0;
     v->edges_built = false;
     v->player_area_shown = false;
+    v->drops_old_first = false;
     MapLoading_DropOutsidePackets(m, view);
+}
+
+void
+MapLoading_DropOldMapFirst(
+    struct MapLoading* m,
+    int view)
+{
+    struct MapView* const v = get_view(m, view);
+
+    assert(v->stage == STAGE_REQUESTED);
+    v->drops_old_first = true;
 }
 
 void
@@ -283,6 +298,22 @@ next_zone_request(
     return true;
 }
 
+static bool
+is_any_shown(struct MapView const* v)
+{
+    for( int i = 0; v->zones && i < v->window.side * v->window.side; i++ )
+        if( v->zones[i].shown != MAP_ZONE_NOT_SHOWN )
+            return true;
+    return false;
+}
+
+static void
+hide_all_zones(struct MapView* v)
+{
+    memset(v->zones, 0, (size_t)(v->window.side * v->window.side) * sizeof(*v->zones));
+    v->player_area_was_shown = false;
+}
+
 bool
 MapLoading_NextRequest(
     struct MapLoading* m,
@@ -299,6 +330,21 @@ MapLoading_NextRequest(
     switch( v->stage )
     {
     case STAGE_REQUESTED:
+        if( v->drops_old_first && is_any_shown(v) )
+        {
+            request->kind = MAP_READ_RECORDS;
+            v->stage = STAGE_RECORDS;
+            return true;
+        }
+        request->kind = MAP_BUILD_REGION;
+        v->stage = STAGE_BUILD_REGION;
+        return true;
+    case STAGE_RECORDS_READ:
+        request->kind = MAP_DROP_OLD_ZONES;
+        hide_all_zones(v);
+        v->stage = STAGE_OLD_DROPPED;
+        return true;
+    case STAGE_OLD_DROPPED:
         request->kind = MAP_BUILD_REGION;
         v->stage = STAGE_BUILD_REGION;
         return true;
@@ -319,6 +365,17 @@ MapLoading_NextRequest(
 }
 
 /* ---- the answers ---- */
+
+void
+MapLoading_SetRecordsRead(
+    struct MapLoading* m,
+    int view)
+{
+    struct MapView* const v = get_view(m, view);
+
+    assert(v->stage == STAGE_RECORDS);
+    v->stage = STAGE_RECORDS_READ;
+}
 
 void
 MapLoading_SetRegionBuilt(
@@ -437,7 +494,8 @@ MapLoading_WouldPlayerAreaBePending(
 {
     struct MapView const* const v = get_view(m, view);
 
-    return v->is_requested && !are_zones_around_player_shown(v, view, player, false);
+    return v->is_requested &&
+           (v->drops_old_first || !are_zones_around_player_shown(v, view, player, false));
 }
 
 bool

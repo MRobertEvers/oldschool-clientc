@@ -11,6 +11,7 @@
 #include "game/interface_changes.h"
 #include "game/plugin_changes.h"
 #include "game/rs_cs2_host.h"
+#include "game/rs_minimenu_build.h"
 #include "game/world_changes.h"
 #include "interface/interface.h"
 #include "interface/interface_internal.h"
@@ -20,6 +21,7 @@
 #include "plugin/torirs_plugin_api.h"
 #include "pluginpage/plugin_page.h"
 #include "plugins/plugins.h"
+#include "pluginsnapshots/widget_snapshots.h"
 #include "scripts/scripts.h"
 #include "test/recorded_server.h"
 #include "test/run_frame.h"
@@ -900,7 +902,7 @@ test_items(void)
     int held;
     int last;
 
-    g_cell = GameCore_MakeWidgetRef(g_core, node);
+    g_cell = PluginSnapshots_MakeWidgetRef(g_core->interface, node);
     look();
     held = g_core->interface->assets.locked_count;
     for( int i = 0; i < 100; i++ )
@@ -1421,6 +1423,23 @@ test_lost(void)
     OK("nothing changes, and nothing is drawn; what was lost is drawn again");
 }
 
+/* "Manage Plugins" in the logout tab of 2004. */
+static void
+test_menu_row(void)
+{
+    struct UIMinimenuOption const manage = { .action = RS_MINIMENU_ACTION_PLUGIN_PANEL };
+    struct UIMinimenuOption const other = { .action = RS_MINIMENU_ACTION_CHAT_FILTER };
+
+    CHECK(!GameCore_RunManagePluginsRow(g_core, &other));
+    CHECK(GameCore_RunManagePluginsRow(g_core, &manage));
+    frames(3);
+    CHECK(!GameCore_GetPluginWindowContent(g_core)->open);
+    CHECK(GameCore_RunManagePluginsRow(g_core, &manage));
+    frames(3);
+    CHECK(GameCore_GetPluginWindowContent(g_core)->open);
+    OK("the row \"Manage Plugins\" closes the page and opens it");
+}
+
 /* The platform's half has no part in it: the clipboard is whoever's it is who runs this. */
 static void
 test_field(int plugin)
@@ -1500,6 +1519,7 @@ test_window(void)
     CHECK(g_surface.begun == 1);
     CHECK(is_on_page(PluginHost_Title(host, of)));
     OK("pressed once more it closes, and then it is there again");
+    test_menu_row();
     test_field(of);
 
     end();

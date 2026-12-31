@@ -6,13 +6,21 @@
 #include "painter/world_painter.h"
 #include "scene/scene.h"
 #include "session/session.h"
+#include "world/boats.h"
 #include "world/entities.h"
 #include "world/game_world.h"
+
+/* The boat that the local player is on. NULL: none. */
+static struct Wev const*
+find_boarded_boat(struct GameCore* core)
+{
+    return GameWorld_GetBoat(core->world, GameWorld_GetPlayerBoat(core->world));
+}
 
 static bool
 can_steer(struct GameCore* core)
 {
-    return SailingHelm_CanSteer(&core->sailing_helm, &core->varps, &core->world->boats);
+    return SailingHelm_CanSteer(&core->sailing_helm, &core->varps, find_boarded_boat(core));
 }
 
 bool
@@ -30,7 +38,7 @@ GameCore_FindHeadingAtPoint(
         return false;
     eye = GameCore_GetPictureCamera(core);
     return SailingHelm_FindHeading(
-        &core->world->boats,
+        find_boarded_boat(core),
         &(struct SailingHelmView){ .camera = &eye.camera,
                                    .eye = &eye.pos,
                                    .x = view->x,
@@ -96,7 +104,7 @@ GameCore_AddHelmArrows(
     int const count = SailingHelm_ListArrows(
         &core->sailing_helm,
         &core->varps,
-        &core->world->boats,
+        find_boarded_boat(core),
         &view->eye.camera,
         view->height,
         core->step_count,

@@ -8,6 +8,7 @@
 struct GameCore;
 struct ToriDraw_Model;
 struct WorldEntityFacet_Animation;
+struct PaintedEntity;
 struct EntityModel;
 
 /* What the renderer that runs wants of Scene. */
@@ -37,7 +38,8 @@ GameCore_SetSky(
 struct ToriDraw_Model const*
 GameCore_PoseEntity(
     struct GameCore* core,
-    struct EntityModel* look);
+    struct EntityModel* look,
+    struct PaintedEntity const* where);
 /* How high the current animation lifts an actor. */
 int
 GameCore_GetSequenceHeight(

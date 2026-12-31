@@ -277,6 +277,10 @@ check_old_components(struct Configs* c)
     pack->components[0].id = place;
     pack->components[0].parent_id = -1;
     pack->components[0].over_layer_id = -1;
+    ToriRS_ComponentSetStrings(
+        &pack->components[0],
+        &(struct ToriRS_ComponentStringsIn){
+            .text = "< To Lift", .active_text = "Lift", .option = "Ok" });
     it = &pack->components[1];
     it->id = inside;
     it->parent_id = place;
@@ -299,6 +303,9 @@ check_old_components(struct Configs* c)
     CHECK(!Configs_LacksComponents(c, place));
     CHECK(pack->components[0].id == (place << 16 | place));
     CHECK(pack->components[0].parent_id == -1);
+    CHECK(strcmp(pack->components[0].text, "<lt> To Lift") == 0);
+    CHECK(strcmp(pack->components[0].active_text, "Lift") == 0);
+    CHECK(strcmp(pack->components[0].option, "Ok") == 0);
     CHECK(it->id == (place << 16 | inside));
     CHECK(it->parent_id == (place << 16 | place));
     CHECK(it->over_layer_id == (place << 16 | inside));

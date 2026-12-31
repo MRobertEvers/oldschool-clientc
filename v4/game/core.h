@@ -194,6 +194,7 @@ struct GameCore
     struct CacheLibraryCache cache; /* its words for sealed tasks */
     struct Assets* assets_loading;  /* what the library is loading. NULL until then */
     struct CacheLibrary* library;   /* NULL until Configs has started */
+    struct WorldPainter* painter;
     struct PainterMap*
         painter_maps[WORLDVIEW_MAX]; /* by view: what Scene has of its map (painter/) */
     struct WorldZoneFacts* zone_facts[WORLDVIEW_MAX]; /* what its zones were made of */
@@ -267,9 +268,8 @@ struct GameCore
 
     struct RS_Prefs* settings;                /* settings_changes.h. NULL: none are kept */
     struct SettingsPickers* settings_pickers; /* settings_changes.h. NULL until one was open */
-    SceneId
-        picker_sprites[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* what they are drawn with. 0: not yet */
-    struct Plugins* plugins;                           /* plugin_changes.h. NULL: none is on */
+    SceneId chrome_sprites[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* client_sprites.h. 0: not asked for */
+    struct Plugins* plugins;                               /* plugin_changes.h. NULL: none is on */
     /* What they have put into the world (plugin_exec_objects.c). NULL: nothing. */
     struct PluginWorldObjects* plugin_objects;
     struct PluginPage* plugin_page; /* their window beside the game. NULL: there is none */

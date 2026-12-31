@@ -197,7 +197,7 @@ Dat1Components_IsInterface(
 }
 
 void
-Dat1Components_AssignIds(
+Dat1Components_ConvertInterface(
     struct Configs* c,
     struct ToriRS_ComponentPack* read)
 {

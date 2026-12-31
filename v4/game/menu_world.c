@@ -15,6 +15,7 @@
 #include "pointer/world_click.h"
 #include "revision/revision.h"
 #include "session/session.h"
+#include "world/boats.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 #include "world/routes.h"
@@ -107,7 +108,7 @@ walk_to_clicked_ground(
     struct GameCore* core,
     struct WorldClick const* click)
 {
-    bool const is_ashore = Wevs_AboardView(&core->world->boats) == WORLDVIEW_ROOT;
+    bool const is_ashore = GameWorld_GetPlayerBoat(core->world) == WORLDVIEW_ROOT;
     struct WorldGoal const goal = GameWorld_MakeGroundGoal(click->x, click->z);
     int x = click->x;
     int z = click->z;

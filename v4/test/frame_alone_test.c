@@ -6,6 +6,7 @@
 #include "engine/uitree_builder/uitree_builder_manifest.h"
 #include "frame/gameframe_build.h"
 #include "mem/torirs_mem.h"
+#include "ui/torirs_chrome_skin.h"
 #include "ui/uitree.h"
 #include "ui/uitree_role.h"
 
@@ -28,6 +29,8 @@ enum
     TABS = 14,
     FIRST_PICTURE = 1000,
     FIRST_FONT = 2000,
+    FIRST_CHROME_SPRITE = 3000,
+    BUTTON_PIECES = 3, /* of "Manage Plugins", whose plate is the client's own art */
     TYPES = 64
 };
 
@@ -100,6 +103,7 @@ test_frame(
     struct UIBuilderTreeOp* const ops_before = malloc(ops_size);
     int* const pictures = calloc((size_t)says.sprite_count, sizeof(*pictures));
     int* const fonts = calloc((size_t)says.font_count, sizeof(*fonts));
+    int chrome_sprites[TORIRS_CHROME_SKIN_SLOT_COUNT];
     struct UITreeRoleTable names = { 0 };
     struct UITree* const tree = UITree_New(64);
     int32_t const before = push(tree);
@@ -109,6 +113,7 @@ test_frame(
     bool tabs[TABS] = { 0 };
     bool stones[TABS] = { 0 };
     int shown = 0;
+    int button_pieces = 0;
     int roles = 0;
 
     describe_last(&says);
@@ -120,11 +125,16 @@ test_frame(
         pictures[i] = FIRST_PICTURE + i;
     for( int i = 0; i < says.font_count; i++ )
         fonts[i] = FIRST_FONT + i;
+    for( int i = 0; i < TORIRS_CHROME_SKIN_SLOT_COUNT; i++ )
+        chrome_sprites[i] = FIRST_CHROME_SPRITE + i;
     Gameframe_BuildTree(
         tree,
         parent,
-        &(struct GameframeBuildInput){
-            .manifest = &says, .role_names = &names, .sprites = pictures, .fonts = fonts });
+        &(struct GameframeBuildInput){ .manifest = &says,
+                                       .role_names = &names,
+                                       .sprites = pictures,
+                                       .chrome_sprites = chrome_sprites,
+                                       .fonts = fonts });
 
     /* It is there for the next session as it was. */
     CHECK(says.op_count == ops);
@@ -159,6 +169,8 @@ test_frame(
             CHECK(UITree_CompSprite(tree, node)->scene_id < FIRST_PICTURE + says.sprite_count);
             shown++;
         }
+        if( type == UIELEM_RS_GRAPHIC )
+            button_pieces += UITree_CompRsGraphic(tree, node)->scene_id >= FIRST_CHROME_SPRITE;
         if( type == UIELEM_BUILTIN_HOVERTEXT )
             check_font(&says, UITree_CompHovertext(tree, node)->font_id, "b12");
         if( type == UIELEM_BUILTIN_CHAT )
@@ -178,6 +190,7 @@ test_frame(
     CHECK(types[UIELEM_BUILTIN_CHAT] == 1);
     CHECK(types[UIELEM_BUILTIN_CHAT_BUTTON] == 4);
     CHECK(shown > 0);
+    CHECK(button_pieces == BUTTON_PIECES);
     /* Every tree of v4 has these already; a second one would show what is long gone. */
     CHECK(types[UIELEM_BUILTIN_MINIMENU] == 0);
     CHECK(types[UIELEM_BUILTIN_CROSS] == 0);

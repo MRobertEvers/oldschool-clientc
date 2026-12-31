@@ -42,6 +42,10 @@ struct CacheReader
 {
     struct CacheMounts mounts; /* its build cache alone: the disk is the platform's */
     struct CacheProvider* provider;
+    /* CreateTask_ReadConfigs has the groups unpacked there while the config store is built here.
+     * Off after CacheReader_New: without a thread it is no faster, and takes 4 MB more
+     * meanwhile. */
+    bool has_worker_thread;
     /* Configs has them lent. Empty: the cache has none, it is of 2004. */
     struct RS_Hitsplats hitsplats;
     struct RS_Healthbars healthbars;

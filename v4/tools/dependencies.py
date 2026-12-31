@@ -22,11 +22,12 @@ V4 = pathlib.Path(__file__).resolve().parents[1]
 # On 2026-12-31: revision and session two more (v3's older logins and their messages are two files each now), configs
 # seven (the 2004 songs and their SoundFont hang on the loaders of the old cache), scene one (the zones that are held).
 # One a line: several people change this list at once.
+# On 2026-12-31, chat: v3 has split rs_chat.c, the text functions are a file of their own.
 MOST = {
-    "actors": 74,
+    "actors": 28,
     "bodies": 7,
     "canvas": 0,
-    "chat": 15,
+    "chat": 16,
     "conditions": 17,
     "configs": 31,
     "device": 4,
@@ -40,9 +41,10 @@ MOST = {
     "phone": 3,
     "pluginpage": 38,
     "plugins": 10,
+    "pluginsnapshots": 4,
     "pointer": 36,
     "revision": 32,
-    "sailing": 23,
+    "sailing": 13,
     "scene": 9,
     "scheduler": 2,
     "scripts": 9,

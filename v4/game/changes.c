@@ -239,6 +239,7 @@ apply_with_v3(
 {
     struct UnusedServerState not_written = { 0 };
     int const clock = core->cs2->client_clock;
+    struct V3World const world = GameWorld_GetV3World(core->world);
     struct RS_ServerState const state = {
         .varps = &core->varps,
         .stats = &core->stats,
@@ -260,9 +261,9 @@ apply_with_v3(
         .hint_arrow = &not_written.hint_arrow,
         .npc_update_origin = &not_written.npc_update_origin,
         .interaction_mode = &not_written.interaction_mode,
-        .worldviews = &core->world->views,
-        .world = core->world->root,
-        .esync = &core->world->sync,
+        .worldviews = world.views,
+        .world = world.root,
+        .esync = world.sync,
     };
     enum RS_ServerStateApply const did = RS_ServerState_Apply(&state, packet);
 

@@ -1,6 +1,10 @@
 /* The boats, their decks, and who is on them. */
+#include "world/boats.h"
+
 #include "game/rs_scene_frame.h"
 #include "log/torirs_log.h"
+#include "mem/torirs_mem.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 #include "world/world_internal.h"
 
@@ -8,8 +12,253 @@
 
 #define DECK_ZONES_MOST 13 /* along a side: PKT_MAP_REBUILD_ZONES */
 
+/* ---- views ---- */
+
+bool
+GameWorld_HasView(
+    struct GameWorld const* w,
+    int view)
+{
+    assert(w);
+    return view >= 0 && view < WORLDVIEW_MAX && WorldviewRegistry_IsLive(&w->views, view);
+}
+
+struct Worldview const*
+GameWorld_GetView(
+    struct GameWorld const* w,
+    int view)
+{
+    assert(GameWorld_HasView(w, view));
+    return &w->views.views[view];
+}
+
 int
-GameWorld_AddDeckView(
+GameWorld_GetPacketView(struct GameWorld const* w)
+{
+    assert(w);
+    return WorldviewRegistry_Active(&w->views);
+}
+
+void
+GameWorld_SetPacketView(
+    struct GameWorld* w,
+    int view,
+    int level)
+{
+    assert(GameWorld_HasView(w, view));
+    WorldviewRegistry_SetActiveWorld(&w->views, view, level);
+}
+
+void
+GameWorld_ResetPacketView(struct GameWorld* w)
+{
+    assert(w);
+    WorldviewRegistry_ResetActive(&w->views);
+}
+
+int
+GameWorld_FindViewOfBoat(
+    struct GameWorld const* w,
+    int boat_id)
+{
+    assert(w);
+    _Static_assert(WORLDVIEW_SLOT_NONE == -1, "as boats.h says");
+    return WorldviewRegistry_SlotForWire(&w->views, boat_id);
+}
+
+/* ---- boats ---- */
+
+static struct Wev*
+get_live_boat(
+    struct GameWorld* w,
+    int view)
+{
+    assert(view > WORLDVIEW_ROOT);
+    assert(Wevs_IsLive(&w->boats, view));
+    return Wevs_Get(&w->boats, view);
+}
+
+struct Wev const*
+GameWorld_GetBoat(
+    struct GameWorld const* w,
+    int view)
+{
+    assert(w);
+    return view > WORLDVIEW_ROOT && view < WORLDVIEW_MAX && Wevs_IsLive(&w->boats, view)
+               ? &w->boats.wevs[view]
+               : NULL;
+}
+
+int
+GameWorld_CountBoatsInView(
+    struct GameWorld const* w,
+    int view)
+{
+    assert(w);
+    return Wevs_ViewListCount((struct Wevs*)&w->boats, view); /* v3 only reads it */
+}
+
+struct Wev const*
+GameWorld_GetBoatInView(
+    struct GameWorld const* w,
+    int view,
+    int index)
+{
+    assert(index >= 0);
+    return index < GameWorld_CountBoatsInView(w, view)
+               ? Wevs_ViewListAt((struct Wevs*)&w->boats, view, index)
+               : NULL;
+}
+
+int
+GameWorld_GetPlayerBoat(struct GameWorld const* w)
+{
+    assert(w);
+    return Wevs_AboardView((struct Wevs*)&w->boats);
+}
+
+double
+GameWorld_GetBoatClock(struct GameWorld const* w)
+{
+    assert(w);
+    return w->boats.clock;
+}
+
+void
+GameWorld_MoveBoat(
+    struct GameWorld* w,
+    int view,
+    struct BoatMove const* move)
+{
+    assert(move);
+    Wev_ApplyMove(
+        get_live_boat(w, view),
+        move->dx,
+        move->dy,
+        move->dz,
+        move->turn,
+        move->at_once,
+        w->boats.clock);
+}
+
+void
+GameWorld_SetBoatOps(
+    struct GameWorld* w,
+    int view,
+    int op_mask)
+{
+    get_live_boat(w, view)->op_mask = (unsigned)op_mask;
+}
+
+void
+GameWorld_PlayBoatSequence(
+    struct GameWorld* w,
+    int view,
+    int sequence,
+    int delay)
+{
+    struct Wev* const boat = get_live_boat(w, view);
+
+    boat->seq_id = sequence;
+    boat->seq_delay = delay;
+    boat->seq_start_cycle = w->boats.clock + delay;
+}
+
+void
+GameWorld_EndBoatSequence(
+    struct GameWorld* w,
+    int view)
+{
+    struct Wev* const boat = get_live_boat(w, view);
+
+    boat->seq_id = -1;
+    boat->anim_start_cycle = w->boats.clock;
+}
+
+void
+GameWorld_SetBoatBob(
+    struct GameWorld* w,
+    int view,
+    int height)
+{
+    get_live_boat(w, view)->bob_y = height;
+}
+
+/* ---- which lie flat ---- */
+
+static bool
+has_an_option(struct WorldEntity_NPC const* npc)
+{
+    for( int i = 0; i < 5; i++ )
+        if( npc->labels->actions[i].name[0] )
+            return true;
+    return false;
+}
+
+static struct WevActorFootprint
+measure_footprint(
+    struct GameWorld const* w,
+    struct WorldEntityFacet_ViewPlacement const* at,
+    struct WorldEntityFacet_DrawPosition const* drawn,
+    int size)
+{
+    int x = (int)drawn->x;
+    int z = (int)drawn->z;
+
+    GameWorld_DeckToRootPosition(w, at->view_id, &x, &z);
+    return (struct WevActorFootprint){ w->root->_base_tile_x * 128 + x,
+                                       w->root->_base_tile_z * 128 + z,
+                                       size > 0 ? size : 1 };
+}
+
+/* Of everybody whom the player may want to see or click. */
+static int
+list_footprints(
+    struct GameWorld const* w,
+    struct WevActorFootprint* out)
+{
+    struct WorldEntity_Player const* player;
+    struct WorldEntity_NPC const* npc;
+    int count = 0;
+
+    for( int at = -1; (player = GameWorld_NextPlayer(w, &at)); )
+        out[count++] = measure_footprint(w, &player->view_placement, &player->draw_position, 1);
+    for( int at = -1; (npc = GameWorld_NextNpc(w, &at)); )
+        if( !npc->multinpc_hidden && has_an_option(npc) )
+            out[count++] =
+                measure_footprint(w, &npc->view_placement, &npc->draw_position, npc->size);
+    return count;
+}
+
+void
+GameWorld_SelectFlatBoats(
+    struct GameWorld* w,
+    int limit)
+{
+    int const aboard = GameWorld_GetPlayerBoat(w);
+    struct WevActorFootprint* actors = NULL;
+    int count = 0;
+
+    if( GameWorld_CountBoatsInView(w, WORLDVIEW_ROOT) == 0 )
+        return;
+    if( Wevs_ActorOverlapWanted(&w->boats, aboard) )
+    {
+        size_t const most =
+            (size_t)(w->root->entities.player.count + w->root->entities.npc.count + 1);
+
+        actors = ToriMem_Alloc(ToriMem_Scene(), most * sizeof(*actors));
+        assert(actors);
+        count = list_footprints(w, actors);
+    }
+    Wevs_SelectRenderStates(&w->boats, aboard, limit, actors, count);
+    ToriMem_Free(ToriMem_Scene(), actors);
+}
+
+/* ---- they come and go ---- */
+
+/* The view of its deck, which has no map yet. */
+static int
+add_deck(
     struct GameWorld* w,
     int id,
     int size_x,
@@ -32,6 +281,37 @@ GameWorld_AddDeckView(
     row->builder = NULL;
     World_SetFeatures(row->world, w->rules.features);
     row->parent_level = w->views.views[parent].level;
+    return view;
+}
+
+int
+GameWorld_AddBoat(
+    struct GameWorld* w,
+    struct NewBoat const* boat)
+{
+    int const on = GameWorld_GetPacketView(w);
+    int view;
+    int base_x;
+    int base_z;
+
+    assert(boat);
+    assert(boat->type);
+    view = add_deck(w, boat->id, boat->size_x, boat->size_z);
+    if( view < 0 )
+        return -1;
+    GameWorld_GetServerBase(w, on, &base_x, &base_z);
+    Wevs_Spawn(
+        &w->boats,
+        view,
+        on,
+        boat->type,
+        boat->type_id,
+        base_x * 128 + boat->x,
+        base_z * 128 + boat->z,
+        boat->angle,
+        boat->priority_group,
+        (unsigned)boat->op_mask)
+        ->parent_level = w->views.views[view].parent_level;
     return view;
 }
 

@@ -41,14 +41,11 @@ read_varbit(
     return id >= 0 && id < varps->varbit_count ? VarPManager_GetVarbit(varps, id) : 0;
 }
 
-/* The boat that the player is on. NULL: on none, or on one that another boat carries. */
-static struct Wev const*
-find_boarded_boat(struct Wevs* boats)
+/* May it be steered? Not one that another boat carries. */
+static bool
+floats_on_root_map(struct Wev const* boat)
 {
-    int const aboard = Wevs_AboardView(boats);
-    struct Wev const* const boat = aboard != WORLDVIEW_ROOT ? Wevs_Get(boats, aboard) : NULL;
-
-    return boat && boat->parent_view_id == WORLDVIEW_ROOT ? boat : NULL;
+    return boat && boat->parent_view_id == WORLDVIEW_ROOT;
 }
 
 bool
@@ -65,13 +62,12 @@ bool
 SailingHelm_CanSteer(
     struct SailingHelm const* h,
     struct VarPManager const* varps,
-    struct Wevs* boats)
+    struct Wev const* boat)
 {
     struct RS_SailingHudIds const* const ids = &h->hud.ids;
 
     assert(h);
-    assert(boats);
-    if( !find_boarded_boat(boats) )
+    if( !floats_on_root_map(boat) )
         return false;
     if( SailingHelm_IsPlayerAtHelm(h, varps) )
         return true;
@@ -90,21 +86,18 @@ SailingHelm_CanSteer(
 
 bool
 SailingHelm_FindHeading(
-    struct Wevs* boats,
+    struct Wev const* boat,
     struct SailingHelmView const* view,
     int x,
     int y,
     int* heading)
 {
-    struct Wev const* boat;
     double at_x;
     double at_z;
 
-    assert(boats);
     assert(view);
     assert(heading);
-    boat = find_boarded_boat(boats);
-    assert(boat);
+    assert(floats_on_root_map(boat));
     if( !ToriRS_WorldUnprojectPlane(
             view->camera,
             view->eye,
@@ -168,7 +161,7 @@ int
 SailingHelm_ListArrows(
     struct SailingHelm const* h,
     struct VarPManager const* varps,
-    struct Wevs* boats,
+    struct Wev const* boat,
     struct ToriDraw_Camera const* camera,
     int view_height,
     uint64_t step,
@@ -176,16 +169,14 @@ SailingHelm_ListArrows(
 {
     int const chosen = RS_SailingHud_SelectedHeading(&h->hud, step);
     int headings[RS_SAILING_HUD_ARROWS];
-    struct Wev const* boat;
     int distance;
     int count = 0;
 
     assert(h);
     assert(camera);
     assert(arrows);
-    if( (chosen < 0 && h->hovered_heading < 0) || !SailingHelm_CanSteer(h, varps, boats) )
+    if( (chosen < 0 && h->hovered_heading < 0) || !SailingHelm_CanSteer(h, varps, boat) )
         return 0;
-    boat = find_boarded_boat(boats);
     distance = compute_arrow_distance(camera, view_height);
     headings[RS_SAILING_HUD_ARROW_HOVER] = h->hovered_heading != chosen ? h->hovered_heading : -1;
     headings[RS_SAILING_HUD_ARROW_SELECTED] = chosen;

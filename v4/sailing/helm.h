@@ -18,7 +18,7 @@ struct RevConfigRefs;
 struct ToriDraw_Camera;
 struct ToriDraw_Position;
 struct VarPManager;
-struct Wevs;
+struct Wev;
 
 struct SailingHelm
 {
@@ -41,7 +41,7 @@ bool
 SailingHelm_CanSteer(
     struct SailingHelm const* h,
     struct VarPManager const* varps,
-    struct Wevs* boats);
+    struct Wev const* boat);
 
 /* Where the world is on the canvas, and from where it is seen. */
 struct SailingHelmView
@@ -60,7 +60,7 @@ struct SailingHelmView
  * SailingHelm_CanSteer. */
 bool
 SailingHelm_FindHeading(
-    struct Wevs* boats,
+    struct Wev const* boat,
     struct SailingHelmView const* view,
     int x,
     int y,
@@ -93,7 +93,7 @@ int
 SailingHelm_ListArrows(
     struct SailingHelm const* h,
     struct VarPManager const* varps,
-    struct Wevs* boats,
+    struct Wev const* boat,
     struct ToriDraw_Camera const* camera,
     int view_height,
     uint64_t step,

@@ -64,6 +64,11 @@ GameCore_LoadAllPlugins(struct GameCore* core);
  * before the game has the hands' input. */
 void
 GameCore_UpdatePluginWindow(struct GameCore* core);
+/* The row "Manage Plugins" of a client of 2004 (RevConfig's PLUGIN_PANEL). False: another row. */
+bool
+GameCore_RunManagePluginsRow(
+    struct GameCore* core,
+    struct UIMinimenuOption const* row);
 /* Input in the window beside the game. False: another command. */
 bool
 GameCore_HandlePluginWindowCommand(
@@ -289,11 +294,6 @@ GameCore_GetEntityHeight(
 /* From now on components can be found by role. Only plugins need it. */
 void
 GameCore_InitGameframeRoles(struct GameCore* core);
-/* A component as plugins name it; empty for less than 0. */
-struct ToriRS_WidgetRef
-GameCore_MakeWidgetRef(
-    struct GameCore* core,
-    int32_t node);
 /* No component shows it any more. */
 void
 GameCore_RemovePluginSprite(

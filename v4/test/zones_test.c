@@ -740,7 +740,8 @@ compare(
     struct WorldAsk const* ask)
 {
     struct World const* const world = core->world->root;
-    struct Painter const* const grid = core->painter_maps[WORLDVIEW_ROOT]->grid->painter;
+    struct Painter const* const grid = core->painter_maps[WORLDVIEW_ROOT]->grid;
+    int32_t const* const ground = core->painter_maps[WORLDVIEW_ROOT]->ground;
     struct Tally t = { 0 };
     struct Side v3;
     int const size = world->_scene_size;
@@ -766,10 +767,9 @@ compare(
             "loc");
     for( int i = 0; i < size * size * WORLD_MAP_TERRAIN_LEVELS; i++ )
     {
-        CHECK((world->terrain_element[i] < 0) == (v3.world->terrain_element[i] < 0));
-        if( world->terrain_element[i] >= 0 )
-            compare_thing(
-                core, &v3, world->terrain_element[i], v3.world->terrain_element[i], &t, "ground");
+        CHECK((ground[i] < 0) == (v3.world->terrain_element[i] < 0));
+        if( ground[i] >= 0 )
+            compare_thing(core, &v3, ground[i], v3.world->terrain_element[i], &t, "ground");
     }
     side_close(&v3);
     return t;
@@ -960,7 +960,7 @@ in_grid(
 {
     int const element = core->painter_maps[0]->loc_elements[at];
 
-    return element < 0 ? 0 : drawn_of(&core->painter_maps[0]->grid->painter->elements[element]);
+    return element < 0 ? 0 : drawn_of(&core->painter_maps[0]->grid->elements[element]);
 }
 
 /* Every fourth loc of the map with a model goes, or is another one, which goes again. What is drawn

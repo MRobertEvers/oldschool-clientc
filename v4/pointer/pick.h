@@ -22,6 +22,7 @@ struct Scene;
 struct ToriRS_RenderCommand_Begin3D;
 struct UIMinimenu;
 struct WorldEntity_Scenery;
+struct WorldPainter;
 
 struct PointerPicks
 {
@@ -39,9 +40,10 @@ struct PickView
     struct Scene* scene;
     struct ToriRS_RenderCommand_Begin3D* world; /* where it is on the canvas, and its camera */
     struct PaintersBuffer const* listed;
-    struct PainterMap* const* drawn; /* by view */
-    struct PictureDeck const* decks; /* likewise */
-    int eye_x;                       /* in fine units of the world */
+    struct WorldPainter const* painter; /* that has made this list */
+    struct PainterMap* const* drawn;    /* by view */
+    struct PictureDeck const* decks;    /* likewise */
+    int eye_x;                          /* in fine units of the world */
     int eye_y;
     int eye_z;
     bool in_no_order; /* the renderer tests depth, and so nobody has sorted the list */

@@ -264,6 +264,61 @@ test_teleport(void)
     OK("a teleport: nothing of the old map is kept, and that is shown until the new one is in");
 }
 
+/* ---- no memory for two maps ---- */
+
+static enum MapRequestKind
+next_kind(int view)
+{
+    struct MapRequest r;
+
+    CHECK(MapLoading_NextRequest(&g_maps, view, k_nobody, 1, &r));
+    return r.kind;
+}
+
+static void
+test_old_map_dropped_first(void)
+{
+    struct MapWindow const window = window_round(406, 400, SIDE);
+    struct Loader l = { .view = BIG_MAP, .zones_most = 1, .player = k_nobody };
+    struct MapRequest r;
+
+    MapLoading_RequestMap(&g_maps, BIG_MAP, &window, 150);
+    MapLoading_DropOldMapFirst(&g_maps, BIG_MAP);
+    /* While the new map's records are read the old map is shown, zone by zone the same. */
+    CHECK(next_kind(BIG_MAP) == MAP_READ_RECORDS);
+    CHECK(!MapLoading_NextRequest(&g_maps, BIG_MAP, k_nobody, 1, &r));
+    CHECK(count_shown(BIG_MAP) == ZONES);
+    CHECK(!MapLoading_IsPlayerAreaPending(&g_maps, BIG_MAP, k_nobody));
+    /* Though the new map has most of the same zones, the world will be away for a while. */
+    CHECK(MapLoading_WouldPlayerAreaBePending(&g_maps, BIG_MAP, k_nobody));
+    MapLoading_SetRecordsRead(&g_maps, BIG_MAP);
+    CHECK(next_kind(BIG_MAP) == MAP_DROP_OLD_ZONES);
+    CHECK(count_shown(BIG_MAP) == 0);
+    CHECK(MapLoading_IsPlayerAreaPending(&g_maps, BIG_MAP, (struct MapPlayer){ BIG_MAP, 52, 52 }));
+    CHECK(next_kind(BIG_MAP) == MAP_BUILD_REGION);
+    make_region(&l);
+    CHECK(l.kept == 0);
+    install(&l);
+    CHECK(l.making_count == 1);
+    finish(&l);
+    CHECK(l.shown_count == ZONES);
+    /* Wanted again before anything is shown: there is no old map to drop. */
+    MapLoading_RequestMap(&g_maps, BIG_MAP, &window, 160);
+    MapLoading_DropOldMapFirst(&g_maps, BIG_MAP);
+    CHECK(next_kind(BIG_MAP) == MAP_READ_RECORDS);
+    MapLoading_SetRecordsRead(&g_maps, BIG_MAP);
+    CHECK(next_kind(BIG_MAP) == MAP_DROP_OLD_ZONES);
+    MapLoading_StopLoading(&g_maps, BIG_MAP);
+    MapLoading_RequestMap(&g_maps, BIG_MAP, &window, 170);
+    MapLoading_DropOldMapFirst(&g_maps, BIG_MAP);
+    CHECK(next_kind(BIG_MAP) == MAP_BUILD_REGION);
+    l = (struct Loader){ .view = BIG_MAP, .zones_most = 1, .player = k_nobody };
+    make_region(&l);
+    install(&l);
+    finish(&l);
+    OK("no memory for two maps: the records are read, the old zones go, then the new map is made");
+}
+
 /* ---- over the edge ---- */
 
 /* Six zones to the east. The easternmost column of the old map was made as if nothing were behind
@@ -591,6 +646,7 @@ main(void)
     before = (long long)ToriMem_LiveTotal();
     MapLoading_Init(&g_maps, sizeof(int));
     test_first_map();
+    test_old_map_dropped_first();
     test_teleport();
     test_walk();
     test_other_zones();

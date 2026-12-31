@@ -6,13 +6,13 @@
  * its things is which loc or tile. It outlives the build it came from, for the next map may have
  * the same zones.
  *
- * THE GRID (v3's WorldPaint) says what stands on which tile. Every loc of the map has its element
+ * THE GRID (v3's Painter) says what stands on which tile. Every loc of the map has its element
  * in it from the start, and that holds:
  *     less than 0           a number of its own: nothing is drawn of it yet
  *     a SceneId             its model, a thing of its zone's group
  *     a look | <a bit>      a loc that plays a sequence: it is posed for each picture
  *                           (painter/world_painter.h)
- * A tile's is in World::terrain_element: -1 no ground, 0 not yet, or its SceneId.
+ * A tile's is in `ground`: -1 no ground, 0 not yet, or its SceneId.
  * A zone's group has the locs as the map has them, whatever has changed since: a changed one is
  * taken out of the grid and not out of the group, and so its zone is still good for the next map.
  */
@@ -22,8 +22,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+struct Painter;
+struct PaintersCullMap;
 struct World;
-struct WorldPaint;
 
 enum
 {
@@ -48,7 +49,9 @@ struct PainterMapZone
 
 struct PainterMap
 {
-    struct WorldPaint* grid;
+    struct Painter* grid;
+    struct PaintersCullMap* no_cull_map; /* v3's: nothing is left out by it */
+    int32_t* ground;                     /* level * side * side + z * side + x, in tiles */
     /* In zones. */
     int base_x;
     int base_z;
@@ -64,11 +67,11 @@ struct PainterMap
     int* identity;       /* it asks which element here is the writer's: the same */
 };
 
-/* For `world`, which has all its locs. `bytes`: the grid from v3's builder
- * (RegionBuild_PainterGrid), valid until PainterMap_ReadStep has read all of it. */
+/* Of `world`, which has all its locs. Its heights are read as long as there is a grid. `bytes`: the
+ * grid as v3's builder leaves it (RegionBuild_PainterGrid), good until all of it is read. */
 struct PainterMap*
 PainterMap_New(
-    struct World* world,
+    struct World const* world,
     struct ToriDraw_WireIn bytes);
 void
 PainterMap_Free(struct PainterMap* map); /* its groups are the caller's. NULL is fine */
@@ -77,9 +80,11 @@ bool
 PainterMap_ReadStep(struct PainterMap* map);
 /* Once the grid is read: no loc and no tile has anything to draw yet. */
 void
-PainterMap_ClearIds(
-    struct PainterMap* map,
-    struct World* world);
+PainterMap_ClearIds(struct PainterMap* map);
+/* The models of its zones are about to be freed: as after PainterMap_ClearIds nothing is drawn of
+ * any loc or tile, but for the locs that play a sequence. */
+void
+DrawnMap_ForgetModels(struct PainterMap* map);
 /* The map is replaced: only its zones are still used. */
 void
 PainterMap_FreeGrid(struct PainterMap* map);
@@ -96,9 +101,14 @@ PainterMap_GetZone(
 int
 PainterMap_ListIds(
     struct PainterMap const* map,
-    struct World const* world,
     int* out);
 
+/* What is drawn of the zone's ground from now on: SceneIds, 0 where there is none. */
+void
+DrawnMap_SetZoneGround(
+    struct PainterMap* map,
+    int zone,
+    int const tiles[PAINTER_MAP_ZONE_TILES]);
 /* Draws `id` for this loc from now on. Does nothing if the loc was removed. */
 void
 PainterMap_SetLocId(

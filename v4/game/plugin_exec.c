@@ -21,6 +21,8 @@
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
 #include "plugins/plugins.h"
+#include "pluginsnapshots/definition_snapshots.h"
+#include "pluginsnapshots/player_snapshots.h"
 #include "revision/revision.h"
 #include "scripts/scripts.h"
 #include "session/session.h"
@@ -37,10 +39,6 @@
 _Static_assert(
     TORIRS_PLUGIN_CHAT_TYPE_MAX == RS_CHAT_TYPE_MAX,
     "a plugin's line has a type of the chat box");
-_Static_assert(
-    TORIRS_DEF_ACTIONS == TORIRS_MENU_ACTION_SLOTS,
-    "a type's options");
-
 /* ---- the client ---- */
 
 static int
@@ -110,33 +108,6 @@ has_packet(
     struct GameProtoRevTable const* const rev = core->protocol;
 
     return rev && rev->packetin_wire && rev->packetin_wire(packet) >= 0;
-}
-
-/* The equipment's numbers are params of the item's type. */
-static bool
-fill_bonuses(
-    struct ToriRS_Objtype const* type,
-    struct ToriRS_ItemInfo* out)
-{
-    bool found = false;
-
-    for( int i = 0; i < type->param_count; i++ )
-    {
-        struct ToriRS_Param const* const param = &type->params[i];
-
-        if( param->string_value )
-            continue;
-        if( param->key >= 0 && param->key < TORIRS_EQUIPMENT_BONUS_COUNT )
-            out->bonus[param->key] = param->int_value;
-        else if( param->key == 14 )
-            out->attack_rate = param->int_value;
-        else if( param->key == 12 || param->key == 189 )
-            out->ranged_strength += param->int_value;
-        else
-            continue;
-        found = true;
-    }
-    return found;
 }
 
 /* The script that has a place for plugins, by the name of what is called there. -1: none. */
@@ -333,18 +304,10 @@ get_stat(
     int* out_now,
     int* out_base)
 {
-    struct RS_PlayerStats const* const stats = &((struct GameCore*)user)->stats;
-
-    if( skill < 0 || skill >= RS_PLAYER_STATS_SKILL_COUNT )
-        return 0;
-    if( out_now )
-        *out_now = stats->current_level[skill];
-    if( out_base )
-        *out_base = stats->base_level[skill];
-    return 1;
+    return PluginSnapshots_ReadSkillLevels(
+        &((struct GameCore*)user)->stats, skill, out_now, out_base);
 }
 
-/* Before the server has said it there is no answer: those of a new account are no reading. */
 static int
 stat_xp(
     void* user,
@@ -353,19 +316,8 @@ stat_xp(
     int* out_level_xp,
     int* out_next_xp)
 {
-    struct RS_PlayerStats const* const stats = &((struct GameCore*)user)->stats;
-    int level;
-
-    if( skill < 0 || skill >= RS_PLAYER_STATS_SKILL_COUNT || stats->last_seen_level[skill] == 0 )
-        return 0;
-    level = stats->base_level[skill] < 1 ? 1 : stats->base_level[skill];
-    if( out_xp )
-        *out_xp = stats->xp[skill];
-    if( out_level_xp )
-        *out_level_xp = level >= 2 ? stats->level_xp[level - 2] : 0;
-    if( out_next_xp )
-        *out_next_xp = level < RS_PLAYER_STATS_LEVEL_MAX ? stats->level_xp[level - 1] : 0;
-    return 1;
+    return PluginSnapshots_ReadSkillXp(
+        &((struct GameCore*)user)->stats, skill, out_xp, out_level_xp, out_next_xp);
 }
 
 static char const*
@@ -394,9 +346,7 @@ container_size(
     void* user,
     int id)
 {
-    struct InvManager* const invs = &((struct GameCore*)user)->invs;
-
-    return id >= 0 && InvManager_FindContainer(invs, id) ? InvManager_Size(invs, id) : 0;
+    return PluginSnapshots_CountContainerSlots(&((struct GameCore*)user)->invs, id);
 }
 
 static int
@@ -407,24 +357,8 @@ container_slot(
     int* out_obj,
     int* out_count)
 {
-    struct InvManager* const invs = &((struct GameCore*)user)->invs;
-
-    if( slot < 0 || slot >= container_size(user, id) )
-        return 0;
-    if( out_obj )
-        *out_obj = InvManager_GetObj(invs, id, slot);
-    if( out_count )
-        *out_count = InvManager_GetNum(invs, id, slot);
-    return 1;
-}
-
-static int
-get_container_id(int inventory)
-{
-    return inventory == TORIRS_INVENTORY_BACKPACK ? INV_MANAGER_CONTAINER_BACKPACK
-           : inventory == TORIRS_INVENTORY_WORN   ? INV_MANAGER_CONTAINER_WORN
-           : inventory == TORIRS_INVENTORY_BANK   ? INV_MANAGER_CONTAINER_BANK
-                                                  : INV_MANAGER_CONTAINER_NONE;
+    return PluginSnapshots_ReadContainerSlot(
+        &((struct GameCore*)user)->invs, id, slot, out_obj, out_count);
 }
 
 static int
@@ -435,7 +369,8 @@ inv_slot(
     int* out_obj,
     int* out_count)
 {
-    return container_slot(core, get_container_id(inventory), slot, out_obj, out_count);
+    return container_slot(
+        core, PluginSnapshots_GetContainerId(inventory), slot, out_obj, out_count);
 }
 
 /* v3's: of one that the server has not sent, too. */
@@ -444,7 +379,7 @@ inv_size(
     void* user,
     int inventory)
 {
-    int const id = get_container_id(inventory);
+    int const id = PluginSnapshots_GetContainerId(inventory);
 
     return id == INV_MANAGER_CONTAINER_NONE ? 0
                                             : InvManager_Size(&((struct GameCore*)user)->invs, id);
@@ -452,36 +387,16 @@ inv_size(
 
 /* ---- the kills that are written down ---- */
 
+/* v3's iterators: the index of the last one, -1 before the first and behind the last. */
 static int
 loot_source_next(
     void* user,
     int iterator,
     struct ToriRS_LootSource* out)
 {
-    struct LootStore const* const loot = &((struct GameCore*)user)->loot;
-    int const at = iterator < 0 ? 0 : iterator + 1;
+    int const next = iterator < 0 ? 0 : iterator + 1;
 
-    if( at >= loot->source_count )
-        return -1;
-    *out = (struct ToriRS_LootSource){
-        .id = loot->sources[at].id,
-        .row_count = loot->sources[at].row_count,
-        .kill_count = loot->sources[at].kill_count,
-    };
-    snprintf(
-        out->name, sizeof(out->name), "%s", loot->sources[at].name ? loot->sources[at].name : "");
-    return at;
-}
-
-static struct LootSource const*
-loot_source(
-    struct GameCore const* core,
-    int id)
-{
-    for( int i = 0; i < core->loot.source_count; i++ )
-        if( core->loot.sources[i].id == id )
-            return &core->loot.sources[i];
-    return NULL;
+    return PluginSnapshots_ReadLootSource(&((struct GameCore*)user)->loot, next, out) ? next : -1;
 }
 
 static int
@@ -491,17 +406,10 @@ loot_row_next(
     int iterator,
     struct ToriRS_LootRow* out)
 {
-    struct LootSource const* const source = loot_source(user, source_id);
-    int const at = iterator < 0 ? 0 : iterator + 1;
+    int const next = iterator < 0 ? 0 : iterator + 1;
 
-    if( !source || at >= source->row_count )
-        return -1;
-    *out = (struct ToriRS_LootRow){
-        .obj_id = source->rows[at].obj_id,
-        .quantity = source->rows[at].qty,
-        .value = source->rows[at].value,
-    };
-    return at;
+    return PluginSnapshots_ReadLootRow(&((struct GameCore*)user)->loot, source_id, next, out) ? next
+                                                                                              : -1;
 }
 
 static uint64_t
@@ -515,43 +423,26 @@ loot_source_clear(
     void* user,
     int source_id)
 {
-    if( !loot_source(user, source_id) )
+    struct LootStore* const loot = &((struct GameCore*)user)->loot;
+
+    if( !PluginSnapshots_HasLootSource(loot, source_id) )
         return 0;
-    LootStore_RemoveById(&((struct GameCore*)user)->loot, source_id);
+    LootStore_RemoveById(loot, source_id);
     return 1;
 }
 
 /* ---- types. All are in memory, so none is ever "not yet" ---- */
 
-static void
-copy_text(
-    char* out,
-    size_t size,
-    char const* text)
-{
-    snprintf(out, size, "%s", text ? text : "");
-}
-
-static void
-copy_list(
-    struct ToriRS_DefList* list,
-    int const* values,
-    int count)
-{
-    list->count = values ? count : 0;
-    for( int i = 0; i < list->count && i < list->capacity; i++ )
-        list->values[i] = values[i];
-}
-
+/* The npc or loc that a varbit or varp makes of this one now. -1: none. */
 static int
-resolve_transform(
-    struct GameCore* core,
-    int const* forms,
+find_impostor(
+    struct GameCore const* core,
+    int const* transforms,
     int count,
-    int by_varbit,
-    int by_varp)
+    int varbit,
+    int varp)
 {
-    return count > 0 ? VarPManager_ResolveTransform(&core->varps, forms, count, by_varbit, by_varp)
+    return count > 0 ? VarPManager_ResolveTransform(&core->varps, transforms, count, varbit, varp)
                      : -1;
 }
 
@@ -562,23 +453,10 @@ obj_info(
     struct ToriRS_ItemInfo* out)
 {
     struct Configs* const configs = ((struct GameCore*)user)->configs;
-    struct ToriRS_Objtype const* type;
 
     if( obj < 0 || !Configs_HasRecord(configs, RSCACHE_DAT2_CONFIG_KIND_OBJECT, obj) )
         return 0;
-    type = Configs_Obj(configs, obj);
-    *out = (struct ToriRS_ItemInfo){
-        .obj_id = obj,
-        .cost = type->cost,
-        .stackable = type->stackable != 0,
-        .cert_link = type->cert_template >= 0 ? type->cert_link : -1,
-        .wearpos = type->wearpos,
-        .wearpos2 = type->wearpos2,
-        .wearpos3 = type->wearpos3,
-        .attack_rate = -1,
-    };
-    copy_text(out->name, sizeof(out->name), type->name);
-    out->has_bonuses = fill_bonuses(type, out);
+    PluginSnapshots_FillItem(obj, Configs_Obj(configs, obj), out);
     return 1;
 }
 
@@ -594,24 +472,16 @@ npc_def(
     if( id < 0 || !Configs_HasRecord(core->configs, RSCACHE_DAT2_CONFIG_KIND_NPC, id) )
         return TORIRS_ASSET_MISSING;
     type = Configs_Npc(core->configs, id);
-    out->id = id;
-    copy_text(out->name, sizeof(out->name), type->name);
-    for( int i = 0; i < TORIRS_DEF_ACTIONS; i++ )
-        copy_text(out->actions[i], sizeof(out->actions[i]), type->actions[i]);
-    out->size = type->size;
-    out->combat_level = type->combat_level;
-    out->transform_varbit = type->transform_varbit;
-    out->transform_varp = type->transform_varp;
-    out->impostor = resolve_transform(
-        core,
-        type->transforms,
-        type->transform_count,
-        type->transform_varbit,
-        type->transform_varp);
-    copy_list(&out->transforms, type->transforms, type->transform_count);
-    copy_list(&out->models, type->models, type->models_count);
-    copy_list(&out->recolor_from, type->recolors_from, type->recolor_count);
-    copy_list(&out->recolor_to, type->recolors_to, type->recolor_count);
+    PluginSnapshots_FillNpcDefinition(
+        id,
+        type,
+        find_impostor(
+            core,
+            type->transforms,
+            type->transform_count,
+            type->transform_varbit,
+            type->transform_varp),
+        out);
     return TORIRS_ASSET_READY;
 }
 
@@ -627,23 +497,16 @@ loc_def(
     if( id < 0 || !Configs_HasRecord(core->configs, RSCACHE_DAT2_CONFIG_KIND_LOCS, id) )
         return TORIRS_ASSET_MISSING;
     type = Configs_Loc(core->configs, id);
-    out->id = id;
-    copy_text(out->name, sizeof(out->name), type->name);
-    for( int i = 0; i < TORIRS_DEF_ACTIONS; i++ )
-        copy_text(out->actions[i], sizeof(out->actions[i]), type->actions[i]);
-    out->size_x = type->size_x;
-    out->size_z = type->size_z;
-    out->transform_varbit = type->transform_varbit;
-    out->transform_varp = type->transform_varp;
-    out->impostor = resolve_transform(
-        core,
-        type->transforms,
-        type->transform_count,
-        type->transform_varbit,
-        type->transform_varp);
-    out->map_scene = type->map_scene_id;
-    out->map_icon = type->map_function_id;
-    copy_list(&out->transforms, type->transforms, type->transform_count);
+    PluginSnapshots_FillLocDefinition(
+        id,
+        type,
+        find_impostor(
+            core,
+            type->transforms,
+            type->transform_count,
+            type->transform_varbit,
+            type->transform_varp),
+        out);
     return TORIRS_ASSET_READY;
 }
 
@@ -661,20 +524,7 @@ seq_def(
     info = &Configs_Seq(configs, id)->info;
     if( info->frame_count <= 0 )
         return TORIRS_ASSET_MISSING;
-    out->id = id;
-    out->frame_count = info->frame_count;
-    out->frame_step = info->frame_step > 0 ? info->frame_step : -1;
-    out->skeletal = info->frame_delays == NULL;
-    out->duration = 0;
-    out->frame_lengths.count = info->frame_count;
-    for( int i = 0; i < info->frame_count; i++ )
-    {
-        int const length = info->frame_delays ? info->frame_delays[i] : 1;
-
-        out->duration += length;
-        if( i < out->frame_lengths.capacity )
-            out->frame_lengths.values[i] = length;
-    }
+    PluginSnapshots_FillSequenceDefinition(id, info, out);
     return TORIRS_ASSET_READY;
 }
 
@@ -687,39 +537,10 @@ enum_def(
     int capacity)
 {
     struct CfgStore const* const store = Configs_RecordStore(((struct GameCore*)user)->configs);
-    struct CfgStore_Enum const* e;
-    int32_t* keys;
-    int count;
 
     if( id < 0 || (uint32_t)id >= store->enum_count )
         return TORIRS_ASSET_MISSING;
-    e = CfgStore_Enum(store, id);
-    memset(out, 0, sizeof(*out));
-    out->id = id;
-    out->key_type = e->input_type;
-    out->value_type = e->output_type ? e->output_type : 'i';
-    out->value_is_string = (e->flags & CFGSTORE_ENUM_STRING_OUT) != 0;
-    out->default_int = out->value_is_string ? 0 : (int)e->default_value;
-    copy_text(
-        out->default_string,
-        sizeof(out->default_string),
-        CfgStore_String(store, e->default_string));
-    out->count = e->count;
-    if( e->count <= 0 || capacity <= 0 )
-        return TORIRS_ASSET_READY;
-    keys = ToriMem_Alloc(ToriMem_Plugins(), (size_t)e->count * sizeof(*keys));
-    assert(keys);
-    count = CfgStore_EnumKeys(store, id, keys, e->count);
-    for( int i = 0; i < count && i < capacity; i++ )
-    {
-        entries[i].key = keys[i];
-        entries[i].int_value = out->value_is_string ? 0 : CfgStore_EnumInt(store, id, keys[i]);
-        copy_text(
-            entries[i].string_value,
-            sizeof(entries[i].string_value),
-            out->value_is_string ? CfgStore_EnumString(store, id, keys[i]) : "");
-    }
-    ToriMem_Free(ToriMem_Plugins(), keys);
+    PluginSnapshots_FillEnumDefinition(id, store, out, entries, capacity);
     return TORIRS_ASSET_READY;
 }
 
@@ -787,7 +608,8 @@ copy_script_results(
         out->ints[i] = thread->ints_stack[i];
     out->string_count = (size_t)thread->strs_stack_top;
     for( int i = 0; i < thread->strs_stack_top; i++ )
-        copy_text(out->strings[i], sizeof(out->strings[i]), CS2VM2_StrText(thread->strs_stack[i]));
+        snprintf(
+            out->strings[i], sizeof(out->strings[i]), "%s", CS2VM2_StrText(thread->strs_stack[i]));
     return TORIRS_CONTRACT_OK;
 }
 

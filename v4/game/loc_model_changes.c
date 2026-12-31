@@ -154,7 +154,7 @@ request_loc_model(
     look->kind = ENTITY_MODEL_LOC;
     look->pool_index = at;
     look->view = view;
-    look->spotanim_slot = -1;
+    look->half = half;
     look->x = place->x;
     look->y = place->y;
     look->z = place->z;
@@ -263,7 +263,7 @@ GameCore_ListPlayingLocs(
 {
     struct World const* const world = GameWorld_GetMap(core->world, view);
     struct EntityModels const* const looks = &core->world->entity_models;
-    uint64_t const from = core->world->view[view]->requested_cycle;
+    uint64_t const from = GameWorld_GetMapWantedSince(core->world, view);
     int count = 0;
 
     *out = NULL;

@@ -15,6 +15,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 
 static enum StaticSpriteSlot const k_places[] = {
     STATIC_SPRITE_COMPASS,          STATIC_SPRITE_MAPEDGE,
@@ -157,6 +158,38 @@ GameCore_LoadSprite(
     int graphic)
 {
     return graphic < 0 ? 0 : lock_for_good(core, SCENE_SPRITE, graphic);
+}
+
+static SceneId
+lock_chrome_sprite(
+    struct GameCore* core,
+    int slot)
+{
+    struct ToriRSChromeSkin_Sprite const* const from = ToriRSChromeSkin_ForSlot(slot);
+    size_t size;
+    uint32_t* pixels;
+    struct ToriDraw_Sprite* sprite;
+
+    assert(from);
+    size = (size_t)from->w * (size_t)from->h * sizeof(*pixels);
+    pixels = TORIDRAW_MALLOC(size);
+    assert(pixels);
+    memcpy(pixels, from->argb, size);
+    sprite = ToriDraw_SpriteNewFromArgbOwned(pixels, from->w, from->h);
+    sprite->alpha_channel = 1; /* soft edges */
+    return Scene_AddLockedSprite(core->scene, sprite);
+}
+
+SceneId
+GameCore_LoadChromeSprite(
+    struct GameCore* core,
+    int slot)
+{
+    assert(core);
+    assert(slot >= 0 && slot < TORIRS_CHROME_SKIN_SLOT_COUNT);
+    if( !core->chrome_sprites[slot] )
+        core->chrome_sprites[slot] = lock_chrome_sprite(core, slot);
+    return core->chrome_sprites[slot];
 }
 
 SceneId

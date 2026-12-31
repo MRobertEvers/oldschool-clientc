@@ -48,6 +48,13 @@ SceneId
 GameCore_LoadSprite(
     struct GameCore* core,
     int graphic);
+/* A sprite of the client's own skin, compiled in and not out of the cache (enum
+ * ToriRSChromeSkinSlot): RevConfig's "chrome:button_left", and what the settings' pickers are drawn
+ * with. Locked at the first ask, and kept. */
+SceneId
+GameCore_LoadChromeSprite(
+    struct GameCore* core,
+    int slot);
 /* A font, the same. >= 0. */
 SceneId
 GameCore_LoadFont(

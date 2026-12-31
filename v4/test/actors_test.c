@@ -10,6 +10,7 @@
 #include "mem/torirs_mem_libs.h"
 #include "net/rev/gameproto_revisions.h"
 #include "streams/rsprot_info.h"
+#include "world/actor_changes.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 
@@ -237,6 +238,72 @@ test_player_notes(void)
     printf("ok   chat, a sequence and a graphic of a player are noted in order\n");
 }
 
+static char*
+unpack_test_chat(
+    uint8_t const* data,
+    int length)
+{
+    char* const text = ToriMem_Calloc(ToriMem_Net(), 6, 1);
+
+    (void)data;
+    (void)length;
+    memcpy(text, "hello", 6);
+    return text;
+}
+
+/* The local player says something, with this crown and on this tile. Is it noted? */
+static bool
+is_heard(
+    int crown,
+    int x,
+    int z)
+{
+    static uint8_t const packed = 0;
+    struct RsprotInfoOp const ops[] = {
+        { .kind = RSPROT_OP_SET_LOCAL_PLAYER },
+        { .kind = RSPROT_OP_CHAT, .chat = { .type = crown, .length = 1, .data = &packed } },
+    };
+    struct WorldEntity_Player* const player = GameWorld_LocalPlayer(g_world);
+    struct ActorNote note;
+    bool heard;
+
+    player->grid_position.x = x % 64;
+    player->grid_position.z = z % 64;
+    g_world->root->_base_tile_x = x / 64 * 64;
+    g_world->root->_base_tile_z = z / 64 * 64;
+    Actors_BeginPlayers(g_actors, g_world, &g_rules, ops, COUNT(ops));
+    answer_questions();
+    Actors_ApplyPacket(g_actors);
+    heard = Actors_NextNote(g_actors, &note);
+    CHECK(!heard || (note.kind == PLAYER_CHAT_LINE && strcmp(note.text, "Hello") == 0));
+    CHECK(has_no_more_notes());
+    return heard;
+}
+
+static void
+test_who_is_heard(void)
+{
+    struct GameProtoRevTable rev = *g_rules.rev;
+    struct WorldEntity_Player* const player = GameWorld_LocalPlayer(g_world);
+
+    rev.chat_unpack = unpack_test_chat;
+    g_rules.rev = &rev;
+    CHECK(!is_heard(0, 3200, 3200)); /* no name yet */
+    GameWorld_SetPlayerName(g_world, LOCAL_PID, "Bob");
+    CHECK(is_heard(0, 3200, 3200));
+    CHECK(!is_heard(0, 3100, 3100)); /* Tutorial Island */
+    CHECK(is_heard(0, 3142, 3060));  /* the mainland within its box */
+    (void)RS_Social_AddIgnore(&g_friends, "Bob");
+    CHECK(!is_heard(0, 3200, 3200));
+    CHECK(is_heard(2, 3200, 3200)); /* a Jagex moderator's crown */
+    (void)RS_Social_DelIgnore(&g_friends, "Bob");
+    player->hidden = true;
+    CHECK(!is_heard(0, 3200, 3200));
+    g_rules.staff_mod_level = 2;
+    CHECK(is_heard(0, 3200, 3200));
+    printf("ok   who is heard: names, ignores, hidden players, Tutorial Island\n");
+}
+
 int
 main(void)
 {
@@ -263,6 +330,7 @@ main(void)
     test_npc_stances_reset();
     test_npc_removed();
     test_player_notes();
+    test_who_is_heard();
     Actors_Free(g_actors);
     GameWorld_Free(g_world);
     printf("actors: PASS\n");

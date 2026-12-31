@@ -33,7 +33,7 @@ picture is made, with what has come by then.
 
         platform/      the machine: window, files, sockets, renderers
         game/          GameCore: owns every module, and says who does what, and when
-        pointer
+        pluginsnapshots pointer
         interface actors chat frame painter worldbuilder sound minimap overlays worldmap sailing maploading
         title settingspickers plugins pluginpage
         world scene bodies scripts conditions
@@ -57,6 +57,10 @@ picture is made, with what has come by then.
    What a module has inside is its own. The interface's components are v3's tree, and GameCore asks and
    changes them through `interface/*.h`, never by a `UITree_` function; only v3's own code that wants all
    of the tree is handed it (`Interface_GetTree`).
+   The same holds for World: v3's functions of the world are called in `world/` alone, and what they
+   find is handed out as `const`; who wants a change calls the function of World that makes it
+   (`world/entities.h`, `ground.h`, `actor_changes.h`, `items.h`, `effects.h`, `boats.h`). v3's own code
+   that wants all of it is handed it (`GameWorld_GetV3World`). `tools/boundaries.py` has who may do what.
    Of v3 it names only the parts that are its own (`tools/boundaries.py`, checked): not by an
    include, not by a `struct X;`. What it needs of somebody else's, GameCore hands it as plain
    values or in a small struct in the module's own words (`struct CameraRules`).

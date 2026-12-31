@@ -170,7 +170,7 @@ PlatformWindow_Resize(
     w->height = height;
     return true;
 }
-#include "platform/renderer_model_instances.c"
+#include "platform/renderer_models.c"
 #include "platform/renderer_soft.c"
 #endif
 
@@ -406,6 +406,7 @@ struct Mine
     void* drawn_by;
     struct Scene* scene;
     struct EntityModels looks;
+    struct WorldPainter* painter;
     SceneId* zones; /* by place */
     SceneId* of_element;
     SceneId moving;
@@ -594,6 +595,7 @@ mine_open(
         NULL,
         16384,
         0);
+    m->painter = WorldPainter_New();
     m->moving = Scene_BeginGroup(m->scene, SCENE_GROUP_DYNAMIC, NULL);
     Scene_EndGroup(m->scene, m->moving);
     Scene_ShowGroup(m->scene, m->moving);
@@ -645,6 +647,7 @@ mine_close(struct Mine* m)
         if( m->zones[i] )
             TOLD(Scene_RemoveGroup(m->scene, m->zones[i]));
     EntityModels_Free(&m->looks);
+    WorldPainter_Free(m->painter);
     m->renderer->stop(m->drawn_by);
     SceneLoads_FreeScene(m->scene);
     SceneCommands_Free(g_commands);
@@ -1195,7 +1198,8 @@ mine_draw(
             id,
             Scene_GetAsset(m->scene, id)->body.height,
             Scene_GetAsset(m->scene, id)->body.reach);
-    WorldPainter_BuildPaintOrder(world, m->side.builder->paint, &m->looks, &v->paint, m->side.list);
+    WorldPainter_BuildPaintOrder(
+        m->painter, world, m->side.builder->paint->painter, &m->looks, &v->paint, m->side.list);
     pose_seen(m, place, &g_posed);
     p->width = WIDTH;
     p->height = HEIGHT;

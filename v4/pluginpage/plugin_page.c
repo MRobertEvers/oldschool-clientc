@@ -727,6 +727,16 @@ update_panel(
     app_plugin_panel_tick(p->app, input);
 }
 
+void
+PluginPage_ToggleOpen(struct PluginPage* p)
+{
+    assert(p);
+    if( p->app && p->app->plugin_win->visible )
+        app_plugin_window_set_open(p->app, 0);
+    else
+        p->opens_when_started = !p->opens_when_started;
+}
+
 bool
 PluginPage_Update(
     struct PluginPage* p,
@@ -739,7 +749,7 @@ PluginPage_Update(
     assert(input);
     clear_one_frame_requests(p);
     if( !p->app )
-        wanted = publish_manage_button(p);
+        wanted = publish_manage_button(p) || p->opens_when_started;
     else if( PluginHost_Started(p->app->plugins) )
         update_panel(p, input, step);
     p->input_count = p->input_taken = 0;

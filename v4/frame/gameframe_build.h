@@ -16,6 +16,11 @@ struct UIBuilderManifest;
 struct UITree;
 struct UITreeRoleTable;
 
+/* The slot that `sprite=chrome:<name>` names (enum ToriRSChromeSkinSlot). -1: `sprite` is one of
+ * the cache's. */
+int
+Frame_FindChromeSlot(char const* sprite);
+
 struct GameframeBuildInput
 {
     struct UIBuilderManifest const* manifest;
@@ -23,7 +28,8 @@ struct GameframeBuildInput
     struct UITreeRoleTable const* role_names;
     /* What stands for each of its pictures, says->sprites, in the tree. 0: there is none. */
     int const* sprites;
-    int const* fonts; /* and for says->fonts. -1: there is none */
+    int const* chrome_sprites; /* and for the client's own skin, by enum ToriRSChromeSkinSlot */
+    int const* fonts;          /* and for says->fonts. -1: there is none */
 };
 
 /* Builds the components of the gameframe under `parent` from the revision's manifest. */

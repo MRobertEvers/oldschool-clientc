@@ -9,6 +9,7 @@
 #include "game/game_host.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_game_events.h"
+#include "game/rs_minimenu_build.h"
 #include "interface/nodes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
@@ -18,6 +19,7 @@
 #include "plugin/torirs_plugin_registry.h"
 #include "pluginpage/plugin_page.h"
 #include "plugins/plugins.h"
+#include "pluginsnapshots/widget_snapshots.h"
 #include "render/panel_overlay_stage.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
@@ -67,6 +69,18 @@ GameCore_UpdatePluginWindow(struct GameCore* core)
     if( core->plugin_page &&
         PluginPage_Update(core->plugin_page, core->device.input, core->step_count) )
         GameCore_LoadAllPlugins(core);
+}
+
+bool
+GameCore_RunManagePluginsRow(
+    struct GameCore* core,
+    struct UIMinimenuOption const* row)
+{
+    if( row->action != RS_MINIMENU_ACTION_PLUGIN_PANEL )
+        return false;
+    if( core->plugin_page )
+        PluginPage_ToggleOpen(core->plugin_page);
+    return true;
 }
 
 bool
@@ -656,8 +670,8 @@ handle_script_hook(
         .set_string = locals ? set_local_string : set_stack_string,
     };
     if( !called && thread->active_component_id >= 0 )
-        stack.widget = GameCore_MakeWidgetRef(
-            core, Interface_FindNode(core->interface, thread->active_component_id));
+        stack.widget = PluginSnapshots_MakeWidgetRef(
+            core->interface, Interface_FindNode(core->interface, thread->active_component_id));
     host->script_callback_running = true;
     PluginHost_ScriptHook(
         core->plugins->host, phase == CS2VM2_SCRIPT_HOOK_POST, script, called != 0, &stack);
@@ -695,8 +709,8 @@ handle_script_callback(
         TORIRS_ERR("plugins: script %d is no label of an item\n", script->script_id);
         return;
     }
-    stack.widget = GameCore_MakeWidgetRef(
-        core, Interface_FindNode(core->interface, thread->active_component_id));
+    stack.widget = PluginSnapshots_MakeWidgetRef(
+        core->interface, Interface_FindNode(core->interface, thread->active_component_id));
     PluginHost_ScriptCallback(core->plugins->host, name, script->script_id, &stack);
 }
 

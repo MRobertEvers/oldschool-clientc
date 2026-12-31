@@ -1,6 +1,7 @@
 #include "world/game_world.h"
 
 #include "mem/torirs_mem.h"
+#include "world/boats.h"
 #include "world/world_internal.h"
 
 #include <assert.h>
@@ -142,6 +143,7 @@ init_session_state(struct GameWorld* w)
     w->events_read = 0;
     w->graphics_left = -1;
     w->has_npc_info_origin = false;
+    w->root->local_pid = GameWorld_LocalPid(w); /* for v3: GameWorld_SetLocalPid */
 }
 
 void
@@ -225,13 +227,50 @@ GameWorld_Reset(struct GameWorld* w)
     init_session_state(w);
 }
 
+struct V3World
+GameWorld_GetV3World(struct GameWorld* w)
+{
+    assert(w);
+    return (struct V3World){ w->root, &w->views, &w->boats, &w->sync };
+}
+
 /* ---- who the player is ---- */
+
+void
+GameWorld_SetLocalPid(
+    struct GameWorld* w,
+    int pid)
+{
+    assert(w);
+    w->sync.local_pid = pid;
+    w->root->local_pid = GameWorld_LocalPid(w);
+}
+
+int const*
+GameWorld_GetTrackedPlayers(
+    struct GameWorld const* w,
+    int* count)
+{
+    assert(w);
+    assert(count);
+    *count = w->sync.active_player_count;
+    return w->sync.active_players;
+}
 
 int
 GameWorld_LocalPid(struct GameWorld const* w)
 {
     assert(w);
     return w->sync.local_pid >= 0 ? w->sync.local_pid : LOCAL_PID_UNSAID;
+}
+
+bool
+GameWorld_MayBeLocalPid(
+    struct GameWorld const* w,
+    int pid)
+{
+    assert(w);
+    return w->sync.local_pid < 0 || w->sync.local_pid == pid;
 }
 
 struct WorldEntity_Player*

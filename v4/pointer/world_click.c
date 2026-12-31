@@ -4,6 +4,7 @@
 #include "pointer/pointer.h"
 #include "toridraw.h"
 #include "ui/minimap_view.h"
+#include "world/boats.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 #include "world/world.h"
@@ -112,7 +113,7 @@ Pointer_ResolveWorldRow(
         click.x = pick->secondary_id;
         click.z = pick->tertiary_id;
     }
-    else if( pick->kind == UI_MINIMENU_PICK_WEV && Wevs_IsLive(&world->boats, pick->id) )
+    else if( pick->kind == UI_MINIMENU_PICK_WEV && GameWorld_GetBoat(world, pick->id) )
     {
         click.kind = WORLD_CLICK_BOAT;
         click.what = pick->id;

@@ -7,7 +7,7 @@
 #include "painters/painters.h"
 #include "platform/platform_renderer_soft3d.h"
 #include "platform/renderer.h"
-#include "platform/renderer_model_instances.h"
+#include "platform/renderer_models.h"
 #include "render/torirs_renderer_kind.h"
 #include "toridraw.h"
 #include "toridraw_scene.h"
@@ -20,7 +20,7 @@ struct RendererSoft
     struct PlatformWindow* window;
     struct ToriDraw_Scene* scene;
     struct ToriPlatform_Renderer_Soft3D* soft;
-    struct RendererModelInstances things;
+    struct RendererModels models;
     /* Water and fire: the scene's clock, as far as their texels are moved. */
     uint32_t scrolled;
     int* scroll_scratch;
@@ -48,7 +48,7 @@ soft_stop(void* user)
 {
     struct RendererSoft* const self = user;
 
-    RendererModelInstances_Free(&self->things);
+    RendererModels_Free(&self->models);
     ToriPlatform_Renderer_Soft3D_Free(self->soft);
     ToriMem_Free(ToriMem_Renderer(), self->scroll_scratch);
     ToriMem_Free(ToriMem_Renderer(), self);
@@ -74,7 +74,7 @@ soft_handle_command(
         self->scene = command->u.reset.toridraw_scene;
         self->scrolled = ToriDraw_SceneTexState(self->scene)->scroll_cycles;
     }
-    RendererModelInstances_HandleCommand(&self->things, command);
+    RendererModels_ApplyCommand(&self->models, command);
 }
 
 /* ---- draws ---- */
@@ -137,8 +137,7 @@ draw_picture(
         if( command.kind == TORIRSRC_END_3D )
             for( int i = 0; picture->world_order && i < picture->world_order->command_count; i++ )
             {
-                if( RendererModelInstances_MakeDrawCommand(
-                        &self->things, picture, &deck, i, &model) )
+                if( RendererModels_MakeDrawCommand(&self->models, picture, &deck, i, &model) )
                     ToriPlatform_Renderer_Soft3D_Execute(self->soft, &model);
                 marks = draw_ground_marks(self, picture, marks, i);
             }

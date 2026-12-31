@@ -44,6 +44,15 @@ static struct SailingHelm g_helm;
 static struct VarPManager g_varps;
 static struct Wevs g_boats;
 
+/* NULL: the player is on none. */
+static struct Wev const*
+find_boarded_boat(void)
+{
+    int const view = Wevs_AboardView(&g_boats);
+
+    return view != WORLDVIEW_ROOT ? Wevs_Get(&g_boats, view) : NULL;
+}
+
 static void
 set_up(void)
 {
@@ -81,7 +90,7 @@ set(
 static bool
 can_steer(void)
 {
-    return SailingHelm_CanSteer(&g_helm, &g_varps, &g_boats);
+    return SailingHelm_CanSteer(&g_helm, &g_varps, find_boarded_boat());
 }
 
 static void
@@ -144,12 +153,14 @@ test_heading(void)
 
     for( size_t i = 0; i < sizeof(points) / sizeof(points[0]); i++ )
     {
-        CHECK(SailingHelm_FindHeading(&g_boats, &view, points[i].x, points[i].y, &heading));
+        CHECK(SailingHelm_FindHeading(
+            find_boarded_boat(), &view, points[i].x, points[i].y, &heading));
         if( heading != points[i].heading )
             printf("%d,%d: %d\n", points[i].x, points[i].y, heading);
         CHECK(heading == points[i].heading);
     }
-    CHECK(!SailingHelm_FindHeading(&g_boats, &view, 400, 300, &heading)); /* the boat itself */
+    CHECK(!SailingHelm_FindHeading(
+        find_boarded_boat(), &view, 400, 300, &heading)); /* the boat itself */
 }
 
 static void
@@ -159,10 +170,14 @@ test_arrows(void)
     struct SailingArrow arrows[RS_SAILING_HUD_ARROWS];
     uint64_t const now = 1000;
 
-    CHECK(SailingHelm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now, arrows) == 0);
+    CHECK(
+        SailingHelm_ListArrows(&g_helm, &g_varps, find_boarded_boat(), &camera, 334, now, arrows) ==
+        0);
     CHECK(SailingHelm_SetHoveredHeading(&g_helm, 4));
     CHECK(!SailingHelm_SetHoveredHeading(&g_helm, 4));
-    CHECK(SailingHelm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now, arrows) == 1);
+    CHECK(
+        SailingHelm_ListArrows(&g_helm, &g_varps, find_boarded_boat(), &camera, 334, now, arrows) ==
+        1);
     CHECK(arrows[0].which == RS_SAILING_HUD_ARROW_HOVER);
     CHECK(arrows[0].model == 100);
     CHECK(
@@ -171,16 +186,24 @@ test_arrows(void)
     CHECK(arrows[0].z == BOAT_Z);
     CHECK(arrows[0].yaw == 512);
     SailingHelm_SetSelectedHeading(&g_helm, 4, now);
-    CHECK(SailingHelm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now, arrows) == 1);
+    CHECK(
+        SailingHelm_ListArrows(&g_helm, &g_varps, find_boarded_boat(), &camera, 334, now, arrows) ==
+        1);
     CHECK(arrows[0].which == RS_SAILING_HUD_ARROW_SELECTED);
     (void)SailingHelm_SetHoveredHeading(&g_helm, 8);
-    CHECK(SailingHelm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now + 29, arrows) == 2);
+    CHECK(
+        SailingHelm_ListArrows(
+            &g_helm, &g_varps, find_boarded_boat(), &camera, 334, now + 29, arrows) == 2);
     CHECK(arrows[0].which == RS_SAILING_HUD_ARROW_HOVER);
     CHECK(arrows[1].model == 200);
-    CHECK(SailingHelm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now + 30, arrows) == 1);
+    CHECK(
+        SailingHelm_ListArrows(
+            &g_helm, &g_varps, find_boarded_boat(), &camera, 334, now + 30, arrows) == 1);
     set(HOLDS, 0);
     set(ROLE, 0);
-    CHECK(SailingHelm_ListArrows(&g_helm, &g_varps, &g_boats, &camera, 334, now, arrows) == 0);
+    CHECK(
+        SailingHelm_ListArrows(&g_helm, &g_varps, find_boarded_boat(), &camera, 334, now, arrows) ==
+        0);
 }
 
 int

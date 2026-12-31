@@ -4,12 +4,13 @@
  * of the deck is drawn, from its own grid and as its own eye sees it. In the list it is between
  * PNTR_CMD_BEGIN_WORLD and PNTR_CMD_END_WORLD, which name the deck's view. (v3: app_wev.c.)
  */
-#include "engine/world_builder/world_paint.h"
 #include "game/sailing_paint_order.u.h"
 #include "mem/torirs_mem.h"
 #include "painter/painter_internal.h"
 #include "painter/painter_map.h"
 #include "painter/world_painter.h"
+#include "world/boats.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 #include "world/map/heightmap.h"
 
@@ -65,14 +66,13 @@ void
 WorldPainter_AddBoats(struct PainterPass const* p)
 {
     static int const groups[] = { 2, 0, 1 };
-    struct GameWorld* const w = p->view_settings->boats;
-    int const aboard = Wevs_AboardView(&w->boats);
-    int const count = Wevs_ViewListCount(&w->boats, p->view);
+    struct GameWorld const* const w = p->view_settings->boats;
+    int const aboard = GameWorld_GetPlayerBoat(w);
+    struct Wev const* boat;
 
     for( int pass = 0; pass < 4; pass++ )
-        for( int i = 0; i < count; i++ )
+        for( int i = 0; (boat = GameWorld_GetBoatInView(w, p->view, i)); i++ )
         {
-            struct Wev const* const boat = Wevs_ViewListAt(&w->boats, p->view, i);
             bool const now = p->view != WORLDVIEW_ROOT ? pass == 0
                              : pass == 0
                                  ? boat->id == aboard
@@ -101,12 +101,13 @@ attach_decks(
     int eye_z,
     int yaw)
 {
-    struct GameWorld* const w = on->view_settings->boats;
+    struct GameWorld const* const w = on->view_settings->boats;
+
+    struct Wev const* boat;
 
     painter_clear_world_entity_views(on->grid);
-    for( int i = 0; i < Wevs_ViewListCount(&w->boats, on->view); i++ )
+    for( int i = 0; (boat = GameWorld_GetBoatInView(w, on->view, i)); i++ )
     {
-        struct Wev const* const boat = Wevs_ViewListAt(&w->boats, on->view, i);
         int const turned = (yaw - boat->angle) & 0x7ff;
         struct PainterPass deck = *on;
         struct WevDeckBox box;
@@ -123,8 +124,8 @@ attach_decks(
                     on->grid, boat->id, on->view_settings->boat_footprints[boat->id]);
             continue;
         }
-        deck.world = w->views.views[boat->id].world;
-        deck.grid = on->view_settings->deck_maps[boat->id]->grid->painter;
+        deck.world = GameWorld_GetMap(w, boat->id);
+        deck.grid = on->view_settings->deck_maps[boat->id]->grid;
         deck.view = boat->id;
         deck.deck_level = GameWorld_GetDeckLevel(w, boat->id);
         size = deck.world->_scene_size;
@@ -163,7 +164,7 @@ is_tile_below_boat(
     int level)
 {
     struct GameWorld const* const w = user;
-    struct Heightmap* const heights = w->views.views[boat->parent].world->heightmap;
+    struct Heightmap* const heights = GameWorld_GetMap(w, boat->parent)->heightmap;
 
     if( !heights || x < 0 || z < 0 || x + 1 >= heights->size_x || z + 1 >= heights->size_z )
         return false;
@@ -178,8 +179,8 @@ make_boat_span(
     struct GameWorld const* w,
     struct Wev const* boat)
 {
-    struct Worldview const* const deck = &w->views.views[boat->id];
-    struct World const* const on = w->views.views[boat->parent_view_id].world;
+    struct Worldview const* const deck = GameWorld_GetView(w, boat->id);
+    struct World const* const on = GameWorld_GetMap(w, boat->parent_view_id);
     struct SailingPaintSpan span = { .view = boat->id,
                                      .parent = boat->parent_view_id,
                                      .level = deck->parent_level,
@@ -216,19 +217,20 @@ make_boat_span(
 
 void
 WorldPainter_SortWaterBeforeBoats(
-    struct GameWorld* boats,
+    struct GameWorld const* boats,
     struct PaintersBuffer* list)
 {
     struct SailingPaintSpan spans[WORLDVIEW_MAX];
+    struct Wev const* boat;
     int count = 0;
 
     for( int view = 1; view < WORLDVIEW_MAX; view++ )
-        if( Wevs_IsLive(&boats->boats, view) && is_boat_visible(boats, &boats->boats.wevs[view]) )
-            spans[count++] = make_boat_span(boats, &boats->boats.wevs[view]);
+        if( (boat = GameWorld_GetBoat(boats, view)) && is_boat_visible(boats, boat) )
+            spans[count++] = make_boat_span(boats, boat);
     if( count == 0 )
         return;
     (void)sailing_paint_order_flat(list, spans, count);
-    (void)sailing_paint_order_ground(list, spans, count, is_tile_below_boat, boats);
+    (void)sailing_paint_order_ground(list, spans, count, is_tile_below_boat, (void*)boats);
 }
 
 void

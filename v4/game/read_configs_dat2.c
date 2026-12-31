@@ -76,6 +76,19 @@ check_groups(struct Dat2GroupCache* groups)
         }
 }
 
+/* Together: over a network one after the other would be a wait for each. */
+static void
+start_group_loads(struct Task_ReadConfigs* self)
+{
+    struct Dat2BuildCache* const cache = self->reader->mounts.dat2_bc;
+
+    for( int i = 0; i < GROUPS; i++ )
+        (void)Task_Spawn(
+            &self->task,
+            CreateTask_Dat2GroupLoad(cache, RSCACHE_DAT2_TABLE_CONFIGS, k_groups[i]),
+            &self->pending);
+}
+
 static void
 start_table_loads(struct Task_ReadConfigs* self)
 {
@@ -103,6 +116,8 @@ read_step(
 
     PT_BEGIN(&self->pt);
     TASK_AWAIT_TASK(self, CreateTask_Dat2CfgStoreGather(r->provider, &self->containers));
+    if( r->has_worker_thread )
+        start_group_loads(self);
     self->store = CfgStore_StagedNew(&self->containers, CacheProvider_Profile(r->provider));
     do
     {
@@ -111,12 +126,8 @@ read_step(
     } while( !CfgStore_StagedStep(self->store) );
     install_store(self);
 
-    /* Together: over a network one after the other would be a wait for each. */
-    for( int i = 0; i < GROUPS; i++ )
-        (void)Task_Spawn(
-            task,
-            CreateTask_Dat2GroupLoad(r->mounts.dat2_bc, RSCACHE_DAT2_TABLE_CONFIGS, k_groups[i]),
-            &self->pending);
+    if( !r->has_worker_thread )
+        start_group_loads(self);
     while( self->pending > 0 )
     {
         r->configs_percent = PERCENT_AFTER_TABLES -

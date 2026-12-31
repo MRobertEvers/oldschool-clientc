@@ -1,11 +1,118 @@
 #include "painter/world_painter.h"
 
-#include "engine/world_builder/world_paint.h"
+#include "mem/torirs_mem.h"
 #include "painter/painter_internal.h"
 #include "painters/scene_occluders.h"
 #include "world/world.h"
 
 #include <assert.h>
+#include <string.h>
+
+struct WorldPainter*
+WorldPainter_New(void)
+{
+    struct WorldPainter* const p = ToriMem_Calloc(ToriMem_Render(), 1, sizeof(*p));
+
+    assert(p);
+    return p;
+}
+
+void
+WorldPainter_Free(struct WorldPainter* p)
+{
+    if( !p )
+        return;
+    ToriMem_Free(ToriMem_Render(), p->occupied_in);
+    ToriMem_Free(ToriMem_Render(), p->players);
+    ToriMem_Free(ToriMem_Render(), p->met);
+    ToriMem_Free(ToriMem_Render(), p);
+    WorldPainter_FreeScratch();
+}
+
+/* ---- whom it has met ---- */
+
+/* As long as `least`, the new end empty. */
+static void*
+grow(
+    void* items,
+    int* count,
+    int least,
+    size_t size)
+{
+    int more = *count ? *count : 64;
+    char* grown = items;
+
+    if( least <= *count )
+        return items;
+    while( more < least )
+        more *= 2;
+    grown = ToriMem_Realloc(ToriMem_Render(), items, (size_t)more * size);
+    assert(grown);
+    memset(grown + (size_t)*count * size, 0, (size_t)(more - *count) * size);
+    *count = more;
+    return grown;
+}
+
+void
+WorldPainter_RecordEntity(
+    struct WorldPainter* p,
+    int number,
+    struct PaintedEntity const* met)
+{
+    p->met = grow(p->met, &p->met_count, number + 1, sizeof(*p->met));
+    p->met[number] = (struct RecordedEntity){ p->picture, *met };
+}
+
+void
+WorldPainter_RecordPlayer(
+    struct WorldPainter* p,
+    int at,
+    int entity)
+{
+    p->players = grow(p->players, &p->player_count, at + 1, sizeof(*p->players));
+    p->players[at] = (struct PaintedPlayer){ p->picture, entity };
+}
+
+struct PaintedEntity
+WorldPainter_GetPaintedEntity(
+    struct WorldPainter const* p,
+    struct EntityModel const* look)
+{
+    assert(p);
+    assert(look);
+    if( look->number < p->met_count && p->met[look->number].picture == p->picture )
+        return p->met[look->number].where;
+    assert(look->kind != LOOK_OF_NOTHING);
+    return (struct PaintedEntity){ look->kind, look->pool_index, -1, look->view };
+}
+
+bool
+WorldPainter_IsPlayerPainted(
+    struct WorldPainter const* p,
+    int at,
+    int entity)
+{
+    assert(p);
+    return at < p->player_count && p->players[at].picture == p->picture &&
+           p->players[at].entity == entity;
+}
+
+static void
+begin_picture(
+    struct WorldPainter* p,
+    int side)
+{
+    p->picture++;
+    if( p->side == side )
+        return;
+    ToriMem_Free(ToriMem_Render(), p->occupied_in);
+    p->occupied_in =
+        ToriMem_Calloc(ToriMem_Render(), (size_t)side * (size_t)side, sizeof(*p->occupied_in));
+    assert(p->occupied_in);
+    p->side = side;
+}
+
+/* ---- the picture ---- */
 
 #define REMOVES_ROOF 0x4
 /* From this pitch on it looks down onto the roofs, and not through what is on the way. */
@@ -93,19 +200,20 @@ clamp_to_map(
 
 void
 WorldPainter_BuildPaintOrder(
-    struct World* world,
-    struct WorldPaint* on,
-    struct EntityModels* looks,
+    struct WorldPainter* painter,
+    struct World const* world,
+    struct Painter* grid,
+    struct EntityModels const* looks,
     struct WorldPainterView const* view,
     struct PaintersBuffer* list)
 {
     struct WorldPictureCamera const* const eye = &view->eye;
-    struct Painter* const grid = on->painter;
     struct SceneOccluders* const occluders = painter_get_occluders(grid);
     int const x = clamp_to_map(world, eye->pos.x);
     int const z = clamp_to_map(world, eye->pos.z);
     int const top = find_top_level(world, view);
     struct PainterPass const put = {
+        .painter = painter,
         .world = world,
         .actors = world,
         .grid = grid,
@@ -114,8 +222,10 @@ WorldPainter_BuildPaintOrder(
         .view_settings = view,
     };
 
+    assert(painter);
     assert(looks);
     assert(list);
+    begin_picture(painter, world->_scene_size);
     WorldPainter_AddEntities(&put);
     if( view->boats )
         WorldPainter_AttachDecks(&put, eye->pos.x, eye->pos.z);

@@ -51,40 +51,18 @@ set_picker_fonts(struct GameCore* core)
         get_font_id(core, "p12"));
 }
 
-static SceneId
-lock_chrome_sprite(
-    struct GameCore* core,
-    int slot)
-{
-    struct ToriRSChromeSkin_Sprite const* const from = ToriRSChromeSkin_ForSlot(slot);
-    size_t size;
-    uint32_t* pixels;
-    struct ToriDraw_Sprite* sprite;
-
-    assert(from);
-    size = (size_t)from->w * (size_t)from->h * sizeof(*pixels);
-    pixels = TORIDRAW_MALLOC(size);
-    assert(pixels);
-    memcpy(pixels, from->argb, size);
-    sprite = ToriDraw_SpriteNewFromArgbOwned(pixels, from->w, from->h);
-    sprite->alpha_channel = 1; /* soft edges */
-    return Scene_AddLockedSprite(core->scene, sprite);
-}
-
-/* Each is locked once, for good: they are small, and few. */
 static void
 provide_missing_sprites(struct GameCore* core)
 {
-    SceneId* const pictures = core->picker_sprites;
     int slot = -1;
 
     while( (slot = SettingsPickers_NextMissingSprite(core->settings_pickers, slot)) >= 0 )
     {
-        if( !pictures[slot] )
-            pictures[slot] = lock_chrome_sprite(core, slot);
-        if( !Scene_GetAsset(core->scene, pictures[slot]) )
+        SceneId const picture = GameCore_LoadChromeSprite(core, slot);
+
+        if( !Scene_GetAsset(core->scene, picture) )
             continue;
-        SettingsPickers_SetSprite(core->settings_pickers, slot, pictures[slot]);
+        SettingsPickers_SetSprite(core->settings_pickers, slot, picture);
         UITree_HostInputsChanged(
             &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_OVERLAYS));
     }

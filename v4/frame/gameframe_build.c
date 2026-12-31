@@ -4,6 +4,7 @@
 #include "input/torirs_keymap.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
+#include "ui/torirs_chrome_skin.h"
 #include "ui/uitree.h"
 #include "ui/uitree_role.h"
 
@@ -53,11 +54,35 @@ is_built_in_component(char const* type)
     return false;
 }
 
-/* v3's own art, that it has beside the cache. No tree of v4 has it. */
+/* The client's own art and font, which it has beside the cache's. */
 static bool
 is_chrome(char const* name)
 {
     return strncmp(name, "chrome:", strlen("chrome:")) == 0;
+}
+
+int
+Frame_FindChromeSlot(char const* sprite)
+{
+    static struct
+    {
+        char const* name;
+        enum ToriRSChromeSkinSlot slot;
+    } const k_slots[] = {
+        { "chrome:button_left",  TORIRS_CHROME_SKIN_BUTTON_LEFT  },
+        { "chrome:button_mid",   TORIRS_CHROME_SKIN_BUTTON_MID   },
+        { "chrome:button_right", TORIRS_CHROME_SKIN_BUTTON_RIGHT },
+    };
+
+    assert(sprite);
+    if( !is_chrome(sprite) )
+        return NONE;
+    for( size_t i = 0; i < sizeof(k_slots) / sizeof(k_slots[0]); i++ )
+        if( strcmp(sprite, k_slots[i].name) == 0 )
+            return (int)k_slots[i].slot;
+    TORIRS_ERR("frame: the client has no sprite '%s'\n", sprite);
+    assert(!"a component names a sprite that is not there");
+    return NONE;
 }
 
 /* `text`: a picture by its name, or "name[3]", one of several in it. */
@@ -71,8 +96,13 @@ find_sprite(
     size_t const length = bracket ? (size_t)(bracket - text) : strlen(text);
     struct SpriteFrameRef art = { NONE, 0 };
 
-    if( !text[0] || is_chrome(text) )
+    if( !text[0] )
         return art;
+    if( is_chrome(text) )
+    {
+        art.id = b->from->chrome_sprites[Frame_FindChromeSlot(text)];
+        return art;
+    }
     for( int i = 0; i < says->sprite_count; i++ )
     {
         struct UIBuilderSpriteReq const* const it = &says->sprites[i];

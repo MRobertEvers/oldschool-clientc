@@ -16,6 +16,7 @@
 #include "scene/scene.h"
 #include "toridraw_animation.h"
 #include "toridraw_math.h"
+#include "world/boats.h"
 #include "world/entities.h"
 
 #include <assert.h>
@@ -35,18 +36,16 @@ lock_sequence(
 static void
 play_boat_sequence(
     struct GameCore* core,
-    struct Wev* boat,
+    int view,
     int seq,
     int delay)
 {
-    SceneId* const once = &core->boats.single_animations[boat->id];
+    SceneId* const once = &core->boats.single_animations[view];
 
     if( *once )
         Scene_UnlockAsset(core->scene, *once);
     *once = lock_sequence(core, seq);
-    boat->seq_id = seq;
-    boat->seq_delay = delay;
-    boat->seq_start_cycle = core->world->boats.clock + delay;
+    GameWorld_PlayBoatSequence(core->world, view, seq, delay);
 }
 
 void
@@ -87,8 +86,10 @@ GameCore_RemoveBoat(
     struct GameCore* core,
     int view)
 {
-    while( Wevs_ViewListCount(&core->world->boats, view) > 0 )
-        GameCore_RemoveBoat(core, Wevs_ViewListAt(&core->world->boats, view, 0)->id);
+    struct Wev const* carried;
+
+    while( (carried = GameWorld_GetBoatInView(core->world, view, 0)) )
+        GameCore_RemoveBoat(core, carried->id);
     GameCore_CancelMapLoading(core, view);
     GameCore_ReleaseZones(core, view);
     GameCore_ClearPendingLocs(core, view);
@@ -105,24 +106,21 @@ GameCore_ApplyBoatInfo(
     struct PktWorldEntityInfo const* info)
 {
     struct GameWorld* const w = core->world;
-    struct Wevs* const boats = &w->boats;
-    int const view = WorldviewRegistry_Active(&w->views);
+    int const view = GameWorld_GetPacketView(w);
+    struct Wev const* boat;
     int gone[WORLDVIEW_MAX];
     int gone_count = 0;
-    int base_x;
-    int base_z;
 
-    if( info->count > Wevs_ViewListCount(boats, view) )
+    if( info->count > GameWorld_CountBoatsInView(w, view) )
     {
         TORIRS_LOG(
             "world: %d boats moved, and there are %d\n",
             info->count,
-            Wevs_ViewListCount(boats, view));
+            GameWorld_CountBoatsInView(w, view));
         return;
     }
-    for( int i = 0; i < Wevs_ViewListCount(boats, view); i++ )
+    for( int i = 0; (boat = GameWorld_GetBoatInView(w, view, i)); i++ )
     {
-        struct Wev* const boat = Wevs_ViewListAt(boats, view, i);
         struct PktWevUpdate const* const up = i < info->count ? &info->updates[i] : NULL;
 
         if( !up || up->op == PKT_WEV_OP_DESPAWN )
@@ -131,51 +129,51 @@ GameCore_ApplyBoatInfo(
             continue;
         }
         if( up->op == PKT_WEV_OP_ENQUEUE || up->op == PKT_WEV_OP_SNAP )
-            Wev_ApplyMove(
-                boat, up->dx, up->dy, up->dz, up->dangle, up->op == PKT_WEV_OP_SNAP, boats->clock);
+            GameWorld_MoveBoat(
+                w,
+                boat->id,
+                &(struct BoatMove){
+                    up->dx, up->dy, up->dz, up->dangle, up->op == PKT_WEV_OP_SNAP });
         if( up->has_op_mask )
-            boat->op_mask = (unsigned)up->op_mask;
+            GameWorld_SetBoatOps(w, boat->id, up->op_mask);
         if( up->has_seq )
-            play_boat_sequence(core, boat, up->seq_id, up->seq_delay);
+            play_boat_sequence(core, boat->id, up->seq_id, up->seq_delay);
     }
     for( int i = 0; i < gone_count; i++ )
         GameCore_RemoveBoat(core, gone[i]);
     for( int i = 0; i < info->spawn_count; i++ )
     {
-        struct PktWevSpawn const* const boat = &info->spawns[i];
+        struct PktWevSpawn const* const spawn = &info->spawns[i];
         struct WevConfigTable const* const types = Configs_BoatTypes(core->configs);
-        int const same = WorldviewRegistry_SlotForWire(&w->views, boat->id);
+        int const same = GameWorld_FindViewOfBoat(w, spawn->id);
         int added;
 
         if( same > WORLDVIEW_ROOT )
             GameCore_RemoveBoat(core, same);
-        if( !WevConfigTable_Has(types, boat->config_id) )
+        if( !WevConfigTable_Has(types, spawn->config_id) )
         {
-            TORIRS_LOG("world: a boat of type %d, which the cache has not\n", boat->config_id);
+            TORIRS_LOG("world: a boat of type %d, which the cache has not\n", spawn->config_id);
             continue;
         }
-        added = GameWorld_AddDeckView(w, boat->id, boat->size_x_tiles, boat->size_z_tiles);
+        added = GameWorld_AddBoat(
+            w,
+            &(struct NewBoat){ .id = spawn->id,
+                               .size_x = spawn->size_x_tiles,
+                               .size_z = spawn->size_z_tiles,
+                               .type = WevConfigTable_Get(types, spawn->config_id),
+                               .type_id = spawn->config_id,
+                               .x = spawn->x,
+                               .z = spawn->z,
+                               .angle = spawn->angle,
+                               .priority_group = spawn->priority_group,
+                               .op_mask = spawn->op_mask });
         if( added < 0 )
             continue;
-        /* Its place counts from the corner of the map that the server speaks of. */
-        GameWorld_GetServerBase(w, view, &base_x, &base_z);
-        Wevs_Spawn(
-            boats,
-            added,
-            view,
-            WevConfigTable_Get(types, boat->config_id),
-            boat->config_id,
-            base_x * 128 + boat->x,
-            base_z * 128 + boat->z,
-            boat->angle,
-            boat->priority_group,
-            (unsigned)boat->op_mask)
-            ->parent_level = w->views.views[added].parent_level;
-        (void)RS_InteractionMode_TakeHeld(&core->interaction_modes, boat->id, added);
+        (void)RS_InteractionMode_TakeHeld(&core->interaction_modes, spawn->id, added);
         core->boats.idle_animations[added] =
-            lock_sequence(core, Wevs_Get(boats, added)->config->anim_id);
-        if( boat->has_seq )
-            play_boat_sequence(core, Wevs_Get(boats, added), boat->seq_id, boat->seq_delay);
+            lock_sequence(core, GameWorld_GetBoat(w, added)->config->anim_id);
+        if( spawn->has_seq )
+            play_boat_sequence(core, added, spawn->seq_id, spawn->seq_delay);
     }
     GameCore_HandleWorldEvents(core);
     core->picture_dirty = true;
@@ -212,12 +210,12 @@ get_root_height(
 static void
 update_boat_height(
     struct GameCore* core,
-    struct Wev* boat)
+    struct Wev const* boat)
 {
-    double const now = core->world->boats.clock;
+    double const now = GameWorld_GetBoatClock(core->world);
     struct ToriDraw_Animation const* a;
 
-    boat->bob_y = 0;
+    GameWorld_SetBoatBob(core->world, boat->id, 0);
     if( boat->seq_id >= 0 && now >= boat->seq_start_cycle )
     {
         int const frame = (int)(now - boat->seq_start_cycle);
@@ -227,72 +225,30 @@ update_boat_height(
             return;
         if( frame < a->frame_count )
         {
-            boat->bob_y = get_root_height(a, frame);
+            GameWorld_SetBoatBob(core->world, boat->id, get_root_height(a, frame));
             return;
         }
-        boat->seq_id = -1;
-        boat->anim_start_cycle = now;
+        GameWorld_EndBoatSequence(core->world, boat->id);
     }
     a = get_loaded_skeletal_animation(core, core->boats.idle_animations[boat->id]);
     if( a )
-        boat->bob_y = get_root_height(a, (int)(now - boat->anim_start_cycle) % a->frame_count);
+        GameWorld_SetBoatBob(
+            core->world,
+            boat->id,
+            get_root_height(a, (int)(now - boat->anim_start_cycle) % a->frame_count));
 }
 
 void
 GameCore_StepBoats(struct GameCore* core)
 {
-    struct Wevs* const boats = &core->world->boats;
+    struct Wev const* boat;
 
     for( int view = 1; view < WORLDVIEW_MAX; view++ )
-        if( Wevs_IsLive(boats, view) )
-            update_boat_height(core, Wevs_Get(boats, view));
+        if( (boat = GameWorld_GetBoat(core->world, view)) )
+            update_boat_height(core, boat);
 }
 
 /* ---- which are drawn, and how ---- */
-
-static bool
-has_menu_option(struct ToriRS_Npctype const* type)
-{
-    for( int i = 0; i < 5; i++ )
-        if( type->actions[i][0] )
-            return true;
-    return false;
-}
-
-static struct WevActorFootprint
-make_actor_footprint(
-    struct GameWorld const* w,
-    struct WorldEntityFacet_ViewPlacement const* at,
-    struct WorldEntityFacet_DrawPosition const* drawn,
-    int size)
-{
-    int x = (int)drawn->x;
-    int z = (int)drawn->z;
-
-    GameWorld_DeckToRootPosition(w, at->view_id, &x, &z);
-    return (struct WevActorFootprint){ w->root->_base_tile_x * 128 + x,
-                                       w->root->_base_tile_z * 128 + z,
-                                       size > 0 ? size : 1 };
-}
-
-/* A small boat may not hide anybody whom the player may want: it lies flat then. */
-static int
-list_actor_footprints(
-    struct GameCore* core,
-    struct WevActorFootprint* out)
-{
-    struct GameWorld const* const w = core->world;
-    struct WorldEntity_Player const* p;
-    struct WorldEntity_NPC const* n;
-    int count = 0;
-
-    for( int at = -1; (p = GameWorld_NextPlayer(w, &at)); )
-        out[count++] = make_actor_footprint(w, &p->view_placement, &p->draw_position, 1);
-    for( int at = -1; (n = GameWorld_NextNpc(w, &at)); )
-        if( !n->multinpc_hidden && has_menu_option(Configs_Npc(core->configs, n->npc_id)) )
-            out[count++] = make_actor_footprint(w, &n->view_placement, &n->draw_position, n->size);
-    return count;
-}
 
 /* The locs that packets changed are not of the grid itself. */
 static int
@@ -351,8 +307,7 @@ create_boat_footprint(
     struct Wev const* boat)
 {
     int const view = boat->id;
-    struct World const* const deck = GameWorld_GetMap(core->world, view);
-    int const count = PainterMap_ListIds(core->painter_maps[view], deck, NULL);
+    int const count = PainterMap_ListIds(core->painter_maps[view], NULL);
     int const changed = list_changed_loc_models(core, view, NULL);
     int* const things =
         ToriMem_Alloc(ToriMem_Scene(), (size_t)(count + changed + 1) * sizeof(*things));
@@ -361,7 +316,7 @@ create_boat_footprint(
 
     assert(things);
     GameCore_InvalidateBoatFootprint(core, view); /* one that waited for a loc */
-    (void)PainterMap_ListIds(core->painter_maps[view], deck, things);
+    (void)PainterMap_ListIds(core->painter_maps[view], things);
     (void)list_changed_loc_models(core, view, things + count);
     for( int i = 0; i < count + changed; i++ )
     {
@@ -386,27 +341,13 @@ void
 GameCore_SelectVisibleBoats(struct GameCore* core)
 {
     struct GameWorld* const w = core->world;
-    int const aboard = Wevs_AboardView(&w->boats);
-    struct WevActorFootprint* actors = NULL;
-    int count = 0;
+    struct Wev const* boat;
 
-    if( Wevs_ViewListCount(&w->boats, WORLDVIEW_ROOT) == 0 )
-        return;
-    if( Wevs_ActorOverlapWanted(&w->boats, aboard) )
-    {
-        size_t const most =
-            (size_t)(w->root->entities.player.count + w->root->entities.npc.count + 1);
-
-        actors = ToriMem_Alloc(ToriMem_Scene(), most * sizeof(*actors));
-        assert(actors);
-        count = list_actor_footprints(core, actors);
-    }
-    Wevs_SelectRenderStates(&w->boats, aboard, core->cs2->world_entity_draw_limit, actors, count);
-    ToriMem_Free(ToriMem_Scene(), actors);
+    GameWorld_SelectFlatBoats(w, core->cs2->world_entity_draw_limit);
     for( int view = 1; view < WORLDVIEW_MAX; view++ )
-        if( Wevs_IsLive(&w->boats, view) && w->boats.wevs[view].flattened &&
+        if( (boat = GameWorld_GetBoat(w, view)) && boat->flattened &&
             !core->boats.footprint_is_valid[view] && GameWorld_HasMap(w, view) )
-            create_boat_footprint(core, &w->boats.wevs[view]);
+            create_boat_footprint(core, boat);
 }
 
 /* ---- where ---- */
@@ -419,10 +360,10 @@ calculate_deck_positions(
     struct PictureDeck const* on)
 {
     struct GameWorld* const w = core->world;
+    struct Wev const* boat;
 
-    for( int i = 0; i < Wevs_ViewListCount(&w->boats, view); i++ )
+    for( int i = 0; (boat = GameWorld_GetBoatInView(w, view, i)); i++ )
     {
-        struct Wev const* const boat = Wevs_ViewListAt(&w->boats, view, i);
         struct World const* const map = GameWorld_GetMap(w, boat->id);
         struct PictureDeck* const deck = &core->picture.decks[boat->id];
         float const height = boat->flattened ? 0.01f : 1.0f;

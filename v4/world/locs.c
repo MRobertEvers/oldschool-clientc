@@ -110,6 +110,7 @@ add_loc_to_world(
     int const sides = type->force_approach & 0xf;
     char actions[5][32];
     struct WorldEntity_Scenery* loc;
+    bool wide;
     int slot;
 
     for( int i = 0; i < 5; i++ )
@@ -133,6 +134,10 @@ add_loc_to_world(
         type->is_interactive);
     loc = World_EntityPoolGet(locs, slot);
     loc->shown_loc_id = type->id;
+    /* The tiles that it is drawn over: what stands at a tile's edge, or hangs there, has one. */
+    wide = c->shape == RSCACHE_LOC_SHAPE_SCENERY || c->shape == RSCACHE_LOC_SHAPE_SCENERY_DIAGONAL;
+    loc->draw_size_x = (uint8_t)(wide ? loc->size_x : 1);
+    loc->draw_size_z = (uint8_t)(wide ? loc->size_z : 1);
     loc->runtime_spawn = 1;
     world->runtime_spawn_count++;
     *out_halves = c->shape == RSCACHE_LOC_SHAPE_WALL_TWO_SIDES ||

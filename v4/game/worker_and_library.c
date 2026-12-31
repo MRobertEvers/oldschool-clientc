@@ -37,9 +37,10 @@ struct Background
 };
 
 /* It does sealed tasks. */
-static bool
-has_thread(struct Background const* b)
+bool
+Background_HasThread(struct Background const* b)
 {
+    assert(b);
     return b->thread && !b->frame_locked;
 }
 
@@ -66,7 +67,7 @@ Background_New(
     b->thread = thread;
     b->frame_locked = frame_locked;
     b->allowed = true;
-    b->workers = TaskWorkers_New(tasks, tasks, has_thread(b) ? thread : NULL);
+    b->workers = TaskWorkers_New(tasks, tasks, Background_HasThread(b) ? thread : NULL);
     TaskWorkers_SetPatience(b->workers, choose_unpack_time, NULL);
     /* The one that waits longest goes first, among the sealed ones too. */
     tasks->sealed->small_first = 0;
@@ -170,7 +171,7 @@ void
 Background_EnableCachePrefetch(struct Background* b)
 {
     assert(b);
-    b->prefetches_cache = has_thread(b);
+    b->prefetches_cache = Background_HasThread(b);
     update_non_blocking_reads(b);
 }
 
@@ -209,7 +210,7 @@ Background_HasPendingWork(struct Background const* b)
 {
     assert(b);
     return GameCoreScheduler_HasPendingIo(b->scheduler) ||
-           (has_thread(b) && TaskWorkers_Busy(b->workers));
+           (Background_HasThread(b) && TaskWorkers_Busy(b->workers));
 }
 
 enum TasksStopReason
@@ -234,7 +235,7 @@ Background_CollectResults(struct Background* b)
     assert(b);
     start_cache_prefetches(b);
     GameCoreScheduler_CollectIoAnswers(b->scheduler);
-    if( has_thread(b) )
+    if( Background_HasThread(b) )
         TaskWorkers_Pump(b->workers, b->allowed);
 }
 

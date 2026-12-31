@@ -18,6 +18,8 @@
 #include "configs/configs.h"
 #include "engine/cache_provider.h"
 #include "engine/torirs_types.h"
+#include "engine/world_builder/world_ask.h"
+#include "engine/world_builder/world_gather.h"
 #include "engine/world_builder/world_paint.h"
 #include "game/boats.h"
 #include "game/core.h"
@@ -45,6 +47,10 @@
  * every frame. */
 #define ZONES_AHEAD 12
 
+/* The models of the old map's zones are freed when the renderer has read that they are gone, which
+ * takes a frame or a few. So few entries of others may wait for the same at any time. */
+#define ENTRIES_STILL_READ 8
+
 /* The region or a zone, that is being made. */
 struct BuildJob
 {
@@ -62,6 +68,7 @@ struct Task_MapLoading
     struct GameCore* core;
     int view;
     struct MapRequest request;         /* that is being done */
+    bool has_records;                  /* read ahead, and still in the provider */
     int zone;                          /* that is being read */
     int vertex_maker;                  /* of its vertices */
     uint64_t shelf_id;                 /* the shelf of what they are made of */
@@ -69,6 +76,7 @@ struct Task_MapLoading
     int oldest_job;
     int job_count;
     struct RegionBuild* build;
+    struct WorldGatherOut gathered; /* MAP_READ_RECORDS */
     /* ---- until it is put in ---- */
     struct PainterMap* painter_map;
     struct WorldZoneFacts* facts;    /* what its zones were made of */
@@ -307,6 +315,16 @@ trim_caches(struct Task_MapLoading const* self)
     CacheProvider_TrimDerivedCaches(Configs_Provider(self->core->configs));
 }
 
+/* ToriMem keeps the pages of a build for the next one, some six seconds. That is memory too. */
+static void
+free_unused_pages(struct GameCore const* core)
+{
+    if( GameCore_HasRoomForTwoMaps(core) )
+        return;
+    ToriMem_PagePoolRelease();
+    ToriMem_PoolTrim(ToriMem_Worlds(), 0);
+}
+
 /* World knows how many sounds a loc has. Which, its type says, which stays. */
 static void
 set_loc_sounds(struct Task_MapLoading* self)
@@ -328,37 +346,20 @@ set_loc_sounds(struct Task_MapLoading* self)
 static void
 finish_region(struct Task_MapLoading* self)
 {
-    struct World* const made = RegionBuild_World(self->build);
     int const side = self->painter_map->side;
 
     set_loc_sounds(self);
     self->facts = ToriMem_Alloc(ToriMem_Scene(), sizeof(*self->facts));
     assert(self->facts);
     *self->facts = *RegionBuild_GetZoneFacts(self->build);
-    PainterMap_ClearIds(self->painter_map, made);
+    RegionBuild_FreeMapBytes(self->build);
+    free_unused_pages(self->core);
+    PainterMap_ClearIds(self->painter_map);
     self->zones = side * side;
     self->built_zones =
         ToriMem_Calloc(ToriMem_Scene(), (size_t)self->zones, sizeof(*self->built_zones));
     assert(self->built_zones);
     MapLoading_SetRegionBuilt(&self->core->map_loading, self->view);
-}
-
-static void
-set_zone_tiles(
-    struct World* world,
-    struct PainterMap const* drawn,
-    int zone,
-    int const tiles[ZONE_TILES])
-{
-    _Static_assert((int)ZONE_TILES == (int)PAINTER_MAP_ZONE_TILES, "the same tiles");
-    for( int i = 0; i < ZONE_TILES; i++ )
-    {
-        int const x = zone % drawn->side * 8 + i % 8;
-        int const z = zone / drawn->side * 8 + i / 8 % 8;
-
-        if( tiles[i] && World_TerrainElementAt(world, x, z, i / 64) >= 0 )
-            World_TerrainSet(world, tiles[i], x, z, i / 64);
-    }
 }
 
 /* What the old map had of this zone is drawn in the new one too, each where the same stands. */
@@ -396,7 +397,7 @@ reuse_zone_if_same(
             PainterMap_SetLocId(
                 drawn, RegionBuild_GetLocPoolIndex(self->build, zone, i), was->locs[k].instance);
     }
-    set_zone_tiles(RegionBuild_World(self->build), drawn, zone, was->tiles);
+    DrawnMap_SetZoneGround(drawn, zone, was->tiles);
     MapLoading_ReuseZone(&self->core->map_loading, self->view, zone, same);
 }
 
@@ -469,7 +470,6 @@ show_zone(
     struct PainterMap* const drawn = core->painter_maps[self->view];
     struct PainterMapZone* const zone = &drawn->zones[at];
     struct PainterMapZone* const made = self->built_zones[at];
-    struct World* const world = core->world->views.views[self->view].world;
 
     made->shown_cycle = zone->group ? zone->shown_cycle : core->world->cycle + 1;
     for( int i = 0; i < made->loc_count; i++ )
@@ -481,7 +481,7 @@ show_zone(
         if( made->locs[i].instance && (now <= 0 || !(now & WORLD_PAINTER_ENTITY)) )
             PainterMap_SetLocId(drawn, loc, made->locs[i].instance);
     }
-    set_zone_tiles(world, drawn, at, made->tiles);
+    DrawnMap_SetZoneGround(drawn, at, made->tiles);
     /* At another edge of a map it may be wanted again. */
     if( zone->group )
         Scene_ReleaseGroup(core->scene, zone->group);
@@ -605,7 +605,6 @@ start_region_job(struct Task_MapLoading* self)
 {
     struct GameCore* const core = self->core;
 
-    trim_caches(self);
     self->shelf_id = SHELF_WINDOW(self->request.map);
     TaskWorkers_Shelve(
         Background_Workers(core->background),
@@ -614,15 +613,61 @@ start_region_job(struct Task_MapLoading* self)
     start_build_job(self, WORLD_KIND_REGION);
 }
 
+/* With no room for two maps there is none for zones that are made ahead. */
 static bool
 take_loading_request(struct Task_MapLoading* self)
 {
+    struct GameCore* const core = self->core;
+    int const zones_ahead =
+        GameCore_HasWorker(core) && GameCore_HasRoomForTwoMaps(core) ? ZONES_AHEAD : 1;
+
     return MapLoading_NextRequest(
-        &self->core->map_loading,
-        self->view,
-        get_player_position(self->core),
-        GameCore_HasWorker(self->core) ? ZONES_AHEAD : 1,
-        &self->request);
+        &core->map_loading, self->view, get_player_position(core), zones_ahead, &self->request);
+}
+
+/* All that the map is made from, by the provider: when the old map is gone nothing is waited for
+ * but the work itself. Textures are Scene's to load. */
+static struct ToriRS_Task*
+CreateTask_ReadRecords(struct Task_MapLoading* self)
+{
+    struct WorldAsk const* const ask = GameWorld_GetRequestedMap(self->core->world, self->view);
+
+    self->gathered.textures_listed = 1;
+    return CreateTask_WorldGather(
+        Configs_Provider(self->core->configs), ask->squares, ask->square_count, &self->gathered);
+}
+
+/* The world is not drawn from here on (MapLoading_IsPlayerAreaPending), so no list may name a model
+ * of it, and none is picked. */
+static void
+forget_old_models(struct Task_MapLoading* self)
+{
+    struct GameCore* const core = self->core;
+
+    DrawnMap_ForgetModels(core->painter_maps[self->view]);
+    core->picture.world_order = NULL;
+    core->picture_dirty = true;
+}
+
+static int
+count_old_zones(struct Task_MapLoading const* self)
+{
+    int const side = self->core->painter_maps[self->view]->side;
+
+    return side * side;
+}
+
+static void
+free_old_zone(
+    struct Task_MapLoading* self,
+    int zone)
+{
+    struct PainterMapZone* const old = &self->core->painter_maps[self->view]->zones[zone];
+
+    if( old->group )
+        Scene_ReleaseGroup(self->core->scene, old->group);
+    ToriMem_Free(ToriMem_Scene(), old->locs);
+    *old = (struct PainterMapZone){ 0 };
 }
 
 static enum ToriRS_TaskStep
@@ -637,8 +682,33 @@ map_loading_step(
     {
         while( take_loading_request(self) )
         {
-            if( self->request.kind == MAP_BUILD_REGION )
+            if( self->request.kind == MAP_READ_RECORDS )
+            {
+                trim_caches(self);
+                self->has_records = true;
+                TASK_AWAIT_TASK(self, CreateTask_ReadRecords(self));
+                WorldGatherOut_Reset(&self->gathered);
+                if( GameCore_NeedsPictureBeforeMap(self->core) )
+                    TASK_AWAIT_NEXT_FRAME(self, self->core->scheduler);
+                MapLoading_SetRecordsRead(&self->core->map_loading, self->view);
+            }
+            else if( self->request.kind == MAP_DROP_OLD_ZONES )
+            {
+                forget_old_models(self);
+                for( self->zone = 0; self->zone < count_old_zones(self); self->zone++ )
+                {
+                    TASK_YIELD_BEFORE(self, LEDGER_FREE, ZONE_TILES);
+                    free_old_zone(self, self->zone);
+                }
+                while( Scene_GetCounts(self->core->scene).deferred_frees > ENTRIES_STILL_READ )
+                    TASK_AWAIT_NEXT_FRAME(self, self->core->scheduler);
+            }
+            else if( self->request.kind == MAP_BUILD_REGION )
+            {
+                if( !self->has_records )
+                    trim_caches(self);
                 start_region_job(self);
+            }
             else if( self->request.kind == MAP_COMPARE_ZONES )
             {
                 TASK_YIELD_BEFORE(self, LEDGER_PLACE, 1);
@@ -693,6 +763,7 @@ map_loading_step(
                 self,
                 CreateTask_SceneUpload(self->core->scene, self->built_zones[self->zone]->group));
             finish_zone(self);
+            free_unused_pages(self->core);
         }
     }
     log_map_time(self, "whole");
@@ -733,6 +804,7 @@ map_loading_free(struct ToriRS_Task* task)
         free_built_zone(self->core, self->built_zones[i]);
     ToriMem_Free(ToriMem_Scene(), self->built_zones);
     RegionBuild_Free(self->build);
+    WorldGatherOut_Reset(&self->gathered);
     PainterMap_Free(self->painter_map);
     ToriMem_Free(ToriMem_Scene(), self->facts);
     MapLoading_StopLoading(&self->core->map_loading, self->view);

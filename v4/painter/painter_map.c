@@ -1,7 +1,7 @@
 #include "painter/painter_map.h"
 
-#include "engine/world_builder/world_paint.h"
 #include "mem/torirs_mem.h"
+#include "painter/world_painter.h"
 #include "painters/painters_i.h"
 #include "toridraw_element_id.h"
 #include "world/world.h"
@@ -13,11 +13,13 @@
 
 struct PainterMap*
 PainterMap_New(
-    struct World* world,
+    struct World const* world,
     struct ToriDraw_WireIn bytes)
 {
     struct PainterMap* const map = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*map));
     int const locs = world->entities.scenery.count;
+    int const size = world->_scene_size;
+    int const tiles = size * size * WORLD_MAP_TERRAIN_LEVELS;
 
     assert(map);
     map->base_x = world->_base_tile_x >> 3;
@@ -37,8 +39,21 @@ PainterMap_New(
         map->loc_elements[i] = -1;
         map->identity[i] = i;
     }
-    map->grid = WorldPaint_New(world, NULL);
-    WorldPaint_Reset(map->grid);
+    map->ground = ToriMem_Alloc(ToriMem_Scene(), (size_t)tiles * sizeof(*map->ground));
+    assert(map->ground);
+    for( int i = 0; i < tiles; i++ )
+        map->ground[i] = world->terrain_element[i] >= 0 ? 0 : -1;
+    map->grid = painter_new(size, size, WORLD_MAP_TERRAIN_LEVELS, PAINTER_NEW_CTX_BUCKET);
+    assert(map->grid);
+    painter_bind_terrain(
+        map->grid,
+        map->ground,
+        world->heightmap->heights,
+        world->heightmap->size_x,
+        world->heightmap->size_z);
+    map->no_cull_map = painters_cullmap_new_nocull();
+    assert(map->no_cull_map);
+    painter_set_cullmap(map->grid, map->no_cull_map);
     PainterWireReader_Begin(&map->reader, &bytes);
     map->units_left = PainterWireReader_Units(&map->reader);
     return map;
@@ -55,11 +70,11 @@ PainterMap_ReadStep(struct PainterMap* map)
         .index_mask = TORIDRAW_ELEMENT_INDEX_MASK,
     };
 
-    PainterWireReader_Read(&map->reader, map->grid->painter, &same, units);
+    PainterWireReader_Read(&map->reader, map->grid, &same, units);
     map->units_left -= units;
     if( map->units_left > 0 )
         return false;
-    PainterWireReader_End(&map->reader, map->grid->painter);
+    PainterWireReader_End(&map->reader, map->grid);
     ToriMem_Free(ToriMem_Scene(), map->identity);
     map->identity = NULL;
     return true;
@@ -69,8 +84,14 @@ void
 PainterMap_FreeGrid(struct PainterMap* map)
 {
     assert(map);
-    WorldPaint_Free(map->grid);
+    if( map->grid )
+        painter_free(map->grid);
+    if( map->no_cull_map )
+        painters_cullmap_free(map->no_cull_map);
+    ToriMem_Free(ToriMem_Scene(), map->ground);
     map->grid = NULL;
+    map->no_cull_map = NULL;
+    map->ground = NULL;
 }
 
 void
@@ -83,7 +104,7 @@ PainterMap_Free(struct PainterMap* map)
     ToriMem_Free(ToriMem_Scene(), map->zones);
     ToriMem_Free(ToriMem_Scene(), map->loc_elements);
     ToriMem_Free(ToriMem_Scene(), map->identity);
-    WorldPaint_Free(map->grid);
+    PainterMap_FreeGrid(map);
     ToriMem_Free(ToriMem_Scene(), map);
 }
 
@@ -106,7 +127,7 @@ get_element_id(
     struct PainterMap const* map,
     int element)
 {
-    struct PaintersElement* const e = painter_element_at(map->grid->painter, element);
+    struct PaintersElement* const e = painter_element_at(map->grid, element);
 
     if( e->kind == PNTRELEM_SCENERY )
         return (int*)&e->_scenery.entity;
@@ -118,19 +139,25 @@ get_element_id(
     return &e->_ground_decor.entity;
 }
 
+/* What stands in the grid for a loc of which nothing is drawn: a number that no other loc has. */
+static int
+nothing_drawn(int loc)
+{
+    return -2 - loc;
+}
+
 int
 PainterMap_ListIds(
     struct PainterMap const* map,
-    struct World const* world,
     int* out)
 {
-    int const tiles = world->_scene_size * world->_scene_size * WORLD_MAP_TERRAIN_LEVELS;
+    int const tiles = map->side * map->side * PAINTER_MAP_ZONE_TILES;
     int count = 0;
 
     for( int i = 0; i < map->loc_count + tiles; i++ )
     {
         int const loc = i < map->loc_count ? map->loc_elements[i] : -1;
-        int const id = i >= map->loc_count ? world->terrain_element[i - map->loc_count]
+        int const id = i >= map->loc_count ? map->ground[i - map->loc_count]
                        : loc >= 0          ? *get_element_id(map, loc)
                                            : 0;
 
@@ -139,6 +166,26 @@ PainterMap_ListIds(
         count += id > 0;
     }
     return count;
+}
+
+void
+DrawnMap_SetZoneGround(
+    struct PainterMap* map,
+    int zone,
+    int const tiles[PAINTER_MAP_ZONE_TILES])
+{
+    int const side = map->side * 8;
+
+    assert(map->ground);
+    for( int i = 0; i < PAINTER_MAP_ZONE_TILES; i++ )
+    {
+        int const x = zone % map->side * 8 + i % 8;
+        int const z = zone / map->side * 8 + i / 8 % 8;
+        int32_t* const tile = &map->ground[x + (z + i / 64 * side) * side];
+
+        if( tiles[i] && *tile >= 0 )
+            *tile = tiles[i];
+    }
 }
 
 void
@@ -161,7 +208,7 @@ PainterMap_RemoveLoc(
     int z,
     int paint_level)
 {
-    struct Painter* const grid = map->grid->painter;
+    struct Painter* const grid = map->grid;
     int id;
 
     assert(loc >= 0);
@@ -176,12 +223,9 @@ PainterMap_RemoveLoc(
 }
 
 void
-PainterMap_ClearIds(
-    struct PainterMap* map,
-    struct World* world)
+PainterMap_ClearIds(struct PainterMap* map)
 {
-    struct Painter* const grid = map->grid->painter;
-    int const tiles = world->_scene_size * world->_scene_size * WORLD_MAP_TERRAIN_LEVELS;
+    struct Painter* const grid = map->grid;
 
     for( int i = 0; i < grid->element_count; i++ )
     {
@@ -191,11 +235,27 @@ PainterMap_ClearIds(
         assert(loc < map->loc_count);
         assert(map->loc_elements[loc] < 0);
         map->loc_elements[loc] = i;
-        *drawn = -2 - loc;
+        *drawn = nothing_drawn(loc);
+    }
+}
+
+void
+DrawnMap_ForgetModels(struct PainterMap* map)
+{
+    int const side = map->side * 8;
+    int const tiles = side * side * WORLD_MAP_TERRAIN_LEVELS;
+
+    for( int loc = 0; loc < map->loc_count; loc++ )
+    {
+        int* const drawn =
+            map->loc_elements[loc] >= 0 ? get_element_id(map, map->loc_elements[loc]) : NULL;
+
+        if( drawn && *drawn > 0 && !(*drawn & WORLD_PAINTER_ENTITY) )
+            *drawn = nothing_drawn(loc);
     }
     for( int i = 0; i < tiles; i++ )
-        if( world->terrain_element[i] >= 0 )
-            world->terrain_element[i] = 0;
+        if( map->ground[i] >= 0 )
+            map->ground[i] = 0;
 }
 
 int

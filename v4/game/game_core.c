@@ -28,6 +28,7 @@
 #include "telemetry/telemetry.h"
 #include "toridraw_model.h"
 #include "world/appearance_cache.h"
+#include "world/entities.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -88,6 +89,7 @@ GameCore_New(
         RevisionRules_CacheLimits(&core->revision->profile),
         GameCoreScheduler_GetTaskQueue(core->scheduler),
         Background_Workers(core->background));
+    core->cache_reader->has_worker_thread = Background_HasThread(core->background);
     core->configs = Configs_New(core->cache_reader->provider);
     core->protocol = GameCore_FindProtocolTable(core->revision);
     server = RevisionRules_MakeSessionServer(core->revision, core->protocol);
@@ -106,6 +108,7 @@ GameCore_New(
     Device_Init(&core->device);
     core->world = GameWorld_New();
     core->actors = Actors_New();
+    core->painter = WorldPainter_New();
     GameWorld_SetRules(core->world, RevisionRules_MakeWorldRules(&core->rules.features));
     MapLoading_Init(&core->map_loading, GameCore_GetDeferredPacketSize());
 
@@ -209,7 +212,7 @@ GameCore_Free(struct GameCore* core)
     SceneLoads_FreeScene(core->scene); /* the renderer lets go of all it was told */
     ToriDraw_NormalsPoolDrain();       /* that lighting left for the next model */
     painter_buffer_free(core->world_paint_order);
-    WorldPainter_FreeScratch();
+    WorldPainter_Free(core->painter);
     EntityInfoScratch_Free(&core->info_lists);
     RS_Chat_Free(&core->chat);
     LootStore_Free(&core->loot);
@@ -238,7 +241,7 @@ GameCore_WriteStatus(
     size_t size)
 {
     struct World const* const map =
-        GameWorld_HasMap(core->world, WORLDVIEW_ROOT) ? core->world->root : NULL;
+        GameWorld_HasMap(core->world, WORLDVIEW_ROOT) ? GameWorld_GetRootMap(core->world) : NULL;
 
     assert(to);
     snprintf(

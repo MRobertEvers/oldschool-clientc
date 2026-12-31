@@ -3,11 +3,11 @@
 
 /*
  * What of the World is seen, and in which order it is drawn: v3's painter. It is run on the World
- * for one picture and keeps nothing.
+ * for one picture, and only reads it. What it remembers is its own: whom it has met, and where.
  *
  * THE GRID, what stands on which tile, is v3's Painter, one per map (painter_map.h). What stands
  * still is in it from the time it was made, under its SceneId: the ground in
- * World::terrain_element, walls and scenery by painter_add_*. What moves is put in here, for each
+ * PainterMap::ground, walls and scenery by painter_add_*. What moves is put in here, for each
  * picture, from World's entities.
  *
  * THE LIST has v3's commands: a tile, or a thing. `_element_id` is the SceneId of what is drawn.
@@ -17,18 +17,19 @@
  */
 #include "painters/painters.h"
 #include "render/world_picture_camera.h"
+#include "world/entity_models.h"
 
 #include <stdbool.h>
 
 struct GameWorld;
 struct PainterMap;
 struct EntityModels;
+struct Painter;
 struct World;
+struct WorldPainter;
 
 /* As a kind of v3's element ids (toridraw_element_id.h), which its painter leaves alone. */
 #define WORLD_PAINTER_ENTITY (1 << 30)
-
-struct WorldPaint;
 
 struct WorldPainterView
 {
@@ -48,7 +49,7 @@ struct WorldPainterView
     int player_level;
     bool is_on_boat; /* on a boat: there is no roof over him */
     /* Whose boats float there; NULL: none. */
-    struct GameWorld* boats;
+    struct GameWorld const* boats;
     struct PainterMap* const* deck_maps; /* the maps of their decks, by view */
     /* By the view of its deck: the thing that is drawn of a boat that lies flat. 0: nothing. */
     int const* boat_footprints;
@@ -66,24 +67,42 @@ struct WorldPainterView
     bool has_depth_test;
 };
 
-/* The paint order of the world for this frame, back to front, in `list`. Also notes in the
- * entity models where each entity was met. */
+/* Where it met an entity: World's pool of this kind, its place there, and the map that it stands
+ * on. A graphic that an actor wears is met with him: `worn` is which of his it is, and -1 for all
+ * others. */
+struct PaintedEntity
+{
+    enum EntityModelKind of;
+    int at;
+    int worn;
+    int view;
+};
+
+struct WorldPainter*
+WorldPainter_New(void);
+void
+WorldPainter_Free(struct WorldPainter* painter); /* NULL is fine */
+/* `looks`: how World's entities look. */
 void
 WorldPainter_BuildPaintOrder(
-    struct World* world,
-    struct WorldPaint* on, /* the grid of this map */
-    struct EntityModels* looks,
+    struct WorldPainter* painter,
+    struct World const* world,
+    struct Painter* grid, /* of this map */
+    struct EntityModels const* looks,
     struct WorldPainterView const* view,
     struct PaintersBuffer* list);
-/* How a loc that was added later stands in the grid, as v3's builder does it for one of the map.
- * Once for each new loc. `loc`: its place in World's pool; `half`: which of two (PlacedLoc). */
-void
-WorldPainter_SetLocPlacement(
-    struct World* world,
-    int loc,
-    int half);
-/* Frees the scratch lists that v3's sorting keeps between frames. */
-void
-WorldPainter_FreeScratch(void);
+/* Of an entity in the list. A loc of the map as it was made is in the grid from the start and is
+ * not met again: its look says where it is. */
+struct PaintedEntity
+WorldPainter_GetPaintedEntity(
+    struct WorldPainter const* painter,
+    struct EntityModel const* look);
+/* Was he on the ground in the last picture? (Not: hidden, off the map, or under another on the same
+ * tile.) His name is shown by it. `at`: his place; `entity`: his EntityId. */
+bool
+WorldPainter_IsPlayerPainted(
+    struct WorldPainter const* painter,
+    int at,
+    int entity);
 
 #endif

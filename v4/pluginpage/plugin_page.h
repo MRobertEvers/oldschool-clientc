@@ -43,6 +43,11 @@ PluginPage_HandleCommand(
     int type,
     void const* payload,
     int length);
+/* Opens the page with the list of all plugins, or closes the page if it is open. If the plugins
+ * have not started, the next PluginPage_Update says that they are wanted, and it opens when they
+ * have. */
+void
+PluginPage_ToggleOpen(struct PluginPage* p);
 /* `input`: the game's keys, which are a field's of the page while that is typed into; a press in
  * the game ends that. `step`: of 20 ms. True: all plugins are wanted. */
 bool

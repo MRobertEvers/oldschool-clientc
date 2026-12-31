@@ -1,6 +1,6 @@
 #include "actors/actors.h"
 
-#include "game/rs_server_state.h"
+#include "game/rs_chat_text.h"
 #include "game/rs_social.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/packets/pkt_player_appearance.h"
@@ -11,6 +11,9 @@
 
 #include <assert.h>
 #include <string.h>
+
+/* The login's staff level of a moderator. */
+#define FIRST_MODERATOR_LEVEL 2
 
 struct AnsweredQuestion
 {
@@ -403,6 +406,20 @@ get_npc_origin(
 }
 
 static bool
+is_on_tutorial_island(struct GameWorld* w)
+{
+    struct World const* const map = GameWorld_GetRootMap(w);
+    struct WorldEntity_Player const* const player = GameWorld_LocalPlayer(w);
+
+    return player && RS_Chat_InTutorialArea(
+                         map->_base_tile_x + player->grid_position.x,
+                         map->_base_tile_z + player->grid_position.z);
+}
+
+/* As v3's RS_ServerState_PublicChatShown: somebody without a name yet says nothing; an ignored
+ * player is not heard, unless their crown forbids it; a hidden player is heard by moderators alone;
+ * and on Tutorial Island nobody is. */
+static bool
 is_chat_shown(
     void* c,
     char const* sender,
@@ -410,12 +427,10 @@ is_chat_shown(
     bool hidden)
 {
     struct Actors* const a = c;
-    struct RS_ServerState const state = { .social = (struct RS_Social*)a->rules.friends,
-                                          .staff_mod_level = a->rules.staff_mod_level,
-                                          .world = a->world->root,
-                                          .esync = &a->world->sync };
 
-    return RS_ServerState_PublicChatShown(&state, sender, ignorable, hidden);
+    return sender && !(ignorable && RS_Social_IsIgnored(a->rules.friends, sender)) &&
+           (!hidden || a->rules.staff_mod_level >= FIRST_MODERATOR_LEVEL) &&
+           !is_on_tutorial_island(a->world);
 }
 
 static int

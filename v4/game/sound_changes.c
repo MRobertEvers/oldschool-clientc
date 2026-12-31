@@ -14,6 +14,7 @@
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "sound/sound.h"
+#include "world/boats.h"
 #include "world/effects.h"
 #include "world/entities.h"
 #include "world/game_world.h"
@@ -58,9 +59,8 @@ GameCore_PlaySoundAt(
     int loops,
     int delay)
 {
-    struct WorldviewRegistry const* const views = &core->world->views;
-    struct World const* const map = views->views[at.view].world;
-    struct World const* const root = core->world->root;
+    struct World const* const map = GameWorld_GetMap(core->world, at.view);
+    struct World const* const root = GameWorld_GetRootMap(core->world);
     int x = (at.x - map->_base_tile_x) * 128 + 64;
     int z = (at.z - map->_base_tile_z) * 128 + 64;
     struct SoundPosition place = { .radius = how.radius,
@@ -205,7 +205,7 @@ GameCore_PlaySequenceSound(
     int z)
 {
     struct ConfigsSeq const* const of = Configs_Seq(core->configs, seq);
-    struct World const* const map = core->world->views.views[view].world;
+    struct World const* const map = GameWorld_GetMap(core->world, view);
     int const count = of->info.sound_frame_count;
     int first = 0;
     int after;
@@ -283,12 +283,11 @@ play_spotanim_sounds(
 static void
 play_effect_sounds(struct GameCore* core)
 {
-    struct WorldviewRegistry const* const views = &core->world->views;
     struct WorldEntity_Projectile const* p;
     struct EntityModels const* const looks = &core->world->entity_models;
 
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
-        if( WorldviewRegistry_IsLive(views, view) )
+        if( GameWorld_HasView(core->world, view) )
             play_spotanim_sounds(core, view);
     for( int at = -1; (p = GameWorld_NextProjectile(core->world, &at)); )
     {
@@ -312,8 +311,8 @@ play_effect_sounds(struct GameCore* core)
                 false,
                 (int64_t)(core->world->cycle - look->sequence_start),
                 look->view,
-                look->x - views->views[look->view].world->_base_tile_x * 128,
-                look->z - views->views[look->view].world->_base_tile_z * 128);
+                look->x - GameWorld_GetMap(core->world, look->view)->_base_tile_x * 128,
+                look->z - GameWorld_GetMap(core->world, look->view)->_base_tile_z * 128);
     }
 }
 
@@ -360,7 +359,7 @@ add_sound_sources(
     int level,
     bool all)
 {
-    struct World const* const map = core->world->root;
+    struct World const* const map = GameWorld_GetRootMap(core->world);
 
     for( int i = 0; i < map->area_sound_count; i++ )
     {
@@ -401,7 +400,7 @@ update_listener(struct GameCore* core)
     int x = core->camera.eye.x;
     int z = core->camera.eye.z;
     int level = 0;
-    bool const anew = w->root->area_sound_generation != core->sound_source_version;
+    bool const anew = GameWorld_GetRootMap(w)->area_sound_generation != core->sound_source_version;
 
     if( player )
     {
@@ -412,11 +411,11 @@ update_listener(struct GameCore* core)
     }
     Sound_BeginStep(
         core->sound,
-        w->root->_base_tile_x + (x >> 7),
-        w->root->_base_tile_z + (z >> 7),
+        GameWorld_GetRootMap(w)->_base_tile_x + (x >> 7),
+        GameWorld_GetRootMap(w)->_base_tile_z + (z >> 7),
         level,
         anew);
-    core->sound_source_version = w->root->area_sound_generation;
+    core->sound_source_version = GameWorld_GetRootMap(w)->area_sound_generation;
     add_sound_sources(core, level, anew);
 }
 

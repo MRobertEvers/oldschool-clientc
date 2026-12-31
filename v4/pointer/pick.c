@@ -7,6 +7,7 @@
 #include "toridraw_raster_kernel.h"
 #include "toridraw_scene.h"
 #include "ui/uitree_minimenu.h"
+#include "world/boats.h"
 #include "world/deck_place.h"
 #include "world/entities.h"
 #include "world/game_world.h"
@@ -33,24 +34,26 @@ is_moving(struct PaintersElementCommand const* command)
 static int
 find_moving_entity(
     struct GameWorld* world,
+    struct WorldPainter const* painter,
     int number,
     int* loc_at,
     bool* box)
 {
     struct EntityModel const* const look = EntityModels_FindByNumber(&world->entity_models, number);
+    struct PaintedEntity const where = WorldPainter_GetPaintedEntity(painter, look);
 
-    *box = look->kind == ENTITY_MODEL_PLAYER || look->kind == ENTITY_MODEL_ITEM;
-    if( look->kind == ENTITY_MODEL_PLAYER )
-        return GameWorld_GetPlayer(world, look->pool_index)->element_id;
-    if( look->kind == ENTITY_MODEL_NPC )
+    *box = where.of == ENTITY_MODEL_PLAYER || where.of == ENTITY_MODEL_ITEM;
+    if( where.of == ENTITY_MODEL_PLAYER )
+        return GameWorld_GetPlayer(world, where.at)->element_id;
+    if( where.of == ENTITY_MODEL_NPC )
     {
-        struct WorldEntity_NPC const* const npc = GameWorld_GetNpc(world, look->pool_index);
+        struct WorldEntity_NPC const* const npc = GameWorld_GetNpc(world, where.at);
 
         *box = npc->size == 1;
         return npc->element_id;
     }
-    if( look->kind == ENTITY_MODEL_LOC )
-        *loc_at = look->pool_index;
+    if( where.of == ENTITY_MODEL_LOC )
+        *loc_at = where.at;
     return look->entity;
 }
 
@@ -112,8 +115,8 @@ hit_test_command(
     if( view != WORLDVIEW_ROOT )
         model.position = PictureDeck_TransformPosition(&seen->decks[view], &model.position);
     if( is_moving(command) )
-        hit.element_id =
-            find_moving_entity(world, command->_entity._bf_entity, &loc, &model.pick_aabb);
+        hit.element_id = find_moving_entity(
+            world, seen->painter, command->_entity._bf_entity, &loc, &model.pick_aabb);
     model.position.x -= seen->eye_x;
     model.position.y -= seen->eye_y;
     model.position.z -= seen->eye_z;
@@ -261,6 +264,7 @@ classify_hits(
     struct PickCandidates const* found)
 {
     struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(world);
+    struct V3World const v3 = GameWorld_GetV3World(world);
 
     for( int i = 0; i < found->hits.count; i++ )
         if( found->locs[i] )
@@ -271,10 +275,10 @@ classify_hits(
                 found->locs[i],
                 found->hits.items[i].element_id);
     ToriRS_PickHitsClassifyViews(
-        world->root,
-        &world->views,
-        &world->boats,
-        Wevs_AboardView(&world->boats),
+        v3.root,
+        v3.views,
+        v3.boats,
+        GameWorld_GetPlayerBoat(world),
         &found->hits,
         me ? GameWorld_GetPlayerLevel(world) : -1,
         &picked->set,

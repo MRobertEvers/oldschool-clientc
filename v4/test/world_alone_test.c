@@ -8,6 +8,7 @@
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "toridraw_alloc.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 #include "world/routes.h"
 #include "world/world.h"
@@ -192,6 +193,31 @@ test_nobody(void)
     printf("ok   no map, or nobody there: no way\n");
 }
 
+/* A step near the edge of the map, for the map round it is on its way: the local player is set down
+ * at its end, anybody else walks there. (class95.method3189) */
+static bool
+is_set_down(int pid)
+{
+    struct WorldEntityFacet_IdleAnimations const none = { 0 };
+    int const at = World_PlayerSpawn(g_world->root, GameWorld_NewEntityId(g_world), 0, 5, 50, none);
+
+    World_PlayerSetServerPid(g_world->root, at, pid);
+    World_PlayerPathJumpCollisionAware(g_world->root, at, NULL, true, 5, 50, WORLD_PATHSTEP_WALK);
+    World_PlayerPathJumpCollisionAware(g_world->root, at, NULL, false, 6, 50, WORLD_PATHSTEP_WALK);
+    return GameWorld_GetPlayer(g_world, at)->pathing.route_length == 0;
+}
+
+static void
+test_local_pid(void)
+{
+    GameWorld_SetLocalPid(g_world, 7);
+    CHECK(is_set_down(7));
+    CHECK(!is_set_down(8));
+    GameWorld_Reset(g_world);
+    CHECK(g_world->root->local_pid == GameWorld_LocalPid(g_world));
+    printf("ok   v3's World knows who the local player is, from UPDATE_PID on\n");
+}
+
 int
 main(void)
 {
@@ -220,6 +246,7 @@ main(void)
     test_no_way();
     test_things();
     test_nobody();
+    test_local_pid();
     GameWorld_Free(g_world);
     printf("world_alone: PASS\n");
     return 0;

@@ -8,6 +8,7 @@
 #include "game/rs_hint_arrow.h"
 #include "net/jbase37.h"
 #include "plugins/plugins.h"
+#include "world/boats.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 #include "world/ground.h"
@@ -54,10 +55,9 @@ get_walk_target(
     struct MinimapView const* const map = &core->minimap.view;
     struct Worldview const* view;
 
-    if( !MinimapView_HasFlag(map) ||
-        !WorldviewRegistry_IsLive(&core->world->views, map->flag_view) )
+    if( !MinimapView_HasFlag(map) || !GameWorld_HasView(core->world, map->flag_view) )
         return false;
-    view = &core->world->views.views[map->flag_view];
+    view = GameWorld_GetView(core->world, map->flag_view);
     *out_x = view->world->_base_tile_x + map->flag_tile_x;
     *out_z = view->world->_base_tile_z + map->flag_tile_z;
     return true;
@@ -72,8 +72,8 @@ fill_player(
     struct World const* const root = GameWorld_GetRootMap(core->world);
     int const home = player->view_placement.home_view;
     struct Worldview const* const deck =
-        home != WORLDVIEW_ROOT && WorldviewRegistry_IsLive(&core->world->views, home)
-            ? &core->world->views.views[home]
+        home != WORLDVIEW_ROOT && GameWorld_HasView(core->world, home)
+            ? GameWorld_GetView(core->world, home)
             : NULL;
     char const* const name = GameWorld_GetPlayerName(core->world, player);
 
@@ -345,10 +345,9 @@ get_boat(
     struct GameWorld* w,
     int view)
 {
-    if( view <= WORLDVIEW_ROOT || view >= WORLDVIEW_MAX || !Wevs_IsLive(&w->boats, view) ||
-        !WorldviewRegistry_IsLive(&w->views, view) )
-        return NULL;
-    return Wevs_Get(&w->boats, view)->config ? Wevs_Get(&w->boats, view) : NULL;
+    struct Wev const* const boat = GameWorld_HasView(w, view) ? GameWorld_GetBoat(w, view) : NULL;
+
+    return boat && boat->config ? boat : NULL;
 }
 
 static int
@@ -362,10 +361,11 @@ boat_next(
     for( int view = iterator < 1 ? 1 : iterator + 1; view < WORLDVIEW_MAX; view++ )
     {
         struct Wev const* const boat = get_boat(w, view);
-        struct Worldview const* const deck = &w->views.views[view];
+        struct Worldview const* deck;
 
         if( !boat )
             continue;
+        deck = GameWorld_GetView(w, view);
         *out = (struct ToriRS_WorldEntitySnapshot){
             .id = view,
             .parent_view = boat->parent_view_id,
@@ -415,8 +415,8 @@ boat_to_main(
     if( !get_boat(w, view) || !GameWorld_HasMap(w, WORLDVIEW_ROOT) )
         return 0;
     GameWorld_DeckToRootPosition(w, view, &deck_x, &deck_z);
-    *out_x = deck_x + w->root->_base_tile_x * 128;
-    *out_z = deck_z + w->root->_base_tile_z * 128;
+    *out_x = deck_x + GameWorld_GetRootMap(w)->_base_tile_x * 128;
+    *out_z = deck_z + GameWorld_GetRootMap(w)->_base_tile_z * 128;
     return 1;
 }
 
@@ -432,8 +432,7 @@ hover_tile(
 {
     struct GameCore* const core = user;
     struct ToriRS_PickResult const* const at = &core->pointer.picked.tile;
-    bool const deck =
-        at->hover_view_valid && WorldviewRegistry_IsLive(&core->world->views, at->hover_view);
+    bool const deck = at->hover_view_valid && GameWorld_HasView(core->world, at->hover_view);
     struct World const* const world =
         GameWorld_GetMap(core->world, deck ? at->hover_view : WORLDVIEW_ROOT);
     int const x = deck ? at->hover_view_x : at->hover_tile_x;

@@ -27,6 +27,11 @@
  * SEAMS. Such a zone made again does not meet one that is not, nor does a new zone beside it. So
  * these wait for each other, and are shown in one picture.
  *
+ * ONE MAP IN MEMORY. A client that is short of memory has no room for the zones of two maps. It
+ * says so (MapLoading_DropOldMapFirst), and then what the new map is made from is read while the
+ * old one is still shown, all zones of the old one are freed, and only then is the new one made.
+ * Until the zones round the player are shown nothing of the world can be drawn.
+ *
  * PACKETS. One for a zone that only the wanted map has waits until that is installed, and so does
  * what comes after it for the same zone.
  */
@@ -62,6 +67,9 @@ struct MapPlayer
 
 enum MapRequestKind
 {
+    MAP_READ_RECORDS, /* all that the map is made from. MapLoading_SetRecordsRead */
+    /* Free every zone of the map in use: none is shown from here on. No answer */
+    MAP_DROP_OLD_ZONES,
     MAP_BUILD_REGION, /* MapLoading_SetRegionBuilt */
     /* `zone` and those behind it, `side` in all: MapLoading_ReuseZone for each that the old map
      * shows, if the new one has the same there. */
@@ -114,6 +122,7 @@ struct MapView
     struct MapZone* requested_zones; /* once its region is made */
     /* ---- while it is loaded ---- */
     int stage; /* enum MapStage */
+    bool drops_old_first;
     uint64_t request_number;
     uint64_t requested_step;
     int next_zone;          /* zone to compare, or to look at for MAP_SHOW_ZONE */
@@ -167,6 +176,12 @@ MapLoading_RequestMap(
     int view,
     struct MapWindow const* window,
     uint64_t step);
+/* After MapLoading_RequestMap, before the first request: there is no memory for the zones of
+ * both. */
+void
+MapLoading_DropOldMapFirst(
+    struct MapLoading* m,
+    int view);
 void
 MapLoading_StopLoading(
     struct MapLoading* m,
@@ -192,6 +207,10 @@ MapLoading_NextRequest(
     int zones_most,
     struct MapRequest* request);
 
+void
+MapLoading_SetRecordsRead(
+    struct MapLoading* m,
+    int view);
 void
 MapLoading_SetRegionBuilt(
     struct MapLoading* m,

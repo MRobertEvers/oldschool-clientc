@@ -12,7 +12,7 @@
  * the atlas.
  */
 #include "platform/renderer.h"
-#include "platform/renderer_model_instances.h"
+#include "platform/renderer_models.h"
 
 struct UploadedAsset;
 struct VertexCheck;
@@ -44,7 +44,7 @@ struct RendererGpu
     struct ToriDraw_Scene* scene;
     int shared_element;
 
-    struct RendererModelInstances instances;
+    struct RendererModels models;
     struct UploadedAsset* assets; /* by id */
     int asset_count;
     struct ReleasedZone* released_zones; /* a ring of FOUND_MOST. NULL: none was let go yet */

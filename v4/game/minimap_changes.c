@@ -19,6 +19,7 @@
 #include "toridraw_sprite.h"
 #include "ui/uitree_emit.h"
 #include "ui/uitree_host.h"
+#include "world/boats.h"
 #include "world/entities.h"
 
 #include <assert.h>
@@ -396,13 +397,11 @@ add_boat_dots(
     struct GameCore* core,
     struct World const* world)
 {
-    struct Wevs* const boats = &core->world->boats;
+    struct Wev const* boat;
     struct MiniMapDot mark;
 
-    for( int i = 0; i < Wevs_ViewListCount(boats, WORLDVIEW_ROOT); i++ )
+    for( int i = 0; (boat = GameWorld_GetBoatInView(core->world, WORLDVIEW_ROOT, i)); i++ )
     {
-        struct Wev const* const boat = Wevs_ViewListAt(boats, WORLDVIEW_ROOT, i);
-
         if( boat->config->minimap_sprite_id >= 0 && !boat->flattened &&
             get_sprite_dot(
                 core, GameCore_LoadSprite(core, boat->config->minimap_sprite_id), 0, &mark) )
@@ -435,7 +434,7 @@ find_root_position(
     if( on->view_id == WORLDVIEW_ROOT )
         return !on->parked && level == floor;
     GameWorld_DeckToRootPosition(core->world, on->view_id, out_x, out_z);
-    return !core->world->boats.wevs[on->view_id].flattened;
+    return !GameWorld_GetBoat(core->world, on->view_id)->flattened;
 }
 
 static void

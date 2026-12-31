@@ -119,8 +119,9 @@ bool
 Dat1Components_IsInterface(
     struct Configs const* c,
     int place);
+/* As it was decoded, into what everybody here expects: its numbers, and `<` in its texts. */
 void
-Dat1Components_AssignIds(
+Dat1Components_ConvertInterface(
     struct Configs* c,
     struct ToriRS_ComponentPack* read);
 

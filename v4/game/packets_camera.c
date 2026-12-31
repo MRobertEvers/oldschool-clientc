@@ -9,6 +9,7 @@
 #include "net/rev/revpacket.h"
 #include "revision/revision.h"
 #include "ui/uitree_host.h"
+#include "world/boats.h"
 #include "world/entities.h"
 #include "world/ground.h"
 
@@ -319,9 +320,8 @@ set_interaction_modes(
         return;
     }
     /* From revision 237 on 0 is the big map; before, -1. */
-    view = WorldviewRegistry_SlotForWire(
-        &core->world->views,
-        world == 0 && core->protocol->number >= 237 ? WORLDVIEW_WIRE_ROOT : world);
+    view = GameWorld_FindViewOfBoat(
+        core->world, world == 0 && core->protocol->number >= 237 ? WORLDVIEW_WIRE_ROOT : world);
     if( view == WORLDVIEW_SLOT_NONE && reset )
         RS_InteractionMode_ForgetHeld(modes, world);
     else if( view == WORLDVIEW_SLOT_NONE )
@@ -343,8 +343,7 @@ set_map_flag(
     int x;
     int z;
     int const deck =
-        p->absolute ? WorldviewRegistry_HomeViewForAbsTile(&core->world->views, p->x, p->z, &x, &z)
-                    : WORLDVIEW_ROOT;
+        p->absolute ? GameWorld_FindDeckAtTile(core->world, p->x, p->z, &x, &z) : WORLDVIEW_ROOT;
 
     if( p->clear )
         GameCore_SetMapFlag(core, WORLDVIEW_ROOT, -1, -1);

@@ -283,7 +283,7 @@ Configs_SetComponents(
     assert(read);
     assert(Configs_LacksComponents(c, group) && "it is given once");
     if( c->is_dat1 )
-        Dat1Components_AssignIds(c, read);
+        Dat1Components_ConvertInterface(c, read);
     CacheProvider_ComponentPackAdd(c->provider, group, read);
 }
 

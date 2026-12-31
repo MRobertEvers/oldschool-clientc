@@ -44,8 +44,10 @@ LAYERS = (
         "plugins",
         "pluginpage",
     ),
-    # What is under the pointer both the interface and the painter are asked: so it is over them.
+    # These ask several of the layer below: what is under the pointer, the interface and the painter; what a plugin reads,
+    # the interface and the world.
     (
+        "pluginsnapshots",
         "pointer",
     ),
 )

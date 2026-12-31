@@ -51,6 +51,7 @@ GameCore_PickUnderPointer(struct GameCore* core)
         &(struct PickView){ .scene = core->scene,
                             .world = &world,
                             .listed = picture->world_order,
+                            .painter = core->painter,
                             .drawn = core->painter_maps,
                             .decks = picture->decks,
                             .eye_x = picture->zone_x * 1024 + picture->v3_frame.cam_x,

@@ -559,7 +559,7 @@ draw_tile(
 
     if( !GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
         return 0;
-    view = WorldviewRegistry_HomeViewForAbsTile(&core->world->views, tile_x, tile_z, &x, &z);
+    view = GameWorld_FindDeckAtTile(core->world, tile_x, tile_z, &x, &z);
     if( view == WORLDVIEW_ROOT )
     {
         x = tile_x - root->_base_tile_x;

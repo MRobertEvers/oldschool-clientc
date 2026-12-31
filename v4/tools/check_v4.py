@@ -10,6 +10,8 @@
   telemetry   no print, getenv or clock of one's own: a source of src/telemetry
   layers      a module includes no other module (README rule 1)
   past game   the platform names no plugin host, no panel and no world of v3's: what it wants of them GameCore says
+  read only   painter/ writes nothing of World (tools/boundaries.py, READ_ONLY)
+  world       only World calls v3's functions of the world, and reads what it has inside (boundaries.py, WORLD_CALLERS)
   v3 app      nothing of src/app or src/main
   callbacks   no function pointer in a header, but for those agreed: what one side has to know of the other
               is data (AGREED_CALLS)
@@ -102,6 +104,16 @@ for d in sorted(os.listdir(V4)):
                 bad.append((path, i, "startup", line.strip()))
             if d == "game" and CHANGEABLE.search(code) and path not in MAKES_RULES:
                 bad.append((path, i, "rules", line.strip()))
+            for m in re.finditer(r"\bstruct (%s)\s*\*" % boundaries.READ_ONLY[d], code) if d in boundaries.READ_ONLY else ():
+                bad.append((path, i, "read only", "struct %s without const" % m.group(1)))
+            if d not in boundaries.WORLD_CALLERS:
+                for m in re.finditer(boundaries.WORLD_CALL, code):
+                    if m.group(1) not in boundaries.WORLD_CALCULATIONS:
+                        bad.append((path, i, "world", "%s: a function of v4/world/ does this" % m.group(1)))
+                for m in re.finditer(boundaries.WORLD_INSIDE, code):
+                    bad.append((path, i, "world", "GameWorld.%s is World's own" % m.group(1)))
+                if "GameWorld_GetV3World" in code and path not in boundaries.V3_WORLD_USERS:
+                    bad.append((path, i, "world", "GameWorld_GetV3World is for v3's own functions (V3_WORLD_USERS)"))
             # A usage error before the client exists is the command line's own.
             if RAW_SAY.search(code) and path != "platform/config.c":
                 bad.append((path, i, "telemetry", line.strip()))

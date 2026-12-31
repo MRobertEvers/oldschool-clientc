@@ -87,6 +87,37 @@ RegionBuild_PainterGrid(struct RegionBuild const* b)
 }
 
 void
+RegionBuild_FreeMapBytes(struct RegionBuild* b)
+{
+    struct BuiltRegion const* const old = RegionBuild_GetHeader(b);
+    struct BuiltRegion head = *old;
+    size_t const firsts = (size_t)(old->side * old->side + 1) * sizeof(int32_t);
+    size_t const locs = (size_t)old->loc_count * sizeof(struct BuiltLoc);
+    size_t const multilocs = (size_t)old->multiloc_count * sizeof(struct RS_LocChange);
+    struct TaskLayout layout = { 0 };
+    TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
+    struct TaskParcel* kept;
+
+    assert(b->reading_begun);
+    assert(b->world_units_left == 0);
+    head.zone_first = TaskLayout_Add(&layout, firsts);
+    head.locs = TaskLayout_Add(&layout, locs);
+    head.multilocs = TaskLayout_Add(&layout, multilocs);
+    head.bytes = 0;
+    head.bytes_size = 0;
+    kept = TaskParcel_New(&layout);
+    TaskParcel_Write(kept, at, &head, sizeof(head));
+    TaskParcel_Write(
+        kept, head.zone_first, TASK_PARCEL_READ_AT(b->parcel, old->zone_first, void), firsts);
+    TaskParcel_Write(kept, head.locs, TASK_PARCEL_READ_AT(b->parcel, old->locs, void), locs);
+    TaskParcel_Write(
+        kept, head.multilocs, TASK_PARCEL_READ_AT(b->parcel, old->multilocs, void), multilocs);
+    TaskParcel_Free(b->parcel);
+    b->parcel = kept;
+    b->painter_grid = (struct ToriDraw_WireIn){ 0 };
+}
+
+void
 RegionBuild_SetInstalled(
     struct RegionBuild* b,
     struct World* live)

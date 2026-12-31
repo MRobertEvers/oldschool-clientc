@@ -5,6 +5,7 @@
 #include "game/gameframe_changes.h"
 #include "game/interface_changes.h"
 #include "game/music_2004.h"
+#include "game/old_combat_area.h"
 #include "game/player_names_2004.h"
 #include "game/rs_clientcode.h"
 #include "game/rs_cs2_host.h"
@@ -274,7 +275,7 @@ GameCore_AnswerTreeRequest2004(
             node)[request->u.eval_text_placeholder.script_idx];
         return true;
     case UITREE_HOST_GET_MULTIWAY:
-        *answer = RS_SessionInfo_Multiway(said) == 1;
+        *answer = RS_SessionInfo_Multiway(said) == 1 && !GameCore_HasCombatAreaSign(core);
         return true;
     case UITREE_HOST_GET_REBOOT_TIMER:
         *request->u.get_reboot_timer.out_text =

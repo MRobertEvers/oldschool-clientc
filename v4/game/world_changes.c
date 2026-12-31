@@ -33,6 +33,7 @@
 #include "streams/rsprot_info.h"
 #include "world/actor_changes.h"
 #include "world/appearance_cache.h"
+#include "world/boats.h"
 #include "world/effects.h"
 #include "world/entities.h"
 #include "world/ground.h"
@@ -366,14 +367,13 @@ GameCore_ApplyPlayerInfo(
     ops = list.ops;
     if( !rev->player_info_state_size ) /* the stream of 2004 */
     {
+        int tracked_count;
+        int const* const tracked = GameWorld_GetTrackedPlayers(core->world, &tracked_count);
+
         if( !core->appearance_cache )
             core->appearance_cache = AppearanceCache_New();
         count = AppearanceCache_CompletePacket(
-            core->appearance_cache,
-            core->world->sync.active_players,
-            core->world->sync.active_player_count,
-            &ops,
-            count);
+            core->appearance_cache, tracked, tracked_count, &ops, count);
     }
     apply_player_ops(core, ops, count);
     GameCore_ShowPublicChat(core);
@@ -392,11 +392,12 @@ GameCore_PlaceLocalPlayer(
     int z,
     int level)
 {
-    int const others = core->world->sync.active_player_count;
-    struct RsprotInfoOp* const ops =
-        ToriMem_Calloc(ToriMem_Session(), (size_t)(3 + 2 * others), sizeof(*ops));
+    struct RsprotInfoOp* ops;
+    int others;
     int count = 3;
 
+    (void)GameWorld_GetTrackedPlayers(core->world, &others);
+    ops = ToriMem_Calloc(ToriMem_Session(), (size_t)(3 + 2 * others), sizeof(*ops));
     assert(ops);
     ops[0].kind = RSPROT_OP_SET_LOCAL_PLAYER;
     ops[1].kind = RSPROT_OP_LOCAL_XZLEVEL;
@@ -433,8 +434,8 @@ count_npc_colours(
     *out_textures = 0;
     if( id < 0 && old >= 0 )
     {
-        struct WorldEntity_NPC const* const npc = GameWorld_FindNpc(
-            w, GameWorld_GetTrackedNpcSlot(w, WorldviewRegistry_Active(&w->views), old));
+        struct WorldEntity_NPC const* const npc =
+            GameWorld_FindNpc(w, GameWorld_GetTrackedNpcSlot(w, GameWorld_GetPacketView(w), old));
 
         if( !npc || npc->base_npc_id < 0 )
             return 0; /* an npc that was never told of: nothing says how many, and the reader stops
@@ -469,12 +470,7 @@ GameCore_ApplyNpcInfo(
     EntityInfoScratch_Borrow(&core->info_lists.npc, &list);
     count = EntityInfoScratch_Read(&core->info_lists.npc, &list, &reader, info->data, info->length);
     Actors_BeginNpcs(
-        core->actors,
-        core->world,
-        &rules,
-        WorldviewRegistry_Active(&core->world->views),
-        list.ops,
-        count);
+        core->actors, core->world, &rules, GameWorld_GetPacketView(core->world), list.ops, count);
     answer_actor_questions(core);
     Actors_ApplyPacket(core->actors);
     while( Actors_NextNote(core->actors, &note) )
@@ -488,12 +484,14 @@ void
 GameCore_ClearEntities(struct GameCore* core)
 {
     struct GameWorld* const w = core->world;
-    int const view = WorldviewRegistry_Active(&w->views);
+    int const view = GameWorld_GetPacketView(w);
 
-    while( Wevs_ViewListCount(&w->boats, view) > 0 )
-        GameCore_RemoveBoat(core, Wevs_ViewListAt(&w->boats, view, 0)->id);
+    struct Wev const* boat;
+
+    while( (boat = GameWorld_GetBoatInView(w, view, 0)) )
+        GameCore_RemoveBoat(core, boat->id);
     GameWorld_RemoveNpcsInView(w, view);
-    WorldviewRegistry_ResetActive(&w->views);
+    GameWorld_ResetPacketView(w);
     GameCore_HandleWorldEvents(core);
     core->picture_dirty = true;
 }
@@ -529,7 +527,7 @@ GameCore_AnimateNpc(
 void
 GameCore_ResetAnimations(struct GameCore* core)
 {
-    GameWorld_StopSequencesInView(core->world, WorldviewRegistry_Active(&core->world->views));
+    GameWorld_StopSequencesInView(core->world, GameWorld_GetPacketView(core->world));
     GameCore_HandleWorldEvents(core);
     core->picture_dirty = true;
 }
@@ -586,7 +584,7 @@ replace_loc(
     struct RS_LocChange const* c,
     int until)
 {
-    struct World* const world = core->world->views.views[view].world;
+    struct World const* const world = GameWorld_GetMap(core->world, view);
     struct WorldEntity_Scenery const* const old =
         GameWorld_FindLoc(core->world, view, c->x, c->z, c->level, c->shape);
     struct ToriRS_Location old_type;
@@ -611,7 +609,6 @@ replace_loc(
     GameCore_ReplaceLocModel(core, view, c, &placed);
     for( int i = 0; i < placed.count; i++ )
     {
-        WorldPainter_SetLocPlacement(world, placed.pool_index[i], i);
         GameCore_UpdateLocModel(
             core, view, placed.pool_index[i], &type, i, placed.removed_count > 0);
     }
@@ -728,11 +725,10 @@ update_transformed_locs(
     int view,
     int varp)
 {
-    struct GameWorldView const* const v = core->world->view[view];
+    struct RS_LocChange c; /* replace_loc writes World's own anew */
 
-    for( int i = 0; i < v->multiloc_count; i++ )
+    for( int i = 0; GameWorld_GetMultiloc(core->world, view, i, &c); i++ )
     {
-        struct RS_LocChange const c = v->multilocs[i]; /* it is written anew where it is */
         struct WorldEntity_Scenery const* old;
         bool turns = false;
         int const now = resolve_loc_transform(core, c.loc_id, varp, &turns);
@@ -1133,6 +1129,12 @@ request_map_loading(
     MapLoading_RequestMap(&core->map_loading, view, &window, core->step_count);
 }
 
+bool
+GameCore_HasRoomForTwoMaps(struct GameCore const* core)
+{
+    return !core->config.low_memory && core->revision->profile.memory.world_ahead_mb > 0;
+}
+
 void
 GameCore_RequestMap(
     struct GameCore* core,
@@ -1156,6 +1158,8 @@ GameCore_RequestMap(
     GameCore_SnapshotItemsForPlugins(core);
     GameWorld_RequestMap(core->world, ask);
     request_map_loading(core, view);
+    if( view == WORLDVIEW_ROOT && !GameCore_HasRoomForTwoMaps(core) )
+        MapLoading_DropOldMapFirst(&core->map_loading, view);
     GameCore_NotifyPluginsItemsRemoved(core);
     /* A deck that has moved: World has an empty map there until this one is in. */
     if( !GameWorld_HasMap(core->world, view) )
@@ -1178,8 +1182,8 @@ GameCore_InstallMap(
     struct RS_LocChange change;
     int count;
     struct RS_LocChange* const multilocs = RegionBuild_TakeMultilocs(made, &count);
-    int const was_x = w->root->_base_tile_x;
-    int const was_z = w->root->_base_tile_z;
+    int const was_x = GameWorld_GetRootMap(w)->_base_tile_x;
+    int const was_z = GameWorld_GetRootMap(w)->_base_tile_z;
     struct PlayingLoc* played;
     int played_count;
 
@@ -1188,7 +1192,8 @@ GameCore_InstallMap(
     GameCore_SnapshotItemsForPlugins(core);
     GameWorld_InstallMap(w, view, RegionBuild_World(made), multilocs, count);
     GameCore_NotifyPluginsItemsRemoved(core);
-    RegionBuild_SetInstalled(made, w->views.views[view].world);
+    /* v3's builder goes on in the World that has the map now. */
+    RegionBuild_SetInstalled(made, GameWorld_GetV3World(w).views->views[view].world);
     /* What the map before had already of its zones goes on. */
     core->painter_maps[view] = drawn;
     GameCore_ClearPendingLocs(core, view);
@@ -1197,10 +1202,10 @@ GameCore_InstallMap(
             GameCore_ShowAnimatedLocs(core, view, made, zone);
     if( view == WORLDVIEW_ROOT )
     {
-        GameCore_ShiftCameraToMap(
-            core, w->root->_base_tile_x - was_x, w->root->_base_tile_z - was_z);
-        GameCore_MoveMiniMapToMap(
-            core, w->root->_base_tile_x - was_x, w->root->_base_tile_z - was_z);
+        struct World const* const root = GameWorld_GetRootMap(w);
+
+        GameCore_ShiftCameraToMap(core, root->_base_tile_x - was_x, root->_base_tile_z - was_z);
+        GameCore_MoveMiniMapToMap(core, root->_base_tile_x - was_x, root->_base_tile_z - was_z);
         GameCore_CloseMenu(core); /* its rows name tiles of the old map */
         GameCore_NotifyPluginsMapChanged(core);
     }
@@ -1272,7 +1277,8 @@ GameCore_DigestWorld(
     struct Digest* digest,
     FILE* dump)
 {
-    struct GameWorld const* const w = core->world;
+    struct GameWorld* const w = core->world;
+    struct V3World const v3 = GameWorld_GetV3World(w);
     struct GameProtoRevTable const* const rev = core->protocol;
     struct WorldAsk const* const map = GameWorld_GetCurrentMap(w, WORLDVIEW_ROOT);
     struct WorldAsk const* const newest = GameCore_GetNewestMap(core);
@@ -1282,10 +1288,10 @@ GameCore_DigestWorld(
 
     if( map && map->kind == WORLD_BUILD_INSTANCE )
         RS_RebuildRegion_KeepInstance(&region, map->templates, map->zone_x, map->zone_z);
-    Digest_Set(digest, DIGEST_PLAYERS, Digest_Players(w->root, &w->sync, dump));
+    Digest_Set(digest, DIGEST_PLAYERS, Digest_Players(v3.root, v3.sync, dump));
     if( rev->player_info_state_save )
         Digest_Set(digest, DIGEST_PLAYER_TABLE, Digest_PlayerTable(rev, dump));
-    Digest_Set(digest, DIGEST_NPCS, Digest_Npcs(w->root, &w->sync, dump));
-    Digest_Set(digest, DIGEST_ZONES, Digest_Zones(w->root, dump));
-    Digest_Set(digest, DIGEST_SCENE, Digest_Scene(w->root, &region, map != NULL, dump));
+    Digest_Set(digest, DIGEST_NPCS, Digest_Npcs(v3.root, v3.sync, dump));
+    Digest_Set(digest, DIGEST_ZONES, Digest_Zones(v3.root, dump));
+    Digest_Set(digest, DIGEST_SCENE, Digest_Scene(v3.root, &region, map != NULL, dump));
 }

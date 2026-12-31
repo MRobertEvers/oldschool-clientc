@@ -15,6 +15,7 @@
 #include "net/torirs_control.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
+#include "world/boats.h"
 #include "world/entities.h"
 
 #include <assert.h>
@@ -33,7 +34,7 @@ to_zone(
 {
     struct GameWorld* const w = core->world;
     struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(w);
-    int const view = WorldviewRegistry_Active(&w->views);
+    int const view = GameWorld_GetPacketView(w);
     int base_x;
     int base_z;
 
@@ -135,10 +136,9 @@ apply_item(
     {
         struct PktObjAdd const item = { .obj_id = p->_obj_reveal.obj_id,
                                         .count = p->_obj_reveal.count };
-        int const me = core->world->sync.local_pid;
 
         /* For one player: the others see it already. */
-        if( me < 0 || p->_obj_reveal.receiver == me )
+        if( GameWorld_MayBeLocalPid(core->world, p->_obj_reveal.receiver) )
             GameCore_AddItem(core, unpack_zone_tile(zone, p->_obj_reveal.pos), &item, age);
     }
     else if( p->name == PKT_NAME_OBJ_UNCUSTOMISE )
@@ -340,8 +340,7 @@ is_projectile_target_on_map(
         x = unpack_zone_tile(zone, p->_map_projanim.pos).x + p->_map_projanim.dx_offset;
         z = unpack_zone_tile(zone, p->_map_projanim.pos).z + p->_map_projanim.dz_offset;
     }
-    return WorldviewRegistry_HomeViewForAbsTile(&w->views, x, z, &deck_x, &deck_z) !=
-               WORLDVIEW_ROOT ||
+    return GameWorld_FindDeckAtTile(w, x, z, &deck_x, &deck_z) != WORLDVIEW_ROOT ||
            can_apply_now(core, (struct GameWorldZone){ WORLDVIEW_ROOT, x & ~7, z & ~7, 0 });
 }
 
@@ -759,8 +758,8 @@ handle_deck_rebuild(
     struct GameCore* core,
     struct PktRebuildWev const* p)
 {
-    int const view = WorldviewRegistry_Active(&core->world->views);
-    struct Worldview const* const deck = WorldviewRegistry_Get(&core->world->views, view);
+    int const view = GameWorld_GetPacketView(core->world);
+    struct Worldview const* const deck = GameWorld_GetView(core->world, view);
     /* A map is square: what a longer deck does not have is empty. */
     int const side =
         deck->size_x_tiles > deck->size_z_tiles ? deck->size_x_tiles : deck->size_z_tiles;
@@ -782,12 +781,12 @@ set_active_world(
     struct GameWorld* w,
     struct PktSetActiveWorld const* p)
 {
-    int const view = WorldviewRegistry_SlotForWire(&w->views, p->world_id);
+    int const view = GameWorld_FindViewOfBoat(w, p->world_id);
 
     if( view == WORLDVIEW_SLOT_NONE )
         TORIRS_LOG("world: packets for boat %d, which is not here\n", p->world_id);
     else
-        WorldviewRegistry_SetActiveWorld(&w->views, view, p->level);
+        GameWorld_SetPacketView(w, view, p->level);
 }
 
 bool
@@ -835,10 +834,10 @@ GameCore_HandleWorldPacket(
             w, packet->_set_npc_update_origin.x, packet->_set_npc_update_origin.z);
         return true;
     case PKT_NAME_SERVER_TICK_END:
-        WorldviewRegistry_ResetActive(&w->views);
+        GameWorld_ResetPacketView(w);
         return false;
     case PKT_NAME_UPDATE_PID:
-        w->sync.local_pid = packet->_update_pid.local_player_index;
+        GameWorld_SetLocalPid(w, packet->_update_pid.local_player_index);
         return false;
     case PKT_NAME_ANIM_SPECIFIC:
         GameCore_AnimatePlayer(

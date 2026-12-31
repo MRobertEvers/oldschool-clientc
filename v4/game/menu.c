@@ -10,7 +10,9 @@
 #include "game/core.h"
 #include "game/gameframe_changes.h"
 #include "game/interface_changes.h"
+#include "game/old_combat_area.h"
 #include "game/player_names_2004.h"
+#include "game/plugin_changes.h"
 #include "game/rs_chat.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_minimenu_build.h"
@@ -21,11 +23,14 @@
 #include "interface/nodes.h"
 #include "net/net_out.h"
 #include "revision/revision.h"
+#include "revision/text_markup.h"
 #include "scene/scene.h"
 #include "scripts/scripts.h"
 #include "session/session.h"
 #include "toridraw.h"
 #include "toridraw_font.h"
+#include "world/boats.h"
+#include "world/entities.h"
 #include "world/game_world.h"
 
 #include <assert.h>
@@ -134,7 +139,7 @@ find_view_world(
     void* core,
     int view)
 {
-    return ((struct GameCore*)core)->world->views.views[view].world;
+    return GameWorld_GetV3World(((struct GameCore*)core)->world).views->views[view].world;
 }
 
 /* At the helm a click says where the boat goes. With one of the crew there the player may walk on
@@ -148,11 +153,13 @@ fill_helm_rows(
 {
     bool const is_held = SailingHelm_IsPlayerAtHelm(&core->sailing_helm, &core->varps);
 
-    ctx->sailing_navigating =
-        SailingHelm_CanSteer(&core->sailing_helm, &core->varps, &core->world->boats);
+    ctx->sailing_navigating = SailingHelm_CanSteer(
+        &core->sailing_helm,
+        &core->varps,
+        GameWorld_GetBoat(core->world, GameWorld_GetPlayerBoat(core->world)));
     for( int i = 0; !is_held && i < core->pointer.picked.set.count; i++ )
         if( core->pointer.picked.set.items[i].type == WORLD_PICK_TERRAIN &&
-            core->pointer.picked.set.items[i].view_id == Wevs_AboardView(&core->world->boats) )
+            core->pointer.picked.set.items[i].view_id == GameWorld_GetPlayerBoat(core->world) )
             ctx->sailing_navigating = false;
     ctx->sailing_heading_valid =
         ctx->sailing_navigating && GameCore_FindHeadingAtPoint(core, x, y, &ctx->sailing_heading);
@@ -186,7 +193,7 @@ make_menu_selection(struct GameCore* core)
         &s,
         RS_InteractionMode_Tile(&core->interaction_modes, WORLDVIEW_ROOT),
         RS_InteractionMode_Entity(&core->interaction_modes, WORLDVIEW_ROOT),
-        Wevs_AboardView(&core->world->boats) == WORLDVIEW_ROOT);
+        GameWorld_GetPlayerBoat(core->world) == WORLDVIEW_ROOT);
     return s;
 }
 
@@ -200,6 +207,7 @@ build_menu(
     struct UIMinimenu* out)
 {
     struct RS_PlayerOps const* const ops = &core->player_ops;
+    struct V3World const world = GameWorld_GetV3World(core->world);
     struct RS_MinimenuBuildCtx ctx = {
         .tree = Interface_GetTree(core->interface),
         .ui_host = &core->tree_host,
@@ -213,25 +221,25 @@ build_menu(
         .player_attack_option = ops->player_attack_option,
         .npc_attack_option = ops->npc_attack_option,
         .attack_option_model = core->rules.features.attack_option_model,
-        .world = core->world->root,
+        .world = world.root,
         .world_pickset = in_world ? &core->pointer.picked.set : NULL,
         .click_in_world = in_world,
-        .wevs = &core->world->boats,
+        .wevs = world.boats,
         .view_world_fn = find_view_world,
         .view_world_user = core,
-        .plugin_io_down = true, /* there are no plugins: no row that opens their window */
+        .plugin_io_down = !core->plugin_page, /* then no row "Manage Plugins" */
     };
     int const font = out->font_id;
 
+    GameCore_SetFixedPlayerOps(core);
     fill_helm_rows(core, x, y, &ctx);
     UIMinimenu_Reset(out);
     out->font_id = font;
     Picked_UseLocPlaces(&core->pointer.picked, core->world);
-    core->world->root->local_pid =
-        GameWorld_LocalPid(core->world); /* v3 looks for the player there */
     RS_Minimenu_Build(&ctx, x, y, out);
     Picked_RestoreLocIds(&core->pointer.picked, core->world);
     Picked_ReplaceMenuLocIds(&core->pointer.picked, out);
+    GameCore_OrderFixedPlayerRows(core, out);
     GameCore_AddSpeakerOptions(core, x, y, out);
     GameCore_FilterMenu(core, out, opening);
     Interface_StampMenuOptions(core->interface, out);
@@ -455,12 +463,21 @@ GameCore_AddExamineText(
     char const* name)
 {
     char line[TORIRS_DESC_MAX + 32];
+    char escaped[TEXT_MARKUP_ESCAPED_SIZE(sizeof(line))];
 
     if( words[0] )
         snprintf(line, sizeof(line), "%s", words);
     else
         snprintf(line, sizeof(line), "It's a %s.", name[0] ? name : "mystery");
-    RS_Chat_AddMessage(&core->chat, RS_CHAT_TYPE_GAME, NULL, NULL, line, core->cs2->client_clock);
+    TextMarkup_EscapeAll(line, escaped, sizeof(escaped));
+    RS_Chat_AddMessage(
+        &core->chat,
+        RS_CHAT_TYPE_GAME,
+        NULL,
+        NULL,
+        Interface_HasGameframe(core->interface) ? escaped
+                                                : line, /* only 2004 has no markup in it */
+        core->cs2->client_clock);
     core->cs2->chat_transmit_dirty = 1;
     GameCore_InvalidateChatBox(core);
 }
@@ -509,7 +526,8 @@ GameCore_RunMenuOption(
         select_item_to_use(core, &row.pick);
         return;
     }
-    if( GameCore_RunNameOption(core, &row) || GameCore_RunChatFilterOption(core, &row) )
+    if( GameCore_RunNameOption(core, &row) || GameCore_RunChatFilterOption(core, &row) ||
+        GameCore_RunManagePluginsRow(core, &row) )
         ;
     else if( row.action == RS_MINIMENU_ACTION_CLIENTOP )
         GameCore_RunScriptMenuOption(core, &row);

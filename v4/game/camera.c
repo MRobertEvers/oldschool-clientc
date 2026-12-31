@@ -13,6 +13,7 @@
 #include "toridraw.h"
 #include "toridraw_scene.h"
 #include "torirs_viewport_letterbox.h"
+#include "world/boats.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 #include "world/ground.h"
@@ -410,8 +411,8 @@ find_focus(
         {
             int x = (which >> 14 & 0x3fff) - map->_base_tile_x;
             int z = (which & 0x3fff) - map->_base_tile_z;
-            int const view = WorldviewRegistry_HomeViewForAbsTile(
-                &w->views, which >> 14 & 0x3fff, which & 0x3fff, &at, &at_z);
+            int const view =
+                GameWorld_FindDeckAtTile(w, which >> 14 & 0x3fff, which & 0x3fff, &at, &at_z);
 
             if( view != WORLDVIEW_ROOT )
             {
@@ -422,8 +423,7 @@ find_focus(
         }
         else if( type == CAM_SCRIPT_TARGET_WORLDENTITY )
         {
-            int const view = WorldviewRegistry_SlotForWire(&w->views, which);
-            struct Wev const* const boat = view > WORLDVIEW_ROOT ? &w->boats.wevs[view] : NULL;
+            struct Wev const* const boat = GameWorld_GetBoat(w, GameWorld_FindViewOfBoat(w, which));
 
             if( boat && boat->parent_view_id == WORLDVIEW_ROOT )
                 *focus = make_focus(

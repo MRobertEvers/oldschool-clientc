@@ -483,6 +483,7 @@ PlatformConfig_ReadCommandLine(
     config->game.strict_lookups = read_env_number("TORIRS_SCAN_METER_STRICT") == 1;
     config->renderer_failed = read_env_number("TORIRS_RENDERER_FAILED") == 1;
     config->low_memory = config->revision->lowmem.on || read_env_number("TORIRS_LOW_MEMORY") == 1;
+    config->game.low_memory = config->low_memory;
     config->percent_of_points =
         config->revision->manifest.hidpi < 0 && read_env_number("TORIRS_HIDPI") != 1;
     config->report_to = find_report_address(&config->revision->manifest);

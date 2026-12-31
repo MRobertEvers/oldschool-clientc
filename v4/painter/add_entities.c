@@ -11,7 +11,6 @@
 
 #include <assert.h>
 #include <rscache.h>
-#include <string.h>
 
 #define EACH(pool, i)                                                                              \
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;                                \
@@ -28,15 +27,13 @@ find_shown_model(
     int at,
     int worn)
 {
-    struct EntityModel* const look =
+    struct EntityModel const* const look =
         entity > 0 ? EntityModels_FindModel(p->entity_models, entity) : NULL;
 
     if( !look || !look->requested_asset )
         return NULL;
-    look->kind = of;
-    look->pool_index = at;
-    look->spotanim_slot = worn;
-    look->view = p->view;
+    WorldPainter_RecordEntity(
+        p->painter, look->number, &(struct PaintedEntity){ of, at, worn, p->view });
     return look->shown_asset ? look : NULL;
 }
 
@@ -107,13 +104,12 @@ is_hidden_in_stack(
     int size,
     bool always)
 {
-    struct World* const world = p->world;
-    uint16_t const now = (uint16_t)world->scene_cycle;
-    uint16_t* last;
+    uint32_t const now = p->painter->picture;
+    uint32_t* last;
 
     if( p->view != 0 || size != 1 || (x & 0x7f) != 64 || (z & 0x7f) != 64 )
         return false;
-    last = &world->tile_last_occupied_cycle[tile_x + tile_z * world->_scene_size];
+    last = &p->painter->occupied_in[tile_x + tile_z * p->painter->side];
     if( *last == now && !always )
         return true;
     *last = now;
@@ -158,12 +154,12 @@ add_players(
     struct PainterPass const* p,
     bool local)
 {
-    struct World* const world = p->actors;
+    struct World const* const world = p->actors;
     struct World_EntityPool const* const pool = &world->entities.player;
 
     EACH(pool, i)
     {
-        struct WorldEntity_Player* const player = World_EntityPoolGet(pool, i);
+        struct WorldEntity_Player const* const player = World_EntityPoolGet(pool, i);
         bool const is_local = world->local_pid >= 0 && player->server_pid == world->local_pid;
         int const x = (int)player->draw_position.x;
         int const z = (int)player->draw_position.z;
@@ -173,7 +169,7 @@ add_players(
             is_hidden_in_stack(
                 p, player->grid_position.x, player->grid_position.z, x, z, 1, is_local) )
             continue;
-        player->drawn_scene_cycle = world->scene_cycle; /* his name is shown by it */
+        WorldPainter_RecordPlayer(p->painter, i, player->element_id);
         add_actor(
             p,
             find_shown_model(p, player->element_id, ENTITY_MODEL_PLAYER, i, -1),
@@ -226,6 +222,27 @@ add_npcs(
 /* ---- the others ---- */
 
 /* That are not of the map as it was made. */
+/* A wall is on one side of its tile, or in a corner: as v3's builder puts one of the map. */
+static void
+put_wall(
+    struct PainterPass const* p,
+    struct WorldEntity_Scenery const* loc,
+    struct EntityModel const* look,
+    int level)
+{
+    bool const corner = loc->shape == RSCACHE_LOC_SHAPE_WALL_TRI_CORNER ||
+                        loc->shape == RSCACHE_LOC_SHAPE_WALL_RECT_CORNER;
+
+    painter_add_wall(
+        p->grid,
+        loc->grid_position.x,
+        loc->grid_position.z,
+        level,
+        look->number | WORLD_PAINTER_ENTITY,
+        look->half ? WALL_B : WALL_A,
+        (corner ? WALL_CORNER_NORTHWEST : WALL_SIDE_WEST) << ((loc->angle + look->half) & 3));
+}
+
 static void
 add_changed_locs(struct PainterPass const* p)
 {
@@ -246,16 +263,9 @@ add_changed_locs(struct PainterPass const* p)
             !(look = find_shown_model(p, loc->element_id, ENTITY_MODEL_LOC, i, -1)) )
             continue;
         level = World_LocPaintLevel(world, x, z, loc->grid_position.level);
-        if( loc->painter_wall_ab >= 0 )
-            painter_add_wall(
-                p->grid,
-                x,
-                z,
-                level,
-                look->number | WORLD_PAINTER_ENTITY,
-                loc->painter_wall_ab,
-                loc->painter_wall_side);
-        else if( loc->painter_ground_decor )
+        if( loc->shape <= RSCACHE_LOC_SHAPE_WALL_RECT_CORNER )
+            put_wall(p, loc, look, level);
+        else if( loc->shape == RSCACHE_LOC_SHAPE_FLOOR_DECORATION )
             painter_add_ground_decor_dynamic(
                 p->grid, x, z, level, look->number | WORLD_PAINTER_ENTITY);
         else
@@ -268,31 +278,6 @@ add_changed_locs(struct PainterPass const* p)
                 loc->size_x > 0 ? loc->size_x : 1,
                 loc->size_z > 0 ? loc->size_z : 1,
                 0);
-    }
-}
-
-void
-WorldPainter_SetLocPlacement(
-    struct World* world,
-    int at,
-    int half)
-{
-    struct WorldEntity_Scenery* const loc = World_EntityPoolGet(&world->entities.scenery, at);
-    int const shape = loc->shape;
-    bool const wide =
-        shape == RSCACHE_LOC_SHAPE_SCENERY || shape == RSCACHE_LOC_SHAPE_SCENERY_DIAGONAL;
-
-    loc->draw_size_x = (uint8_t)(wide ? loc->size_x : 1);
-    loc->draw_size_z = (uint8_t)(wide ? loc->size_z : 1);
-    loc->painter_ground_decor = shape == RSCACHE_LOC_SHAPE_FLOOR_DECORATION;
-    if( shape <= RSCACHE_LOC_SHAPE_WALL_RECT_CORNER )
-    {
-        bool const corner = shape == RSCACHE_LOC_SHAPE_WALL_TRI_CORNER ||
-                            shape == RSCACHE_LOC_SHAPE_WALL_RECT_CORNER;
-
-        loc->painter_wall_ab = half ? WALL_B : WALL_A;
-        loc->painter_wall_side = (corner ? WALL_CORNER_NORTHWEST : WALL_SIDE_WEST)
-                                 << ((loc->angle + half) & 3);
     }
 }
 
@@ -400,18 +385,7 @@ add_placed_models(
 void
 WorldPainter_AddEntities(struct PainterPass const* p)
 {
-    struct World* const world = p->world;
-
     painter_dynamics_begin(p->grid);
-    /* The tiles remember its low 16 bits, and 0 is a tile nobody stood on. */
-    if( (uint16_t)++world->scene_cycle == 0 )
-    {
-        size_t const tiles = (size_t)world->_scene_size * (size_t)world->_scene_size;
-
-        memset(
-            world->tile_last_occupied_cycle, 0, tiles * sizeof(*world->tile_last_occupied_cycle));
-        world->scene_cycle++;
-    }
     add_changed_locs(p);
     if( p->view == 0 )
     {

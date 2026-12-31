@@ -6,6 +6,7 @@
 #include "engine/cache_provider.h"
 #include "engine/uitree_builder/uitree_builder_manifest.h"
 #include "frame/gameframe_build.h"
+#include "game/client_sprites.h"
 #include "game/component_buttons_2004.h"
 #include "game/core.h"
 #include "game/interface_changes.h"
@@ -38,6 +39,7 @@ void
 GameCore_CreateGameframe(struct GameCore* core)
 {
     struct UIBuilderManifest const* const says = &core->revision->gameframe;
+    int chrome_sprites[TORIRS_CHROME_SKIN_SLOT_COUNT] = { 0 };
     int* pictures;
     int* fonts;
 
@@ -55,6 +57,15 @@ GameCore_CreateGameframe(struct GameCore* core)
         if( pictures[i] > 0 )
             GameCore_SetSpriteBorrowed(core, pictures[i], true);
     }
+    for( int i = 0; i < says->op_count; i++ )
+    {
+        int const slot = Frame_FindChromeSlot(says->ops[i].sprite_ref);
+
+        if( slot < 0 )
+            continue;
+        chrome_sprites[slot] = GameCore_LoadChromeSprite(core, slot);
+        GameCore_SetSpriteBorrowed(core, chrome_sprites[slot], true);
+    }
     for( int i = 0; i < says->font_count; i++ )
     {
         fonts[i] = Revision_FindFont(core->revision, says->fonts[i].name);
@@ -66,6 +77,7 @@ GameCore_CreateGameframe(struct GameCore* core)
         &(struct GameframeBuildInput){ .manifest = says,
                                        .role_names = &core->revision->component_roles,
                                        .sprites = pictures,
+                                       .chrome_sprites = chrome_sprites,
                                        .fonts = fonts });
     ToriMem_Free(ToriMem_Ui(), fonts);
     ToriMem_Free(ToriMem_Ui(), pictures);
@@ -178,8 +190,16 @@ set_slot_interface(
     int slot,
     int interface)
 {
+    enum
+    {
+        MODAL,
+        OVERLAY /* what lies below it can still be pressed: "Manage Plugins" in the logout tab */
+    };
+    bool const is_tab = slot >= FRAME_SLOT_TAB && slot < FRAME_SLOT_TAB + FRAME_TABS;
+
     if( interface > 0 )
-        GameCore_OpenInterface(core, Interface_GetGameframeSlotId(slot), interface, 0);
+        GameCore_OpenInterface(
+            core, Interface_GetGameframeSlotId(slot), interface, is_tab ? OVERLAY : MODAL);
     else
         GameCore_CloseInterface(core, Interface_GetGameframeSlotId(slot));
     GameCore_InvalidateChatBox(core); /* it may be in its place */
