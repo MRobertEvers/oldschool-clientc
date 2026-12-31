@@ -357,6 +357,16 @@ mapinstance_square_reserved(
     return g_square_handle[x][z] != 0;
 }
 
+/*
+ * A block the pool may hand out: no map in it, no reservation in it, and none
+ * in the ring of squares around it.
+ *
+ * The ring is what keeps two parties apart. A client is sent the 13x13 zones
+ * around its player, up to 55 tiles past the square it stands in, and draws
+ * them on the ground and the minimap; reservations side by side meant that the
+ * player in one Fight Cave saw the next player's cave, and his TzHaar as dots.
+ * One square, 64 tiles, is more than any client is sent.
+ */
 static int
 mapinstance_block_available(
     int x,
@@ -366,9 +376,9 @@ mapinstance_block_available(
 {
     if( !mapinstance_block_free(x, z, w, h) )
         return 0;
-    for( int i = 0; i < w; i++ )
+    for( int i = -1; i <= w; i++ )
     {
-        for( int j = 0; j < h; j++ )
+        for( int j = -1; j <= h; j++ )
         {
             if( mapinstance_square_reserved(x + i, z + j) )
                 return 0;

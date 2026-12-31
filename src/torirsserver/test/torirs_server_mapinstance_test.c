@@ -95,6 +95,53 @@ main(int argc, char** argv)
              "recycled instance left the old tenant's group");
     ToriRSServer_MapInstanceReset();
 
+    /* What a client is sent of the map is the 13x13 zones around its player:
+     * from anywhere in an instance, 55 tiles past its edge at the most. Nobody
+     * else's instance is in there, whatever the sizes beside each other. */
+    {
+        static const int zones[][2] = {
+            { 8,  8  },
+            { 8,  8  },
+            { 16, 8  },
+            { 1,  1  },
+            { 16, 16 },
+            { 8,  16 }
+        };
+        enum
+        {
+            HELD = 6,
+            SENT_PAST = 55
+        };
+        int held[HELD];
+        int strangers = 0;
+
+        for( int i = 0; i < HELD; i++ )
+        {
+            held[i] = ToriRSServer_MapInstanceAlloc(disk, zones[i][0], zones[i][1]);
+            CHECK_EQ(held[i] > 0, 1, "one more instance beside the others");
+        }
+        for( int i = 0; i < HELD; i++ )
+        {
+            int x;
+            int z;
+            int width;
+            int height;
+
+            CHECK_EQ(
+                ToriRSServer_MapInstanceBounds(held[i], &x, &z, &width, &height), 1, "its bounds");
+            for( int tx = x - SENT_PAST; tx < x + width + SENT_PAST; tx++ )
+                for( int tz = z - SENT_PAST; tz < z + height + SENT_PAST; tz++ )
+                {
+                    int there = ToriRSServer_MapInstanceFind(tx, tz);
+
+                    if( there && there != held[i] )
+                        strangers++;
+                }
+        }
+        CHECK_EQ(strangers, 0, "tiles of another instance within a client's reach");
+    }
+    ToriRSServer_MapInstanceReset();
+
     /* Zone rotation is the OSRS client's: source (x, z) lands on
      * class133.method3118 / class147.method3210 -- (z, 7-x) at r=1 -- which is
      * clockwise, the same sense a loc's angle turns (+r). These were once
