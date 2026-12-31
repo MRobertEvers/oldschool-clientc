@@ -5,8 +5,9 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "interface/interface.h"
+#include "interface/interface_own.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
 #include "scene/scene.h"
@@ -144,6 +145,15 @@ there(SceneId id)
     return Scene_Get(g_core->scene, id) != NULL;
 }
 
+static bool
+is_held(SceneId id)
+{
+    for( int asset = 0; (asset = Interface_NextAsset(g_core->interface, asset)); )
+        if( asset == id )
+            return true;
+    return false;
+}
+
 static void
 test_late(void)
 {
@@ -165,40 +175,40 @@ test_late(void)
     CHECK(listed(node) == first);
     /* The list is made anew while it waits, and what nobody shows is let go. */
     (void)put(other, FIRST);
-    g_core->shows.closed = true;
-    lists = g_core->shows.lists;
+    g_core->interface->assets.closed = true;
+    lists = g_core->interface->assets.lists;
     frames(5);
-    CHECK(g_core->shows.lists > lists);
+    CHECK(g_core->interface->assets.lists > lists);
     CHECK(listed(node) == first);
     CHECK(there(first));
-    CHECK(g_core->shows.held[first]);
-    CHECK(g_core->shows.held[second]);
+    CHECK(is_held(first));
+    CHECK(is_held(second));
     OK("a sprite whose file is on its way: the one before it stays");
 
     /* Another one is wanted before the second has come. */
     third = put(node, THIRD);
     frames(5);
     CHECK(listed(node) == first);
-    lists = g_core->shows.lists;
+    lists = g_core->interface->assets.lists;
     answer();
     for( int i = 0; i < 5 && listed(node) != third; i++ )
         frames(1);
     CHECK(there(third));
     CHECK(listed(node) == third);
-    CHECK(g_core->shows.lists == lists);
-    CHECK(g_core->shows.late_count == 0);
+    CHECK(g_core->interface->assets.lists == lists);
+    CHECK(g_core->interface->assets.late_count == 0);
     OK("it is there: the picture has it, and no new list was made for that");
 
-    g_core->shows.closed = true;
+    g_core->interface->assets.closed = true;
     frames(2);
-    CHECK(!g_core->shows.held[second]);
+    CHECK(!is_held(second));
     OK("what is not wanted any more is let go");
 
     second = put(node, NONE);
     frames(50);
     CHECK(Scene_IsMissing(g_core->scene, second));
     CHECK(listed(node) == second);
-    CHECK(g_core->shows.late_count == 0);
+    CHECK(g_core->interface->assets.late_count == 0);
     OK("one that the cache has not: nothing, and nobody waits for it");
 }
 

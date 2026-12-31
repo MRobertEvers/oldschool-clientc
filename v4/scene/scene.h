@@ -5,7 +5,8 @@
  * Every asset under an id, which is there before the asset is.
  *
  * To show something, lock it and keep the id. A Load fills it later, and the next picture finds it
- * with Scene_Get; of models Scene says which ones are filled now (Scene_NextFilledModel). Until
+ * with Scene_Get; of models and sprites Scene says which ones are filled now
+ * (Scene_NextFilledModel, Scene_NextFilledModelOrSprite). Until
  * then the old one is drawn, or nothing.
  *
  *     lock      an empty id, and a Load is wanted for it. Again: the same id.
@@ -86,6 +87,10 @@ Scene_Get(
 /* A model or a body that has been filled since the last call; 0: no more. */
 SceneId
 Scene_NextFilledModel(struct Scene* s);
+/* The same for somebody else, who shows sprites too. A sprite that stays empty for good
+ * (Scene_IsMissing) is among them. */
+SceneId
+Scene_NextFilledModelOrSprite(struct Scene* s);
 /* It stays empty for good: the cache has it not. So nothing is to be drawn, not even an old one. */
 bool
 Scene_IsMissing(

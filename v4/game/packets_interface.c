@@ -1,9 +1,9 @@
-/* The if_* packets: each calls the one function for what it changes (interface_part.h). Those of
+/* The if_* packets: each calls the one function for what it changes (interface_changes.h). Those of
  * the client of 2004 (IF_OPENMAIN, IF_SETTAB ...) come with its caches. */
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "game/plugin_part.h"
 #include "game/recipes.h"
 #include "game/rs_server_state.h"

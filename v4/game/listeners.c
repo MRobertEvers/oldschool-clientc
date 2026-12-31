@@ -7,7 +7,7 @@
 #include "game/core.h"
 #include "game/cs2_records.h"
 #include "game/cs2_transmit.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "game/rs_clientop.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_worldmap.h"

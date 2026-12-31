@@ -20,7 +20,7 @@
 #include "engine/cache_provider.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_server_state.h"
 #include "game/scripts_part.h"
@@ -358,7 +358,7 @@ GameCore_RunInterfaceOpened(
     struct GameCore* core,
     int group)
 {
-    struct ToriRS_ComponentPack const* const file = Interface_FindGroup(core->interface, group);
+    struct ToriRS_ComponentPack const* const file = GameCore_FindComponentPack(core, group);
 
     assert(file);
     for( int i = 0; i < file->component_count; i++ )
@@ -494,7 +494,7 @@ note_listeners(
     int* count)
 {
     struct UITree const* const tree = Interface_Tree(core->interface);
-    struct ToriRS_ComponentPack const* const file = Interface_FindGroup(core->interface, group);
+    struct ToriRS_ComponentPack const* const file = GameCore_FindComponentPack(core, group);
 
     assert(file);
     for( int i = 0; i < file->component_count; i++ )

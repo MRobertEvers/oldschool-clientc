@@ -242,6 +242,7 @@ GameCore_ResendToRenderer(struct GameCore* core)
     Scene_SetRenderer(core->scene, core->host->renderer);
     core->host->use_scene(core->host->renderer->user, Scene_ToriDraw(core->scene));
     GameCoreScheduler_Start(core->scheduler, CreateTask_SceneResend(core->scene));
+    GameCore_RecheckInterfaceAssets(core);
     core->seen_changed = true;
 }
 

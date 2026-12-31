@@ -35,7 +35,8 @@
 
 #define MANIFEST "manifests/manifest_osrs243_replay.ini"
 #define COMPONENT(group, child) ((group) << 16 | (child))
-#define SPRITE_IDS 2000000 /* what this test's "Scene" adds to a sprite's number */
+#define SPRITE_IDS 1    /* what this test's "Scene" adds to a sprite's number */
+#define OTHER_IDS 20000 /* the first one of a font, a model or an animation */
 
 enum
 {
@@ -70,7 +71,7 @@ static struct Rig
     /* v3's side */
     struct ToriDraw_Scene* v3_scene;
     struct UITreeSceneBridge bridge;
-    int sprite_of[SPRITE_IDS / 100]; /* by the id that v3's bridge gave it */
+    int sprite_of[OTHER_IDS]; /* by the id that v3's bridge gave it */
 } R;
 
 /* v3's bridge asks its App. */
@@ -180,23 +181,69 @@ rig_close(void)
 
 /* ---- ours ---- */
 
-static int
-our_sprite(
-    void* user,
-    int graphic)
+static struct ToriRS_ComponentPack const*
+find(int group)
 {
-    return graphic < 0 ? -1 : SPRITE_IDS + graphic;
+    return CacheProvider_ComponentPackRequire(R.provider, group);
 }
 
+/* The number of a font, a model or an animation: they are counted as they come. */
 static int
-our_font(
-    void* user,
-    int font)
+number_of(
+    enum InterfaceAssetKind what,
+    int name)
 {
-    return font;
+    static int numbers[4][100000];
+    static int count;
+
+    CHECK(name >= 0);
+    CHECK(name < 100000);
+    if( !numbers[what][name] )
+        numbers[what][name] = OTHER_IDS + count++;
+    return numbers[what][name];
 }
 
-static struct InterfaceAssets const k_assets = { .sprite = our_sprite, .font = our_font };
+/* What GameCore does. */
+static void
+answer_all(struct Interface* ui)
+{
+    struct InterfaceRequest asked;
+
+    while( Interface_NextRequest(ui, &asked) )
+        if( asked.kind == INTERFACE_FIND_COMPONENTS )
+            Interface_SetComponents(ui, &asked, find(asked.group));
+        else if( asked.kind == INTERFACE_LOCK && asked.what == INTERFACE_SPRITE )
+            (void)Interface_SetAsset(ui, &asked, SPRITE_IDS + asked.name, true);
+        else if( asked.kind == INTERFACE_LOCK )
+            (void)Interface_SetAsset(ui, &asked, number_of(asked.what, asked.name), true);
+}
+
+static bool
+unpack(
+    struct Interface* ui,
+    int group)
+{
+    if( !Interface_IsUnpacked(ui, group) )
+        Interface_Unpack(ui, group);
+    answer_all(ui);
+    return Interface_IsUnpacked(ui, group);
+}
+
+static struct UITreeEmitBuffer*
+list_ours(
+    struct Interface* ui,
+    struct UITreeHost* host,
+    bool* made)
+{
+    enum InterfaceListChange change;
+    struct UITreeEmitBuffer* list;
+
+    Interface_BeginList(ui);
+    answer_all(ui);
+    list = Interface_List(ui, host, -1, &change);
+    *made = change == INTERFACE_LIST_NEW;
+    return list;
+}
 
 static void
 open_ours(
@@ -207,7 +254,7 @@ open_ours(
     struct InterfaceClosed* closed)
 {
     *closed = (struct InterfaceClosed){ .count = 0 };
-    CHECK(Interface_Unpack(ui, group, &k_assets));
+    CHECK(unpack(ui, group));
     Interface_Open(ui, slot, group, type, closed);
     Interface_Layout(ui);
 }
@@ -246,8 +293,7 @@ v3_open(
                                   .component_id = -1,
                                   .has_position = 1,
                                   .position = { .kind = UIPOS_XY } });
-    uitree_builder_bake_pack_under_owner(
-        v3->tree, &v3->builder, CacheProvider_ComponentPackRequire(R.provider, group), place, -1);
+    uitree_builder_bake_pack_under_owner(v3->tree, &v3->builder, find(group), place, -1);
 }
 
 static void
@@ -341,7 +387,7 @@ static int const k_sizes[3][2] = {
 static void
 test_every_interface(void)
 {
-    struct Interface* const ui = Interface_New(R.provider, k_sizes[0][0], k_sizes[0][1]);
+    struct Interface* const ui = Interface_New(k_sizes[0][0], k_sizes[0][1]);
     struct UITree* const tree = Interface_Tree(ui);
     uint64_t longest = 0;
     int longest_group = 0;
@@ -351,7 +397,7 @@ test_every_interface(void)
 
     for( int group = 1; group < GROUPS_TO_ASK; group++ )
     {
-        struct ToriRS_ComponentPack const* const file = Interface_FindGroup(ui, group);
+        struct ToriRS_ComponentPack const* const file = find(group);
         struct InterfaceClosed closed;
         struct V3 v3;
         uint64_t began;
@@ -361,7 +407,7 @@ test_every_interface(void)
 
         if( !file )
         {
-            CHECK(!Interface_Unpack(ui, group, &k_assets));
+            CHECK(!unpack(ui, group));
             continue;
         }
         if( file->component_count == 0 )
@@ -447,7 +493,7 @@ check_list(
         SAME(clip.y);
         SAME(clip.w);
         SAME(clip.h);
-        SAME(font_id);
+        CHECK(x->kind != UITREE_EMIT_TEXT || x->font_id == number_of(INTERFACE_FONT, y->font_id));
         SAME(color);
         SAME(filled);
         SAME(trans);
@@ -469,7 +515,7 @@ static void
 test_list(void)
 {
     static int const k_tops[] = { STRETCH, 164, 165, FIXED, 601, BANK, 320, 122 };
-    struct Interface* const ui = Interface_New(R.provider, 1280, 720);
+    struct Interface* const ui = Interface_New(1280, 720);
     struct UITreeHost host;
     int longest = 0;
 
@@ -492,21 +538,21 @@ test_list(void)
         v3_open(&v3, k_tops[i]);
         v3_layout(&v3);
         UITree_EmitWalk(v3.tree, &v3_host, &v3_list, -1);
-        list = Interface_List(ui, &host, -1, &made);
+        list = list_ours(ui, &host, &made);
         CHECK(made);
         check_list(list, &v3_list);
         longest = list->count > longest ? list->count : longest;
 
         /* Nothing was changed: the same one. Something was: another. An answer was: another. */
-        (void)Interface_List(ui, &host, -1, &made);
+        (void)list_ours(ui, &host, &made);
         CHECK(!made);
         (void)UITree_SetHideAt(
             Interface_Tree(ui),
             UITree_FindByComponentId(Interface_Tree(ui), COMPONENT(k_tops[i], 0)),
             1);
-        (void)Interface_List(ui, &host, -1, &made);
+        (void)list_ours(ui, &host, &made);
         CHECK(made);
-        (void)Interface_List(ui, &host, -1, &made);
+        (void)list_ours(ui, &host, &made);
         CHECK(!made);
         UITree_EmitBufferFree(&v3_list);
         v3_close(&v3);
@@ -555,7 +601,7 @@ has(
 static void
 test_open(void)
 {
-    struct Interface* const ui = Interface_New(R.provider, 765, 503);
+    struct Interface* const ui = Interface_New(765, 503);
     struct UITree* const tree = Interface_Tree(ui);
     int const text = COMPONENT(QUESTS, 1);
     int const journal_slot = COMPONENT(STRETCH, 78);
@@ -566,7 +612,7 @@ test_open(void)
     uint32_t nodes;
 
     /* Named before it is open: unpacked, unseen, and it keeps what was written. */
-    CHECK(Interface_Unpack(ui, QUESTS, &k_assets));
+    CHECK(unpack(ui, QUESTS));
     CHECK(!is_seen(ui, QUESTS));
     (void)UITree_SetTransparencyAt(tree, UITree_FindByComponentId(tree, text), 77);
     open_ours(ui, -1, STRETCH, 0, &closed);
@@ -638,7 +684,7 @@ test_open(void)
     Interface_Clear(ui);
     CHECK(Interface_TopGroup(ui) == -1);
     for( int group = 200, open = 0; open < UITREE_INTERFACE_PARENT_MAX + 3; group++ )
-        if( Interface_FindGroup(ui, group) )
+        if( find(group) )
         {
             open_ours(ui, COMPONENT(1000, open), group, 1, &closed);
             CHECK(closed.count == (open < UITREE_INTERFACE_PARENT_MAX ? 0 : 1));
@@ -653,7 +699,7 @@ test_open(void)
 static void
 test_quick(void)
 {
-    struct Interface* const ui = Interface_New(R.provider, 1920, 1080);
+    struct Interface* const ui = Interface_New(1920, 1080);
     int const slot = COMPONENT(STRETCH, 16);
     struct UITreeHost host;
     struct InterfaceClosed closed;
@@ -680,7 +726,7 @@ test_quick(void)
         (void)UITree_SetTransparencyAt(
             Interface_Tree(ui), UITree_FindByComponentId(Interface_Tree(ui), slot), i + 1);
         began = now_us(NULL);
-        (void)Interface_List(ui, &host, -1, &made);
+        (void)list_ours(ui, &host, &made);
         walk += now_us(NULL) - began;
         CHECK(Interface_Close(ui, slot, &closed));
     }

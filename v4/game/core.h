@@ -11,7 +11,7 @@
 #include "game/entity_info_scratch.h"
 #include "game/game_config.h"
 #include "game/input_part.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "game/loading_box.h"
 #include "game/login_part.h"
 #include "game/minimap_changes.h"
@@ -166,10 +166,10 @@ struct GameCore
     struct RS_TitleAccounts* accounts; /* account_part.h. NULL: a password is one */
     bool link_lost;                    /* and not taken up again yet */
 
-    /* interface_part.h */
+    /* interface_changes.h */
     struct Interface* interface; /* NULL until Configs has started */
     struct UITreeHost tree_asks;
-    struct InterfaceShows shows;
+    struct ComponentFigures figures;
     /* In its list, those that are filled anew for every picture. NULL: the list has it not. Good
      * until another list is made. */
     struct

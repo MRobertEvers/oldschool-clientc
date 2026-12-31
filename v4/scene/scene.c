@@ -357,7 +357,8 @@ Scene_Free(struct Scene* s)
 {
     if( !s )
         return;
-    ToriMem_Free(ToriMem_Scene(), s->filled);
+    ToriMem_Free(ToriMem_Scene(), s->filled_models.ids);
+    ToriMem_Free(ToriMem_Scene(), s->filled_models_and_sprites.ids);
     if( s->renderer.cleared )
         s->renderer.cleared(s->renderer.user);
     s->renderer = (struct SceneRenderer){ 0 };
@@ -568,33 +569,65 @@ Scene_NextLoad(struct Scene* s)
 /* ---- filled ---- */
 
 static void
+push_filled(
+    struct SceneFilled* filled,
+    SceneId id)
+{
+    if( filled->count == filled->cap )
+    {
+        filled->cap = filled->cap ? filled->cap * 2 : 64;
+        filled->ids = ToriMem_Realloc(
+            ToriMem_Scene(), filled->ids, (size_t)filled->cap * sizeof(*filled->ids));
+        assert(filled->ids);
+    }
+    filled->ids[filled->count++] = id;
+}
+
+/* Or it is a sprite that stays empty for good. */
+static void
 note_filled(
     struct Scene* s,
     SceneId id)
 {
-    if( SceneSlot_Get(s, id)->u.asset.kind != SCENE_MODEL )
-        return;
-    if( s->filled_count == s->filled_cap )
-    {
-        s->filled_cap = s->filled_cap ? s->filled_cap * 2 : 64;
-        s->filled =
-            ToriMem_Realloc(ToriMem_Scene(), s->filled, (size_t)s->filled_cap * sizeof(*s->filled));
-        assert(s->filled);
-    }
-    s->filled[s->filled_count++] = id;
+    enum SceneKind const kind = SceneSlot_Get(s, id)->u.asset.kind;
+
+    if( kind == SCENE_MODEL )
+        push_filled(&s->filled_models, id);
+    if( kind == SCENE_MODEL || kind == SCENE_SPRITE )
+        push_filled(&s->filled_models_and_sprites, id);
 }
 
 SceneId
 Scene_NextFilledModel(struct Scene* s)
 {
+    struct SceneFilled* const filled = &s->filled_models;
+
     assert(s);
-    while( s->filled_count > 0 )
+    while( filled->count > 0 )
     {
-        SceneId const id = s->filled[--s->filled_count];
+        SceneId const id = filled->ids[--filled->count];
         struct SceneSlot const* const slot = SceneSlot_Get(s, id);
 
         /* It may have gone since then, and its id be something else's. */
         if( slot->use == SLOT_ASSET && slot->up && slot->u.asset.kind == SCENE_MODEL )
+            return id;
+    }
+    return 0;
+}
+
+SceneId
+Scene_NextFilledModelOrSprite(struct Scene* s)
+{
+    struct SceneFilled* const filled = &s->filled_models_and_sprites;
+
+    assert(s);
+    while( filled->count > 0 )
+    {
+        SceneId const id = filled->ids[--filled->count];
+        struct SceneSlot const* const slot = SceneSlot_Get(s, id);
+
+        if( slot->use == SLOT_ASSET &&
+            (slot->up || (slot->u.asset.kind == SCENE_SPRITE && Scene_IsMissing(s, id))) )
             return id;
     }
     return 0;
@@ -766,7 +799,11 @@ Scene_LoadEnded(
     slot->u.asset.load = LOAD_ENDED;
     s->loads_running -= slot->u.asset.kind != SCENE_TEXTURE;
     if( !slot->u.asset.here )
+    {
         texture_came(s, slot);
+        if( slot->u.asset.kind == SCENE_SPRITE )
+            note_filled(s, id);
+    }
     if( slot->u.asset.locks == 0 && slot->u.asset.here )
         unlocked(s, id);
 }

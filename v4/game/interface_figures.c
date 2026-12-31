@@ -7,7 +7,7 @@
 #include "engine/uitree_anim.h"
 #include "engine/uitree_scene_bridge.h"
 #include "game/core.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "game/recipes.h"
 #include "interface/interface.h"
 #include "mem/torirs_mem.h"
@@ -58,7 +58,7 @@ dressed(
 
     know_worn(core, slots);
     Recipe_Player(&recipe, slots, colours, gender);
-    return GameCore_SetComponentBody(core, name, &recipe);
+    return GameCore_BodyForComponent(core, name, &recipe);
 }
 
 int
@@ -78,7 +78,7 @@ GameCore_LockPlayerHead(struct GameCore* core)
         player->appearance.colors,
         player->gender,
         &core->revision->features);
-    return GameCore_SetComponentBody(core, UITREE_SCENE_PLAYER_HEAD_ID, &recipe);
+    return GameCore_BodyForComponent(core, UITREE_SCENE_PLAYER_HEAD_ID, &recipe);
 }
 
 /* ---- the player's figure ---- */
@@ -226,24 +226,24 @@ figure_of(
     int component,
     struct WorldEntity_Player const* player)
 {
-    struct InterfaceShows* const shows = &core->shows;
+    struct ComponentFigures* const figures = &core->figures;
     struct ComponentFigure* free = NULL;
 
-    for( int i = 0; i < shows->figure_count; i++ )
-        if( shows->figures[i].component == component )
-            return &shows->figures[i];
-        else if( shows->figures[i].component < 0 && !free )
-            free = &shows->figures[i];
+    for( int i = 0; i < figures->count; i++ )
+        if( figures->items[i].component == component )
+            return &figures->items[i];
+        else if( figures->items[i].component < 0 && !free )
+            free = &figures->items[i];
     if( !free )
     {
-        if( shows->figure_count == shows->figure_cap )
+        if( figures->count == figures->cap )
         {
-            shows->figure_cap = shows->figure_cap ? shows->figure_cap * 2 : 8;
-            shows->figures = ToriMem_Realloc(
-                ToriMem_Ui(), shows->figures, (size_t)shows->figure_cap * sizeof(*shows->figures));
-            assert(shows->figures);
+            figures->cap = figures->cap ? figures->cap * 2 : 8;
+            figures->items = ToriMem_Realloc(
+                ToriMem_Ui(), figures->items, (size_t)figures->cap * sizeof(*figures->items));
+            assert(figures->items);
         }
-        free = &shows->figures[shows->figure_count++];
+        free = &figures->items[figures->count++];
     }
     free->component = component;
     memcpy(free->slots, player->appearance.slots, sizeof(free->slots));
@@ -258,9 +258,9 @@ GameCore_FreePlayerFigures(
     struct GameCore* core,
     int group)
 {
-    for( int i = 0; i < core->shows.figure_count; i++ )
-        if( core->shows.figures[i].component >> 16 == group )
-            core->shows.figures[i].component = -1;
+    for( int i = 0; i < core->figures.count; i++ )
+        if( core->figures.items[i].component >> 16 == group )
+            core->figures.items[i].component = -1;
 }
 
 static int
@@ -362,7 +362,7 @@ GameCore_HandlePlayerModelPacket(
         node,
         dressed(
             core,
-            UITREE_SCENE_IF_PLAYER_MODEL_BASE + (int)(figure - core->shows.figures),
+            UITREE_SCENE_IF_PLAYER_MODEL_BASE + (int)(figure - core->figures.items),
             figure->slots,
             figure->colours,
             figure->gender));

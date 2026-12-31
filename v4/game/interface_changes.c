@@ -1,9 +1,11 @@
-/* What a packet and a script do to the interface: one function for each kind (interface_part.h). */
+/* What a packet and a script do to the interface: one function for each kind
+ * (interface_changes.h). */
+#include "game/interface_changes.h"
+
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "engine/uitree_scene_bridge.h" /* v3's names of what is no model of the cache */
 #include "game/core.h"
-#include "game/interface_part.h"
 #include "game/recipes.h"
 #include "game/scripts_part.h"
 #include "interface/interface.h"
@@ -19,112 +21,19 @@ enum
     LOC_SHAPE_SHOWN = 10 /* scenery: that a component can show of a loc */
 };
 
-/* ---- the ids of what it shows ---- */
-
-int
-GameCore_SpriteForComponent(
-    struct GameCore* core,
-    int graphic)
-{
-    assert(core);
-    return graphic < 0
-               ? -1
-               : GameCore_LockNodePicture(core, Scene_Lock(core->scene, SCENE_SPRITE, graphic));
-}
-
-int
-GameCore_FontForComponent(
-    struct GameCore* core,
-    int font)
-{
-    assert(core);
-    return font < 0 ? -1
-                    : GameCore_NameNodePicture(
-                          core, SCENE_FONT, font, Scene_Lock(core->scene, SCENE_FONT, font));
-}
-
-static int
-model(
-    struct GameCore* core,
-    int id)
-{
-    return id < 0 ? -1
-                  : GameCore_NameNodePicture(
-                        core, SCENE_MODEL, id, Scene_Lock(core->scene, SCENE_MODEL, id));
-}
-
-int
-GameCore_SetComponentBody(
-    struct GameCore* core,
-    int name,
-    struct SceneRecipe const* recipe)
-{
-    assert(core);
-    return GameCore_NameNodePicture(core, SCENE_MODEL, name, Scene_LockBody(core->scene, recipe));
-}
-
-void
-GameCore_LockComponentAnimation(
-    struct GameCore* core,
-    int sequence)
-{
-    assert(core);
-    if( sequence >= 0 )
-        (void)GameCore_NameNodePicture(
-            core, SCENE_ANIMATION, sequence, Scene_Lock(core->scene, SCENE_ANIMATION, sequence));
-}
-
-/* The bake writes the cache's numbers of models as they are: here they are locked. */
-static void
-lock_models(
-    struct GameCore* core,
-    int group)
-{
-    struct UITree* const tree = Interface_Tree(core->interface);
-    struct UITreeNodeSet const* const nodes = UITree_GroupNodes(tree, group);
-
-    for( int i = 0; nodes && i < nodes->count; i++ )
-    {
-        int32_t const node = nodes->slots[i];
-
-        if( UITree_CompType(tree, node) != UIELEM_RS_MODEL )
-            continue;
-        (void)model(core, UITree_CompRsModel(tree, node)->gamecache_model_id);
-        (void)model(core, UITree_CompRsModel(tree, node)->active_model_id);
-        GameCore_LockComponentAnimation(core, UITree_CompRsModel(tree, node)->anim_seq_id);
-    }
-}
-
-/* ---- unpacked ---- */
-
-static int
-sprite_of(
-    void* core,
-    int graphic)
-{
-    return GameCore_SpriteForComponent(core, graphic);
-}
-
-static int
-font_of(
-    void* core,
-    int font)
-{
-    return GameCore_FontForComponent(core, font);
-}
-
 static bool
 unpack(
     struct GameCore* core,
     int group)
 {
-    struct InterfaceAssets const assets = { .sprite = sprite_of, .font = font_of, .user = core };
-
-    if( UITree_GroupPresent(Interface_Tree(core->interface), group) )
+    if( Interface_IsUnpacked(core->interface, group) )
         return true;
-    if( !Interface_Unpack(core->interface, group, &assets) )
+    if( group <= 0 )
         return false;
-    lock_models(core, group);
+    Interface_Unpack(core->interface, group);
+    GameCore_AnswerInterface(core);
+    if( !Interface_IsUnpacked(core->interface, group) )
+        return false;
     GameCore_InitPlayerFigures(core, group);
     Interface_Layout(core->interface);
     return true;
@@ -160,7 +69,6 @@ tell_closed(
         GameCore_RunInterfaceClosed(core, closed->groups[i]);
         GameCore_TellPluginsInterfaceChanged(core, closed->groups[i], false);
     }
-    core->shows.closed |= closed->count > 0;
 }
 
 void
@@ -351,7 +259,7 @@ GameCore_LockItemIcon(
             core->configs, Recipe_CountedObj(Configs_Obj(core->configs, type->cert_link), 10));
     }
     return Recipe_ObjIcon(&recipe, type, paper, border)
-               ? GameCore_LockNodePicture(core, Scene_LockBody(core->scene, &recipe))
+               ? GameCore_GiveComponentSprite(core, Scene_LockBody(core->scene, &recipe))
                : -1;
 }
 
@@ -366,7 +274,7 @@ obj_in_hand(
     if( type->inventory_model_id <= 0 )
         return -1;
     Recipe_ShownObj(&recipe, type);
-    return GameCore_SetComponentBody(core, UITREE_SCENE_OBJ_MODEL_BASE | obj, &recipe);
+    return GameCore_BodyForComponent(core, UITREE_SCENE_OBJ_MODEL_BASE | obj, &recipe);
 }
 
 void
@@ -468,7 +376,7 @@ GameCore_LockNpcHead(
     if( type->heads_count <= 0 )
         return -1;
     Recipe_NpcHead(&recipe, type, NULL);
-    return GameCore_SetComponentBody(core, UITREE_SCENE_NPC_HEAD_BASE | id, &recipe);
+    return GameCore_BodyForComponent(core, UITREE_SCENE_NPC_HEAD_BASE | id, &recipe);
 }
 
 static int
@@ -484,7 +392,7 @@ loc_shown(
     if( UITreeSceneBridge_LocModelIds(type, &models) <= 0 ||
         !Recipe_Loc(&recipe, type, LOC_SHAPE_SHOWN, 0, 0, false, &yaw) )
         return -1;
-    return GameCore_SetComponentBody(core, UITREE_SCENE_LOC_MODEL_BASE | id, &recipe);
+    return GameCore_BodyForComponent(core, UITREE_SCENE_LOC_MODEL_BASE | id, &recipe);
 }
 
 void
@@ -499,7 +407,7 @@ GameCore_ShowModelOnComponent(
     assert(core);
     assert(node >= 0);
     if( what == COMPONENT_SHOWS_MODEL )
-        name = model(core, id);
+        name = GameCore_ModelForComponent(core, id);
     else if( what == COMPONENT_SHOWS_LOC )
         name = id < 0 ? -1 : loc_shown(core, id);
     else
@@ -532,8 +440,7 @@ GameCore_StartInterface(struct GameCore* core)
 {
     assert(core);
     assert(!core->interface);
-    core->interface = Interface_New(
-        Configs_Provider(core->configs), core->config.canvas_width, core->config.canvas_height);
+    core->interface = Interface_New(core->config.canvas_width, core->config.canvas_height);
     UITree_HostInit(&core->tree_asks);
     core->tree_asks.user = core;
     core->tree_asks.request = GameCore_AnswerTreeRequest;
@@ -543,13 +450,13 @@ void
 GameCore_FreeInterface(struct GameCore* core)
 {
     assert(core);
-    GameCore_HideComponentModels(core);
+    if( core->interface )
+    {
+        Interface_LetGoOfAll(core->interface);
+        GameCore_AnswerInterface(core);
+    }
     Interface_Free(core->interface);
-    ToriMem_Free(ToriMem_Ui(), core->shows.held);
-    ToriMem_Free(ToriMem_Ui(), core->shows.named);
-    ToriMem_Free(ToriMem_Ui(), core->shows.on_nodes);
-    ToriMem_Free(ToriMem_Ui(), core->shows.late);
-    ToriMem_Free(ToriMem_Ui(), core->shows.figures);
+    ToriMem_Free(ToriMem_Ui(), core->figures.items);
 }
 
 void
@@ -559,8 +466,7 @@ GameCore_ForgetInterface(struct GameCore* core)
     if( !core->interface )
         return;
     Interface_Clear(core->interface);
-    core->shows.figure_count = 0;
-    core->shows.closed = true;
+    core->figures.count = 0;
 }
 
 void

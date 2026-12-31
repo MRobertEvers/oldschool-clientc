@@ -5,7 +5,7 @@
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "game/rs_chat.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_minimenu_build.h"

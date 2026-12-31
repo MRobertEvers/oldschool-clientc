@@ -134,9 +134,12 @@ struct Scene
     struct ToriRS_Trigger textures_here;
     struct ToriRS_TriggerOwner textures_owner;
 
-    SceneId* filled; /* models, for Scene_NextFilledModel */
-    int filled_count;
-    int filled_cap;
+    struct SceneFilled
+    {
+        SceneId* ids;
+        int count;
+        int cap;
+    } filled_models, filled_models_and_sprites; /* since they were asked for */
 };
 
 struct SceneSlot*

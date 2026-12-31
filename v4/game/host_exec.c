@@ -15,7 +15,7 @@
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/cs2_outbox.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "game/rs_cs2_host.h"
 #include "game/scripts_part.h"
 #include "game/sound_part.h"

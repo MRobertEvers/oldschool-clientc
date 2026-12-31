@@ -12,9 +12,25 @@
  * A component is named by a number, its interface << 16 | its place there; a node of the tree by
  * its index, which is good until something is closed or deleted.
  *
- * WHAT A NODE SHOWS. A sprite or an icon is Scene's id for it. A font or a model is v3's name for
- * it (the cache's id; for a head or a figure, UITREE_SCENE_..._BASE and which): scripts read it
- * back, and v3's drawing finds the model by it. A font gets its Scene id as the list is made.
+ * WHAT A NODE SHOWS. A sprite or an icon is the number that Scene has for it. A font or a model is
+ * v3's name for it (the cache's id; for a head or a figure, UITREE_SCENE_..._BASE and which):
+ * scripts read it back, and v3's drawing finds the model by it. A font gets its number as the list
+ * is made.
+ *
+ * It has a lock on all that its nodes show, one on each, and lets go of what no node shows any
+ * more. It loads nothing and locks nothing itself: it asks, and GameCore answers.
+ *
+ *     while( Interface_NextRequest(ui, &request) )
+ *         do what it asks, and answer with the function that stands beside its kind
+ *
+ * after Interface_Unpack, Interface_BeginList and Interface_LetGoOfAll. Each is quick, so all are
+ * answered there and then.
+ *
+ * For every picture:
+ *
+ *     Interface_SetFilled(ui, asset, true);      of all that Scene has filled since the last one
+ *     Interface_BeginList(ui);                   then answer its requests
+ *     Interface_List(ui, ...);                   the picture
  */
 
 #include "ui/uitree.h"
@@ -28,53 +44,136 @@ enum
     INTERFACE_LISTEN_MOST = 256 /* for onResize; a gameframe with all its tabs has 40 */
 };
 
-struct CacheProvider;
 struct Interface;
 struct ToriRS_ComponentPack;
 struct UITreeHost;
 
-/* `provider` (Configs_Provider) outlives it, and has every interface file in memory, packed, and
- * the widths of the letters (v3's Dat2ResidentLoad). So nothing here waits. */
+/* ---- what it asks for ----
+ *
+ * One with an answer stays until it is answered; one without is given once. */
+
+enum InterfaceAssetKind
+{
+    INTERFACE_SPRITE,
+    INTERFACE_FONT,
+    INTERFACE_MODEL,
+    INTERFACE_ANIMATION
+};
+
+enum InterfaceRequestKind
+{
+    /* These have no answer. The models are in v3's scene, under the name that the nodes have. */
+    INTERFACE_HIDE_MODEL, /* name */
+    INTERFACE_UNLOCK,     /* asset: one lock of it */
+    INTERFACE_SHOW_MODEL, /* name, asset, which is filled: in place of the one before */
+    /* What an interface is made of. */
+    INTERFACE_FIND_COMPONENTS, /* group: Interface_SetComponents */
+    INTERFACE_LOCK,            /* what, name, the cache's: Interface_SetAsset */
+};
+
+struct InterfaceRequest
+{
+    enum InterfaceRequestKind kind;
+    int group;
+    enum InterfaceAssetKind what;
+    int name;
+    int asset; /* > 0: Scene's number for it */
+};
+
+/* False: nothing is missing. */
+bool
+Interface_NextRequest(
+    struct Interface* ui,
+    struct InterfaceRequest* request);
+
+/* As the cache has them. Good until the last request about them is answered. NULL: it has them
+ * not. */
+void
+Interface_SetComponents(
+    struct Interface* ui,
+    struct InterfaceRequest const* asked,
+    struct ToriRS_ComponentPack const* components);
+/* `asset` is locked. `filled`: it is here already; or it is a sprite that is known to stay empty.
+ * False: the interface has a lock on it already, and this one is to be let go. */
+bool
+Interface_SetAsset(
+    struct Interface* ui,
+    struct InterfaceRequest const* asked,
+    int asset,
+    bool filled);
+
+/* ---- it comes and goes ---- */
+
 struct Interface*
 Interface_New(
-    struct CacheProvider* provider,
     int width,
     int height);
+/* After Interface_LetGoOfAll. NULL is fine. */
 void
-Interface_Free(struct Interface* ui); /* NULL is fine */
+Interface_Free(struct Interface* ui);
 void
 Interface_Clear(struct Interface* ui); /* a logout: nothing is open, nothing is kept */
+/* Of all that it shows, by requests. */
+void
+Interface_LetGoOfAll(struct Interface* ui);
 
 struct UITree*
 Interface_Tree(struct Interface* ui);
-/* As the cache has it, with its hooks: onLoad and what it listens for. NULL: the cache has it
- * not. */
-struct ToriRS_ComponentPack const*
-Interface_FindGroup(
-    struct Interface* ui,
-    int group);
 
 /* ---- unpacked ---- */
 
-/* The bake's two questions, while it runs: the number to write for a sprite and for a font of the
- * cache. */
-struct InterfaceAssets
-{
-    int (*sprite)(
-        void* user,
-        int graphic);
-    int (*font)(
-        void* user,
-        int font);
-    void* user;
-};
-/* Its components are in the tree on return, hidden if it is not open. False: the cache has it
- * not. */
-bool
+/* Asks for what it is made of. With the last answer its components are in the tree, hidden. It is
+ * not unpacked yet. */
+void
 Interface_Unpack(
     struct Interface* ui,
-    int group,
-    struct InterfaceAssets const* assets);
+    int group);
+bool
+Interface_IsUnpacked(
+    struct Interface const* ui,
+    int group);
+
+/* ---- what is put on a node ----
+ *
+ * GameCore locks it and hands it over before the node has it. The answer is
+ * Interface_SetAsset's. What no node has at the next picture is let go. */
+
+bool
+Interface_TakeSprite(
+    struct Interface* ui,
+    int asset,
+    bool filled);
+/* The nodes' name for it stands for `asset` from now on. What was seen under it is seen until that
+ * is filled. */
+bool
+Interface_TakeNamed(
+    struct Interface* ui,
+    enum InterfaceAssetKind what,
+    int name,
+    int asset,
+    bool filled);
+/* A sprite that somebody else puts on a node and holds himself: it is never let go here, until it
+ * is taken back. */
+void
+Interface_LendSprite(
+    struct Interface* ui,
+    int asset,
+    bool filled);
+void
+Interface_TakeBackSprite(
+    struct Interface* ui,
+    int asset);
+/* It is filled now, or not any more. One that is not shown here is fine. */
+void
+Interface_SetFilled(
+    struct Interface* ui,
+    int asset,
+    bool filled);
+/* All that it shows, one after the other: the one behind `asset` (0: the first). 0: no more. */
+int
+Interface_NextAsset(
+    struct Interface const* ui,
+    int asset);
 
 /* ---- what is open, and where ----
  * The outer one, the top, and in its components, the slots, others. When the top changes they stay
@@ -158,14 +257,31 @@ Interface_Resize(
     int height,
     struct InterfaceResized* resized);
 
+/* Looks for what no node shows any more, if that is worth it, and for models that are filled now.
+ * Then answer the requests. */
+void
+Interface_BeginList(struct Interface* ui);
+enum InterfaceListChange
+{
+    INTERFACE_LIST_SAME,
+    INTERFACE_LIST_FILLED, /* the same entries, and the sprites of some are here now */
+    INTERFACE_LIST_NEW
+};
 /* What is drawn, back to front: v3's list. The last one again, if the tree has not marked a change
- * since, nor an answer of `host` was said to be another one (UITree_HostInputsChanged). `*made`: it
- * is a new one. `hovered`: the component under the pointer, or -1. */
+ * since, nor an answer of `host` was said to be another one (UITree_HostInputsChanged). A sprite
+ * that is not filled yet: its node has the one that it had in the list before, or nothing.
+ * `hovered`: the component under the pointer, or -1. */
 struct UITreeEmitBuffer*
 Interface_List(
     struct Interface* ui,
     struct UITreeHost* host,
     int hovered,
-    bool* made);
+    enum InterfaceListChange* change);
+/* Its entry in which the world is seen, good until another list is made. NULL: it is not seen. */
+struct UITreeEmitDesc const*
+Interface_WorldEntry(struct Interface const* ui);
+/* A picture without it. */
+void
+Interface_ListNothing(struct Interface* ui);
 
 #endif

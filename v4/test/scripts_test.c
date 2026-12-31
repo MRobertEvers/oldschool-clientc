@@ -12,7 +12,7 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "game/rs_cs2_host.h"
 #include "game/scripts_part.h"
 #include "interface/interface.h"
@@ -467,7 +467,7 @@ test_every_interface(void)
     g_asked = 0;
     for( int group = 0; group < GROUPS; group++ )
     {
-        if( group == TOP || !Interface_FindGroup(g_core->interface, group) ||
+        if( group == TOP || !GameCore_FindComponentPack(g_core, group) ||
             UITree_InterfaceParentIsMountedGroup(Interface_Tree(g_core->interface), group) )
             continue;
         GameCore_OpenInterface(g_core, slot, group, 0);

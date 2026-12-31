@@ -7,7 +7,7 @@
  * enough, it is dropped on another cell; else it is a click on the cell that was pressed.
  */
 #include "game/core.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "interface/cells.h"
 #include "interface/interface.h"
 #include "revision/revision.h"

@@ -76,7 +76,7 @@ chat_plate(
     struct CfgStore const* const store = Configs_Store(core->configs);
     int const filters = RevConfigRefs_Get(refs, "enum", "chat_filters");
     struct ToriRS_ComponentPack const* const chat =
-        Interface_FindGroup(core->interface, RevConfigRefs_Get(refs, "iface", "chat"));
+        GameCore_FindComponentPack(core, RevConfigRefs_Get(refs, "iface", "chat"));
     int container = -1;
     int plate = -1;
     int first;
@@ -127,7 +127,7 @@ on_this_frame(
     int const top = Interface_TopGroup(core->interface);
     int const script = RevConfigRefs_Get(&core->revision->refs, "script", "frame_init");
     struct ToriRS_ComponentPack const* const file =
-        top >= 0 ? Interface_FindGroup(core->interface, top) : NULL;
+        top >= 0 ? GameCore_FindComponentPack(core, top) : NULL;
     int control;
     int map = -1;
     int found = -1;

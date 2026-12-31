@@ -2,7 +2,7 @@
 #include "game/core.h"
 #include "game/cs2_outbox.h"
 #include "game/game_host.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "game/plugin_part.h"
 #include "game/rs_cs2_host.h"
 #include "game/scripts_part.h"

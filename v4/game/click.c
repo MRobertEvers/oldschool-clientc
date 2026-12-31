@@ -8,7 +8,7 @@
  * A script may take away what the next one was for: so each is looked at again before it runs.
  */
 #include "game/core.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "game/plugin_part.h"
 #include "game/rs_cs2_dispatch.h"
 #include "game/rs_cs2_host.h"

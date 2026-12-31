@@ -1,10 +1,10 @@
-#ifndef V4_GAME_INTERFACE_PART_H
-#define V4_GAME_INTERFACE_PART_H
+#ifndef V4_GAME_INTERFACE_CHANGES_H
+#define V4_GAME_INTERFACE_CHANGES_H
 
 /*
- * GameCore's part for the Interface: what a packet and a script do to it, the same functions for
- * both. Each is done on return: the next packet, or the next line of the script, may count on it.
- * Included by game/ alone.
+ * The interface (interface/interface.h) in the game: what a packet and a script do to it, the same
+ * functions for both. Each is done on return: the next packet, or the next line of the script, may
+ * count on it. Included by game/ alone.
  *
  * A script writes its own nodes straight into v3's tree, Interface_Tree(core->interface): the tree
  * marks what is changed. Through here goes what others must know of: opening, closing, and whatever
@@ -20,54 +20,15 @@
 struct ComponentFigure;
 struct GameCore;
 struct RevPacket;
+struct ToriRS_ComponentPack;
 struct UITreeHostRequest;
 
-/* What Scene has of what the interface shows. Each id is locked once, by GameCore, however many
- * nodes have it; and let go when a look over the tree finds no node with it
- * (GameCore_LetGoUnshown). */
-struct InterfaceShows
+/* Players whom the server dresses, on components of theirs (interface_figures.c). */
+struct ComponentFigures
 {
-    uint8_t* held; /* by SceneId: enum HeldAs (interface_list.c) */
-    int held_cap;
-    int held_count;
-    int looked_at; /* held_count after the last look */
-    bool closed;   /* something was, since then: a look is worth it */
-    /* A node has v3's name for these, not the id. A model is in v3's scene (Scene_ToriDraw) under
-     * that name, from when it is filled: v3's frame and v3's animation of components look there. */
-    struct ShownByName
-    {
-        enum SceneKind kind; /* SCENE_FONT, SCENE_MODEL, SCENE_ANIMATION */
-        int name;
-        SceneId id;
-        SceneId there; /* a model: what v3's scene has, until `id` is filled the one before it. 0:
-                          nothing yet */
-    }* named;
-    int named_count;
-    int named_cap;
-    /* The picture that each node had in the last list, by its place in the tree: until another one
-     * is filled, it keeps that. An icon is new with each count and border, so this is seen
-     * often. */
-    struct ShownOnNode
-    {
-        uint64_t incarnation; /* of the node: its place may be another one's by now */
-        uint32_t list;        /* `lists` when it was in one */
-        SceneId id;
-    }* on_nodes;
-    int on_nodes_cap;
-    uint32_t lists; /* made so far */
-    /* Entries of the list as it is that wait for a picture. Scene tells nobody when it is there, so
-     * these few are asked for before each picture. */
-    struct ShownLate
-    {
-        int at;
-        int32_t node; /* whose picture it is then. -1: one of many on it */
-        SceneId id;
-    }* late;
-    int late_count;
-    int late_cap;
-    struct ComponentFigure* figures; /* interface_figures.c */
-    int figure_count;
-    int figure_cap;
+    struct ComponentFigure* items;
+    int count;
+    int cap;
 };
 
 /* Once Configs has started and Scene is there. */
@@ -197,6 +158,12 @@ GameCore_SetComponentAnim(
     struct GameCore* core,
     int32_t node,
     int sequence);
+/* Turned and moved as in its icon. */
+void
+GameCore_PoseComponentAsItem(
+    struct GameCore* core,
+    int32_t node,
+    int obj);
 /* For the host's questions, too. -1: it has none. */
 SceneId
 GameCore_LockItemIcon(
@@ -231,51 +198,61 @@ GameCore_AnswerTreeRequest(
     void* core,
     struct UITreeHostRequest* request);
 
-/* ---- its own files' ---- */
+/* ---- what it asks for, and what is handed to it (interface_requests.c) ---- */
 
-/* The node's number for it, `name`, stands for `id` from now on. Returns `name`. */
-int
-GameCore_NameNodePicture(
+/* As the cache has it, with its hooks: onLoad and what it listens for. NULL: the cache has it
+ * not. */
+struct ToriRS_ComponentPack const*
+GameCore_FindComponentPack(
     struct GameCore* core,
-    enum SceneKind kind,
-    int name,
-    SceneId id);
-/* The one lock that is taken for it. Returns `id`. */
+    int group);
+/* All of them, here and now. */
+void
+GameCore_AnswerInterface(struct GameCore* core);
+/* What Scene has filled since the last picture. */
+void
+GameCore_ShowFilledOnInterface(struct GameCore* core);
+/* The renderer has lost everything: much of what was filled is not any more. */
+void
+GameCore_RecheckInterfaceAssets(struct GameCore* core);
+/* These hand over the lock that the caller has taken: the interface has one on each, and a second
+ * one is let go here. */
 SceneId
-GameCore_LockNodePicture(
+GameCore_GiveComponentSprite(
     struct GameCore* core,
     SceneId id);
-/* A picture that a plugin puts on a node, and holds itself: no look over the tree lets it go.
- * `lent` false: it is the plugin's alone again. */
+/* What to write into the node. `id` -1: none. */
+int
+GameCore_ModelForComponent(
+    struct GameCore* core,
+    int id);
+/* A made model, under v3's name for it. Returns `name`. */
+int
+GameCore_BodyForComponent(
+    struct GameCore* core,
+    int name,
+    struct SceneRecipe const* recipe);
+void
+GameCore_LockComponentAnimation(
+    struct GameCore* core,
+    int sequence);
+/* A picture that a plugin puts on a node, and holds itself. `lent` false: it is the plugin's alone
+ * again. */
 void
 GameCore_LendPluginPicture(
     struct GameCore* core,
     SceneId id,
     bool lent);
-void
-GameCore_HideComponentModels(struct GameCore* core); /* at the end, before Scene frees them */
-/* A made model, under v3's name for it. Returns `name`. */
-int
-GameCore_SetComponentBody(
-    struct GameCore* core,
-    int name,
-    struct SceneRecipe const* recipe);
+
+/* ---- interface_changes.c, for interface_figures.c ---- */
+
 int
 GameCore_LockNpcHead(
     struct GameCore* core,
     int npc);
-/* Turned and moved as in its icon. */
-void
-GameCore_PoseComponentAsItem(
-    struct GameCore* core,
-    int32_t node,
-    int obj);
-void
-GameCore_LockComponentAnimation(
-    struct GameCore* core,
-    int sequence);
 
-/* interface_figures.c: players on components. */
+/* ---- interface_figures.c: players on components ---- */
+
 int
 GameCore_LockPlayerHead(struct GameCore* core);
 /* A group is unpacked: its figures of the player are somebody, until he is there (client codes 327,
@@ -296,22 +273,5 @@ bool
 GameCore_HandlePlayerModelPacket(
     struct GameCore* core,
     struct RevPacket const* packet);
-
-/* ---- what this needs of Scripts (scripts_part.h) ----
- *
- *     void GameCore_RunInterfaceOpened(core, group)   it is in its slot and laid out: arm what its
- *                                                  file says it listens for, then run each onLoad
- *                                                  in the file's order
- *                                                  (Interface_FindGroup(core->interface, group))
- *     void GameCore_RunInterfaceClosed(core, group)   its nodes are gone: forget who listened there
- *     void GameCore_RunSlotsChanged(core)             a slot was filled, emptied or moved: the
- *                                                  onSubChange hooks
- *     void GameCore_RunComponentShown(core)           one was hidden and is not now: those who
- *                                                     slept
- *                                                  through a change
- *     void GameCore_RunComponentsResized(core, components, count)     by a new canvas: their
- *                                                                     onResize
- *                                                                  hooks
- */
 
 #endif

@@ -5,7 +5,7 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "game/rs_cs2_host.h"
 #include "interface/interface.h"
 #include "platform/device_caps.h"

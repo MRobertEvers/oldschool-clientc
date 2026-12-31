@@ -7,7 +7,7 @@
 #include "engine/uitree_scene_bridge.h"
 #include "game/core.h"
 #include "game/input_part.h"
-#include "game/interface_part.h"
+#include "game/interface_changes.h"
 #include "game/plugin_part.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_entity_overlay.h"

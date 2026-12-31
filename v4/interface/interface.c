@@ -2,8 +2,6 @@
  * (ui/uitree.h). */
 #include "interface/interface.h"
 
-#include "engine/cache_provider.h"
-#include "engine/uitree_from_component.h"
 #include "interface/interface_own.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
@@ -44,20 +42,18 @@ make_top_place(struct Interface* ui)
 
 struct Interface*
 Interface_New(
-    struct CacheProvider* provider,
     int width,
     int height)
 {
     struct Interface* const ui = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*ui));
 
     assert(ui);
-    assert(provider);
     assert(width > 0);
     assert(height > 0);
-    ui->provider = provider;
     ui->tree = UITree_New(NODES_AT_FIRST);
     UITree_LayoutSetRootSize(width, height);
     UITree_EmitBufferInit(&ui->list);
+    ui->world_entry = -1;
     make_top_place(ui);
     return ui;
 }
@@ -70,6 +66,9 @@ Interface_Free(struct Interface* ui)
     UIIfEventTable_Free(&ui->events);
     UITree_EmitBufferFree(&ui->list);
     UITree_Free(ui->tree);
+    ShownAssets_Free(&ui->assets);
+    ToriMem_Free(ToriMem_Ui(), ui->unpacking.wanted);
+    ToriMem_Free(ToriMem_Ui(), ui->requests);
     ToriMem_Free(ToriMem_Ui(), ui);
 }
 
@@ -80,6 +79,8 @@ Interface_Clear(struct Interface* ui)
     ui->tree->interface_parent_count = 0;
     UITree_Clear(ui->tree);
     UIIfEventTable_Clear(&ui->events);
+    ui->assets.closed = true;
+    ui->unpacking.group = 0;
     make_top_place(ui);
 }
 
@@ -90,20 +91,8 @@ Interface_Tree(struct Interface* ui)
     return ui->tree;
 }
 
-struct ToriRS_ComponentPack const*
-Interface_FindGroup(
-    struct Interface* ui,
-    int group)
-{
-    assert(ui);
-    assert(group >= 0);
-    return CacheProvider_ComponentPackRequire(ui->provider, group);
-}
-
-/* Those nodes of the group that hang under none of its own go under `parent`; -1: nowhere, and
- * unseen. */
-static void
-hang(
+void
+Interface_Hang(
     struct Interface* ui,
     int group,
     int32_t parent)
@@ -125,24 +114,11 @@ hang(
 }
 
 bool
-Interface_Unpack(
-    struct Interface* ui,
-    int group,
-    struct InterfaceAssets const* assets)
+Interface_IsUnpacked(
+    struct Interface const* ui,
+    int group)
 {
-    struct ToriRS_ComponentPack const* file;
-
     assert(ui);
-    assert(assets);
-    if( group <= 0 )
-        return false;
-    if( UITree_GroupPresent(ui->tree, group) )
-        return true;
-    file = Interface_FindGroup(ui, group);
-    if( !file )
-        return false;
-    (void)UITree_BuildFromComponentPack(ui->tree, file, assets->sprite, assets->font, assets->user);
-    hang(ui, group, -1);
     return UITree_GroupPresent(ui->tree, group);
 }
 
@@ -190,6 +166,7 @@ unload(
     while( (inner = slot_inside(ui->tree, group)) >= 0 )
         (void)Interface_Close(ui, inner, closed);
     UITree_ReclaimInterfaceGroup(ui->tree, group);
+    ui->assets.closed = true;
     assert(closed->count <= UITREE_INTERFACE_PARENT_MAX);
     closed->groups[closed->count++] = group;
 }
@@ -238,7 +215,7 @@ hang_inside(
 
     for( int i = 0; i < tree->interface_parent_count; i++ )
         if( group_of(tree->interface_parents[i].container_uid) == group )
-            hang(
+            Interface_Hang(
                 ui,
                 tree->interface_parents[i].group_id,
                 UITree_FindByComponentId(tree, tree->interface_parents[i].container_uid));
@@ -266,7 +243,7 @@ put_in_slot(
             (void)empty_slot(ui, tree->interface_parents[i].container_uid, -1, closed);
         }
     (void)UITree_InterfaceParentSet(tree, slot, group, type);
-    hang(ui, group, UITree_FindByComponentId(tree, slot));
+    Interface_Hang(ui, group, UITree_FindByComponentId(tree, slot));
     hang_inside(ui, group);
 }
 
@@ -322,7 +299,7 @@ change_top(
     {
         stay[i] = ui->tree->interface_parents[i];
         if( group_of(stay[i].container_uid) == ui->top )
-            hang(ui, stay[i].group_id, -1);
+            Interface_Hang(ui, stay[i].group_id, -1);
     }
     if( ui->top >= 0 )
     {
@@ -334,7 +311,7 @@ change_top(
                 ui->tree, stay[i].container_uid, stay[i].group_id, stay[i].type);
     }
     ui->top = group;
-    hang(ui, group, ui->top_place);
+    Interface_Hang(ui, group, ui->top_place);
     hang_inside(ui, group);
 }
 
@@ -470,20 +447,37 @@ Interface_List(
     struct Interface* ui,
     struct UITreeHost* host,
     int hovered,
-    bool* made)
+    enum InterfaceListChange* change)
 {
+    bool made;
+
     assert(ui);
     assert(host);
-    assert(made);
+    assert(change);
+    assert(ui->requests_given == ui->request_count);
     Interface_Layout(ui);
-    *made = ui->list.volatile_unrefreshable ||
-            !UITree_EmitRetainGateQuiet(ui->tree, host, &ui->list, hovered, &ui->listed) ||
-            !UITree_EmitRetainGateRefreshVolatile(ui->tree, host, &ui->list, &hovered, &ui->listed);
-    if( *made )
+    made = ui->list.volatile_unrefreshable ||
+           !UITree_EmitRetainGateQuiet(ui->tree, host, &ui->list, hovered, &ui->listed) ||
+           !UITree_EmitRetainGateRefreshVolatile(ui->tree, host, &ui->list, &hovered, &ui->listed);
+    if( made )
     {
         ui->list.count = 0;
         UITree_EmitWalk(ui->tree, host, &ui->list, hovered);
     }
     UITree_EmitRetainGateCapture(ui->tree, &ui->list, hovered, &ui->listed);
+    if( made )
+    {
+        ShownAssets_FillList(ui);
+        *change = INTERFACE_LIST_NEW;
+    }
+    else
+        *change = ShownAssets_FillLate(ui) ? INTERFACE_LIST_FILLED : INTERFACE_LIST_SAME;
     return &ui->list;
+}
+
+struct UITreeEmitDesc const*
+Interface_WorldEntry(struct Interface const* ui)
+{
+    assert(ui);
+    return ui->world_entry < 0 ? NULL : &ui->list.cmds[ui->world_entry];
 }
