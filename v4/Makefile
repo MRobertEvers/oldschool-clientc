@@ -6,6 +6,7 @@
 #   make -C v4 -j8 B=mine test-world  one (v4/test/world_test.c)
 #   make -C v4 -j8 B=mine MODS="timing" test-frame_tier    only those directories
 #   make -C v4 check                  memory, telemetry and layering rules
+#   make -C v4 B=mine uncalled        what v3's app called and nobody does now, that is not in tools/uncalled.txt
 #   make -C v4 commands               compile_commands.json, for the editor's "go to definition"
 #   make -C v4 B=mine clean
 #
@@ -46,7 +47,7 @@ LIBV3 := $(OBJ)/libv3.a
 LIBGAME := $(OBJ)/libgame4.a
 TESTS := $(patsubst $(ROOT)/v4/test/%_test.c,test-%,$(wildcard $(ROOT)/v4/test/*_test.c))
 
-.PHONY: FORCE all check commands dependencies test clean v3 $(TESTS)
+.PHONY: FORCE all check commands dependencies uncalled test clean v3 $(TESTS)
 all: $(OBJ)/torirs4
 v3: $(LIBV3)
 
@@ -77,10 +78,13 @@ $(OBJ)/test/%: $(OBJ)/v4/test/%_test.o $(filter-out $(call o,$(MAIN_SRC)),$(call
 	$(CC) $(OPT) -o $@ $^ $(LIBS)
 $(TESTS): test-%: $(OBJ)/test/%
 	cd $(ROOT) && $<
-test: check dependencies $(TESTS)
+test: check dependencies uncalled $(TESTS)
 # What each module needs to be linked by itself.
 dependencies: $(OBJ)/torirs4
 	@python3 $(ROOT)/v4/tools/dependencies.py $(OBJ)
+# What v3's app called of the files that are linked here, and nobody calls any more.
+uncalled: $(OBJ)/torirs4
+	@python3 $(ROOT)/v4/tools/uncalled.py $(OBJ)
 check:
 	@python3 $(ROOT)/v4/tools/check_v4.py
 commands:

@@ -224,6 +224,7 @@ answer(struct TitleRequest const* asked)
         break;
     case TITLE_REPEAT_KEYBOARD:
     case TITLE_CANCEL_LOGIN:
+    case TITLE_TOGGLE_MUSIC:
         break;
     case TITLE_LOG_IN:
     case TITLE_LINK_ACCOUNT:

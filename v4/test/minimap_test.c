@@ -607,7 +607,25 @@ test_camera(struct GameCore* core)
         shakes = shakes || GameCore_PictureCamera(core).pos.x != camera->eye.x;
     }
     CHECK(shakes && memcmp(&camera->eye, &rest, sizeof(rest)) == 0);
-    take(core, (struct RevPacket){ .packet_type = PKT_NAME_CAM_RESET });
+
+    /* Another map: neither the place the server has given the camera is one of it, nor the
+     * shake. */
+    take(
+        core,
+        (struct RevPacket){
+            .packet_type = PKT_NAME_CAM_MOVETO,
+            ._cam_moveto = {
+                            .local_x = x + 50, .local_z = z + 40, .height = 600, .absolute = 1 }
+    });
+    CHECK(CamScript_IsScripted(&camera->server) && CamScript_ShakeOn(&camera->server, 0));
+    {
+        struct WorldAsk again = { 0 };
+
+        WorldAsk_Again(&again, GameWorld_MapInUse(core->world, WORLDVIEW_ROOT));
+        GameCore_WantWorldWindow(core, &again);
+    }
+    CHECK(!CamScript_IsScripted(&camera->server) && !CamScript_ShakeOn(&camera->server, 0));
+    settle(core);
     printf("ok   the camera: behind him, where the server wants it, back again, and a shake\n");
 }
 

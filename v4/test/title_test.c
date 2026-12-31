@@ -7,6 +7,7 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
+#include "game/rs_cs2_host.h"
 #include "game/rs_login_replies.h"
 #include "interface/interface.h"
 #include "mem/torirs_mem_libs.h"
@@ -123,6 +124,8 @@ test_login_and_logout(
     struct GameCore* core,
     struct Server* server)
 {
+    int waited = 0;
+
     /* After that answer the revision may show another page than the form. */
     if( shows(core, "Try again") )
         click(core, "Try again");
@@ -143,6 +146,7 @@ test_login_and_logout(
         frames(core, 1);
     }
     CHECK(!Title_IsOpen(&core->title)); /* it is let go */
+    CHECK(!core->title_music.playing);  /* the title's affair no more, but nobody stops it */
     CHECK(Session_IsInGame(core->session));
     OK("a login: the title is let go");
 
@@ -151,15 +155,70 @@ test_login_and_logout(
     frames(core, 20);
     CHECK(Interface_TopGroup(core->interface) >= 0);
     CHECK(!shows(core, "Existing User"));
+    send_tick(server, 1); /* the last one, and the logout behind it, in one frame */
     send_named(server, PKT_NAME_LOGOUT, 0, 0);
-    server_give(server, 1000);
-    frames(core, 2);
-    wait_for_title(core);
+    server_give(server, 1 << 20);
+    while( !Title_IsShown(&core->title) )
+    {
+        frames(core, 1);
+        /* The game's last picture stands. */
+        CHECK(Title_IsShown(&core->title) || !GameCore_Picture(core));
+        waited++;
+    }
+    CHECK(waited > 1);
     CHECK(shows(core, "Existing User"));
     CHECK(!shows(core, NAME));
     click(core, "Existing User");
     CHECK(Title_HasFocusedField(&core->title));
-    OK("a logout: it is there again, and knows no name");
+    OK("a logout: it is there again after %d frames without another picture, and knows no name",
+       waited);
+}
+
+static bool
+is_muted(struct GameCore const* core)
+{
+    return RS_CS2Host_GetOption(
+               core->cs2, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TITLE_MUSIC_DISABLED) != 0;
+}
+
+/* The title's song, and the button in its corner. A client that is new has no volume: then the
+ * first press gives it one. */
+static void
+test_song(struct GameCore* core)
+{
+    enum
+    {
+        CORNER_X = 745, /* of the revision's 765 x 503: its button is 40 x 40 there */
+        CORNER_Y = 483
+    };
+    struct RS_CS2Host const* const host = core->cs2;
+
+    frames(core, 1);
+    CHECK(Title_IsOpen(&core->title));
+    CHECK(Title_Song(&core->title) == 0);
+    CHECK(core->title_music.playing);
+    RS_CS2Host_SetOption(core->cs2, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME, 0);
+    frames(core, 1);
+    CHECK(!core->title.music_on);
+    button(core, TORIRS_CMD_INPUT_MOUSE_DOWN, CORNER_X, CORNER_Y);
+    button(core, TORIRS_CMD_INPUT_MOUSE_UP, CORNER_X, CORNER_Y);
+    frames(core, 2);
+    CHECK(!is_muted(core));
+    CHECK(core->title.music_on);
+    CHECK(core->title_music.playing);
+    CHECK(
+        RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME) == 100);
+    button(core, TORIRS_CMD_INPUT_MOUSE_DOWN, CORNER_X, CORNER_Y);
+    button(core, TORIRS_CMD_INPUT_MOUSE_UP, CORNER_X, CORNER_Y);
+    frames(core, 2);
+    CHECK(is_muted(core));
+    CHECK(!core->title.music_on);
+    CHECK(!core->title_music.playing);
+    button(core, TORIRS_CMD_INPUT_MOUSE_DOWN, CORNER_X, CORNER_Y);
+    button(core, TORIRS_CMD_INPUT_MOUSE_UP, CORNER_X, CORNER_Y);
+    frames(core, 2);
+    CHECK(core->title_music.playing);
+    OK("the title's song: its button switches it off and on");
 }
 
 /* As v3: a press that nobody could take yet counts for as long as it is held. */
@@ -206,6 +265,7 @@ main(void)
     core = GameCore_New(&config, &host);
     server_start(&server, core);
     test_comes(core);
+    test_song(core);
     test_refused(core, &server);
     test_login_and_logout(core, &server);
     free_game(core);

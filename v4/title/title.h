@@ -44,6 +44,7 @@ enum TitleRequestKind
     TITLE_REPEAT_KEYBOARD, /* a button was pressed: a phone shows its keyboard again, if a field has
                               the keys */
     TITLE_CANCEL_LOGIN,    /* Escape: a login that is on its way is given up */
+    TITLE_TOGGLE_MUSIC,    /* the button in the corner: Title_SetMusic */
     /* One of these a frame: the player wants it. While a login is on its way it is nothing. */
     TITLE_LOG_IN,          /* user, password */
     TITLE_LINK_ACCOUNT,    /* the same, and it is to be linked to the site's login */
@@ -115,6 +116,15 @@ Title_SetAccounts(
     char const* const* names,
     int count,
     int chosen);
+
+/* Its button shows whether the song is heard. */
+void
+Title_SetMusic(
+    struct Title* t,
+    bool on);
+/* The song that the button names. -1: none, or it was never drawn. */
+int
+Title_Song(struct Title const* t);
 
 /* ---- it comes and goes ---- */
 
@@ -192,10 +202,13 @@ struct Title
     char account_names[TITLE_ACCOUNTS_MAX][64];
     int account_count;
     bool accounts_known;
+    int song_plus1; /* 0: none is known */
+    bool music_on;
 
     /* ---- asked for ---- */
     bool keyboard_wanted;
     bool cancel_wanted;
+    bool music_pressed;
     bool sign_out_pressed;
     bool player_asks;
     struct TitleRequest asked; /* what for */

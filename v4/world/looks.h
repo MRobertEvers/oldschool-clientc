@@ -53,6 +53,7 @@ struct WorldLook
     int sequence;
     uint64_t since;
     bool replaced; /* a loc: another one gave way to it then */
+    bool told;     /* a loc: a packet said the sequence, not its type */
     bool waits;    /* it is in Looks::waiting */
 };
 

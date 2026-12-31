@@ -301,6 +301,26 @@ find_ground(
     return false;
 }
 
+/* RESET_ANIMS. */
+static void
+test_actions_stop(struct GameCore* core)
+{
+    struct World* const world = core->world->root;
+    struct World_EntityPool const* const npcs = &world->entities.npc;
+    struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(core->world);
+    struct WorldEntity_NPC const* npc;
+    struct RevPacket packet = { .packet_type = PKT_NAME_RESET_ANIMS };
+
+    CHECK(World_EntityPoolHead(npcs) != WORLD_ENTITY_NIL);
+    npc = World_EntityPoolGet(npcs, World_EntityPoolHead(npcs));
+    GameCore_AnimateNpc(core, npc->server_slot, 808, 0);
+    GameCore_AnimatePlayer(core, me->server_pid, 808, 0);
+    CHECK(npc->animation.primary.anim_id == 808 && me->animation.primary.anim_id == 808);
+    CHECK(GameCore_HandleWorldPacket(core, &packet));
+    CHECK(npc->animation.primary.anim_id == -1 && me->animation.primary.anim_id == -1);
+    OK("RESET_ANIMS: nobody acts any more");
+}
+
 static void
 test_clicks(
     struct GameCore* core,
@@ -322,6 +342,34 @@ test_clicks(
     CHECK(core->click_mark.mode == UI_CROSS_WALK);
     CHECK(core->minimap.view.flag_tile_x >= 0);
     OK("a click on the ground: one packet, its mark, and the flag");
+
+    /* On the round map, five tiles to the east of a player who stands at the eastern edge: that is
+     * a tile of the map that is on its way, if there is one. */
+    {
+        struct World* const world = core->world->root;
+        struct MinimapView* const map = &core->minimap.view;
+        struct WorldEntity_Player* const me = GameWorld_LocalPlayer(core->world);
+        int const was = (int)me->draw_position.x;
+        int const east = map->x + map->w / 2 + (ToriDraw_Cos(MinimapView_Yaw(map)) * 21 >> 16);
+        int const down = map->y + map->h / 2 + (ToriDraw_Sin(MinimapView_Yaw(map)) * 21 >> 16);
+
+        int const state = MinimapView_ToggleState(map);
+
+        CHECK(map->valid);
+        (void)MinimapView_SetToggleState(map, 0); /* he may walk by it */
+        me->draw_position.x = (world->_scene_size - 2) * 128;
+        sent = server->sent_in_game;
+        GameCore_ClickMiniMap(core, east, down);
+        CHECK(server->sent_in_game == sent);
+        world->window_dx = 40;
+        GameCore_ClickMiniMap(core, east, down);
+        frame(core, server);
+        CHECK(server->sent_in_game - sent >= 7);
+        world->window_dx = 0;
+        (void)MinimapView_SetToggleState(map, state);
+        me->draw_position.x = was;
+    }
+    OK("a click on the round map goes as far as the map that is on its way");
 
     button(core, server, TORIRSM_RIGHT, x, y);
     CHECK(menu->visible);
@@ -661,6 +709,62 @@ test_held_item_goes(
     OK("an item that goes while it is held is held no more");
 }
 
+/* CAM_MODE 1: he looks round without walking, and Escape ends it. */
+static void
+test_free_camera(
+    struct GameCore* core,
+    struct Server* server)
+{
+    struct CameraPart const* const camera = &core->camera;
+    struct RevPacket packet = { .packet_type = PKT_NAME_CAM_MODE, ._int_value = { .value = 1 } };
+    float from_x;
+    float from_z;
+
+    CHECK(GameCore_HandleCameraPacket(core, &packet));
+    CHECK(CamScript_FreeCamera(&camera->server));
+    frame(core, server);
+    from_x = camera->player.anchor_x;
+    from_z = camera->player.anchor_z;
+    (void)CmdBus_PushKey(GameCore_CommandBus(core), TORIRS_CMD_INPUT_KEY_DOWN, TORIRSK_W);
+    for( int i = 0; i < 20; i++ )
+        frame(core, server);
+    (void)CmdBus_PushKey(GameCore_CommandBus(core), TORIRS_CMD_INPUT_KEY_UP, TORIRSK_W);
+    CHECK(camera->player.anchor_x != from_x || camera->player.anchor_z != from_z);
+    (void)CmdBus_PushKey(GameCore_CommandBus(core), TORIRS_CMD_INPUT_KEY_DOWN, TORIRSK_ESCAPE);
+    frame(core, server);
+    (void)CmdBus_PushKey(GameCore_CommandBus(core), TORIRS_CMD_INPUT_KEY_UP, TORIRSK_ESCAPE);
+    frame(core, server);
+    CHECK(!CamScript_FreeCamera(&camera->server));
+    OK("the free camera: W moves it, and Escape gives it back");
+}
+
+/* The world stays in the picture until the session goes on, and then it comes anew. */
+static void
+test_lost_link(
+    struct GameCore* core,
+    struct Server* server)
+{
+    int seen = 0;
+
+    link_status(server, TORIRS_NET_STATUS_DISCONNECTED);
+    for( int i = 0; i < 3; i++ )
+        frame(core, server);
+    CHECK(Session_Reconnecting(core->session));
+    for( int i = 0; i < 200 && !Session_IsInGame(core->session); i++ )
+    {
+        CHECK(core->picture.world);
+        CHECK(GameWorld_LocalPlayer(core->world));
+        seen++;
+        frame(core, server);
+    }
+    CHECK(Session_IsInGame(core->session));
+    CHECK(seen > 0);
+    frame(core, server);
+    CHECK(!GameWorld_HasMap(core->world, WORLDVIEW_ROOT));
+    CHECK(!GameWorld_LocalPlayer(core->world));
+    OK("a lost link: the world is seen for the %d frames without one", seen);
+}
+
 static int
 no_tick_end(int name)
 {
@@ -756,6 +860,7 @@ main(void)
     CHECK(core->picture.view.kind == UITREE_EMIT_WORLD);
     test_picks(core);
     test_no_order(core);
+    test_actions_stop(core);
     test_clicks(core, &server);
     test_unseen_item(core, &server);
     test_attack_options(core);
@@ -763,6 +868,8 @@ main(void)
     test_stale_menu(core, &server);
     test_held_item_goes(core, &server);
     test_click_by_number(core, &server);
+    test_free_camera(core, &server);
+    test_lost_link(core, &server);
     test_ticks_without_end(core);
     test_idle(core, &server);
     free_game(core);

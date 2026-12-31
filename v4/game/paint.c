@@ -454,6 +454,12 @@ GameCore_Paint(struct GameCore* core)
     struct Picture* const picture = &core->picture;
     bool const has_map = core->scene && core->drawn[WORLDVIEW_ROOT];
 
+    /* After a logout the last picture of the game stands until the title can be drawn, as in v3. */
+    if( !core->starting && Title_IsOpen(&core->title) && !Title_IsShown(&core->title) )
+    {
+        core->painted = false;
+        return;
+    }
     core->painted = core->seen_changed ||
                     core->entries.world_map || /* that glides and flashes by itself */
                     core->loading_box.shown != GameCore_IsLoadingBoxNeeded(core);

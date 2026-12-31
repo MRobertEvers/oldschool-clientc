@@ -58,7 +58,9 @@ mark(
 
 /* ---- the way there ---- */
 
-/* The player, if he may be sent to that tile of the map in use. */
+/* The player, if he may be sent to that tile, which counts from the map in use. It has to be one of
+ * the map that the server speaks of: while another map is on its way, that one. The round map shows
+ * tiles of it that the one in use does not have. */
 static struct WorldEntity_Player const*
 walker(
     struct GameCore* core,
@@ -67,9 +69,11 @@ walker(
 {
     struct World const* const world = core->world->root;
     struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(core->world);
+    int const of_server_x = x - world->window_dx;
+    int const of_server_z = z - world->window_dz;
 
-    return me && !me->view_placement.parked && x >= 0 && z >= 0 && x < world->_scene_size &&
-                   z < world->_scene_size
+    return me && !me->view_placement.parked && of_server_x >= 0 && of_server_z >= 0 &&
+                   of_server_x < world->_scene_size && of_server_z < world->_scene_size
                ? me
                : NULL;
 }

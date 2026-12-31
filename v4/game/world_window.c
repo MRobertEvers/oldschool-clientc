@@ -27,6 +27,7 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "painter/drawn_map.h"
+#include "painter/world_painter.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
@@ -463,8 +464,14 @@ show_zone(
 
     made->since = zone->group ? zone->since : core->world->cycle + 1;
     for( int i = 0; i < made->loc_count; i++ )
-        if( made->locs[i].id )
-            DrawnMap_Put(drawn, RegionBuild_LocOf(self->build, at, i), made->locs[i].id);
+    {
+        int const loc = RegionBuild_LocOf(self->build, at, i);
+        int const now = DrawnMap_ThingOf(drawn, loc);
+
+        /* A packet that came before its zone may have made it a body of its own. */
+        if( made->locs[i].id && (now <= 0 || !(now & WORLD_PAINTER_ENTITY)) )
+            DrawnMap_Put(drawn, loc, made->locs[i].id);
+    }
     put_ground(world, drawn, at, made->tiles);
     /* At another edge of a map it may be wanted again. */
     if( zone->group )

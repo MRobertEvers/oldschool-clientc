@@ -42,8 +42,9 @@ enum SessionEvent
     /* The lost link, or the other world of a hop, is to be dialled now (Session_DialAgain). */
     SESSION_DIAL_AGAIN,
     SESSION_LOST_REFUSED, /* the login failed: Session_LoginReply says why. The title screen */
-    SESSION_LOST_LINK,    /* SESSION_DIAL_AGAIN follows. The world and the actors go; the interface
-                           * stays,       with "Connection lost" over it (Session_Reconnecting) */
+    SESSION_LOST_LINK,    /* SESSION_DIAL_AGAIN follows. All stays as it is, with "Connection lost"
+                           * over it (Session_Reconnecting), until SESSION_LOGGED_IN: then the world
+                           * and the actors go, for they are sent anew */
     SESSION_LOST_HOP,     /* moves to another world: as LINK, and the varps go too */
     SESSION_LOST_LOGGED_OUT, /* the player left or the server ended it. All goes; the title screen
                               */

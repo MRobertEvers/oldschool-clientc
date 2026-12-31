@@ -8,6 +8,8 @@ The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the 
     make -C v4 -j8 B=mine test-x       one test (v4/test/x_test.c)
     make -C v4 -j8 B=mine MODS="timing" test-frame_tier     compile only those directories
     make -C v4 check                   the rules below that a machine can check
+    make -C v4 B=mine uncalled         what v3's app called of the kept files and nobody calls now, if it is new:
+                                       look at what that call did (tools/uncalled.py)
 
 ## The main loop
 

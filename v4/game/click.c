@@ -426,6 +426,31 @@ route_keys(
 
 /* ---- the camera ---- */
 
+/* CAM_MODE 1, the orb of oculus: the keys move what the camera looks at, and Escape gives it back.
+ * (The real client: Statics.method1034, method6646.) */
+static void
+steer_free_camera(struct GameCore* core)
+{
+    struct CamScript* const server = &core->camera.server;
+    struct Device const* const device = &core->device;
+
+    if( !CamScript_FreeCamera(server) )
+        return;
+    CamScript_OculusKeys(
+        server,
+        Device_IsKeyHeld(device, TORIRSK_W),
+        Device_IsKeyHeld(device, TORIRSK_S),
+        Device_IsKeyHeld(device, TORIRSK_A),
+        Device_IsKeyHeld(device, TORIRSK_D),
+        Device_IsKeyHeld(device, TORIRSK_R),
+        Device_IsKeyHeld(device, TORIRSK_F),
+        Device_IsKeyHeld(device, TORIRSK_SHIFT));
+    if( !Device_IsKeyHeld(device, TORIRSK_ESCAPE) )
+        return;
+    SESSION_SEND(core->session, net_out_exit_freecam(net->rev, net->random_out, buf, sizeof(buf)));
+    CamScript_ExitFreeCamera(server);
+}
+
 static void
 turn_camera(
     struct GameCore* core,
@@ -444,6 +469,7 @@ turn_camera(
         .up = arrows && Device_IsKeyHeld(&core->device, TORIRSK_UP),
         .down = arrows && Device_IsKeyHeld(&core->device, TORIRSK_DOWN),
     };
+    steer_free_camera(core);
     /* The revision's list is of a desktop's controls. A finger has no other. */
     if( by_server || !(core->phone.fingers || (controls & REVCONFIG_CAMERA_CONTROL_MMB)) )
         core->turning = false;

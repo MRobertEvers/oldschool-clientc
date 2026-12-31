@@ -858,7 +858,7 @@ GameCore_HandleWorldPacket(
         GameCore_SetNpcHeadIcon(core, &packet->_npc_headicon_specific);
         return true;
     case PKT_NAME_RESET_ANIMS:
-        /* step 5: Scene: every animation from its first frame */
+        GameCore_StopActions(core);
         return true;
     default:
         return zone_packets(core, packet);

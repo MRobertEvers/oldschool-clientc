@@ -27,6 +27,7 @@
 #include "game/rs_player_ops.h"
 #include "game/rs_player_stats.h"
 #include "game/rs_social.h"
+#include "game/rs_title_music.h"
 #include "game/rs_ui_slots.h"
 #include "game/scripts_part.h"
 #include "game/title_changes.h"
@@ -174,6 +175,7 @@ struct GameCore
     struct PhonePart phone; /* phone_part.h */
 
     struct Title title;                /* title_changes.h */
+    struct RS_TitleMusic title_music;  /* v3's: when its song begins and ends */
     struct RS_TitleAccounts* accounts; /* account_part.h. NULL: a password is one */
     bool link_lost;                    /* and not taken up again yet */
 

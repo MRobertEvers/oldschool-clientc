@@ -66,6 +66,8 @@ session_event(
         /* A login and a lost session taken up again (method9200, method2968): both are sent
          * anew. */
         InvManager_Free(&core->invs);
+        if( core->link_lost )
+            forget_world(core);
         if( core->link_lost && Session_IsNewLogin(core->session) )
             forget_player(core); /* what was open is opened anew */
         core->link_lost = false;
@@ -84,8 +86,7 @@ session_event(
         show_title(core, event);
         break;
     case SESSION_LOST_LINK:
-        core->link_lost = true;
-        forget_world(core);
+        core->link_lost = true; /* what he saw last stays, under "Connection lost" */
         break;
     case SESSION_LOST_HOP:
     case SESSION_LOST_LOGGED_OUT:

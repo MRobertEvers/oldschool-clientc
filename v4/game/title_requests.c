@@ -47,6 +47,9 @@ answer(
         GameCore_CancelLogin(core);
         Title_Say(&core->title, -1, NULL, NULL, NULL);
         break;
+    case TITLE_TOGGLE_MUSIC:
+        GameCore_ToggleTitleMusic(core);
+        break;
     case TITLE_LOG_IN:
     case TITLE_LINK_ACCOUNT:
     case TITLE_LOG_IN_UNLINKED:

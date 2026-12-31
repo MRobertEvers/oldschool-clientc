@@ -624,6 +624,29 @@ GameCore_AnimateNpc(
     GameCore_HandleWorldEvents(core);
 }
 
+/* RESET_ANIMS. (The real client: client.java 2103.) */
+void
+GameCore_StopActions(struct GameCore* core)
+{
+    struct World* const root = core->world->root;
+    struct World_EntityPool const* const players = &root->entities.player;
+    struct World_EntityPool const* const npcs = &root->entities.npc;
+    int const view = WorldviewRegistry_Active(&core->world->views);
+
+    for( int i = World_EntityPoolHead(players); i != WORLD_ENTITY_NIL;
+         i = World_EntityPoolNext(players, i) )
+        if( ((struct WorldEntity_Player const*)World_EntityPoolGet(players, i))
+                ->view_placement.home_view == view )
+            World_PlayerSetPrimaryAnimation(root, i, -1, 0);
+    for( int i = World_EntityPoolHead(npcs); i != WORLD_ENTITY_NIL;
+         i = World_EntityPoolNext(npcs, i) )
+        if( ((struct WorldEntity_NPC const*)World_EntityPoolGet(npcs, i))
+                ->view_placement.home_view == view )
+            World_NpcSetPrimaryAnimation(root, i, -1, 0);
+    GameCore_HandleWorldEvents(core);
+    core->seen_changed = true;
+}
+
 void
 GameCore_SetActorGraphic(
     struct GameCore* core,
@@ -1356,6 +1379,10 @@ GameCore_WantWorldWindow(
     struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(core->world);
 
     GameCore_DropWorldWindow(core, view);
+    /* The server's camera was for the map before: what it says from now on is for this one. (The
+     * real client: client.java 4637.) */
+    if( view == WORLDVIEW_ROOT )
+        CamScript_Rebase(&core->camera.server);
     ask->lowmem = core->revision->lowmem;
     /* Of a deck every level is built. */
     ask->lowmem.build_current_level &= view == WORLDVIEW_ROOT;
@@ -1390,8 +1417,11 @@ GameCore_InstallWorldWindow(
     struct RS_LocChange* const multilocs = RegionBuild_TakeMultilocs(made, &count);
     int const was_x = w->root->_base_tile_x;
     int const was_z = w->root->_base_tile_z;
+    struct PlayedLoc* played;
+    int played_count;
 
     GameCore_HandleWorldEvents(core); /* of the old map */
+    played_count = GameCore_TakePlayedLocs(core, view, &played);
     GameCore_SnapshotItemsForPlugins(core);
     GameWorld_InstallMap(w, view, RegionBuild_World(made), multilocs, count);
     GameCore_TellPluginsItemsRemoved(core);
@@ -1415,6 +1445,7 @@ GameCore_InstallWorldWindow(
     while( GameWorld_NextStandingLoc(w, view, &change) )
         place_loc(core, view, &change, -1);
     turn_locs(core, view, -1);
+    GameCore_PlayLocsAgain(core, played, played_count);
     GameCore_ApplyWaitingPackets(core, view);
     GameCore_HandleWorldEvents(core);
     core->seen_changed = true;

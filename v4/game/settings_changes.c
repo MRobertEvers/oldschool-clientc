@@ -1,8 +1,10 @@
 #include "game/core.h"
 #include "game/rs_cs2_host.h"
+#include "game/rs_highlight.h"
 #include "game/rs_prefs.h"
 #include "game/settings_part.h"
 #include "mem/torirs_mem.h"
+#include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
 #include "telemetry/telemetry.h"
 
@@ -77,11 +79,32 @@ save(struct GameCore* core)
     Strand_Post(core->saves, CreateTask_PrefsSave(core->settings, RS_Prefs_File(core->settings)));
 }
 
+/* Two rows of "All settings" are buttons: the cache's scripts say that one was pressed, and clear
+ * nothing themselves. The npcs' and the tiles' groups are two kinds with one number. */
+static void
+clear_highlights(struct GameCore* core)
+{
+    struct RevConfigRefs const* const refs = &core->revision->refs;
+    int const tiles = RevConfigRefs_Get(refs, "setting", "clear_tile_markers");
+    int const npcs = RevConfigRefs_Get(refs, "setting", "clear_npc_tags");
+    int setting;
+    int value;
+
+    while( core->cs2 && RS_CS2Host_TakeSettingsAction(core->cs2, &setting, &value) )
+        if( setting == tiles && tiles >= 0 )
+            RS_HighlightClear(
+                &core->cs2->tables->highlight, RS_HIGHLIGHT_TILE, RS_HIGHLIGHT_GROUP_TILE_MARKERS);
+        else if( setting == npcs && npcs >= 0 )
+            RS_HighlightClear(
+                &core->cs2->tables->highlight, RS_HIGHLIGHT_NPC, RS_HIGHLIGHT_GROUP_NPC_TAGS);
+}
+
 void
 GameCore_StepSettings(struct GameCore* core)
 {
     struct RS_Prefs* const settings = core->settings;
 
+    clear_highlights(core);
     if( !settings || !core->cs2 || core->config.recorded_protocol )
         return;
     if( RS_Prefs_CaptureFromHost(settings, core->cs2) )

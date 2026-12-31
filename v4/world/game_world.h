@@ -65,6 +65,7 @@ struct GameWorldView
     /* kind WORLD_BUILD_NONE: there is none; nothing is wanted. */
     struct WorldAsk in_use;
     struct WorldAsk wanted;
+    uint64_t wanted_since; /* a cycle: since then the map in use is not the server's any more */
     /* Locs of the map in use that varps choose. */
     struct RS_LocChange* multilocs;
     int multiloc_count;

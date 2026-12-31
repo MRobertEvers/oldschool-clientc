@@ -250,6 +250,8 @@ GameWorld_RequestMap(
         v = w->view[view] = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*v));
         assert(v);
     }
+    if( v->wanted.kind == WORLD_BUILD_NONE )
+        v->wanted_since = w->cycle;
     WorldAsk_Clear(&v->wanted);
     WorldAsk_Move(&v->wanted, ask);
     if( view != WORLDVIEW_ROOT )

@@ -100,6 +100,8 @@ Title_NextRequest(
         request->kind = TITLE_REPEAT_KEYBOARD;
     else if( take(&t->cancel_wanted) )
         request->kind = TITLE_CANCEL_LOGIN;
+    else if( take(&t->music_pressed) )
+        request->kind = TITLE_TOGGLE_MUSIC;
     else if( take(&t->player_asks) )
         *request = t->asked;
     else if( !t->components.tree )
@@ -170,6 +172,23 @@ Title_SetAccounts(
 }
 
 void
+Title_SetMusic(
+    struct Title* t,
+    bool on)
+{
+    assert(t);
+    t->changed |= t->music_on != on;
+    t->music_on = on;
+}
+
+int
+Title_Song(struct Title const* t)
+{
+    assert(t);
+    return t->song_plus1 - 1;
+}
+
+void
 Title_SetFields(
     struct Title* t,
     char const* user,
@@ -204,6 +223,9 @@ act(
         break;
     case RS_TITLE_ACTION_SIGN_OUT:
         t->sign_out_pressed = true;
+        break;
+    case RS_TITLE_ACTION_TOGGLE_MUSIC:
+        t->music_pressed = true;
         break;
     default:
         if( RS_Title_HandleAction(&t->form, action) && action == RS_TITLE_ACTION_EXISTING_USER )
@@ -275,6 +297,11 @@ answer_tree(
         return 1;
     case UITREE_HOST_GET_TITLE_TOGGLE:
         at = request->u.get_title_toggle.toggle;
+        if( at == RS_TITLE_TOGGLE_MUSIC )
+        {
+            t->song_plus1 = request->u.get_title_toggle.song + 1;
+            return t->music_on;
+        }
         return at >= 0 && at < RS_TITLE_TOGGLE_COUNT && t->form.toggles[at];
     case UITREE_HOST_TITLE_ACTION:
         act(t, (enum RS_TitleAction)request->u.title_action.action, request->u.title_action.index);

@@ -312,6 +312,11 @@ test_picture(void)
         int percent;
 
         frame(core, at);
+        if( !core->starting && !GameCore_Picture(core) )
+        {
+            last = -1; /* the full bar stands until the title is there */
+            break;
+        }
         if( !GameCore_Picture(core) )
             CHECK(false, "startup: a picture in every frame");
         percent = GameCore_Picture(core)->loading_percent;
@@ -338,8 +343,10 @@ test_picture(void)
         values);
     CHECK(!core->starting && core->steps > 0, "and the game goes on");
     /* The title screen is there after some more. */
-    for( int i = 0; i < 100 && GameCore_Picture(core); i++, at += 20000 )
+    for( int i = 0; i < 100 && (!Title_IsShown(&core->title) || GameCore_Picture(core));
+         i++, at += 20000 )
         frame(core, at);
+    CHECK(Title_IsShown(&core->title), "the title is there");
     CHECK(!GameCore_Picture(core), "with nothing new to draw");
     at += 20000;
     CmdBus_Push(GameCore_CommandBus(core), TORIRS_CMD_WINDOW_RESIZE, &size, sizeof(size));

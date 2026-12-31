@@ -160,6 +160,7 @@ request_loc_model(
     look->yaw = yaw;
     look->sequence = type->seq_id;
     look->since = core->world->cycle;
+    look->told = false;
 }
 
 /* As v3 places a changed one: in the middle of its tiles. */
@@ -197,10 +198,41 @@ GameCore_UpdateLocModel(
     Looks_Find(&core->world->looks, loc->element_id)->replaced = replaced;
 }
 
-/* The loc that stands there in the layer of `shape` plays it, from `age` cycles ago on; so it is a
- * body from now on. One that gave way to another in this very cycle has it, for what replaces it
- * comes when all packets of the cycle are read: so the new one does not play it, unless its type
- * says that it waits for that. (The real client's order; v3: app_world_apply.c.) */
+/* It is a body from now on. */
+static void
+play_sequence(
+    struct GameCore* core,
+    int view,
+    int index,
+    int sequence,
+    uint64_t since)
+{
+    struct World* const world = core->world->views.views[view].world;
+    struct WorldEntity_Scenery const* const loc =
+        World_EntityPoolGet(&world->entities.scenery, index);
+    struct WorldLook* look = Looks_Find(&core->world->looks, loc->element_id);
+    struct ToriRS_Location type;
+
+    if( !look && !loc->runtime_spawn )
+        add_pending_loc(
+            core, &(struct LocToCome){ view, index, loc->grid_position, loc->element_id, true });
+    if( !look || look->sequence < 0 )
+    {
+        (void)GameCore_ShownLocType(core, loc->loc_id, loc->shown_loc_id, &type);
+        type.seq_id = sequence;
+        GameCore_UpdateLocModel(core, view, index, &type, 0, false);
+        look = Looks_Find(&core->world->looks, loc->element_id);
+    }
+    look->sequence = sequence;
+    look->since = since;
+    look->told = true;
+    core->seen_changed = true;
+}
+
+/* The loc that stands there in the layer of `shape` plays it, from `age` cycles ago on. One that
+ * gave way to another in this very cycle has it, for what replaces it comes when all packets of the
+ * cycle are read: so the new one does not play it, unless its type says that it waits for that.
+ * (The real client's order; v3: app_world_apply.c.) */
 void
 GameCore_AnimateLoc(
     struct GameCore* core,
@@ -216,26 +248,72 @@ GameCore_AnimateLoc(
     int const index = World_SceneryFindAt(world, x, z, level, shape);
     struct WorldEntity_Scenery const* const loc =
         index >= 0 ? World_EntityPoolGet(&world->entities.scenery, index) : NULL;
-    struct WorldLook* look = loc ? Looks_Find(&core->world->looks, loc->element_id) : NULL;
+    struct WorldLook const* const look =
+        loc ? Looks_Find(&core->world->looks, loc->element_id) : NULL;
     bool const is_new = look && look->since == core->world->cycle && look->replaced;
-    struct ToriRS_Location type;
 
     if( !loc || sequence < 0 ||
         (is_new && !Configs_Loc(core->configs, loc->loc_id)->defer_anim_change) )
         return;
-    if( !look && !loc->runtime_spawn )
-        add_pending_loc(
-            core, &(struct LocToCome){ at.view, index, loc->grid_position, loc->element_id, true });
-    if( !look || look->sequence < 0 )
+    play_sequence(core, at.view, index, sequence, core->world->cycle - (uint64_t)age);
+}
+
+int
+GameCore_TakePlayedLocs(
+    struct GameCore* core,
+    int view,
+    struct PlayedLoc** out)
+{
+    struct World const* const world = core->world->views.views[view].world;
+    struct Looks const* const looks = &core->world->looks;
+    uint64_t const from = core->world->view[view]->wanted_since;
+    int count = 0;
+
+    *out = NULL;
+    for( int i = 0; i < looks->row_count; i++ )
     {
-        (void)GameCore_ShownLocType(core, loc->loc_id, loc->shown_loc_id, &type);
-        type.seq_id = sequence;
-        GameCore_UpdateLocModel(core, at.view, index, &type, 0, false);
-        look = Looks_Find(&core->world->looks, loc->element_id);
+        struct WorldLook const* const look = &looks->rows[i];
+        struct WorldEntity_Scenery const* loc;
+
+        if( !look->entity || look->of != LOOK_OF_LOC || look->view != view || !look->told ||
+            look->since < from )
+            continue;
+        loc = World_EntityPoolGet(&world->entities.scenery, look->at);
+        *out = ToriMem_Realloc(ToriMem_Scene(), *out, (size_t)(count + 1) * sizeof(**out));
+        assert(*out);
+        (*out)[count++] = (struct PlayedLoc){
+            .at = { view,
+                   world->_base_tile_x + loc->grid_position.x,
+                   world->_base_tile_z + loc->grid_position.z,
+                   loc->grid_position.level },
+            .shape = loc->shape,
+            .sequence = look->sequence,
+            .since = look->since,
+        };
     }
-    look->sequence = sequence;
-    look->since = core->world->cycle - (uint64_t)age;
-    core->seen_changed = true;
+    return count;
+}
+
+void
+GameCore_PlayLocsAgain(
+    struct GameCore* core,
+    struct PlayedLoc* played,
+    int count)
+{
+    for( int i = 0; i < count; i++ )
+    {
+        struct PlayedLoc const* const it = &played[i];
+        struct World* const world = core->world->views.views[it->at.view].world;
+        int const x = it->at.x - world->_base_tile_x;
+        int const z = it->at.z - world->_base_tile_z;
+        int const index = x < 0 || z < 0 || x >= world->_scene_size || z >= world->_scene_size
+                              ? -1
+                              : World_SceneryFindAt(world, x, z, it->at.level, it->shape);
+
+        if( index >= 0 )
+            play_sequence(core, it->at.view, index, it->sequence, it->since);
+    }
+    ToriMem_Free(ToriMem_Scene(), played);
 }
 
 void
@@ -257,6 +335,8 @@ GameCore_ShowMovingLocs(
         struct MovingLoc moving;
         struct WorldLook* look;
         bool two;
+        /* A packet that came before its zone has said what it plays. */
+        struct WorldLook told = { 0 };
 
         if( !RegionBuild_IsLocAnimated(made, zone, i, &moving) || drawn->in_grid[at] < 0 )
             continue;
@@ -266,6 +346,9 @@ GameCore_ShowMovingLocs(
             continue;
         two = loc->shape == RSCACHE_LOC_SHAPE_WALL_TWO_SIDES ||
               loc->shape == RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_DOUBLE;
+        look = Looks_Find(&core->world->looks, loc->element_id);
+        if( look )
+            told = *look;
         request_loc_model(
             core,
             view,
@@ -275,7 +358,8 @@ GameCore_ShowMovingLocs(
             two && moving.second,
             &moving.place);
         look = Looks_Find(&core->world->looks, loc->element_id);
-        look->since = drawn->zones[zone].since;
+        look->sequence = told.told ? told.sequence : look->sequence;
+        look->since = told.told ? told.since : drawn->zones[zone].since;
         DrawnMap_Put(drawn, at, look->number | WORLD_PAINTER_ENTITY);
     }
 }

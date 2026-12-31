@@ -17,6 +17,12 @@ GameCore_CloseTitle(struct GameCore* core); /* before Scene */
 /* A frame's keys and clicks: a login may begin. */
 void
 GameCore_HandleTitleInput(struct GameCore* core);
+/* Every 20 ms: its song. */
+void
+GameCore_StepTitle(struct GameCore* core);
+/* The button in its corner. */
+void
+GameCore_ToggleTitleMusic(struct GameCore* core);
 /* Into core->picture, in place of the interface's. */
 void
 GameCore_ListTitle(struct GameCore* core);

@@ -931,6 +931,139 @@ test_changes(struct GameCore* core)
         waited);
 }
 
+/* ---- a loc that a packet has play something ---- */
+
+/* One of the map in use whose type plays something by itself, or not, in a zone that is shown, or
+ * not. -1: there is none. */
+static int
+find_loc(
+    struct GameCore* core,
+    bool moves,
+    bool shown,
+    int from_x) /* and not west of this tile */
+{
+    struct World* const world = core->world->root;
+    struct World_EntityPool const* const locs = &world->entities.scenery;
+
+    for( int i = 0; i < core->drawn[0]->in_grid_count; i++ )
+    {
+        struct WorldEntity_Scenery const* const loc = World_EntityPoolAt(locs, i);
+        int const x = loc->grid_position.x;
+        int const z = loc->grid_position.z;
+        struct ToriRS_Location type;
+
+        if( !World_EntityPoolIsActive(locs, i) || core->drawn[0]->in_grid[i] < 0 ||
+            loc->grid_position.level != 0 || x < from_x ||
+            World_LocCacheLevel(world, x, z, 0) != 0 ||
+            World_SceneryFindAt(world, x, z, 0, loc->shape) != i ||
+            loc->shape != RSCACHE_LOC_SHAPE_SCENERY )
+            continue;
+        (void)GameCore_ShownLocType(core, loc->loc_id, loc->shown_loc_id, &type);
+        if( (type.seq_id >= 0) == moves && (moves || !shown || in_grid(core, i) > 0) &&
+            MapLoading_IsZoneShown(&core->maps, 0, (x >> 3) + (z >> 3) * core->drawn[0]->side) ==
+                shown )
+            return i;
+    }
+    return -1;
+}
+
+struct Played
+{
+    struct GameWorldTile at;
+    int shape;
+    uint64_t since;
+};
+
+static struct Played
+have_play(
+    struct GameCore* core,
+    int loc,
+    int sequence)
+{
+    struct World const* const world = core->world->root;
+    struct WorldEntity_Scenery const* const it = World_EntityPoolAt(&world->entities.scenery, loc);
+    struct Played const played = {
+        .at = { .x = world->_base_tile_x + it->grid_position.x,
+               .z = world->_base_tile_z + it->grid_position.z },
+        .shape = it->shape,
+        .since = core->world->cycle,
+    };
+
+    CHECK(loc >= 0);
+    GameCore_AnimateLoc(core, played.at, played.shape, sequence, 0);
+    return played;
+}
+
+/* It plays that since then, and that is what is drawn of it. */
+static void
+check_plays(
+    struct GameCore* core,
+    struct Played const* played,
+    int sequence)
+{
+    struct World* const world = core->world->root;
+    int const loc = World_SceneryFindAt(
+        world,
+        played->at.x - world->_base_tile_x,
+        played->at.z - world->_base_tile_z,
+        0,
+        played->shape);
+    struct WorldLook const* look;
+
+    CHECK(loc >= 0);
+    GameCore_RemoveReplacedLocs(core);
+    look = Looks_Find(
+        &core->world->looks,
+        ((struct WorldEntity_Scenery*)World_EntityPoolGet(&world->entities.scenery, loc))
+            ->element_id);
+    CHECK(look);
+    CHECK(look->sequence == sequence);
+    CHECK(look->since == played->since);
+    CHECK(in_grid(core, loc) == (look->number | WORLD_PAINTER_ENTITY));
+}
+
+/* The server says once that a loc plays something (LOC_ANIM). So it still does in the next map, if
+ * that is on its way already; and so it does if its zone is not made yet when that is said. */
+static void
+test_played_locs(struct GameCore* core)
+{
+    struct WorldAsk ask = ask_for(k_places[1].x, k_places[1].z);
+    struct Played played[2];
+    int sequence;
+    int loc;
+
+    want(core, &ask);
+    settle(core);
+    loc = find_loc(core, true, true, 0);
+    CHECK(loc >= 0);
+    sequence = Configs_Loc(
+                   core->configs,
+                   ((struct WorldEntity_Scenery*)World_EntityPoolAt(
+                        &core->world->root->entities.scenery, loc))
+                       ->shown_loc_id)
+                   ->seq_id;
+    /* Another one than any of the two has. */
+    sequence = sequence == 832 ? 833 : 832;
+    ask = ask_for(k_places[1].x + 16, k_places[1].z);
+    want(core, &ask);
+    played[0] = have_play(core, find_loc(core, false, true, 40), sequence);
+    played[1] = have_play(core, find_loc(core, true, true, 40), sequence);
+    settle(core);
+    check_plays(core, &played[0], sequence);
+    check_plays(core, &played[1], sequence);
+    ask = ask_for(k_places[0].x, k_places[0].z);
+    want(core, &ask);
+    while( GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT) )
+        run_frame(core, now_us(NULL), now_us(NULL) + 1);
+    played[0] = have_play(core, find_loc(core, false, false, 0), sequence);
+    played[1] = have_play(core, find_loc(core, true, false, 0), sequence);
+    settle(core);
+    check_plays(core, &played[0], sequence);
+    check_plays(core, &played[1], sequence);
+    printf(
+        "ok   what a packet has a loc play goes on in the next map, and in a zone that is late\n");
+}
+
 /* The session ends: nothing of the map is left. */
 static void
 test_leaving(struct GameCore* core)
@@ -1172,6 +1305,7 @@ main(
     printf(
         "ok   %d pictures with an old edge in them, and nothing new beside it\n", g_seam_pictures);
     test_changes(core);
+    test_played_locs(core);
     test_leaving(core);
     for( int i = 0; i < asked.count; i++ )
     {

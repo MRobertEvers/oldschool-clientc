@@ -135,6 +135,7 @@ finish_step(struct GameCore* core)
         return false;
     GameCore_StepInterface(core);
     GameCore_StepWorld(core);
+    GameCore_StepTitle(core);
     GameCore_StepSound(core);
     core->camera.keys.left |= core->config.turns_camera;
     if( core->config.zoom > 0 )

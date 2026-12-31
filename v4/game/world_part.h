@@ -178,6 +178,26 @@ GameCore_AnimateLoc(
     int shape,
     int sequence,
     int age);
+/* What packets have had locs of the view's map play since another one is wanted. The server says it
+ * once: so it is done again in that one. TakePlayedLocs: before that is put in; `*out` is the
+ * caller's to free. PlayLocsAgain: once all stands there; frees it. */
+struct PlayedLoc
+{
+    struct GameWorldTile at; /* the level is the cache's */
+    int shape;
+    int sequence;
+    uint64_t since;
+};
+int
+GameCore_TakePlayedLocs(
+    struct GameCore* core,
+    int view,
+    struct PlayedLoc** out);
+void
+GameCore_PlayLocsAgain(
+    struct GameCore* core,
+    struct PlayedLoc* played,
+    int count);
 /* The view has another map, or none. */
 void
 GameCore_DropPendingLocs(
@@ -237,6 +257,9 @@ GameCore_AnimateNpc(
     int slot,
     int seq,
     int delay);
+/* Nobody of the view that packets are for acts any more: they stand and walk. */
+void
+GameCore_StopActions(struct GameCore* core);
 void
 GameCore_SetActorGraphic(
     struct GameCore* core,

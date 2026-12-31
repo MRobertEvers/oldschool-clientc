@@ -6,11 +6,13 @@
 #include "game/game_core.h"
 #include "game/game_host.h"
 #include "game/rs_cs2_host.h"
+#include "game/rs_highlight.h"
 #include "game/rs_prefs.h"
 #include "game/settings_part.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
+#include "revision/revision.h"
 #include "scripts/scripts.h"
 #include "test/run_frame.h"
 #include <sys/stat.h>
@@ -265,6 +267,39 @@ test_killed(void)
     printf("ok   killed %d times while it wrote: always a whole file\n", ROUNDS);
 }
 
+/* "Clear your highlighted tiles", and the same for npcs. */
+static void
+test_clear_buttons(void)
+{
+    enum
+    {
+        NPC = 3106,
+        COORD = 3222 << 14 | 3218
+    };
+    struct RS_CS2Host* const host = start(NULL);
+    struct RS_HighlightState* const marks = &host->tables->highlight;
+    struct RevConfigRefs const* const refs = &g_core->revision->refs;
+    int const group = RS_HIGHLIGHT_GROUP_TILE_MARKERS;
+
+    CHECK(group == RS_HIGHLIGHT_GROUP_NPC_TAGS);
+    RS_HighlightSetup(marks, RS_HIGHLIGHT_TILE, group, 1, 1, 1, 1);
+    RS_HighlightSetup(marks, RS_HIGHLIGHT_NPC, group, 1, 1, 1, 1);
+    CHECK(RS_HighlightOn(marks, RS_HIGHLIGHT_TILE, group, COORD, COORD, 0));
+    CHECK(RS_HighlightOn(marks, RS_HIGHLIGHT_NPC, group, NPC, 0, 0));
+    host->settings_action_id[0] = RevConfigRefs_Get(refs, "setting", "clear_tile_markers");
+    CHECK(host->settings_action_id[0] >= 0);
+    host->settings_action_count = 1;
+    frames(1);
+    CHECK(!RS_HighlightGet(marks, RS_HIGHLIGHT_TILE, group, COORD, COORD));
+    CHECK(RS_HighlightGet(marks, RS_HIGHLIGHT_NPC, group, NPC, 0));
+    host->settings_action_id[0] = RevConfigRefs_Get(refs, "setting", "clear_npc_tags");
+    host->settings_action_count = 1;
+    frames(1);
+    CHECK(!RS_HighlightGet(marks, RS_HIGHLIGHT_NPC, group, NPC, 0));
+    stop();
+    printf("ok   the settings' two buttons: the tiles' marks go, then the npcs'\n");
+}
+
 int
 main(void)
 {
@@ -289,6 +324,7 @@ main(void)
     (void)unlink(g_file);
 
     test_kept();
+    test_clear_buttons();
     test_of_v3();
     test_recording();
     test_killed();
