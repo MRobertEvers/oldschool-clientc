@@ -538,10 +538,10 @@ test_depth_collector_emits_visible_models_once(void)
     painter_collect_visible_depth(p, buf, 4, 2, 0);
     expect(entity_emits(buf, wall_a, NULL) == 1, "depth collector keeps wall A once");
     expect(entity_emits(buf, wall_b, NULL) == 1, "depth collector keeps wall B once");
-    expect(entity_emits(buf, decor_a, NULL) == 0,
-           "south camera omits the non-facing through-wall alternative");
-    expect(entity_emits(buf, decor_b, NULL) == 1,
-           "south camera keeps through-wall decor B once");
+    expect(entity_emits(buf, decor_a, NULL) == 1,
+           "south camera keeps through-wall decor A once");
+    expect(entity_emits(buf, decor_b, NULL) == 0,
+           "south camera omits the decor behind the wall");
     expect(entity_emits(buf, scenery, NULL) == 1,
            "depth collector deduplicates multi-tile scenery");
 
@@ -552,15 +552,58 @@ test_depth_collector_emits_visible_models_once(void)
            "opposite camera keeps the same wall A set");
     expect(entity_emits(buf, wall_b, NULL) == 1,
            "opposite camera keeps the same wall B set");
-    expect(entity_emits(buf, decor_a, NULL) == 1,
-           "north camera selects decor A");
-    expect(entity_emits(buf, decor_b, NULL) == 0,
-           "north camera omits decor B");
+    expect(entity_emits(buf, decor_a, NULL) == 0,
+           "north camera omits decor A");
+    expect(entity_emits(buf, decor_b, NULL) == 1,
+           "north camera selects decor B");
     expect(entity_emits(buf, scenery, NULL) == 1,
            "opposite camera still emits scenery once");
 
     painter_buffer_free(buf);
     painter_free(p);
+}
+
+/* A decoration that hangs through a diagonal wall has a model on each side. The
+ * painter draws the far one, the wall, then the near one; depth collection
+ * keeps one of them, and it must be the near one, whichever way the wall runs
+ * and from whichever side the camera looks. */
+static void
+test_depth_collector_keeps_the_decor_on_the_cameras_side(void)
+{
+    static const int corners[4] = { WALL_CORNER_NORTHWEST,
+                                    WALL_CORNER_NORTHEAST,
+                                    WALL_CORNER_SOUTHEAST,
+                                    WALL_CORNER_SOUTHWEST };
+    const int decor_a = 1202;
+    const int decor_b = 1203;
+
+    printf("depth collection keeps the through-wall decor that the painter draws last\n");
+    for( int c = 0; c < 4; c++ )
+    {
+        struct Painter* p = make_painter();
+        struct PaintersBuffer* buf = painter_buffer_new();
+        int kept_a = 0;
+
+        painter_add_wall_decor(p, 4, 4, 0, decor_a, WALL_A, corners[c], THROUGHWALL, 64);
+        painter_add_wall_decor(p, 4, 4, 0, decor_b, WALL_B, corners[c], 0, 64);
+        for( int x = 2; x <= 6; x++ )
+            for( int z = 2; z <= 6; z++ )
+            {
+                int at_a = -1, at_b = -1;
+
+                painter_paint_bucket(p, buf, x, z, 0);
+                expect(entity_emits(buf, decor_a, &at_a) == 1, "the painter draws decor A");
+                expect(entity_emits(buf, decor_b, &at_b) == 1, "the painter draws decor B");
+
+                painter_collect_visible_depth(p, buf, x, z, 0);
+                expect(entity_emits(buf, decor_a, NULL) == (at_a > at_b), "decor A iff it is last");
+                expect(entity_emits(buf, decor_b, NULL) == (at_b > at_a), "decor B iff it is last");
+                kept_a += at_a > at_b;
+            }
+        expect(kept_a > 0 && kept_a < 25, "each decor is the near one from some side");
+        painter_buffer_free(buf);
+        painter_free(p);
+    }
 }
 
 /*
@@ -848,6 +891,7 @@ main(void)
     test_flagged_tile_survives_a_level_mask();
     test_empty_set_emits_nothing();
     test_depth_collector_emits_visible_models_once();
+    test_depth_collector_keeps_the_decor_on_the_cameras_side();
     test_link_below_carries_ground_decor();
     test_bridge_underpass_draws_no_decor();
     test_vis_below_reveals_the_tiles_ground_decor();

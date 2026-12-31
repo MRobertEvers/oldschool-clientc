@@ -173,7 +173,11 @@ world_builder_decor_offset_apply(
         return;
 
     bool diagonal = false;
-    int offset = 0;
+    /* One unit clear of the wall. Some models have faces exactly at the wall's
+     * depth (the black crosses in Lumbridge castle); without the unit a depth
+     * buffer decides each of their pixels by rounding, and the wall shows. The
+     * painter does not need it: it draws the decoration after the wall. */
+    int offset = 1;
     switch( displacement_kind )
     {
     case DECOR_DISPLACEMENT_KIND_STRAIGHT_ONWALL_OFFSET:
