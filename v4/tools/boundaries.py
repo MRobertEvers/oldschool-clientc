@@ -39,6 +39,8 @@ OWN = {
     "painter": r"painters/ render/world_picture_camera game/sailing_paint_order world/world\.h world/map/heightmap engine/world_builder/world_paint",
     # Its rules of a touch screen, which are plain data.
     "phone": r"cmd/cmdbus\.h platform/text_input_gate\.h platform/device_caps\.h ui/uitree_ink\.h ui/torirs_chrome_inkwell\.h",
+    # The struct in which v3's op code has the values, the numbers of its requests, and the rows of the file.
+    "settings": r"game/rs_cs2_host\.h game/rs_prefs\.h game/rs_save_debounce cs2vm2/cs2vm2_host\.h features/features\.h",
     # v3's two windows, which are handed what the scripts' host has written down of a row.
     "settingspickers": r"input/torirs_input\.h ui/ game/rs_cs2_host\.h",
     # v3's host of the scripts: its tables of listeners, and its marks of what has changed.

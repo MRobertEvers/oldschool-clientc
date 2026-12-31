@@ -7,7 +7,6 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
-#include "game/rs_cs2_host.h"
 #include "game/rs_login_replies.h"
 #include "interface/interface.h"
 #include "mem/torirs_mem_libs.h"
@@ -16,6 +15,7 @@
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
+#include "settings/settings.h"
 #include "test/run_frame.h"
 #include "title/title.h"
 #include "title_input.h"
@@ -174,13 +174,6 @@ test_login_and_logout(
        waited);
 }
 
-static bool
-is_muted(struct GameCore const* core)
-{
-    return RS_CS2Host_GetOption(
-               core->cs2, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TITLE_MUSIC_DISABLED) != 0;
-}
-
 /* The title's song, and the button in its corner. A client that is new has no volume: then the
  * first press gives it one. */
 static void
@@ -191,27 +184,24 @@ test_song(struct GameCore* core)
         CORNER_X = 745, /* of the revision's 765 x 503: its button is 40 x 40 there */
         CORNER_Y = 483
     };
-    struct RS_CS2Host const* const host = core->cs2;
-
     frames(core, 1);
     CHECK(Title_IsOpen(&core->title));
     CHECK(Title_GetSong(&core->title) == 0);
     CHECK(core->title_music.playing);
-    RS_CS2Host_SetOption(core->cs2, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME, 0);
+    Settings_SetVolume(core->settings, VOLUME_MASTER, 0);
     frames(core, 1);
     CHECK(!core->title.music_on);
     button(core, TORIRS_CMD_INPUT_MOUSE_DOWN, CORNER_X, CORNER_Y);
     button(core, TORIRS_CMD_INPUT_MOUSE_UP, CORNER_X, CORNER_Y);
     frames(core, 2);
-    CHECK(!is_muted(core));
+    CHECK(Settings_IsTitleMusicOn(core->settings));
     CHECK(core->title.music_on);
     CHECK(core->title_music.playing);
-    CHECK(
-        RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME) == 100);
+    CHECK(Settings_GetVolume(core->settings, VOLUME_MASTER) == 100);
     button(core, TORIRS_CMD_INPUT_MOUSE_DOWN, CORNER_X, CORNER_Y);
     button(core, TORIRS_CMD_INPUT_MOUSE_UP, CORNER_X, CORNER_Y);
     frames(core, 2);
-    CHECK(is_muted(core));
+    CHECK(!Settings_IsTitleMusicOn(core->settings));
     CHECK(!core->title.music_on);
     CHECK(!core->title_music.playing);
     button(core, TORIRS_CMD_INPUT_MOUSE_DOWN, CORNER_X, CORNER_Y);

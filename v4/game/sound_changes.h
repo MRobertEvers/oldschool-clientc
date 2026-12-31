@@ -91,8 +91,7 @@ GameCore_SetVolumes(
 
 /* ---- each told by who changes it ---- */
 
-/* The volumes are among the settings that scripts read and write, and the server by its varps
- * (RS_CS2Host_SyncAudioVarp). After such a change, and before a script's own sound. */
+/* The player's volumes are others now (GameCore_HandleSettingsChanges). */
 void
 GameCore_ApplyVolumeSettings(struct GameCore* core);
 /* A frame of an animation with sounds has begun at this position: plays one of them, chosen by

@@ -80,6 +80,8 @@ WITH_recipes := modelbuilder/model_build.c
 WITH_sailing := world/*.c
 WITH_scene := worker/vertex_maker.c
 WITH_scheduler := timing/*.c
+# The test compares it with v3's own, which stands in the file of all scripts' operations.
+WITH_settings := game/v3_trace.c
 WITH_worldbuilder := mapmaking/zone_models.c
 .SECONDEXPANSION:
 $(OBJ)/test/%_alone: $(OBJ)/v4/test/%_alone_test.o $$(call o,$$(wildcard $$(addprefix $$(ROOT)/v4/,$$*/*.c $$(WITH_$$*)))) $(LIBV3)

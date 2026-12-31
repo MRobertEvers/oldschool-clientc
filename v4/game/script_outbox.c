@@ -166,7 +166,7 @@ send_continue(
     Interface_SetPausePending(core->interface, component);
 }
 
-/* At the volume that the same script may just have set. Its times are cycles. */
+/* Its times are cycles. */
 static void
 play_script_sound(
     struct GameCore* core,
@@ -175,7 +175,6 @@ play_script_sound(
     int const out_ms = s->fade_out_speed * 20;
     int const in_ms = s->fade_in_speed * 20;
 
-    GameCore_ApplyVolumeSettings(core);
     if( s->kind == RS_CS2_SOUND_SYNTH )
         GameCore_PlaySound(core, s->id, s->loops, s->delay);
     else if( s->kind == RS_CS2_SOUND_JINGLE )

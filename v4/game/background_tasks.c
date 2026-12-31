@@ -10,11 +10,11 @@
 #include "game/game_host.h"
 #include "game/paint.h"
 #include "game/phone_changes.h"
-#include "game/rs_cs2_host.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_worker_thread.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
+#include "settings/settings.h"
 #include "task/workers/task_workers.h"
 #include "telemetry/telemetry.h"
 #include "worker/kinds.h"
@@ -273,31 +273,17 @@ GameCore_SetFeatures(
     core->features = *features;
     if( core->scene )
         Scene_SetRendererNeeds(core->scene, GameCore_GetSceneNeeds(core));
-    GameCore_NotifyScriptsRendererChoice(core);
     /* What it was at is done again here: v3's carrier sees by itself that it has died. */
     if( had && !features->worker.runs_sealed_tasks )
         TORI_TELEM_LINE(PACER, "background thread: it has died; all is done on this one\n");
     core->picture_dirty = true;
 }
 
-static bool
-is_worker_disabled(struct GameCore const* core)
-{
-    return core->cs2 &&
-           RS_CS2Host_GetOption(
-               core->cs2, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF) != 0;
-}
-
 bool
 GameCore_HasWorker(struct GameCore const* core)
 {
-    return core->features.worker.runs_sealed_tasks && !is_worker_disabled(core);
-}
-
-void
-GameCore_CheckWorkerSetting(struct GameCore* core)
-{
-    Background_SetThreadAllowed(core->background, !is_worker_disabled(core));
+    return core->features.worker.runs_sealed_tasks &&
+           !(Settings_AreInUse(core->settings) && !Settings_IsWorkerThreadAllowed(core->settings));
 }
 
 void

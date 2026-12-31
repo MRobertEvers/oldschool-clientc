@@ -5,9 +5,10 @@
  * them there, and they are nowhere else:
  *   clan, groups, tables->handle_friends_chat_packet: v3's own modules rs_clan, rs_group_store,
  *   rs_friends_chat stockmarket, trading_post, tables->objunlock_*: the exchange, and what is
- *   unlocked game_options, device_options, volume_*: the settings; RS_CS2Host_SetOption has their
- *   rules window_mode, default_window_mode, client_layout_mode, safe_area_*, battery_*,
- *   network_kind, renderer_*, osrs_key_*, mouse_x, mouse_y, client: the device
+ *   unlocked
+ *   game_options, device_options, volume_*, window_mode, default_window_mode, client_layout_*: the
+ *   settings, which only settings/ touches
+ *   safe_area_*, battery_*, network_kind, osrs_key_*, mouse_x, mouse_y, client: the device
  *   viewport_zoom*, viewport_fov*, viewport_aspect*, cam_follow_height, minimap_zoom: what scripts
  *   set of the camera
  *   tables->highlight, ->clientop, ->overlay, worldmap: what scripts mark and put over the world
@@ -48,6 +49,7 @@
 #include "scripts/scripts.h"
 #include "session/packet_names.h"
 #include "session/session.h"
+#include "settings/settings.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -81,6 +83,7 @@ GameCore_InitScripts(struct GameCore* core)
     host->loot = player.loot;
     host->world_user = core;
     core->cs2 = host;
+    Settings_ConnectToScripts(core->settings, host);
     Conditions_Init(
         &core->conditions,
         Interface_GetTree(core->interface),
@@ -94,7 +97,7 @@ GameCore_InitScripts(struct GameCore* core)
     GameCore_ResetMenuOptions(core);
     host->client_clock++; /* v3's counts one step of its startup more: the recordings are compared
                              by it */
-    GameCore_ApplySettings(core);
+    GameCore_ApplySavedSettings(core);
     GameCore_InitScriptsClientType(core);
     /* What idletimer_get counts down from (click.c). */
     host->client.last_input_ms = (int64_t)core->step_count * 20;
@@ -102,7 +105,7 @@ GameCore_InitScripts(struct GameCore* core)
         (int64_t)ToriRS_Features_IdleLogoutCycles(&core->rules.features) *
         TORIRS_IDLE_LOGOUT_CYCLE_MS;
     GameCore_ConnectScriptsToWorld(core);
-    GameCore_StartTrackingSettings(core);
+    GameCore_StartSavingSettings(core);
 }
 
 void
@@ -112,6 +115,7 @@ GameCore_FreeScripts(struct GameCore* core)
         return;
     DueListeners_Free(core->due_listeners);
     core->due_listeners = NULL;
+    Settings_ConnectToScripts(core->settings, NULL);
     RS_CS2Host_Free(core->cs2);
     ToriMem_Free(ToriMem_Script(), core->cs2);
     core->cs2 = NULL;
@@ -139,21 +143,6 @@ close_modals(struct GameCore* core)
     for( int i = 0; i < open.count; i++ )
         if( open.slots[i].type == 0 || open.slots[i].type == 3 )
             GameCore_CloseInterface(core, open.slots[i].component);
-}
-
-/* The script of the frame's layout ends at once if it is of the same class as before; and the
- * server has to be told all the same (canvas.c), as in v3. */
-static void
-record_layout_choice(
-    struct RS_CS2Host* host,
-    struct RS_CS2Call const* call)
-{
-    if( host->script_settings_client_mode <= 0 ||
-        call->script_id != host->script_settings_client_mode || call->count < 1 ||
-        call->ints[0] < 0 || call->ints[0] > 2 )
-        return;
-    host->client_layout_mode = call->ints[0];
-    host->client_layout_dirty = true;
 }
 
 /* The component that it runs for, as it may ask of it: one that a script made is named by its layer
@@ -231,7 +220,8 @@ run_script(
     static struct ScriptsEvent const nothing = { .op = 1, .key_code = -1 };
 
     GameCore_RefreshScriptInputs(core);
-    record_layout_choice(core->cs2, call);
+    if( call->count > 0 )
+        Settings_NoteLayoutScript(core->settings, call->script_id, call->ints[0]);
     run_in_vm(core, call, event ? *event : nothing);
     GameCore_RunScriptAftermath(core);
 }
@@ -828,7 +818,6 @@ GameCore_ReplayPlayerAction(
     struct GameCore* core,
     struct TorirsControlFrame const* frame)
 {
-    struct RS_CS2Host* const host = core->cs2;
     int value;
 
     if( frame->type == TORIRS_CONTROL_REPLAY_DIALOG )
@@ -843,7 +832,7 @@ GameCore_ReplayPlayerAction(
     else if(
         frame->type == TORIRS_CONTROL_REPLAY_WINDOW &&
         torirs_control_replay_window_decode(frame, &value) )
-        host->window_mode = host->default_window_mode = value;
+        Settings_SetWindowMode(core->settings, value);
 }
 
 void

@@ -6,16 +6,15 @@
  * reads them; the Revision keeps its word, to go back to. Only those that the server need not agree
  * to are here.
  *
- * THE DISPLAY's are options that scripts have too (RS_CS2Host_SetOption, v3's): each is one option,
- * whoever sets it.
+ * THE DISPLAY's are the player's settings (settings/), which scripts read and set, too.
  */
 #include "game/core.h"
 #include "game/paint.h"
 #include "game/plugin_changes.h"
-#include "game/rs_cs2_host.h"
 #include "mem/torirs_mem.h"
 #include "plugins/plugins.h"
 #include "revision/revision.h"
+#include "settings/settings.h"
 #include "sound/sound.h"
 #include "telemetry/telemetry.h"
 #include "ui/canvas_scale.h"
@@ -332,69 +331,61 @@ feature_set(
 
 /* ---- the display ---- */
 
-/* Those that are one of the device's options. `least` > `most`: any number may be set. */
-static struct DisplayOption
-{
-    int setting;
-    int option;
-    int min;
-    int max;
-} const k_options[] = {
-    { TORIRS_DISPLAY_UI_SCALE,
-     RS_CS2_DEVICEOPTION_UI_SCALE,                                        RS_CS2_UI_SCALE_MIN,
-     RS_CS2_UI_SCALE_MAX                                                                                                         },
-    { TORIRS_DISPLAY_UI_SCALE_FILTER,
-     RS_CS2_DEVICEOPTION_UI_SCALE_MODE,                                   RS_CS2_UI_SCALE_MODE_NEAREST,
-     RS_CS2_UI_SCALE_MODE_BICUBIC                                                                                                },
-    { TORIRS_DISPLAY_STRETCH_MODE,     RS_CS2_DEVICEOPTION_CLIENT_FIT,    0,                            RS_CS2_CLIENT_FIT_MAX    },
-    { TORIRS_DISPLAY_MAX_PIXEL_HEIGHT,
-     RS_CS2_DEVICEOPTION_MAX_PIXEL_HEIGHT,                                0,
-     RS_CS2_MAX_PIXEL_HEIGHT_MAX                                                                                                 },
-    { TORIRS_DISPLAY_MAX_PIXEL_WIDTH,
-     RS_CS2_DEVICEOPTION_MAX_PIXEL_WIDTH,                                 0,
-     RS_CS2_MAX_PIXEL_WIDTH_MAX                                                                                                  },
-    { TORIRS_DISPLAY_FRAME_FILTER,     RS_CS2_DEVICEOPTION_OUTPUT_FILTER, 0,                            RS_CS2_OUTPUT_FILTER_MAX },
-    { TORIRS_DISPLAY_HIGH_DPI,
-     RS_CS2_DEVICEOPTION_HIGH_DPI,                                        RS_CS2_HIGH_DPI_AUTO,
-     RS_CS2_HIGH_DPI_MAX                                                                                                         },
-};
-
-static struct DisplayOption const*
+/* DISPLAY_OPTION_COUNT: the setting is none of these. */
+static enum SettingsDisplayOption
 find_display_option(int setting)
 {
-    for( size_t i = 0; i < sizeof(k_options) / sizeof(k_options[0]); i++ )
-        if( k_options[i].setting == setting )
-            return &k_options[i];
-    return NULL;
+    static int const k_settings[DISPLAY_OPTION_COUNT] = {
+        [DISPLAY_INTERFACE_PERCENT] = TORIRS_DISPLAY_UI_SCALE,
+        [DISPLAY_INTERFACE_FILTER] = TORIRS_DISPLAY_UI_SCALE_FILTER,
+        [DISPLAY_FIT] = TORIRS_DISPLAY_STRETCH_MODE,
+        [DISPLAY_MAX_WIDTH] = TORIRS_DISPLAY_MAX_PIXEL_WIDTH,
+        [DISPLAY_MAX_HEIGHT] = TORIRS_DISPLAY_MAX_PIXEL_HEIGHT,
+        [DISPLAY_PICTURE_FILTER] = TORIRS_DISPLAY_FRAME_FILTER,
+        [DISPLAY_HIGH_DPI] = TORIRS_DISPLAY_HIGH_DPI,
+    };
+    int option = 0;
+
+    while( option < DISPLAY_OPTION_COUNT && k_settings[option] != setting )
+        option++;
+    return (enum SettingsDisplayOption)option;
 }
 
-/* What the settings show of the renderer. False: not one of these. */
+/* What the settings show of the renderer. False: not one of these, or there is none to choose. */
 static bool
 renderer_setting(
-    struct RS_CS2Host const* host,
+    struct GameCore const* core,
     int setting,
     int* value,
     int* max)
 {
+    struct RendererFeatures const* const renderer = &core->features.renderer;
+
     *max = TORIRS_RENDERER_COUNT - 1;
-    if( setting == TORIRS_DISPLAY_RENDERER_ACTIVE )
-        *value = host->renderer_active;
-    else if( setting == TORIRS_DISPLAY_RENDERER_DEFAULT )
-        *value = host->renderer_default;
-    else if( setting == TORIRS_DISPLAY_RENDERERS_AVAILABLE )
+    switch( setting )
     {
-        *value = (int)host->renderer_available;
+    case TORIRS_DISPLAY_RENDERER_ACTIVE:
+        *value = renderer->kind;
+        break;
+    case TORIRS_DISPLAY_RENDERER_DEFAULT:
+        *value = renderer->default_kind;
+        break;
+    case TORIRS_DISPLAY_RENDERERS_AVAILABLE:
+        *value = (int)renderer->available;
         *max = (1 << TORIRS_RENDERER_COUNT) - 1;
-    }
-    else if( setting == TORIRS_DISPLAY_RENDERER || setting == TORIRS_DISPLAY_RENDERER_REFUSED )
-    {
-        *value = setting == TORIRS_DISPLAY_RENDERER ? RS_CS2Host_RendererRequest(host)
-                                                    : host->renderer_refused;
-        *max = RS_CS2_RENDERER_MAX;
-    }
-    else
+        break;
+    case TORIRS_DISPLAY_RENDERER:
+        *value = Settings_GetRendererChoice(core->settings, renderer->is_forced);
+        *max = RENDERER_CHOICE_MAX;
+        break;
+    case TORIRS_DISPLAY_RENDERER_REFUSED:
+        *value = renderer->rejected_choice;
+        *max = RENDERER_CHOICE_MAX;
+        break;
+    default:
         return false;
-    return host->renderer_active >= 0;
+    }
+    return renderer->available != 0;
 }
 
 /* What the settings show of the canvas. False: not one of these. */
@@ -461,30 +452,25 @@ display_setting(
     int* out_max)
 {
     struct GameCore* const core = user;
-    struct RS_CS2Host* const host = core->cs2;
-    struct DisplayOption const* const option = find_display_option(setting);
+    enum SettingsDisplayOption const option = find_display_option(setting);
     int min = 0;
     int max = INT32_MAX;
     int value;
 
-    if( option )
+    if( option < DISPLAY_OPTION_COUNT )
     {
-        value = setting == TORIRS_DISPLAY_UI_SCALE ? RS_CS2Host_UiScalePercent(host)
-                : setting == TORIRS_DISPLAY_UI_SCALE_FILTER
-                    ? RS_CS2Host_UiScaleMode(host)
-                    : RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, option->option);
-        min = option->min;
-        max = option->max;
+        value = Settings_GetDisplayOption(core->settings, option);
+        Settings_GetDisplayOptionRange(option, &min, &max);
     }
     else if( setting == TORIRS_DISPLAY_DENSITY )
         value = core->features.density_percent > 0 ? core->features.density_percent : 100;
     else if( setting == TORIRS_DISPLAY_WINDOW_FIXED )
     {
-        value = host->window_mode == CS2VM_WINDOW_MODE_FIXED;
+        value = Settings_IsWindowFixed(core->settings);
         max = 1;
     }
     else if(
-        !size_setting(core, setting, &value) && !renderer_setting(host, setting, &value, &max) )
+        !size_setting(core, setting, &value) && !renderer_setting(core, setting, &value, &max) )
         return 0;
     if( out_value )
         *out_value = value;
@@ -501,21 +487,19 @@ display_setting_set(
     int setting,
     int value)
 {
-    struct DisplayOption const* const option = find_display_option(setting);
-    struct RS_CS2Host* const host = ((struct GameCore*)user)->cs2;
+    struct GameCore* const core = user;
+    enum SettingsDisplayOption const option = find_display_option(setting);
+    unsigned const available = core->features.renderer.available;
 
-    if( setting == TORIRS_DISPLAY_RENDERER )
-    {
-        /* Only one that this client has: another would be kept, and refused at every start. */
-        if( host->renderer_active < 0 || value < 0 || value > RS_CS2_RENDERER_MAX ||
-            (value > 0 && !(host->renderer_available & 1u << (value - 1))) )
-            return 0;
-        host->renderer_picked = true;
-    }
-    else if( !option )
+    if( option < DISPLAY_OPTION_COUNT )
+        Settings_SetDisplayOption(core->settings, option, value);
+    /* Only one that this client has: another would be kept, and refused at every start. */
+    else if(
+        setting == TORIRS_DISPLAY_RENDERER && available && value >= 0 &&
+        value <= RENDERER_CHOICE_MAX && (value == 0 || (available & 1u << (value - 1))) )
+        Settings_ChooseRenderer(core->settings, value);
+    else
         return 0;
-    RS_CS2Host_SetOption(
-        host, RS_CS2_OPTION_DEVICE, option ? option->option : RS_CS2_DEVICEOPTION_RENDERER, value);
     return 1;
 }
 
@@ -586,11 +570,7 @@ client_telemetry_set(
     if( row == -1 )
     {
         ToriTelemetry_SetMaster(on);
-        RS_CS2Host_SetOption(
-            ((struct GameCore*)user)->cs2,
-            RS_CS2_OPTION_DEVICE,
-            RS_CS2_DEVICEOPTION_TELEMETRY_OFF,
-            !on);
+        Settings_SetTelemetryOn(((struct GameCore*)user)->settings, on);
         return TORIRS_RESULT_OK;
     }
     for( int i = 0; row >= 0 && i < TORI_TELEM_SRC_COUNT; i++ )

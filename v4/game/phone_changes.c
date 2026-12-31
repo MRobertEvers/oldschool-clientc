@@ -18,6 +18,7 @@
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "session/session.h"
+#include "settings/settings.h"
 #include "toridraw_font.h"
 
 #include <assert.h>
@@ -46,16 +47,6 @@ push_device_facts_to_scripts(struct GameCore* core)
             phone->status.battery_percent,
             phone->status.battery_charging,
             phone->status.network_kind);
-}
-
-void
-GameCore_NotifyScriptsRendererChoice(struct GameCore* core)
-{
-    struct RendererFeatures const* const r = &core->features.renderer;
-
-    if( core->cs2 && r->available )
-        RS_CS2Host_SetRendererStatus(
-            core->cs2, r->kind, r->available, r->rejected_choice, r->default_kind, r->is_forced);
 }
 
 /* ---- who it is ---- */
@@ -93,33 +84,20 @@ GameCore_InitScriptsClientType(struct GameCore* core)
     struct BootManifest const* const manifest = &core->revision->manifest;
     struct RS_CS2Host* const host = core->cs2;
     bool const mobile = core->phone.mobile;
-    int const mode =
-        manifest->window_mode ? manifest->window_mode : core->config.recorded_window_mode;
 
     host->vms->client_type = core->phone.client_type;
     host->vms->on_mobile = mobile;
     push_device_facts_to_scripts(core);
-    GameCore_NotifyScriptsRendererChoice(core);
-    /* Its scripts have no layout for a fixed window. */
+    Settings_ChooseStartWindowMode(
+        core->settings,
+        &(struct WindowModeSources){
+            .is_mobile = mobile,
+            .given_mode =
+                manifest->window_mode ? manifest->window_mode : core->config.recorded_window_mode,
+            .has_one_size = GameCore_Is2004Interface(core),
+        });
     if( mobile )
-        host->window_mode = host->default_window_mode = CS2VM_WINDOW_MODE_RESIZABLE;
-    if( mode )
-        host->window_mode = host->default_window_mode = mode;
-    /* Whatever was said: the frame of 2004 has the one size, and nothing lays it out anew. */
-    if( GameCore_Is2004Interface(core) )
-        host->window_mode = host->default_window_mode = CS2VM_WINDOW_MODE_FIXED;
-    /* The battery's sake: the player may choose another in the settings. */
-    if( mobile &&
-        RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_FPS_CAP) <= 0 )
-    {
-        RS_CS2Host_SetOption(
-            host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_FPS_CAP, RS_CS2_MOBILE_DEFAULT_FPS_CAP);
-        RS_CS2Host_SetOption(
-            host,
-            RS_CS2_OPTION_DEVICE,
-            RS_CS2_DEVICEOPTION_FPS_CAP_BACKGROUND,
-            RS_CS2_MOBILE_DEFAULT_FPS_CAP);
-    }
+        Settings_LimitFpsOnPhone(core->settings);
 }
 
 int

@@ -80,11 +80,11 @@ struct PluginPage;
 struct Plugins;
 struct PluginObjects;
 struct Revision;
-struct RS_Prefs;
 struct RS_TitleAccounts;
 struct RevPacket;
 struct Scene;
 struct Session;
+struct Settings;
 struct Sound;
 struct Strand;
 struct ToriRS_CmdBus;
@@ -221,7 +221,7 @@ struct GameCore
     int sound_source_version; /* World's count of changes to what sounds by itself, as Sound was
                                  told */
 
-    struct RS_Prefs* settings;                /* settings_changes.h. NULL: none are kept */
+    struct Settings* settings;                /* settings_changes.h */
     struct SettingsPickers* settings_pickers; /* settings_changes.h. NULL until one was open */
     SceneId chrome_sprites[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* client_sprites.h. 0: not asked for */
     struct Plugins* plugins;                               /* plugin_changes.h. NULL: none is on */

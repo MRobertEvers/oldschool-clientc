@@ -10,7 +10,6 @@
 #include "game/plugin_changes.h"
 #include "game/protocol_table.h"
 #include "game/revision_rules.h"
-#include "game/rs_cs2_host.h"
 #include "game/rs_interaction_mode.h"
 #include "game/rs_loot_store.h"
 #include "game/rs_social.h"
@@ -27,6 +26,7 @@
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
 #include "session/session.h"
+#include "settings/settings.h"
 #include "settingspickers/settings_pickers.h"
 #include "sound/sound.h"
 #include "telemetry/telemetry.h"
@@ -105,6 +105,7 @@ GameCore_New(
     core->session = Session_New(&server);
     GameCore_InitLogin(core);
     core->player_data = PlayerData_New();
+    core->settings = Settings_New();
     ChatBox_Init(&core->chat_box, config->user);
     MiniMap_Reset(&core->minimap);
     Overlays_Init(&core->overlays);
@@ -220,6 +221,7 @@ GameCore_Free(struct GameCore* core)
     EntityInfoScratch_Free(&core->info_lists);
     ChatBox_Free(&core->chat_box);
     PlayerData_Free(core->player_data);
+    Settings_Free(core->settings);
     Session_Free(core->session);
     ProtoAdapt_FreePools(); /* what the protocol's table has read packets in */
     Device_Free(&core->device);
@@ -228,7 +230,6 @@ GameCore_Free(struct GameCore* core)
 
     GameCoreScheduler_Free(core->scheduler);
     ToriMem_Free(ToriMem_Process(), core->accounts);
-    ToriMem_Free(ToriMem_Process(), core->settings);
     ToriMem_Free(ToriMem_Process(), core->bus);
     ToriMem_Free(ToriMem_Process(), core);
 }
@@ -342,8 +343,9 @@ int
 GameCore_GetRendererChoice(struct GameCore const* core)
 {
     assert(core);
-    return core->cs2 && core->features.renderer.available ? RS_CS2Host_RendererRequest(core->cs2)
-                                                          : -1;
+    return Settings_AreInUse(core->settings) && core->features.renderer.available
+               ? Settings_GetRendererChoice(core->settings, core->features.renderer.is_forced)
+               : -1;
 }
 
 void

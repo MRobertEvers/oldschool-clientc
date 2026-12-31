@@ -4,9 +4,10 @@
  * percent the picture shows what it shows at 100, as large as the window; and the mouse of the
  * window system, in the window's own points, is on the canvas where that is drawn.
  */
-#include "game/rs_cs2_host.h"
+#include "cs2vm2/cs2vm2_host.h"
 #include "input/torirs_input.h"
 #include "interface/interface.h"
+#include "settings/settings.h"
 #include "test/client_run.h"
 
 #include <SDL.h>
@@ -39,7 +40,7 @@ set_percent(
     struct Run* r,
     int percent)
 {
-    RS_CS2Host_SetOption(r->core->cs2, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_UI_SCALE, percent);
+    Settings_SetDisplayOption(r->core->settings, DISPLAY_INTERFACE_PERCENT, percent);
     frames(r, 4); /* the window follows the picture, and the picture the window */
 }
 
@@ -131,7 +132,7 @@ test_fixed(
     int height;
     int* plain;
 
-    core->cs2->window_mode = CS2VM_WINDOW_MODE_FIXED;
+    Settings_SetWindowMode(core->settings, CS2VM_WINDOW_MODE_FIXED);
     set_percent(r, 100);
     width = core->canvas.width;
     height = core->canvas.height;
@@ -196,7 +197,7 @@ test_resizable(
     int* scaled;
     int unlike;
 
-    core->cs2->window_mode = CS2VM_WINDOW_MODE_RESIZABLE;
+    Settings_SetWindowMode(core->settings, CS2VM_WINDOW_MODE_RESIZABLE);
     set_percent(r, 100);
     size_window(r, CANVAS_WIDTH, CANVAS_HEIGHT);
     CHECK(

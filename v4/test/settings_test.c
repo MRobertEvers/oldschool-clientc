@@ -5,17 +5,17 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
-#include "game/rs_cs2_host.h"
 #include "game/rs_highlight.h"
 #include "game/rs_prefs.h"
-#include "game/settings_changes.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
 #include "playerdata/variables.h"
 #include "revision/revision.h"
 #include "scripts/scripts.h"
+#include "settings/settings.h"
 #include "test/run_frame.h"
+#include "test/script_option.h"
 #include <sys/stat.h>
 #include <sys/wait.h>
 
@@ -80,7 +80,7 @@ frames(int count)
 
 static struct Revision* g_revision;
 
-static struct RS_CS2Host*
+static struct Settings*
 start(char const* recorded)
 {
     struct GameConfig config = {
@@ -99,7 +99,7 @@ start(char const* recorded)
     for( int i = 0; i < 2000 && g_core->starting; i++ )
         frames(1);
     CHECK(!g_core->starting);
-    return g_core->cs2;
+    return g_core->settings;
 }
 
 static void
@@ -126,25 +126,18 @@ read_file(struct RS_Prefs* out)
     return true;
 }
 
-static int
-music(struct RS_CS2Host const* host)
-{
-    return RS_CS2Host_GetOption(host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_MUSIC_VOLUME);
-}
-
+/* As the slider's script does. */
 static void
-set_music(
-    struct RS_CS2Host* host,
-    int volume)
+set_music(int volume)
 {
-    RS_CS2Host_SetOption(host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_MUSIC_VOLUME, volume);
+    set_option_as_script(g_core, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_MUSIC_VOLUME, volume);
 }
 
 static void
 test_kept(void)
 {
     static struct RS_Prefs is;
-    struct RS_CS2Host* host = start(NULL);
+    struct Settings* settings = start(NULL);
 
     /* A client that is new has nothing to say. */
     frames(SETTLES * 3);
@@ -154,7 +147,7 @@ test_kept(void)
     /* A slider that is drawn. */
     for( int i = 1; i <= 60; i++ )
     {
-        set_music(host, i);
+        set_music(i);
         frames(1);
     }
     frames(SETTLES - 1);
@@ -167,17 +160,17 @@ test_kept(void)
     CHECK(g_writes == 1);
 
     /* What was set in the last moment. */
-    RS_CS2Host_SetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_DRAW_DISTANCE, 77);
-    host->default_window_mode = 1; /* as SETDEFAULTWINDOWMODE does */
-    host->default_window_mode_from_script = true;
+    set_option_as_script(g_core, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_DRAW_DISTANCE, 77);
+    g_core->cs2->default_window_mode = 1; /* as SETDEFAULTWINDOWMODE does */
+    g_core->cs2->default_window_mode_from_script = true;
+    Settings_NoteScriptRequest(settings, CS2VM_HOST_REQUEST_SETDEFAULTWINDOWMODE);
     stop();
     CHECK(g_writes == 2);
 
-    host = start(NULL);
-    CHECK(music(host) == 60);
-    CHECK(
-        RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_DRAW_DISTANCE) == 77);
-    CHECK(host->window_mode == 1 && host->default_window_mode == 1);
+    settings = start(NULL);
+    CHECK(Settings_GetVolume(settings, VOLUME_MUSIC) == 60);
+    CHECK(Settings_GetDrawDistance(settings) == 77);
+    CHECK(Settings_GetWindowMode(settings) == 1 && Settings_GetDefaultWindowMode(settings) == 1);
     /* The slider is where the volume is. */
     CHECK(PlayerData_GetVarp(g_core->player_data, RS_CS2_VARP_MUSIC_VOLUME) == 60);
     frames(SETTLES * 3);
@@ -192,7 +185,7 @@ test_of_v3(void)
 {
     static struct RS_Prefs is;
     FILE* const file = fopen(g_file, "w");
-    struct RS_CS2Host* host;
+    struct Settings* settings;
 
     CHECK(file);
     fprintf(
@@ -201,9 +194,11 @@ test_of_v3(void)
         RS_CS2_DEVICEOPTION_UI_SCALE,
         RS_CS2_DEVICEOPTION_RENDERER);
     fclose(file);
-    host = start(NULL);
-    CHECK(music(host) == 12);
-    set_music(host, 13);
+    settings = start(NULL);
+    CHECK(Settings_GetVolume(settings, VOLUME_MUSIC) == 12);
+    CHECK(Settings_GetDisplayOption(settings, DISPLAY_INTERFACE_PERCENT) == 150);
+    CHECK(Settings_GetRendererChoice(settings, false) == 22);
+    set_music(13);
     stop();
     CHECK(read_file(&is));
     CHECK(is.options[RS_CS2_OPTION_GAME][RS_CS2_GAMEOPTION_MUSIC_VOLUME] == 13);
@@ -215,10 +210,10 @@ test_of_v3(void)
 static void
 test_recording(void)
 {
-    struct RS_CS2Host* const host = start("osrs243");
+    struct Settings* const settings = start("osrs243");
 
-    CHECK(music(host) == 13);
-    set_music(host, 99);
+    CHECK(Settings_GetVolume(settings, VOLUME_MUSIC) == 13);
+    set_music(99);
     frames(SETTLES * 3);
     stop();
     CHECK(g_writes == 0);
@@ -282,11 +277,13 @@ test_clear_buttons(void)
         NPC = 3106,
         COORD = 3222 << 14 | 3218
     };
-    struct RS_CS2Host* const host = start(NULL);
+    struct Settings const* const settings = start(NULL);
+    struct RS_CS2Host* const host = g_core->cs2;
     struct RS_HighlightState* const marks = &host->tables->highlight;
     struct RevConfigRefs const* const refs = &g_core->revision->refs;
     int const group = RS_HIGHLIGHT_GROUP_TILE_MARKERS;
 
+    CHECK(Settings_AreInUse(settings));
     CHECK(group == RS_HIGHLIGHT_GROUP_NPC_TAGS);
     RS_HighlightSetup(marks, RS_HIGHLIGHT_TILE, group, 1, 1, 1, 1);
     RS_HighlightSetup(marks, RS_HIGHLIGHT_NPC, group, 1, 1, 1, 1);

@@ -16,9 +16,6 @@ GameCore_ChooseClientType(struct GameCore* core);
 /* The scripts' host is new: it is told. */
 void
 GameCore_InitScriptsClientType(struct GameCore* core);
-/* On any machine: what the settings show of the renderer (GameCore_SetFeatures). */
-void
-GameCore_NotifyScriptsRendererChoice(struct GameCore* core);
 /* The player's limit of the frame rate, or the revision's. 0: none. */
 int
 GameCore_GetMaxFps(struct GameCore const* core);

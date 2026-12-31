@@ -9,10 +9,10 @@
 #include "game/core.h"
 #include "game/game_host.h"
 #include "game/music_2004.h"
-#include "game/rs_cs2_host.h"
 #include "game/world_changes.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
+#include "settings/settings.h"
 #include "sound/sound.h"
 #include "world/boats.h"
 #include "world/effects.h"
@@ -160,16 +160,16 @@ GameCore_SetVolumes(
 void
 GameCore_ApplyVolumeSettings(struct GameCore* core)
 {
-    struct RS_CS2AudioSettings now;
+    struct Settings const* const settings = core->settings;
 
     /* In 2004 the volumes are varps of the server's (component_buttons_2004.c). */
-    if( RS_CS2Host_TakeAudioSettings(core->cs2, &now) && !GameCore_Is2004Interface(core) )
+    if( !GameCore_Is2004Interface(core) )
         GameCore_SetVolumes(
             core,
-            &(struct SoundVolumes){ .master = now.master,
-                                    .music = now.music,
-                                    .effects = now.sounds,
-                                    .area = now.area_sounds });
+            &(struct SoundVolumes){ .master = Settings_GetVolume(settings, VOLUME_MASTER),
+                                    .music = Settings_GetVolume(settings, VOLUME_MUSIC),
+                                    .effects = Settings_GetVolume(settings, VOLUME_EFFECTS),
+                                    .area = Settings_GetVolume(settings, VOLUME_AREA) });
 }
 
 void

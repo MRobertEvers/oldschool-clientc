@@ -1,91 +1,146 @@
+/* GameCore's side of the module settings/: when the saved ones are read and written, and whom a
+ * change concerns (settings_changes.h). */
 #include "game/settings_changes.h"
 
+#include "game/background_tasks.h"
 #include "game/core.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_highlight.h"
 #include "game/rs_prefs.h"
-#include "mem/torirs_mem.h"
+#include "game/sound_changes.h"
 #include "playerdata/variables.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
+#include "settings/saved_settings.h"
+#include "settings/settings.h"
 #include "telemetry/telemetry.h"
 
 #include <assert.h>
 
-struct ToriRS_Task*
-GameCore_CreateSettingsLoadTask(struct GameCore* core)
-{
-    char const* const file = core->config.settings;
+/* ---- the changes ---- */
 
-    assert(!core->settings);
-    if( !file )
-        return NULL;
-    core->settings = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*core->settings));
-    assert(core->settings);
-    RS_Prefs_SetFile(core->settings, file);
-    return CreateTask_PrefsLoad(core->settings, file);
+void
+GameCore_HandleSettingsChanges(struct GameCore* core)
+{
+    enum SettingsChange change;
+
+    assert(core);
+    while( Settings_TakeChange(core->settings, &change) )
+        if( change == SETTINGS_VOLUMES )
+            GameCore_ApplyVolumeSettings(core);
+        else if( change == SETTINGS_WORKER_THREAD )
+            Background_SetThreadAllowed(
+                core->background, Settings_IsWorkerThreadAllowed(core->settings));
+}
+
+/* The sliders of "All settings" are varps, whose numbers are the client's own. */
+static int const k_volume_varps[VOLUME_COUNT] = {
+    [VOLUME_MASTER] = RS_CS2_VARP_MASTER_VOLUME,
+    [VOLUME_MUSIC] = RS_CS2_VARP_MUSIC_VOLUME,
+    [VOLUME_EFFECTS] = RS_CS2_VARP_SOUND_VOLUME,
+    [VOLUME_AREA] = RS_CS2_VARP_AREA_VOLUME,
+};
+
+/* VOLUME_COUNT: none. The sounds of places have a second slider, and a switch between the two. */
+static enum SettingsVolume
+find_volume_set_by_varp(int varp)
+{
+    int volume = 0;
+
+    if( varp == RS_CS2_VARP_AREA_OVERRIDE_ENABLED || varp == RS_CS2_VARP_AREA_OVERRIDE_VOLUME )
+        return VOLUME_AREA;
+    while( volume < VOLUME_COUNT && k_volume_varps[volume] != varp )
+        volume++;
+    return (enum SettingsVolume)volume;
 }
 
 void
-GameCore_ApplySettings(struct GameCore* core)
+GameCore_ApplyVolumeVarp(
+    struct GameCore* core,
+    int varp)
 {
-    struct RS_CS2Host* const host = core->cs2;
+    struct PlayerData const* const data = core->player_data;
+    enum SettingsVolume const volume = find_volume_set_by_varp(varp);
 
-    if( !core->settings )
+    if( volume == VOLUME_COUNT )
         return;
-    RS_Prefs_ApplyToHost(core->settings, host);
-    host->window_mode = host->default_window_mode;
-    if( !ToriTelemetry_MasterFromEnvironment() )
-        ToriTelemetry_SetMaster(
-            !RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TELEMETRY_OFF));
+    varp = k_volume_varps[volume];
+    if( volume == VOLUME_AREA && PlayerData_GetVarp(data, RS_CS2_VARP_AREA_OVERRIDE_ENABLED) == 1 )
+        varp = RS_CS2_VARP_AREA_OVERRIDE_VOLUME;
+    Settings_SetVolume(core->settings, volume, PlayerData_GetVarp(data, varp));
+    GameCore_HandleSettingsChanges(core);
 }
 
-/* The sliders read varps, and a 0 there is "muted" (v3: app_boot_seed_volume_varp). */
+/* ---- the saved ones ---- */
+
+struct ToriRS_Task*
+GameCore_CreateSettingsLoadTask(struct GameCore* core)
+{
+    if( !core->config.settings )
+        return NULL;
+    return CreateTask_PrefsLoad(Settings_GetSavedRows(core->settings), core->config.settings);
+}
+
+void
+GameCore_ApplySavedSettings(struct GameCore* core)
+{
+    if( !core->config.settings )
+        return;
+    Settings_ApplySavedRows(core->settings);
+    GameCore_HandleSettingsChanges(core);
+    if( !ToriTelemetry_MasterFromEnvironment() )
+        ToriTelemetry_SetMaster(Settings_IsTelemetryOn(core->settings));
+}
+
+/* A slider's varp that is 0 is "muted" (v3: app_boot_seed_volume_varp). */
 static void
 init_volume_varps(struct GameCore* core)
 {
-    static struct
-    {
-        int varp;
-        int kind;
-        int option;
-    } const volumes[] = {
-        { RS_CS2_VARP_MASTER_VOLUME, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME },
-        { RS_CS2_VARP_MUSIC_VOLUME,  RS_CS2_OPTION_GAME,   RS_CS2_GAMEOPTION_MUSIC_VOLUME    },
-        { RS_CS2_VARP_SOUND_VOLUME,  RS_CS2_OPTION_GAME,   RS_CS2_GAMEOPTION_SOUND_VOLUME    },
-        { RS_CS2_VARP_AREA_VOLUME,   RS_CS2_OPTION_GAME,   RS_CS2_GAMEOPTION_AREA_VOLUME     },
-    };
-    struct RS_CS2Host const* const host = core->cs2;
-
     if( GameCore_Is2004Interface(core) )
         return; /* the server has them, and these numbers are other things there */
-    for( size_t i = 0; i < sizeof(volumes) / sizeof(volumes[0]); i++ )
-        if( PlayerData_HasVarp(core->player_data, volumes[i].varp) )
+    for( int i = 0; i < VOLUME_COUNT; i++ )
+        if( PlayerData_HasVarp(core->player_data, k_volume_varps[i]) )
         {
             PlayerData_SetVarpOptimistic(
                 core->player_data,
-                volumes[i].varp,
-                RS_CS2Host_GetOption(host, volumes[i].kind, volumes[i].option));
+                k_volume_varps[i],
+                Settings_GetVolume(core->settings, (enum SettingsVolume)i));
             GameCore_HandleVarpChanges(core);
         }
 }
 
 void
-GameCore_StartTrackingSettings(struct GameCore* core)
+GameCore_StartSavingSettings(struct GameCore* core)
 {
-    if( !core->settings )
+    if( !core->config.settings )
         return;
     init_volume_varps(core);
-    (void)RS_Prefs_CaptureFromHost(core->settings, core->cs2);
-    RS_SaveDebounce_Clear(&core->settings->save);
+    Settings_StartSaving(core->settings);
+}
+
+/* What a recording sets is its player's. */
+static bool
+is_saving_settings(struct GameCore const* core)
+{
+    return core->config.settings && Settings_AreInUse(core->settings) && !core->config.is_recording;
 }
 
 static void
 post_settings_save(struct GameCore* core)
 {
     Strand_PostTask(
-        core->save_strand, CreateTask_PrefsSave(core->settings, RS_Prefs_File(core->settings)));
+        core->save_strand,
+        CreateTask_PrefsSave(Settings_GetSavedRows(core->settings), core->config.settings));
 }
+
+void
+GameCore_SavePendingSettings(struct GameCore* core)
+{
+    if( is_saving_settings(core) && Settings_TakeUnsavedChange(core->settings) )
+        post_settings_save(core);
+}
+
+/* ---- a step ---- */
 
 /* Two rows of "All settings" are buttons: the cache's scripts say that one was pressed, and clear
  * nothing themselves. The npcs' and the tiles' groups are two kinds with one number. */
@@ -110,25 +165,7 @@ handle_clear_buttons(struct GameCore* core)
 void
 GameCore_StepSettings(struct GameCore* core)
 {
-    struct RS_Prefs* const settings = core->settings;
-
     handle_clear_buttons(core);
-    if( !settings || !core->cs2 || core->config.is_recording )
-        return;
-    if( RS_Prefs_CaptureFromHost(settings, core->cs2) )
-        RS_SaveDebounce_Mark(&settings->save, core->step_count);
-    else if( RS_SaveDebounce_Due(&settings->save, core->step_count, APP_PREFS_SAVE_SETTLE_TICKS) )
-    {
-        post_settings_save(core);
-        RS_SaveDebounce_Clear(&settings->save);
-    }
-}
-
-void
-GameCore_SavePendingSettings(struct GameCore* core)
-{
-    if( core->settings && core->cs2 && !core->config.is_recording &&
-        RS_SaveDebounce_Take(
-            &core->settings->save, RS_Prefs_CaptureFromHost(core->settings, core->cs2)) )
+    if( is_saving_settings(core) && Settings_IsSaveDue(core->settings, core->step_count) )
         post_settings_save(core);
 }

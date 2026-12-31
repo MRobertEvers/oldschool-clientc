@@ -254,7 +254,6 @@ begin_frame(
     ToriMem_FrameEnd();
     FrameTiming_BeginFrame(&core->timing, began_us, next_frame_us, now_us(core));
 
-    GameCore_CheckWorkerSetting(core);
     Background_CollectResults(core->background);
     GameCoreScheduler_BeginFrame(core->scheduler, core->io);
     handle_commands(core);

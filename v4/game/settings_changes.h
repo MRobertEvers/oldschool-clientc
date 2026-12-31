@@ -2,33 +2,40 @@
 #define V4_GAME_SETTINGS_CHANGES_H
 
 /*
- * THE SETTINGS OF THIS MACHINE: the volumes, the options, the window's mode, the renderer. No
- * server knows them. The store and the file are v3's (game/rs_prefs.h), so whoever changes over
- * keeps his; what is in it that v4 has not yet is kept too. They live in the scripts' host, for
- * scripts are what sets them.
+ * GameCore's work for the module settings/, which owns the settings of this machine: their file,
+ * and who is told of a change. Included by game/ alone.
  *
- *     startup      reads the file, and puts it into the host before any script runs
- *     each step    whoever set something said so to nobody: the host is compared, two short lists.
- *                  Half a second after the last change it is written, by a Task: a slider that is
- *                  drawn is one write. A new file takes the old one's place when it is whole
+ *     startup      a Task reads the file; the settings are in use before any script runs
+ *     a change     whoever makes one calls GameCore_HandleSettingsChanges directly behind it
+ *     each step    what has changed is written, a while after the last change, by a Task. A new
+ *                  file takes the old one's place when it is whole
  *     the end      what was not written yet
  *
- * A frame-locked run has none. What a recording set is its player's, and is not written.
+ * A frame-locked run has no file. What a recording set is its player's, and is not written.
  */
 
 struct GameCore;
 struct ToriRS_Task;
 struct UITreeHostRequest;
 
-/* NULL: none are kept. */
+/* Tells Sound and the background thread of what they have to know. */
+void
+GameCore_HandleSettingsChanges(struct GameCore* core);
+/* This varp has another value: four of them are the sliders of the volumes. Not in 2004. */
+void
+GameCore_ApplyVolumeVarp(
+    struct GameCore* core,
+    int varp);
+
+/* NULL: there is no file. */
 struct ToriRS_Task*
 GameCore_CreateSettingsLoadTask(struct GameCore* core);
-/* Into the host: before GameCore_InitScriptsClientType, which knows better for a phone. */
+/* Before GameCore_InitScriptsClientType, which knows better for a phone. */
 void
-GameCore_ApplySettings(struct GameCore* core);
-/* The volumes as the scripts read them; and from now on a change is one. */
+GameCore_ApplySavedSettings(struct GameCore* core);
+/* The sliders are where the volumes are; and from now on a change is one. */
 void
-GameCore_StartTrackingSettings(struct GameCore* core);
+GameCore_StartSavingSettings(struct GameCore* core);
 void
 GameCore_StepSettings(struct GameCore* core);
 /* What was not written yet. */

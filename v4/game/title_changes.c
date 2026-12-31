@@ -2,16 +2,15 @@
  * list, and what it says of a login. */
 #include "game/accounts.h"
 #include "game/core.h"
-#include "game/rs_cs2_host.h"
+#include "game/settings_changes.h"
 #include "game/sound_changes.h"
 #include "game/title_fire.h"
 #include "revision/revision.h"
 #include "session/session.h"
+#include "settings/settings.h"
 
 #include <assert.h>
 #include <stdio.h>
-
-#define VOLUME_MOST 100
 
 /* By the revision's name for them. NULL: it has none. */
 static char const*
@@ -65,32 +64,11 @@ GameCore_CloseTitle(struct GameCore* core)
 
 /* ---- its song ---- */
 
-/* Is it on, and can it be heard? */
-static bool
-is_title_music_audible(struct RS_CS2Host const* host)
-{
-    return !RS_CS2Host_GetOption(
-               host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TITLE_MUSIC_DISABLED) &&
-           RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME) >
-               0 &&
-           RS_CS2Host_GetOption(host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_MUSIC_VOLUME) > 0;
-}
-
-/* As v3: who switches it on wants to hear it, and a new client has no volume. */
 void
 GameCore_ToggleTitleMusic(struct GameCore* core)
 {
-    struct RS_CS2Host* const host = core->cs2;
-    bool const off = is_title_music_audible(host);
-
-    RS_CS2Host_SetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TITLE_MUSIC_DISABLED, off);
-    if( off )
-        return;
-    if( RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME) <= 0 )
-        RS_CS2Host_SetOption(
-            host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME, VOLUME_MOST);
-    if( RS_CS2Host_GetOption(host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_MUSIC_VOLUME) <= 0 )
-        RS_CS2Host_SetOption(host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_MUSIC_VOLUME, VOLUME_MOST);
+    Settings_ToggleTitleMusic(core->settings);
+    GameCore_HandleSettingsChanges(core);
 }
 
 /* It goes on into the world, until the server's first song. */
@@ -99,18 +77,15 @@ GameCore_StepTitle(struct GameCore* core)
 {
     enum RS_TitleMusicStep step;
 
-    if( core->starting || !core->cs2 )
+    if( core->starting )
         return;
     GameCore_StepTitleFire(core);
     if( Title_IsOpen(&core->title) )
-        Title_SetMusicOn(&core->title, is_title_music_audible(core->cs2));
+        Title_SetMusicOn(&core->title, Settings_IsTitleMusicAudible(core->settings));
     if( Title_GetSong(&core->title) >= 0 )
         RS_TitleMusic_SetSong(&core->title_music, Title_GetSong(&core->title));
     step = RS_TitleMusic_Step(
-        &core->title_music,
-        Title_IsOpen(&core->title),
-        RS_CS2Host_GetOption(
-            core->cs2, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TITLE_MUSIC_DISABLED) != 0);
+        &core->title_music, Title_IsOpen(&core->title), !Settings_IsTitleMusicOn(core->settings));
     if( step == RS_TITLE_MUSIC_PLAY )
         GameCore_PlaySong(core, RS_TitleMusic_Song(&core->title_music), -1, 0, 0);
     else if( step == RS_TITLE_MUSIC_STOP )

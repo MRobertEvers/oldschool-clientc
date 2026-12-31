@@ -70,10 +70,6 @@ Background_PrintJobCounts(struct Background const* b);
 /* There is a background thread, and the player has not switched it off. */
 bool
 GameCore_HasWorker(struct GameCore const* core);
-/* At the start of each GameCore_Step: applies the player's switch for the background thread. Off
- * works at once; on, if there is no thread, only at the next start. */
-void
-GameCore_CheckWorkerSetting(struct GameCore* core);
 
 /* In the startup, once the revision is known: from here on reads can go away. */
 void

@@ -34,7 +34,7 @@ The game never calls the platform for a file, a socket or the GPU, and never wai
     duelisteners pluginsnapshots pointer
     interface gameframe chat title settingspickers painter sailing overlays minimap worldmap maploading
       worldbuilder actors recipes sound plugins pluginobjects pluginwindow
-    world playerdata scene scripts conditions modelbuilder plugindrawing
+    world playerdata settings scene scripts conditions modelbuilder plugindrawing
     scheduler configs session mapmaking
     timing camera device canvas picture phone text revision worker compare
     v3's libraries
@@ -88,6 +88,7 @@ picture, the kinds of background work. They are listed there too. What a module 
 |---|---|---|
 | `world/` | Owns the map and every player, npc, loc, item, projectile, graphic and boat, and says which model each shows | Has ids of models and no models; knows no types of the cache |
 | `playerdata/` | Owns what the server and the scripts have said of the player: varps, varbits and varcs, skills, inventories, friends and ignored, the chat's filters, what a menu may offer, 2004's settings, loot. Notes each varp that is written, also by a script | Informs nobody: GameCore takes the notes |
+| `settings/` | Owns what the player has set of this client: volumes, size and filters of the picture, window mode, frame rate, renderer; what each may be; when they are saved. They lie in v3's struct for its script operations, and only this module touches them there | Reads and writes no file, and informs nobody: GameCore takes what has changed |
 | `scene/` | Owns every asset, under an id that is there before the asset is; writes commands for the renderer and the mixer | Loads nothing, and does not know who draws |
 | `scripts/` | Runs one client script (CS2), from its start to its end | Does not choose which one, or when |
 | `conditions/` | Works out the conditions of 2004's interfaces (CS1) | Does not look for changes: it is told of them |

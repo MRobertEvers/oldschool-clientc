@@ -22,6 +22,7 @@
 #include "platform/config.h"
 #include "platform/platform_x.h"
 #include "session/session.h"
+#include "settings/settings.h"
 #include "test/run_frame.h"
 #include "world/game_world.h"
 
@@ -375,7 +376,7 @@ test_save_at_the_end(void)
     CHECK(!core->starting);
     for( int i = 0; i < 10; i++, at += 20000 )
         frame(core, at, NULL);
-    RS_CS2Host_SetOption(core->cs2, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_MUSIC_VOLUME, 37);
+    Settings_SetVolume(core->settings, VOLUME_MUSIC, 37);
     CHECK(access(file, F_OK) != 0);
     /* A page that is hidden: it may be gone in the next moment, or go on. */
     GameCore_SaveLastChanges(core);
@@ -387,7 +388,7 @@ test_save_at_the_end(void)
     CHECK(access(file, F_OK) == 0);
     unlink(file);
     /* And the end. */
-    RS_CS2Host_SetOption(core->cs2, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_MUSIC_VOLUME, 38);
+    Settings_SetVolume(core->settings, VOLUME_MUSIC, 38);
     close_client(core);
     written = fopen(file, "rb");
     CHECK(written);

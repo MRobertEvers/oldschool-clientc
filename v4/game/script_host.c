@@ -19,10 +19,11 @@
 #include "game/interface_changes.h"
 #include "game/rs_cs2_host.h"
 #include "game/scripts_changes.h"
-#include "game/sound_changes.h"
+#include "game/settings_changes.h"
 #include "interface/component_values.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
+#include "settings/settings.h"
 
 #include <assert.h>
 #include <stddef.h>
@@ -318,6 +319,8 @@ GameCore_HandleScriptRequest(
 #undef SET_MODEL
     answer = RS_CS2Host_Exec(thread, request);
     GameCore_HandleVarpChanges(core);
+    Settings_NoteScriptRequest(core->settings, request->kind);
+    GameCore_HandleSettingsChanges(core); /* before its own sound, which is in the outbox */
     if( host->outbox.count > 0 )
         GameCore_HandleScriptOutbox(core);
     if( host->client.pending_open_url[0] )
@@ -327,8 +330,6 @@ GameCore_HandleScriptRequest(
     if( request->kind >= CS2VM_HOST_REQUEST_STRINGVECTOR_ADD &&
         request->kind <= CS2VM_HOST_REQUEST_STRINGVECTOR_CLEAR && writes_label_list(request) )
         GameCore_InvalidateGroundLabels(core);
-    if( host->audio_settings_dirty )
-        GameCore_ApplyVolumeSettings(core);
     if( request->kind >= CS2VM_HOST_REQUEST_HIGHLIGHT_NPC_SETUP &&
         request->kind <= CS2VM_HOST_REQUEST_HIGHLIGHT_TILE_CLEAR )
         GameCore_NoteHighlightChange(core);

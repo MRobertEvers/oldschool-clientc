@@ -10,6 +10,7 @@
 #include "game/rs_server_state.h"
 #include "game/rs_server_tick.h"
 #include "game/scripts_changes.h"
+#include "game/settings_changes.h"
 #include "game/sound_changes.h"
 #include "game/world_changes.h"
 #include "interface/drawn_values.h"
@@ -53,8 +54,7 @@ handle_new_varp_value(
     if( GameCore_Is2004Interface(core) )
         GameCore_ApplyClientVarp(core, varp); /* the cache says which are the volumes */
     else
-        RS_CS2Host_SyncAudioVarp(host, varp); /* four of them are the volumes, by their numbers */
-    GameCore_ApplyVolumeSettings(core);
+        GameCore_ApplyVolumeVarp(core, varp);
     Conditions_MarkChanged(&core->conditions, CONDITION_VARPS);
     GameCore_UpdateWorldForVarp(core, varp);
     if( varp == core->cannon_varp && varp > 0 && PlayerData_GetVarp(core->player_data, varp) > 0 )

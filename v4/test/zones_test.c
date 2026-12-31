@@ -26,7 +26,6 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
-#include "game/rs_cs2_host.h"
 #include "game/world_changes.h"
 #include "library/cache_library.h"
 #include "mem/torirs_mem.h"
@@ -43,6 +42,7 @@
 #include "scheduler/game_core_scheduler.h"
 #include "scripts/scripts.h"
 #include "session/session.h"
+#include "settings/settings.h"
 #include "task/workers/task_workers.h"
 #include "toridraw.h"
 #include "toridraw_element_id.h"
@@ -79,6 +79,7 @@
 #include "platform/platform_x.h"
 #endif
 #include "test/run_frame.h"
+#include "test/script_option.h"
 
 #define MANIFEST "manifests/manifest_osrs243_replay.ini"
 #define SIDE 104
@@ -366,14 +367,12 @@ static int g_switched_off;
 static void
 turn_switch(struct GameCore* core)
 {
-    struct RS_CS2Host* const host = core->cs2;
-    bool const off = RS_CS2Host_GetOption(
-                         host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF) != 0;
+    bool const off = !Settings_IsWorkerThreadAllowed(core->settings);
 
     if( !off && !TaskWorkers_Busy(Background_Workers(core->background)) )
         return;
-    RS_CS2Host_SetOption(
-        host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF, off ? 0 : 1);
+    set_option_as_script(
+        core, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF, off ? 0 : 1);
     run_step(core, now_us(NULL), now_us(NULL) + 1);
     if( !off )
         CHECK(!TaskWorkers_Busy(Background_Workers(core->background)));
