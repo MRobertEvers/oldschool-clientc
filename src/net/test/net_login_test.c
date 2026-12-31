@@ -427,10 +427,10 @@ test_osrs239_partial_empty_slot(void)
 /*
  * The classic (2004-era) inventory packets, as UpdateInvFullEncoder and
  * UpdateInvPartialEncoder write them and as the reference client reads them
- * back: the full packet's slot count is TWO bytes, and a partial's slot index
- * is a smart.
+ * back. In 289 the full packet's slot count is TWO bytes, and a partial's slot
+ * index is a smart; before that both are one byte (the tests behind these).
  *
- * Read as one byte, the count is the high half of a number that never reaches
+ * Read as one byte, 289's count is the high half of a number that never reaches
  * 256 -- so every container on this generation decoded as size 0 and painted
  * empty, with nothing on the wire or in the log to say so.
  */
@@ -488,6 +488,64 @@ test_lc_inv_partial_slot_is_smart(void)
     assert(packet._update_inv_partial.entries[1].count == 7);
     gameproto_free(&packet);
     printf("ok - classic UPDATE_INV_PARTIAL slot index is a smart\n");
+}
+
+/*
+ * 245.2 and 254 (LostCity_JavaClient, Client.java: UPDATE_INV_FULL and
+ * UPDATE_INV_PARTIAL read both with g1). Read as 289's, the count takes the
+ * first object's high byte, the packet does not end where it should, and it is
+ * dropped: every container stays empty.
+ */
+static void
+test_lc_inv_before_289_is_one_byte(void)
+{
+    /* component 8847, 3 slots: obj 249 x1, empty, obj 1526 x1000. */
+    static uint8_t full[] = {
+        0x22, 0x8f, 0x03, 0x00, 0xfa, 0x01, 0x00, 0x00, 0x00,
+        0x05, 0xf7, 0xff, 0x00, 0x00, 0x03, 0xe8,
+    };
+    /* component 12, bank slots 5 and 200: as a smart 200 would be the first of
+     * two bytes. */
+    static uint8_t partial[] = {
+        0x00, 0x0c, 0x05, 0x01, 0x0d, 0x02, 0xc8, 0x00, 0xfb, 0x07,
+    };
+    static char const* const k_revisions[] = { "lc245_2", "lc254" };
+
+    for( int i = 0; i < 2; i++ )
+    {
+        struct GameProtoRevTable const* rev = GameProtoRev_ByName(k_revisions[i]);
+        struct RevPacket packet;
+
+        TEST_CHECK(rev != NULL);
+        memset(&packet, 0, sizeof(packet));
+        TEST_CHECK(
+            rev->parse_wire(
+                rev, rev->packetin_wire(PKT_NAME_UPDATE_INV_FULL), full, sizeof(full), &packet) == 1);
+        TEST_CHECK(packet._update_inv_full.component_id == 8847);
+        TEST_CHECK(packet._update_inv_full.size == 3);
+        TEST_CHECK(packet._update_inv_full.obj_ids[0] == 249);
+        TEST_CHECK(packet._update_inv_full.obj_ids[1] == -1);
+        TEST_CHECK(packet._update_inv_full.obj_ids[2] == 1526);
+        TEST_CHECK(packet._update_inv_full.obj_counts[2] == 1000);
+        gameproto_free(&packet);
+
+        memset(&packet, 0, sizeof(packet));
+        TEST_CHECK(
+            rev->parse_wire(
+                rev,
+                rev->packetin_wire(PKT_NAME_UPDATE_INV_PARTIAL),
+                partial,
+                sizeof(partial),
+                &packet) == 1);
+        TEST_CHECK(packet._update_inv_partial.count == 2);
+        TEST_CHECK(packet._update_inv_partial.entries[0].slot == 5);
+        TEST_CHECK(packet._update_inv_partial.entries[0].obj_id == 268);
+        TEST_CHECK(packet._update_inv_partial.entries[1].slot == 200);
+        TEST_CHECK(packet._update_inv_partial.entries[1].obj_id == 250);
+        TEST_CHECK(packet._update_inv_partial.entries[1].count == 7);
+        gameproto_free(&packet);
+        printf("ok - %s: slot count and slot index are one byte\n", k_revisions[i]);
+    }
 }
 
 /* One opcode as the server writes it: pSmart1Or2 on a revision that has it. */
@@ -795,6 +853,7 @@ main(void)
     test_osrs239_partial_empty_slot();
     test_lc_inv_full_size_is_two_bytes();
     test_lc_inv_partial_slot_is_smart();
+    test_lc_inv_before_289_is_one_byte();
     printf("net-login: all tests passed\n");
     return 0;
 }
