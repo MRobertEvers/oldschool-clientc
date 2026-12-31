@@ -348,6 +348,52 @@ test_lost_link(int seed[4])
     OK("a lost link: the old seed in place of the password, and the player is who he was");
 }
 
+/* The next attempt, and that it fails before the server answers. */
+static void
+dial_in_vain(void)
+{
+    CHECK(step(1000) == SESSION_DIAL_AGAIN);
+    Session_DialAgain(g_session);
+    listen();
+    tell_link(TORIRS_NET_STATUS_FAILED);
+    Session_FailLogin(g_session, SESSION_REPLY_NO_CONNECTION);
+}
+
+static void
+test_unreachable(int seed[4])
+{
+    int const old[4] = { seed[0], seed[1], seed[2], seed[3] };
+    uint8_t const* const shown = g_heard.bytes + HIDDEN_AT + 25;
+    uint8_t ok[2 + 34] = { 2, 37 };
+
+    tell_link(TORIRS_NET_STATUS_DISCONNECTED);
+    CHECK(step(3) == SESSION_LOST_LINK);
+    dial_in_vain();
+    dial_in_vain();
+    CHECK(step(1000) == SESSION_DIAL_AGAIN);
+    Session_DialAgain(g_session);
+    CHECK(!Session_IsNewLogin(g_session));
+    ask_for_login(seed);
+    CHECK(g_heard.bytes[0] == 18);
+    for( int i = 0; i < 4; i++ )
+        CHECK(read_int(shown + i * 4) == old[i]);
+    OK("a server that was not reached twice: the key of the lost session is still shown");
+
+    tell_link(TORIRS_NET_STATUS_DISCONNECTED);
+    Session_FailLogin(g_session, SESSION_REPLY_NO_CONNECTION);
+    CHECK(step(1000) == SESSION_DIAL_AGAIN);
+    Session_DialAgain(g_session);
+    CHECK(Session_IsNewLogin(g_session));
+    ask_for_login(seed);
+    CHECK(g_heard.bytes[0] == 16);
+    ok[9] = PLAYER_SLOT >> 8;
+    ok[10] = PLAYER_SLOT & 255;
+    enter_game(ok, (int)sizeof(ok), seed);
+    CHECK(step(1) == SESSION_NOTHING);
+    CHECK(!Session_Reconnecting(g_session));
+    OK("a server that saw it and closed the link: a new login");
+}
+
 static void
 test_logout(void)
 {
@@ -392,6 +438,7 @@ main(void)
     test_whole_ticks();
     test_packets_out();
     test_lost_link(seed);
+    test_unreachable(seed);
     test_logout();
     log_in(seed);
     OK("and the next login goes");

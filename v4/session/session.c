@@ -61,7 +61,8 @@ struct Session
     enum SessionEvent lost;
     bool dial_again;
 
-    bool is_new; /* the one that was dialled last asked for no old session */
+    bool is_new;    /* the one that was dialled last asked for no old session */
+    bool key_shown; /* the server has seen the old session's key in this login */
     int game_streams;
     /* Bytes of the game stream came since the last cycle. */
     bool heard;
@@ -378,6 +379,24 @@ Session_NextPacket(
 
 /* ---- the login ---- */
 
+/* v3's network forgets the old session's key whenever a login that was to take it up again fails.
+ * Here only if the server has seen the key in that login: a server that was not reached has refused
+ * nothing. So a short loss of the network does not end at the title. */
+static void
+handle_link_status(
+    struct Session* s,
+    void const* status,
+    int bytes)
+{
+    bool const keeps_key = s->net.has_prev_seed && !s->key_shown;
+
+    if( keeps_key )
+        s->net.has_prev_seed = 0;
+    ToriRS_Network_HandleCmd(&s->net, TORIRS_CMD_NET_STATUS, status, bytes);
+    if( keeps_key )
+        s->net.has_prev_seed = 1;
+}
+
 /* The network has another state, or more packets. */
 static void
 take_network_changes(struct Session* s)
@@ -400,6 +419,7 @@ begin_login(struct Session* s)
 {
     TORI_TELEM_LINE(DEBUG_TRACE, "session: log in to %s\n", s->host);
     s->login_count = 0;
+    s->key_shown = false;
     s->is_new = !login_osrs_can_present_seed(&s->net);
     s->net.conn_status = TORIRS_NET_STATUS_CONNECTING; /* what it was is the last link's */
 }
@@ -505,7 +525,8 @@ Session_SendLoginRequest(
     request = login_osrs_request_from(&s->net);
     request.seed = s->seed;
     request.session_id = session_id;
-    if( login_osrs_can_present_seed(&s->net) )
+    s->key_shown = login_osrs_can_present_seed(&s->net);
+    if( s->key_shown )
         request.prev_seed = s->net.prev_seed;
     count = login_osrs_write_request(&request, bytes);
     assert(count > 0 && "the world's RSA key encrypts");
@@ -544,8 +565,7 @@ _Static_assert(
     SESSION_REPLY_NO_CONNECTION == TORIRS_NET_LOGIN_REPLY_CONNECT_FAILED,
     "v3's own");
 
-/* The network, told that the link is closed, forgets the seed that was presented, if one was: the
- * next one is a new login (login_failed in net/net.c). */
+/* If the server has seen the old session's key, the next one is a new login. */
 void
 Session_FailLogin(
     struct Session* s,
@@ -557,8 +577,7 @@ Session_FailLogin(
     assert(!Session_IsInGame(s));
     if( Session_IsLoggingIn(s) )
     {
-        ToriRS_Network_HandleCmd(
-            &s->net, TORIRS_CMD_NET_STATUS, (uint8_t const*)&closed, (int)sizeof(closed));
+        handle_link_status(s, &closed, (int)sizeof(closed));
         ToriRS_Network_Logout(&s->net); /* our end of the link too */
     }
     s->net.login_reply = reply;
@@ -671,7 +690,10 @@ Session_HandleNetCommand(
         keep_login_bytes(s, payload, bytes);
         return;
     }
-    ToriRS_Network_HandleCmd(&s->net, (uint32_t)type, payload, bytes);
+    if( type == TORIRS_CMD_NET_STATUS )
+        handle_link_status(s, payload, bytes);
+    else
+        ToriRS_Network_HandleCmd(&s->net, (uint32_t)type, payload, bytes);
     if( type == TORIRS_CMD_NET_RECV && Session_IsInGame(s) )
         s->heard = true;
     take_network_changes(s);
