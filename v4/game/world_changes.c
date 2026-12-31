@@ -364,6 +364,7 @@ GameCore_ApplyPlayerInfo(
 
         if( !core->appearance_cache )
             core->appearance_cache = AppearanceCache_New();
+        GameCore_TakePlayerSpeeches(core, tracked, tracked_count, ops, count);
         count = AppearanceCache_CompletePacket(
             core->appearance_cache, tracked, tracked_count, &ops, count);
     }

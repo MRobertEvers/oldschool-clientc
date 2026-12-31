@@ -1,7 +1,7 @@
 /* What is said over the heads in 2004: words that would lie over others stand above those, and some
  * move (Client.java entityOverlays, PixFont.java). */
 #include "overlays/overlays_internal.h"
-#include "revision/text_markup.h"
+#include "text/text_markup.h"
 #include "toridraw_font.h"
 
 #include <assert.h>

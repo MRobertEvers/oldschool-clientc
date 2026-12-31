@@ -45,6 +45,8 @@ OWN = {
     "duelisteners": r"game/cs2_call\.h game/cs2_records game/cs2_transmit game/rs_clientop\.h game/rs_cs2_host\.h",
     # Numbers.
     "picture": r"",
+    # Letters.
+    "text": r"",
     "plugins": r"plugin/ game/rs_save_debounce ui/uitree_entity_overlay render/torirs_render\.h",
     # v3's entries of what is drawn over the interface, and its projection of a point.
     "plugindrawing": r"ui/uitree_entity_overlay render/panel_overlay_stage render/torirs_polygon render/torirs_world_projection plugin/torirs_plugin_host\.h",

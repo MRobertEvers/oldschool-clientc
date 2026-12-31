@@ -11,13 +11,23 @@
 struct ChatRequest;
 struct GameCore;
 struct RevPacket;
+struct RsprotInfoOp;
 struct ToriRS_Task;
 
 /* At startup: reads the word filter's lists from the cache into GameCore.word_filter. */
 struct ToriRS_Task*
 CreateTask_LoadWordFilter(struct GameCore* core);
 
-/* Shows what the players said in the PLAYER_INFO that was applied last (world/appearance_cache.h):
+/* Takes what the players say out of a PLAYER_INFO that was read and is not applied yet: v3 would
+ * show it as it came. `players`: who was in view before, in the server's order. */
+void
+GameCore_TakePlayerSpeeches(
+    struct GameCore* core,
+    int const* players,
+    int player_count,
+    struct RsprotInfoOp* ops,
+    int count);
+/* Shows what the players said in the PLAYER_INFO that was applied last (chat/player_speeches.h):
  * over their heads and in the chat. */
 void
 GameCore_ShowPublicChat(struct GameCore* core);

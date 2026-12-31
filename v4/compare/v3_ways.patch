@@ -88,9 +88,9 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
  #include "game/scripts_changes.h"
 @@ -16,6 +17,9 @@
  #include "recipes/recipes.h"
- #include "revision/text_markup.h"
  #include "scene/scene.h"
 +#include "scripts/scripts.h"
+ #include "text/text_markup.h"
 +#include "ui/uitree_if_store.h"
 +#include "ui/uitree_kept_mounts.h"
  

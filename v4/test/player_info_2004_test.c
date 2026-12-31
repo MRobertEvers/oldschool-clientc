@@ -1,7 +1,10 @@
 /*
- * What the server of 2004 said of a player's old, when he comes back into sight:
+ * What a PLAYER_INFO of 2004 leaves to the client: how a player looks who comes back into sight,
+ * and what is said in it:
  * `make -C v4 test-old_player_info`.
  */
+#include "game/chat_lines_2004.h"
+#include "game/core.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "streams/rsprot_info.h"
@@ -49,9 +52,13 @@ is_look(
            memcmp(op->appearance.appearance, text, strlen(text)) == 0;
 }
 
+/* Of it only what is said is used here. */
+static struct GameCore g_core;
+
 int
 main(void)
 {
+    struct PlayerSpeeches const* const said = &g_core.player_speeches;
     struct AppearanceCache* old;
     struct RsprotInfoOp* ops;
     int const none[1] = { -1 };
@@ -134,23 +141,21 @@ main(void)
     CHECK(is_look(&ops[1], "shoes"));
     printf("ok   the newest is kept\n");
 
-    ops = speak;
-    CHECK(AppearanceCache_CompletePacket(old, both, 2, &ops, 7) == 7);
-    CHECK(old->speech_count == 2);
-    CHECK(old->speeches[0].player == -1 && strcmp(old->speeches[0].forced_text, "One") == 0);
-    CHECK(old->speeches[1].player == 9 && strcmp(old->speeches[1].forced_text, "Two") == 0);
-    CHECK(ops[2].kind == RSPROT_OP_NONE && ops[6].kind == RSPROT_OP_NONE);
-    ops = &back[3];
-    CHECK(AppearanceCache_CompletePacket(old, both, 2, &ops, 1) == 1);
-    CHECK(old->speech_count == 0);
-    ops = chat;
-    CHECK(AppearanceCache_CompletePacket(old, both, 2, &ops, 2) == 2);
-    CHECK(old->speech_count == 1);
-    CHECK(old->speeches[0].player == 9 && !old->speeches[0].forced_text);
-    CHECK(old->speeches[0].packed_text == packed && old->speeches[0].packed_size == 2);
-    CHECK(old->speeches[0].rank == 1);
-    CHECK(old->speeches[0].colour == 3 && old->speeches[0].effect == 2);
-    CHECK(ops[1].kind == RSPROT_OP_NONE); /* v3 would show it as it came */
+    GameCore_TakePlayerSpeeches(&g_core, both, 2, speak, 7);
+    CHECK(said->count == 2);
+    CHECK(said->items[0].player == -1 && strcmp(said->items[0].forced_text, "One") == 0);
+    CHECK(said->items[1].player == 9 && strcmp(said->items[1].forced_text, "Two") == 0);
+    CHECK(speak[2].kind == RSPROT_OP_NONE && speak[6].kind == RSPROT_OP_NONE);
+    GameCore_TakePlayerSpeeches(&g_core, both, 2, &back[3], 1);
+    CHECK(said->count == 0);
+    GameCore_TakePlayerSpeeches(&g_core, both, 2, chat, 2);
+    CHECK(said->count == 1);
+    CHECK(said->items[0].player == 9 && !said->items[0].forced_text);
+    CHECK(said->items[0].packed_text == packed && said->items[0].packed_size == 2);
+    CHECK(said->items[0].rank == 1);
+    CHECK(said->items[0].colour == 3 && said->items[0].effect == 2);
+    CHECK(chat[1].kind == RSPROT_OP_NONE); /* v3 would show it as it came */
+    PlayerSpeeches_Free(&g_core.player_speeches);
     printf("ok   what is said, by whom, and once\n");
 
     ops = resumed;

@@ -11,6 +11,7 @@ LAYERS = (
         "canvas",
         "picture",
         "phone",
+        "text",
         "worker",
         "revision",
         "compare",

@@ -2,7 +2,7 @@
 
 #include "input/torirs_input.h"
 #include "input/torirs_keymap.h"
-#include "revision/text_markup.h"
+#include "text/text_markup.h"
 
 #include <assert.h>
 #include <ctype.h>

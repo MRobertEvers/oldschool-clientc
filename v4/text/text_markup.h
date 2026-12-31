@@ -1,5 +1,5 @@
-#ifndef V4_REVISION_TEXT_MARKUP_H
-#define V4_REVISION_TEXT_MARKUP_H
+#ifndef V4_TEXT_TEXT_MARKUP_H
+#define V4_TEXT_TEXT_MARKUP_H
 
 /*
  * The fonts read two sorts of markup in a text: "@red@", which is of 2004, and "<col=ff0000>",

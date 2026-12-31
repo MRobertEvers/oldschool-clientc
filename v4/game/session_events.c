@@ -28,6 +28,7 @@ reset_player_data(struct GameCore* core)
     PlayerData_ForgetFriends(core->player_data);
     AppearanceCache_Free(core->appearance_cache);
     core->appearance_cache = NULL;
+    PlayerSpeeches_Clear(&core->player_speeches);
     ChatBox_ForgetLines(&core->chat_box);
     GameCore_ResetMenuOptions(core);
     WorldMap_SetHeatmapOn(&core->world_map, false);

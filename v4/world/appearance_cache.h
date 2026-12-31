@@ -2,22 +2,16 @@
 #define V4_WORLD_APPEARANCE_CACHE_H
 
 /*
- * What a PLAYER_INFO of 2004 leaves to the client, and a newer one does not.
- *
- * HOW A PLAYER LOOKS is said once. When he goes out of sight and comes back nothing is said, for
- * the client has kept it (Client.java, playerAppearanceBuffer). So it is kept here, by his number,
- * as long as the session lasts, and over a link that was lost.
- *
- * WHAT PLAYERS SAY goes through the client's own word filter before anybody sees it. What the
- * server makes a player say is seen over his head; of others it is no line of the chat, but for
- * those that begin with `~`.
+ * HOW A PLAYER LOOKS a server of 2004 says once, and a newer one each time. When he goes out of
+ * sight and comes back nothing is said, for the client has kept it (Client.java,
+ * playerAppearanceBuffer). So it is kept here, by his number, as long as the session lasts, and
+ * over a link that was lost.
  *
  * It works on the list that the packet was read into, before anybody applies it:
  *
  *     count = AppearanceCache_CompletePacket(old, players, player_count, &ops, count);
  *
- * Behind each player who is new is then what the server said of him before; and what is said is in
- * `speeches` and not in the list.
+ * Behind each player who is new is then what the server said of him before.
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -39,19 +33,6 @@ struct AppearanceCache
     bool local_player_is_new; /* the next packet makes the local player anew, without a look */
     struct RsprotInfoOp* ops; /* the list, where it is longer than the one that came */
     int capacity;
-    /* In the packet that was read last: the texts are in its bytes. */
-    struct PlayerSpeech
-    {
-        int player;                 /* his number; -1: the local player */
-        char const* forced_text;    /* the server made him say it. NULL: he said it himself, and: */
-        uint8_t const* packed_text; /* net/wordpack.h */
-        int packed_size;
-        int rank; /* 0: an ordinary player, 1: a player moderator, from 2 on: staff */
-        int colour;
-        int effect;
-    }* speeches;
-    int speech_count;
-    int speech_capacity;
 };
 
 /* One for each session with a 2004 server. */

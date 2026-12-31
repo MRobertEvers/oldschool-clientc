@@ -10,7 +10,7 @@
 #include "input/torirs_input.h"
 #include "input/torirs_keymap.h"
 #include "mem/torirs_mem.h"
-#include "revision/text_markup.h"
+#include "text/text_markup.h"
 #include "ui/uitree_chatview.h"
 #include "ui/uitree_host.h"
 

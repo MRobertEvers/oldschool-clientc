@@ -15,8 +15,8 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "recipes/recipes.h"
-#include "revision/text_markup.h"
 #include "scene/scene.h"
+#include "text/text_markup.h"
 
 #include <assert.h>
 
@@ -147,7 +147,7 @@ GameCore_MoveInterface(
 
 /* ---- values: each has its one home, its node ---- */
 
-/* `<` is a letter in it (revision/text_markup.h). */
+/* `<` is a letter in it (text/text_markup.h). */
 static void
 set_text_of_2004(
     struct GameCore* core,

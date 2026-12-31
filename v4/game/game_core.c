@@ -206,6 +206,7 @@ GameCore_Free(struct GameCore* core)
     GameCore_FreePainterMaps(core);
     GameWorld_Free(core->world);
     AppearanceCache_Free(core->appearance_cache);
+    PlayerSpeeches_Free(&core->player_speeches);
     WordFilter_Free(core->word_filter);
     Actors_Free(core->actors);
     ServerMapList_Free(&core->server_maps);

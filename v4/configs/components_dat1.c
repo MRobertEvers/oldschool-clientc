@@ -10,7 +10,7 @@
 #include "engine/torirs_types.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
-#include "revision/text_markup.h"
+#include "text/text_markup.h"
 #include "ui/ifstore.h"
 
 #include <assert.h>
@@ -157,7 +157,7 @@ renumber_component(
             renumber_condition(c, component->scripts[i], component->scripts_lengths[i]);
 }
 
-/* `<` is a letter in 2004 (revision/text_markup.h). */
+/* `<` is a letter in 2004 (text/text_markup.h). */
 static void
 escape_angle_brackets(struct ToriRS_Component* component)
 {

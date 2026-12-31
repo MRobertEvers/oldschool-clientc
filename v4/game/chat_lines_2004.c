@@ -1,6 +1,7 @@
 #include "game/chat_lines_2004.h"
 
 #include "chat/chat_rules_2004.h"
+#include "chat/player_speeches.h"
 #include "chat/word_filter.h"
 #include "configs/configs.h"
 #include "engine/cache_provider.h"
@@ -19,12 +20,13 @@
 #include "net/wordpack.h"
 #include "playerdata/friends.h"
 #include "revision/revision.h"
-#include "revision/text_markup.h"
 #include "session/session.h"
+#include "streams/rsprot_info.h"
 #include "task/asyncio.h"
+#include "text/text_markup.h"
 #include "world/actor_changes.h"
-#include "world/appearance_cache.h"
 #include "world/entities.h"
+#include "world/player_info_cursor.h"
 
 #include <assert.h>
 #include <filelist.h>
@@ -263,14 +265,50 @@ show_forced_speech(
 }
 
 void
+GameCore_TakePlayerSpeeches(
+    struct GameCore* core,
+    int const* players,
+    int player_count,
+    struct RsprotInfoOp* ops,
+    int count)
+{
+    struct PlayerInfoCursor cursor;
+
+    PlayerSpeeches_Clear(&core->player_speeches);
+    PlayerInfoCursor_Init(&cursor, players, player_count);
+    for( int i = 0; i < count; i++ )
+    {
+        struct PlayerSpeech speech = { .player = PlayerInfoCursor_ReadEntry(&cursor, &ops[i]) };
+
+        if( ops[i].kind == RSPROT_OP_SAY )
+            speech.forced_text = ops[i].say.text;
+        else if( ops[i].kind == RSPROT_OP_CHAT )
+        {
+            struct RsprotInfoChat const* const chat = &ops[i].chat;
+
+            speech.packed_text = chat->data;
+            speech.packed_size = chat->length;
+            speech.rank = chat->type;
+            speech.colour = chat->colour_effect >> 8;
+            speech.effect = chat->colour_effect & 0xff;
+        }
+        else
+            continue;
+        if( ops[i].kind == RSPROT_OP_CHAT || speech.forced_text )
+            PlayerSpeeches_AddSpeech(&core->player_speeches, &speech);
+        ops[i].kind = RSPROT_OP_NONE;
+    }
+}
+
+void
 GameCore_ShowPublicChat(struct GameCore* core)
 {
-    struct AppearanceCache const* const old = core->appearance_cache;
+    struct PlayerSpeeches const* const said = &core->player_speeches;
     int const local_pid = GameWorld_LocalPid(core->world);
 
-    for( int i = 0; old && i < old->speech_count; i++ )
+    for( int i = 0; i < said->count; i++ )
     {
-        struct PlayerSpeech const* const speech = &old->speeches[i];
+        struct PlayerSpeech const* const speech = &said->items[i];
         int const pid = speech->player < 0 ? local_pid : speech->player;
         struct WorldEntity_Player const* const player = GameWorld_FindPlayer(core->world, pid);
         char const* name;

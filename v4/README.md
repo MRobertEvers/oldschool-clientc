@@ -36,7 +36,7 @@ The game never calls the platform for a file, a socket or the GPU, and never wai
       worldbuilder actors recipes sound plugins pluginobjects pluginwindow
     world playerdata scene scripts conditions modelbuilder plugindrawing
     scheduler configs session mapmaking
-    timing camera device canvas picture phone revision worker compare
+    timing camera device canvas picture phone text revision worker compare
     v3's libraries
 
 A module may call those in a lower layer, never one beside or above it. GameCore is over all modules and is the only one
@@ -113,6 +113,7 @@ picture, the kinds of background work. They are listed there too. What a module 
 | `canvas/` | Calculates the size of the canvas and its place in the window | Keeps nothing |
 | `picture/` | Moves what stands on a boat's deck to where that deck is drawn: a calculation, for who draws and for who looks what is under the pointer | Does not know the boats: it is given where each deck is |
 | `phone/` | What differs on a phone: the client's type, the canvas, the on-screen keyboard, the mark of a tap | Calls no phone |
+| `text/` | The two sorts of markup that a text may have, and how a text of 2004 is escaped, for `<` was a letter then | Draws no text, and knows no font |
 | `revision/` | Has what the manifest and RevConfig say this client is | Is not changed after it was loaded |
 | `worker/` | The numbers of the kinds of background work and what each is given; the makers of vertices | Starts no thread, and does none of the work |
 | `compare/` | Test equipment: a number for each part of the game's state | Has no part in a game that somebody plays |
