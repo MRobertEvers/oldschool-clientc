@@ -408,7 +408,8 @@ C queues and asks whether an item is done; `PlatformX_IO_Pending` keeps
 The earlier "wire" lane -- no cache in the tab, every read a `POST /io` to
 `io_server` -- was removed; `src/platform/platform.mk` keeps the reasoning.
 `io_server` serves the page, revalidates the boot files (`GET /boot/`, ETag),
-proxies dat1 containers, and still answers `/io` for `test-io-wire` only.
+proxies dat1 containers and the sound files (`.sf2`, `.mid`) of a LostCity
+server's web port (`TORIRS_IOK_WORLD_FILE`), and still answers `/io` for `test-io-wire` only.
 
 The store keeps no JavaScript mirror and no hydrate pass: records are read
 from IndexedDB when asked, since everything that touches the store is

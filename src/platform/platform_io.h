@@ -93,6 +93,7 @@
 #define Platform_IO_InitConfigPath PlatformWeb_IO_InitConfigPath
 #define Platform_IO_InitScriptPath PlatformWeb_IO_InitScriptPath
 #define Platform_IO_InitIoServer PlatformWeb_IO_InitIoServer
+#define Platform_IO_InitWorldServer PlatformWeb_IO_InitWorldServer
 #define Platform_IO_InitCacheId PlatformWeb_IO_InitCacheId
 #define Platform_IO_LoadItem PlatformWeb_IO_LoadItem
 #define Platform_IO_Process PlatformWeb_IO_Process
@@ -125,6 +126,7 @@
 #define Platform_IO_InitConfigPath PlatformX_IO_InitConfigPath
 #define Platform_IO_InitScriptPath PlatformX_IO_InitScriptPath
 #define Platform_IO_InitIoServer PlatformX_IO_InitIoServer
+#define Platform_IO_InitWorldServer PlatformX_IO_InitWorldServer
 #define Platform_IO_InitCacheId PlatformX_IO_InitCacheId
 #define Platform_IO_LoadItem PlatformX_IO_LoadItem
 #define Platform_IO_Process PlatformX_IO_Process

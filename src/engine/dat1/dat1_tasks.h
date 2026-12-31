@@ -10,6 +10,7 @@
  */
 struct VarPManager;
 struct Dat1BuildCache;
+struct ToriRS_MusicPlayer;
 
 /** Make `archive` (RSCACHE_DAT1_CONFIG_*: the title's, the records', the 2D
  *  media's, the version list's, the textures' or the sounds') resident in `bc`.
@@ -69,9 +70,18 @@ CreateTask_Dat1SoundLoad(
     struct CacheProvider* provider,
     int sound_id);
 
-/** The dat1 audio loads (the sound load: its render is a worker
- *  conversation; dat1 has no music): what the game thread's owner installs
- *  (CacheProvider_SetAudioLoads, cache_mounts.c). */
+/** A song or a jingle, on the instruments of a SoundFont (dat1_music.h).
+ *  `song_id`: of the cache's songs, or an id of that header's. */
+struct ToriRS_Task*
+CreateTask_Dat1MusicLoad(
+    struct CacheProvider* provider,
+    struct ToriRS_MusicPlayer* player,
+    int song_id,
+    int source);
+
+/** The dat1 audio loads (an effect's render is a worker conversation): what
+ *  the game thread's owner installs (CacheProvider_SetAudioLoads,
+ *  cache_mounts.c). */
 struct CacheProviderAudioLoads const*
 Dat1_AudioLoadsThreaded(void);
 

@@ -15,6 +15,8 @@
  *   GET  /boot/<path>  a manifest or RevConfig INI, under --boot-root
  *   GET  /cache/dat1/<table>/<archive>[?flags=N][&manifest=<path>]
  *                     one raw dat1 container, proxied off a LostCity server
+ *   GET  /cache/dat1/web/<path>[?manifest=<path>]
+ *                     a sound file (.sf2, .mid) of that server's web port
  *   POST /cache/dat1/batch[?manifest=<path>]
  *                     several of those in one request, pipelined on the socket
  *   POST /telemetry   one report from the page's black box
@@ -67,6 +69,7 @@
 #include "bootmanifest/bootmanifest.h"
 #include "task/asyncio.h"
 #include "platform/io_wire.h"
+#include "platform/platform_x_http.h"
 #include "platform/platform_x_io.h"
 #include "platform/platform_x_io_ondemand.h"
 
@@ -1102,6 +1105,75 @@ handle_ondemand_container(
     res->owns_body = 1;
 }
 
+/* A path of letters, digits and `/ _ - .` with no step up in it, to a SoundFont or a MIDI
+ * file. Anything else of the game server's web port is not this server's to hand out. */
+static int
+is_sound_path(char const* path)
+{
+    size_t const n = strlen(path);
+
+    for( size_t i = 0; i < n; i++ )
+    {
+        char const c = path[i];
+
+        if( !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+              c == '/' || c == '_' || c == '-' || c == '.') ||
+            (c == '.' && path[i + 1] == '.') )
+            return 0;
+    }
+    return n > 5 && path[0] == '/' &&
+           (strcmp(path + n - 4, ".sf2") == 0 || strcmp(path + n - 4, ".mid") == 0);
+}
+
+/*
+ * GET /cache/dat1/web/<path> -- a sound file of the LostCity server's web port.
+ *
+ * What its songs are played on is no part of its cache, and a page may no more
+ * read it there than the cache.
+ */
+static void
+handle_ondemand_web_file(
+    struct IoServer* server,
+    struct HttpRequest const* req,
+    struct HttpResponse* res)
+{
+    char const* const from = req->path + 15; /* the slash before <path> */
+    size_t const length = strcspn(from, "?");
+    char path[HTTP_MAX_PATH];
+    char manifest_path[HTTP_MAX_PATH];
+    struct OnDemandSource* source = NULL;
+    int size = 0;
+
+    snprintf(path, sizeof(path), "%.*s", (int)length, from);
+    if( !is_sound_path(path) )
+    {
+        res->status = 404;
+        return;
+    }
+    if( query_param(from, "manifest", manifest_path, (int)sizeof(manifest_path)) )
+        source = io_server_ondemand_for_manifest(server, manifest_path);
+    else if( server->ondemand_count == 1 && !server->ondemand[0].failed_open )
+        source = &server->ondemand[0];
+    if( !source )
+    {
+        res->status = 503;
+        return;
+    }
+    res->body = (uint8_t*)PlatformX_HttpGet(
+        source->host, source->ws_port > 0 ? source->ws_port : 80, path, &size);
+    if( !res->body )
+    {
+        server->failed++;
+        res->status = 404;
+        return;
+    }
+    server->served++;
+    server->bytes_out += size;
+    res->status = 200;
+    res->body_len = size;
+    res->owns_body = 1;
+}
+
 /*
  * POST /cache/dat1/batch -- several raw dat1 containers in one round trip.
  *
@@ -1516,7 +1588,8 @@ handle_status(
     }
 
     len += snprintf(
-        page + len, (size_t)(cap - len),
+        page + len,
+        (size_t)(cap - len),
         "<h2>Endpoints</h2><table>\n"
         "<tr><th>GET /</th><td>the client, from the static root</td></tr>\n"
         "<tr><th>GET /status</th><td>this page</td></tr>\n"
@@ -1524,6 +1597,8 @@ handle_status(
         "<tr><th>GET /boot/&lt;path&gt;</th><td>a manifest or RevConfig INI</td></tr>\n"
         "<tr><th>GET /cache/dat1/&lt;table&gt;/&lt;archive&gt;</th>"
         "<td>one raw container off the LostCity server</td></tr>\n"
+        "<tr><th>GET /cache/dat1/web/&lt;path&gt;</th>"
+        "<td>a sound file of the LostCity server's web port</td></tr>\n"
         "<tr><th>POST /cache/dat1/batch</th>"
         "<td>several raw containers, pipelined on the LostCity socket</td></tr>\n"
         "<tr><th>POST /io</th><td>an IOWire request batch</td></tr>\n"
@@ -1872,6 +1947,11 @@ io_server_route(
         if( strncmp(req->path, "/boot/", 6) == 0 )
         {
             handle_boot_file(server, req, res);
+            return;
+        }
+        if( strncmp(req->path, "/cache/dat1/web/", 16) == 0 )
+        {
+            handle_ondemand_web_file(server, req, res);
             return;
         }
         if( strncmp(req->path, "/cache/dat1/", 12) == 0 )

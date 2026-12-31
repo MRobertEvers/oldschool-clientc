@@ -99,6 +99,8 @@ enum RemoteSource
      * TORIRS_IO_DEFER_FRAMES (io_defer_frames): answered by the first Pump at
      * or after both `due_ms` and `due_frame`. */
     REMOTE_SOURCE_DEFERRED = 4,
+    /* A file of the server's web port, on a connection of its own (`get`). */
+    REMOTE_SOURCE_WORLD_FILE = 5,
 };
 
 struct RemotePendingItem
@@ -113,6 +115,8 @@ struct RemotePendingItem
     /* REMOTE_SOURCE_DEFERRED only: when it may be answered (0: no bound). */
     uint64_t due_ms;
     uint64_t due_frame;
+    /* REMOTE_SOURCE_WORLD_FILE only. */
+    struct PlatformXHttpGet* get;
 };
 
 struct PlatformX_IO
@@ -144,6 +148,10 @@ struct PlatformX_IO
      * beside it. */
     struct PlatformXIOOnDemand* dat1_on_demand;
 #endif
+
+    /* The game server's web port (PlatformX_IO_InitWorldServer). "": none. */
+    char world_host[256];
+    int world_port;
 
     /*
      * Where stored_file_read's second leg asks, or "" for a client that has no
@@ -490,6 +498,8 @@ PlatformX_IO_Free(struct PlatformX_IO* px)
 #if !defined(TORIRS_PLATFORM_X_IO_NO_ONDEMAND)
     PlatformXIOOnDemand_Free(px->dat1_on_demand);
 #endif
+    for( int i = 0; i < px->pending_count; i++ )
+        PlatformX_HttpGetFree(px->pending[i].get);
     ToriMem_Free(ToriMem_Net(), px->pending);
     ToriMem_Free(ToriMem_Net(), px->held);
     ToriMem_Free(ToriMem_Net(), px->config_dir);
@@ -2208,6 +2218,64 @@ remote_pending_alloc(struct PlatformX_IO* px)
     return &px->pending[px->pending_count++];
 }
 
+/* ---- the game server's web port (TORIRS_IOK_WORLD_FILE) ---------------------- */
+
+void
+PlatformX_IO_InitWorldServer(
+    struct PlatformX_IO* px,
+    const char* host,
+    int web_port)
+{
+    assert(px);
+    assert(host);
+    assert(web_port > 0);
+    snprintf(px->world_host, sizeof(px->world_host), "%s", host);
+    px->world_port = web_port;
+}
+
+/* Ask the server's web port for a file; -1: this executor has no such server. */
+static int
+world_file_queue(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item)
+{
+    struct RemotePendingItem* pending;
+
+    if( !px->world_host[0] )
+    {
+        item->error_code = -1;
+        return -1;
+    }
+    pending = remote_pending_alloc(px);
+    memset(pending, 0, sizeof(*pending));
+    pending->in_use = 1;
+    pending->source = REMOTE_SOURCE_WORLD_FILE;
+    pending->item = item;
+    pending->get = PlatformX_HttpGetNew(px->world_host, px->world_port, item->u.file.path);
+    item->pending++;
+    return 0;
+}
+
+static void
+world_files_service(struct PlatformX_IO* px)
+{
+    for( int i = 0; i < px->pending_count; i++ )
+    {
+        struct RemotePendingItem* const pending = &px->pending[i];
+        struct ToriRS_IOItem* const item = pending->item;
+
+        if( !pending->in_use || pending->source != REMOTE_SOURCE_WORLD_FILE ||
+            !PlatformX_HttpGetStep(pending->get) )
+            continue;
+        item->data = PlatformX_HttpGetTakeBody(pending->get, &item->data_size);
+        item->error_code = item->data ? 0 : -1;
+        PlatformX_HttpGetFree(pending->get);
+        assert(item->pending > 0);
+        item->pending--;
+        memset(pending, 0, sizeof(*pending));
+    }
+}
+
 #if !defined(TORIRS_PLATFORM_X_IO_NO_JS5)
 /*
  * TORIRS_IO_DEFER_MS=n: a desktop disk that answers like a remote cache. Every
@@ -2615,8 +2683,8 @@ load_cache_item_dat1(
         }
     }
     else if(
-        table_id != RSCACHE_DAT1_DISK_TABLE_MODELS &&
-        table_id != RSCACHE_DAT1_DISK_TABLE_CONFIGS &&
+        table_id != RSCACHE_DAT1_DISK_TABLE_MODELS && table_id != RSCACHE_DAT1_DISK_TABLE_CONFIGS &&
+        table_id != RSCACHE_DAT1_DISK_TABLE_SOUNDS &&
         table_id != RSCACHE_DAT1_DISK_TABLE_ANIMATIONS )
     {
         item->error_code = -1;
@@ -2672,8 +2740,8 @@ od_queue_cache_item(
         }
     }
     else if(
-        table_id != RSCACHE_DAT1_DISK_TABLE_MODELS &&
-        table_id != RSCACHE_DAT1_DISK_TABLE_CONFIGS &&
+        table_id != RSCACHE_DAT1_DISK_TABLE_MODELS && table_id != RSCACHE_DAT1_DISK_TABLE_CONFIGS &&
+        table_id != RSCACHE_DAT1_DISK_TABLE_SOUNDS &&
         table_id != RSCACHE_DAT1_DISK_TABLE_ANIMATIONS )
     {
         item->error_code = -1;
@@ -2894,6 +2962,7 @@ PlatformX_IO_Pump(struct PlatformX_IO* px)
     budget_note_walk(px);
     budget_service(px);
     budget_note_exit(px);
+    world_files_service(px);
 #if !defined(TORIRS_PLATFORM_X_IO_NO_ONDEMAND)
     od_service_pending(px);
 #endif
@@ -3332,6 +3401,12 @@ PlatformX_IO_Process(
         }
         else
 #endif
+            if( item->kind == TORIRS_IOK_WORLD_FILE )
+        {
+            if( world_file_queue(px, item) == 0 )
+                processed++;
+        }
+        else
 #if !defined(TORIRS_PLATFORM_X_IO_NO_JS5)
             if( (item->kind == TORIRS_IOK_CACHE || item->kind == TORIRS_IOK_CACHE_GATHER) &&
                 io_defer_active(px, item) )

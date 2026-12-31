@@ -368,8 +368,12 @@ main(
             TORIRS_IO_CACHE_DAT1_MAP_TERRAIN);
         check_round_trip(px, &item, "dat1 map terrain absent");
 
-        /* A table this cache refuses: both sides must agree it failed. */
         item = cache_item(RSCACHE_DAT1_DISK_TABLE_SOUNDS, 0, TORIRS_IO_CACHE_DAT1);
+        check_round_trip(px, &item, "dat1 song");
+
+        /* A table this cache refuses (a map is asked for by its square): both
+         * sides must agree it failed. */
+        item = cache_item(RSCACHE_DAT1_DISK_TABLE_MAPS, 0, TORIRS_IO_CACHE_DAT1);
         check_round_trip(px, &item, "dat1 refused table");
     }
 

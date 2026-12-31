@@ -1090,6 +1090,16 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_LOWMEM_STEREO";
     case RCFIELD_LOWMEM_LOGIN_FLAG:
         return "RCFIELD_LOWMEM_LOGIN_FLAG";
+    case RCFIELD_MUSIC_SOUNDFONT:
+        return "RCFIELD_MUSIC_SOUNDFONT";
+    case RCFIELD_MUSIC_SOUNDFONT_FILE:
+        return "RCFIELD_MUSIC_SOUNDFONT_FILE";
+    case RCFIELD_MUSIC_TITLE_SONG:
+        return "RCFIELD_MUSIC_TITLE_SONG";
+    case RCFIELD_MUSIC_SONG_WAITS_FOR_JINGLE:
+        return "RCFIELD_MUSIC_SONG_WAITS_FOR_JINGLE";
+    case RCFIELD_MUSIC_SONGS_REPEAT:
+        return "RCFIELD_MUSIC_SONGS_REPEAT";
     case RCFIELD_CAMERA_WHEEL_STEP:
         return "RCFIELD_CAMERA_WHEEL_STEP";
     case RCFIELD_CAMERA_ZOOM_CLOSEST:
@@ -1394,6 +1404,12 @@ revconfig_item_begin(
         item->kind = RCITEM_LOWMEM;
         /* No defaults: an unstated key is what RevConfigProfile_RequireLowmem
          * refuses once [memory] says lowmem=1. */
+    }
+    else if( strcmp(type_value, "music") == 0 )
+    {
+        item->kind = RCITEM_MUSIC;
+        item->u.music.song_waits_for_jingle = -1;
+        item->u.music.songs_repeat = -1;
     }
     else if( strcmp(type_value, "memory") == 0 )
     {
@@ -2326,6 +2342,25 @@ memory_parse_count(
     return 1;
 }
 
+static void
+revconfig_item_apply_music_field(
+    struct RevConfigMusicItem* music,
+    enum RevConfigFieldKind kind,
+    char const* value)
+{
+    assert(music);
+    if( kind == RCFIELD_MUSIC_SOUNDFONT )
+        snprintf(music->soundfont, sizeof(music->soundfont), "%s", value);
+    else if( kind == RCFIELD_MUSIC_SOUNDFONT_FILE )
+        snprintf(music->soundfont_file, sizeof(music->soundfont_file), "%s", value);
+    else if( kind == RCFIELD_MUSIC_TITLE_SONG )
+        snprintf(music->title_song, sizeof(music->title_song), "%s", value);
+    else if( kind == RCFIELD_MUSIC_SONG_WAITS_FOR_JINGLE )
+        music->song_waits_for_jingle = revconfig_parse_int(value) ? 1 : 0;
+    else if( kind == RCFIELD_MUSIC_SONGS_REPEAT )
+        music->songs_repeat = revconfig_parse_int(value) ? 1 : 0;
+}
+
 /* ---- [lowmem] (struct RevConfigLowmemItem) --------------------------------- */
 
 /* "0" or "1" into *out; anything else is a configuration error, said once. */
@@ -3158,6 +3193,9 @@ revconfig_item_apply_field(
         break;
     case RCITEM_LOWMEM:
         revconfig_item_apply_lowmem_field(&item->u.lowmem, kind, value);
+        break;
+    case RCITEM_MUSIC:
+        revconfig_item_apply_music_field(&item->u.music, kind, value);
         break;
     case RCITEM_HOTKEY:
         if( kind == RCFIELD_HOTKEY_COMPONENT )

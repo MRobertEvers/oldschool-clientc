@@ -469,6 +469,22 @@ push_field_from_ini_kv(
             push_field(vec, kind, value);
         return;
     }
+    if( strcmp(s_ini_item_type, "music") == 0 )
+    {
+        if( strcmp(key, "soundfont") == 0 )
+            push_field(vec, RCFIELD_MUSIC_SOUNDFONT, value);
+        else if( strcmp(key, "soundfont_file") == 0 )
+            push_field(vec, RCFIELD_MUSIC_SOUNDFONT_FILE, value);
+        else if( strcmp(key, "title_song") == 0 )
+            push_field(vec, RCFIELD_MUSIC_TITLE_SONG, value);
+        else if( strcmp(key, "song_waits_for_jingle") == 0 )
+            push_field(vec, RCFIELD_MUSIC_SONG_WAITS_FOR_JINGLE, value);
+        else if( strcmp(key, "songs_repeat") == 0 )
+            push_field(vec, RCFIELD_MUSIC_SONGS_REPEAT, value);
+        else
+            unknown_key(key);
+        return;
+    }
     if( strcmp(s_ini_item_type, "lowmem") == 0 )
     {
         static struct

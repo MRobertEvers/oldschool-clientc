@@ -29,6 +29,7 @@
 #include "engine/dat1/dat1_buildcache.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "engine/torirs_sound_from_rscache.h"
+#include "engine/torirs_lowmem.h"
 #include "game/rs_audio.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_prefs.h"
@@ -1295,6 +1296,73 @@ test_prefs_file_survives_load(void)
     ToriMem_Free(ToriMem_Process(), data); /* RS_Prefs_Encode allocates from PROCESS */
 }
 
+/* The music of a 2004 world, as far as RS_Audio has it: which song the player holds, how loud,
+ * and that the low-memory mode asks for none. When what begins is rs_old_music_test.c's. */
+static void
+test_old_music(void)
+{
+    struct OldMusicRules const rules = { .song_waits_for_jingle = true };
+    struct RS_Audio audio;
+    struct ToriRS_AudioQueue queue;
+    struct PlatformAudio* platform = PlatformAudio_New();
+    struct ToriRS_LowMem lowmem;
+    static int const volumes[] = { 255, 161, 102, 64 };
+
+    printf("the music of a 2004 world\n");
+    PlatformAudio_Init(platform, TORIRS_AUDIO_SAMPLE_RATE);
+    ToriRS_AudioQueue_Reset(&queue);
+    RS_Audio_Init(&audio);
+    RS_Audio_SetOldMusic(&audio, &rules);
+    CHECK(audio.master_volume == TORIRS_AUDIO_VOLUME_MAX, "it does not start muted");
+
+    RS_Audio_TitleSong(&audio, 0);
+    CHECK(audio.music.has_request && audio.music.request_song == 0, "the title's song");
+    CHECK(!audio.music.request_loop, "the server repeats it, not the client");
+    for( int level = 0; level < 4; level++ )
+    {
+        RS_Audio_SetMusicLevel(&audio, level, &queue);
+        CHECK(audio.music_volume == volumes[level], "a level's volume");
+        CHECK(audio.music.volume == volumes[level], "a level's volume, in the player");
+    }
+    RS_Audio_Song(&audio, 76, true, 0, 0);
+    CHECK(audio.music.request_song == 76, "the server's song");
+    RS_Audio_Jingle(&audio, 233, 100);
+    CHECK(
+        audio.music.request_song == 233 && audio.music.request_source == TORIRS_MUSIC_SOURCE_JINGLE,
+        "the jingle");
+    for( int i = 0; i < 4; i++ )
+        frame(&audio, NULL, NULL, &queue, platform);
+    CHECK(audio.music.request_song == 233, "the jingle has its time");
+    frame(&audio, NULL, NULL, &queue, platform);
+    CHECK(
+        audio.music.request_song == 76 && audio.music.request_source == TORIRS_MUSIC_SOURCE_TRACK,
+        "then the song is back");
+    RS_Audio_SetMusicLevel(&audio, 4, &queue);
+    CHECK(!audio.music.has_request, "off");
+    RS_Audio_SetMusicLevel(&audio, 0, &queue);
+    CHECK(audio.music.has_request && audio.music.request_song == 76, "on again");
+    RS_Audio_StopAll(&audio, &queue);
+    CHECK(!audio.music.has_request, "a logout");
+    RS_Audio_Shutdown(&audio);
+
+    /* Low memory: none, whatever asks for it. */
+    memset(&lowmem, 0, sizeof(lowmem));
+    lowmem.on = 1;
+    lowmem.no_music = 1;
+    RS_Audio_Init(&audio);
+    RS_Audio_SetLowMem(&audio, &lowmem);
+    RS_Audio_SetOldMusic(&audio, &rules);
+    RS_Audio_TitleSong(&audio, 0);
+    RS_Audio_SetMusicLevel(&audio, 4, &queue);
+    RS_Audio_SetMusicLevel(&audio, 0, &queue);
+    RS_Audio_Song(&audio, 76, true, 0, 0);
+    RS_Audio_Jingle(&audio, 233, 20);
+    frame(&audio, NULL, NULL, &queue, platform);
+    CHECK(!audio.music.has_request, "low memory asks for a song");
+    RS_Audio_Shutdown(&audio);
+    PlatformAudio_Free(platform);
+}
+
 int
 main(void)
 {
@@ -1311,6 +1379,7 @@ main(void)
     test_prefs_persistence();
     test_prefs_file_survives_load();
     test_queue_without_cache();
+    test_old_music();
     test_scene_event_drain_across_frame_end();
 
     if( !RSCache_ProfileByName("lc254", &dat1_profile) )

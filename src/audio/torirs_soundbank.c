@@ -3,6 +3,7 @@
 #include <assert.h>
 
 #include "audio/torirs_audio.h"
+#include "audio/torirs_font.h"
 
 #include <rscache.h>
 
@@ -32,6 +33,7 @@ static void
 free_patch_slot(struct ToriRS_SoundBankPatch* patch)
 {
     RSCache_MusicPatchFree(patch->patch);
+    ToriMem_Free(ToriMem_Audio(), patch->font);
     memset(patch, 0, sizeof(*patch));
     patch->patch_id = -1;
 }
@@ -83,25 +85,18 @@ ToriRS_SoundBank_FindSample(
     return NULL;
 }
 
-struct ToriRS_SoundBankPatch*
-ToriRS_SoundBank_AddPatch(
+/* The entry `patch_id`, made if need be, with no instrument in it. */
+static struct ToriRS_SoundBankPatch*
+empty_patch_slot(
     struct ToriRS_SoundBank* bank,
-    int patch_id,
-    struct RSCache_MusicPatch* patch)
+    int patch_id)
 {
-    struct ToriRS_SoundBankPatch* slot;
+    struct ToriRS_SoundBankPatch* slot = ToriRS_SoundBank_FindPatch(bank, patch_id);
 
-    if( patch_id < 0 )
-    {
-        RSCache_MusicPatchFree(patch);
-        return NULL;
-    }
-    assert(bank);
-    assert(patch);
-    slot = ToriRS_SoundBank_FindPatch(bank, patch_id);
     if( slot )
     {
         RSCache_MusicPatchFree(slot->patch);
+        ToriMem_Free(ToriMem_Audio(), slot->font);
     }
     else
     {
@@ -117,10 +112,47 @@ ToriRS_SoundBank_AddPatch(
         memset(slot, 0, sizeof(*slot));
     }
     slot->patch_id = patch_id;
-    slot->patch = patch;
+    slot->patch = NULL;
+    slot->font = NULL;
     slot->resolved = false;
     for( int i = 0; i < 128; i++ )
         slot->note_sample[i] = -1;
+    return slot;
+}
+
+struct ToriRS_SoundBankPatch*
+ToriRS_SoundBank_AddPatch(
+    struct ToriRS_SoundBank* bank,
+    int patch_id,
+    struct RSCache_MusicPatch* patch)
+{
+    struct ToriRS_SoundBankPatch* slot;
+
+    if( patch_id < 0 )
+    {
+        RSCache_MusicPatchFree(patch);
+        return NULL;
+    }
+    assert(bank);
+    assert(patch);
+    slot = empty_patch_slot(bank, patch_id);
+    slot->patch = patch;
+    return slot;
+}
+
+struct ToriRS_SoundBankPatch*
+ToriRS_SoundBank_AddFontPreset(
+    struct ToriRS_SoundBank* bank,
+    int patch_id,
+    struct ToriRS_FontPreset* font)
+{
+    struct ToriRS_SoundBankPatch* slot;
+
+    assert(bank);
+    assert(patch_id >= 0);
+    assert(font);
+    slot = empty_patch_slot(bank, patch_id);
+    slot->font = font;
     return slot;
 }
 
@@ -202,6 +234,28 @@ sample_index(
     return -1;
 }
 
+static int
+resolve_font(
+    struct ToriRS_SoundBank* bank,
+    struct ToriRS_FontPreset* font)
+{
+    int missing = 0;
+
+    for( int i = 0; i < font->region_count; i++ )
+    {
+        struct ToriRS_FontRegion* const region = &font->regions[i];
+
+        if( region->sample >= 0 )
+            continue;
+        region->sample = sample_index(bank, TORIRS_SOUNDBANK_TABLE_FONT, region->sample_id);
+        if( region->sample >= 0 )
+            bank->samples[region->sample].ref_count++;
+        else
+            missing++;
+    }
+    return missing;
+}
+
 int
 ToriRS_SoundBank_ResolvePatch(
     struct ToriRS_SoundBank* bank,
@@ -210,6 +264,13 @@ ToriRS_SoundBank_ResolvePatch(
     int missing = 0;
 
     assert(patch);
+    if( patch->font )
+    {
+        assert(bank);
+        missing = resolve_font(bank, patch->font);
+        patch->resolved = missing == 0;
+        return missing;
+    }
     if( !patch->patch )
         return 0;
     assert(bank);
@@ -309,6 +370,14 @@ compact_sample(
             else if( at == moved_from )
                 bank->patches[p].note_sample[note] = index;
         }
+        for( int r = 0; bank->patches[p].font && r < bank->patches[p].font->region_count; r++ )
+        {
+            int* const at = &bank->patches[p].font->regions[r].sample;
+            if( *at == index )
+                *at = -1;
+            else if( *at == moved_from )
+                *at = index;
+        }
     }
 }
 
@@ -331,6 +400,15 @@ ToriRS_SoundBank_ReleasePatch(
         if( index < 0 || index >= bank->sample_count )
             continue;
         patch->note_sample[note] = -1;
+        if( --bank->samples[index].ref_count <= 0 )
+            compact_sample(bank, index);
+    }
+    for( int r = 0; patch->font && r < patch->font->region_count; r++ )
+    {
+        int const index = patch->font->regions[r].sample;
+        if( index < 0 )
+            continue;
+        patch->font->regions[r].sample = -1;
         if( --bank->samples[index].ref_count <= 0 )
             compact_sample(bank, index);
     }

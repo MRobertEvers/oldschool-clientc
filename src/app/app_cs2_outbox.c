@@ -521,6 +521,9 @@ app_apply_audio_settings(struct App* app)
     assert(app);
     if( !RS_CS2Host_TakeAudioSettings(&app->host, &settings) )
         return;
+    /* Not of a 2004 world (RS_Audio_SetOldMusic): its two are the server's varps. */
+    if( app->audio.old_music )
+        return;
     master = (settings.master * TORIRS_AUDIO_VOLUME_MAX + 50) / 100;
     music = (settings.music * TORIRS_AUDIO_VOLUME_MAX + 50) / 100;
     sounds = (settings.sounds * TORIRS_AUDIO_VOLUME_MAX + 50) / 100;

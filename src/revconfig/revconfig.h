@@ -362,6 +362,12 @@ enum RevConfigFieldKind
     RCFIELD_LOWMEM_MUSIC,
     RCFIELD_LOWMEM_STEREO,
     RCFIELD_LOWMEM_LOGIN_FLAG,
+    /* [music] -- @see struct RevConfigMusicItem. */
+    RCFIELD_MUSIC_SOUNDFONT,
+    RCFIELD_MUSIC_SOUNDFONT_FILE,
+    RCFIELD_MUSIC_TITLE_SONG,
+    RCFIELD_MUSIC_SONG_WAITS_FOR_JINGLE,
+    RCFIELD_MUSIC_SONGS_REPEAT,
     RCFIELD_ROLE_MATCH,
     /* [role:…] derive=<fact>[(<argument>)] -- rides UITreeRoleTable.fallback
      * instead of a match= chain. @see revconfig_parse_role_derive. */
@@ -406,6 +412,7 @@ enum RevConfigItemKind
     RCITEM_TABS,
     RCITEM_MEMORY,
     RCITEM_LOWMEM,
+    RCITEM_MUSIC,
 };
 
 /**
@@ -2001,6 +2008,33 @@ enum RevConfigLowmemFloor
     REVCONFIG_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE = 2,
 };
 
+/**
+ * `[music]` -- for a revision whose songs are General MIDI files (the 2004
+ * clients), which have no instruments of their own. A profile without the
+ * section plays the cache's own music (Old School), or none. Every key is as
+ * it was stated: "" / -1 is not at all. With a SoundFont the two rules are
+ * required (RevConfigProfile_RequireMusic).
+ */
+struct RevConfigMusicItem
+{
+    /* INI: soundfont= -- the SoundFont 2 file the songs are played on, as a path
+     * at the game server's web port ("/client/SCC1_Florestan.sf2"). */
+    char soundfont[64];
+    /* INI: soundfont_file= -- one of this machine instead, when it is there. */
+    char soundfont_file[64];
+    /* INI: title_song= -- what the title plays: a number of the cache's songs, or,
+     * for a server that names its songs (225), a name. */
+    char title_song[64];
+    /* INI: song_waits_for_jingle= -- 0/1: a song that the server names while a
+     * jingle plays ends it (225, 245.2), or waits until its time is over (254
+     * and later). */
+    int song_waits_for_jingle;
+    /* INI: songs_repeat= -- 0/1: a song that is over begins again. It follows the
+     * music tab's LOOP button: 1 for a build that has none (225, 245.2, 254), 0
+     * for one that has (274 and later), where the server sends the song again. */
+    int songs_repeat;
+};
+
 struct RevConfigLowmemItem
 {
     int texture_size;
@@ -2127,6 +2161,7 @@ struct RevConfigItem
         struct RevConfigFrameItem frame;
         struct RevConfigMemoryItem memory;
         struct RevConfigLowmemItem lowmem;
+        struct RevConfigMusicItem music;
         struct RevConfigRoleItem role;
         struct RevConfigStringItem string;
         struct RevConfigLoginReplyItem login_reply;

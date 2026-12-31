@@ -32,6 +32,9 @@
  *
  *   POST <io>/cache/dat1/batch          the usual one; see `file` below
  *   GET  <io>/cache/dat1/<table>/<archive>?flags=<n>
+ *   GET  <io>/cache/dat1/web/<path>      a file of the server's web port that is
+ *                                        no part of its cache: the instruments
+ *                                        its songs are played on (.sf2, .mid)
  *
  *   200  the container's bytes (per file inside a batch: size 0 = absent)
  *   404  the server does not have it -- an ANSWER: a built world has holes at
@@ -235,6 +238,21 @@
       this.filesReceived += 1;
       this.bytesReceived += bytes.length;
       return bytes;
+    }
+
+    /* What the server has at `path` ("/client/...") of its web port; null: nothing.
+     * It is as good as absent when nobody answers: nothing but music waits for it. */
+    async worldFile(path) {
+      try {
+        const response = await fetch(`${this.base}/cache/dat1/web${path}`, { cache: 'no-store' });
+        if (!response.ok) { return null; }
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        this.filesReceived += 1;
+        this.bytesReceived += bytes.length;
+        return bytes;
+      } catch (err) {
+        return null;
+      }
     }
 
     stats() {

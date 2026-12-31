@@ -132,6 +132,17 @@ enum ToriRS_IOKind
      * own read.
      */
     TORIRS_IOK_MAP_KEY_REFUSE, /* 12 */
+    /*
+     * A file of the game server's WEB PORT, by HTTP: `u.file.path` is its path
+     * there ("/client/SCC1_Florestan.sf2"), and which server and port the
+     * executor knows: those the cache comes from. What a server of 2004 has
+     * besides its cache: the instruments its songs are played on, and in 225
+     * the songs. Answered like FILE_READ (a NET buffer, freed by ClearItem);
+     * error_code -1: the server has it not, did not answer in time, or this
+     * executor has no such server. It never blocks, and keeps nothing: who asks
+     * keeps it, as a derived record.
+     */
+    TORIRS_IOK_WORLD_FILE, /* 13 */
 };
 
 /* The size of IOItem_Derived::name, terminator included. */
@@ -289,6 +300,7 @@ ToriRS_IO_ClearItem(struct ToriRS_IOItem* item)
     case TORIRS_IOK_FILE_READ:
     case TORIRS_IOK_DERIVED_READ:
     case TORIRS_IOK_CACHE_GATHER:
+    case TORIRS_IOK_WORLD_FILE:
         /* A plain buffer the executor allocated for this item, in NET: an IO
          * payload is the net group's until a consumer takes it (and frees it
          * from NET, or moves it into its own group). */

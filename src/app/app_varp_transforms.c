@@ -1120,6 +1120,10 @@ app_varp_server_update(
         RS_Audio_SetVolumeLevel(
             &app->audio, VarPManager_GetVarp(&app->varps, varp_id), &app->sound.out);
         break;
+    case 3: /* The 2004 client's music volume, as 4. */
+        RS_Audio_SetMusicLevel(
+            &app->audio, VarPManager_GetVarp(&app->varps, varp_id), &app->sound.out);
+        break;
     case RS_ATTACK_OPTION_CLIENTCODE_PLAYER:
         if( app->features.attack_option_model == TORIRS_ATTACK_OPTION_MODEL_SETTINGS )
             RS_PlayerOps_SetPlayerAttackOption(

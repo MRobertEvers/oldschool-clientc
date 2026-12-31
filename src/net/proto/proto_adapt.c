@@ -1529,6 +1529,7 @@ adapt_midi_song_old(MsgMidiSongOld const* m, struct RevPacket* out)
     out->_midi_song.id = m->id == 65535 ? -1 : m->id;
     out->_midi_song.fade_out_ms = 0;
     out->_midi_song.fade_in_ms = 0;
+    out->_midi_song.name = NULL;
     return 1;
 }
 
@@ -2369,6 +2370,7 @@ adapt_midi_song_v2(MsgMidiSongV2 const* m, struct RevPacket* out)
     /* Speeds are client cycles; the player wants milliseconds. */
     out->_midi_song.fade_out_ms = m->fade_out_speed * 20;
     out->_midi_song.fade_in_ms = m->fade_in_speed * 20;
+    out->_midi_song.name = NULL;
     return 1;
 }
 
@@ -2388,6 +2390,7 @@ adapt_midi_jingle(MsgMidiJingle const* m, struct RevPacket* out)
 {
     out->_midi_jingle.id = m->id;
     out->_midi_jingle.delay = m->length_in_millis;
+    out->_midi_jingle.data = NULL;
     return 1;
 }
 
@@ -3278,31 +3281,35 @@ adapt_midi_song(MsgMidiSong const* m, struct RevPacket* out)
     out->_midi_song.id = m->id;
     out->_midi_song.fade_out_ms = m->fade_out_speed * 20;
     out->_midi_song.fade_in_ms = m->fade_in_speed * 20;
+    out->_midi_song.name = NULL;
     return 1;
 }
 
 /*
  * 225 names its song (MIDI_SONG: name, crc, length; the web port serves
  * /<name>_<crc>.mid) and sends its jingle whole (MIDI_JINGLE: delay, length,
- * bzip2). The client's music is addressed by midi id through the cache, which
- * has no name table for this era, so both are decoded -- the frame is
- * consumed and checked -- and dropped here. Not a contract violation: the
- * server is entitled to send them, this client just does not play them yet.
+ * bzip2). Who loads them is engine/dat1/dat1_music.h.
  */
 int
 adapt_midi_song_named_rs(MsgMidiSongNamedRs const* m, struct RevPacket* out)
 {
-    (void)m;
-    (void)out;
-    return 0;
+    memset(&out->_midi_song, 0, sizeof(out->_midi_song));
+    out->_midi_song.id = -1;
+    out->_midi_song.name = dup_bytes(m->name, m->name_length);
+    out->_midi_song.crc = (uint32_t)m->crc;
+    out->_midi_song.length = m->length;
+    return 1;
 }
 
 int
 adapt_midi_jingle_data_rs(MsgMidiJingleDataRs const* m, struct RevPacket* out)
 {
-    (void)m;
-    (void)out;
-    return 0;
+    out->_midi_jingle.id = -1;
+    out->_midi_jingle.delay = m->delay;
+    out->_midi_jingle.data = (uint8_t*)dup_bytes(m->data, m->data_length);
+    out->_midi_jingle.data_size = m->data_length;
+    out->_midi_jingle.unpacked = m->length;
+    return 1;
 }
 
 int

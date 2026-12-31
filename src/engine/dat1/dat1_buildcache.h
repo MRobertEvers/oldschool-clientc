@@ -64,6 +64,8 @@ struct Dat1BuildCache
      * archive. */
     struct HMap* animbaseframes_hmap;
     int next_sprite_id;
+    /** Dat1_MusicOf (dat1_music.h). */
+    struct Dat1Music* music;
 };
 
 struct Dat1BuildCache*

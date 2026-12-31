@@ -5,6 +5,7 @@
 
 #include <rscache.h>
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,6 +29,10 @@
  */
 #define MUSIC_ASSET_ID TORIRS_MUSIC_ASSET_ID
 #define MUSIC_VOICE_ID TORIRS_MUSIC_VOICE_ID
+
+/* A fade in decibels is a straight line of the voice's volume from one of these ticks to
+ * the next: 100 ms. */
+#define FADE_DB_TICKS 5
 
 #define MUSIC_TRACE(...)                                                                           \
     do                                                                                             \
@@ -80,6 +85,15 @@ ToriRS_Music_Reserve(
 {
     assert(player);
     ToriRS_MidiSynth_Reserve(&player->synth, frames);
+}
+
+void
+ToriRS_Music_SetGeneralMidi(struct ToriRS_MusicPlayer* player)
+{
+    assert(player);
+    ToriRS_AudioExclusion_Acquire(&player->exclusion);
+    player->synth.general_midi = true;
+    ToriRS_AudioExclusion_Release(&player->exclusion);
 }
 
 /**
@@ -158,6 +172,7 @@ ToriRS_Music_Request(
     player->request_loop = loop;
     player->request_fade_out_ms = fade_out_ms;
     player->request_fade_in_ms = fade_in_ms;
+    player->request_fade_out_db = 0;
     /* Fades are counted in client ticks; the request carries milliseconds
      * because that is what the wire carries. */
     player->fade_ticks = fade_out_ms > 0 ? (fade_out_ms + 19) / 20 : 0;
@@ -171,6 +186,59 @@ ToriRS_Music_Request(
         (int)loop,
         fade_out_ms,
         fade_in_ms);
+}
+
+void
+ToriRS_Music_RequestOld(
+    struct ToriRS_MusicPlayer* player,
+    int song_id,
+    enum ToriRS_MusicSource source,
+    bool loop,
+    int fade_out_db,
+    int fade_out_ms)
+{
+    bool fading;
+    bool sounds;
+
+    assert(player);
+    assert(song_id >= 0);
+    fading = player->fade_ticks > 0 && player->request_fade_out_db > 0;
+    /* A song that is over, but for what rings after it, has nothing to go down from. */
+    ToriRS_AudioExclusion_Acquire(&player->exclusion);
+    sounds = player->current_song >= 0 && ToriRS_MidiSynth_Playing(&player->synth);
+    ToriRS_AudioExclusion_Release(&player->exclusion);
+    if( fading && sounds && song_id == player->current_song && source == player->current_source &&
+        player->fade_ticks == (player->request_fade_out_ms + 19) / 20 )
+    {
+        /* The fade that the one in between asked for has not begun. */
+        player->has_request = false;
+        player->fade_ticks = 0;
+        player->state = TORIRS_MUSIC_PLAYING;
+        ToriRS_AudioExclusion_Acquire(&player->exclusion);
+        ToriRS_MidiSynth_OnceMore(&player->synth);
+        ToriRS_AudioExclusion_Release(&player->exclusion);
+        return;
+    }
+    player->has_request = true;
+    player->request_song = song_id;
+    player->request_source = source;
+    player->request_loop = loop;
+    player->request_fade_in_ms = 0;
+    player->resume_song = -1;
+    player->stop_pending = false;
+    if( fade_out_db > 0 && fading )
+        return;
+    player->request_fade_out_db = fade_out_db;
+    player->request_fade_out_ms = fade_out_ms;
+    player->fade_ticks = fade_out_db > 0 && sounds ? (fade_out_ms + 19) / 20 : 0;
+    if( player->fade_ticks > 0 )
+        player->state = TORIRS_MUSIC_FADING;
+    MUSIC_TRACE(
+        "music: request song=%d source=%d, %d dB in %d ms first\n",
+        song_id,
+        (int)source,
+        fade_out_db,
+        fade_out_ms);
 }
 
 void
@@ -567,6 +635,30 @@ ToriRS_Music_LoadFailed(
         player->state = player->current_song >= 0 ? TORIRS_MUSIC_PLAYING : TORIRS_MUSIC_IDLE;
 }
 
+/* The next part of a fade-out in decibels. */
+static void
+fade_down_db(
+    struct ToriRS_MusicPlayer* player,
+    struct ToriRS_AudioQueue* out)
+{
+    int const ticks = (player->request_fade_out_ms + 19) / 20;
+    int const gone = ticks - player->fade_ticks;
+    struct ToriRS_AudioCommand command;
+
+    if( gone % FADE_DB_TICKS != 0 )
+        return;
+    ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_VOICE_UPDATE);
+    command.voice_id = MUSIC_VOICE_ID;
+    command.volume = (int)(pow(10.0,
+                               (double)player->request_fade_out_db *
+                                   (double)(gone + FADE_DB_TICKS) / (double)ticks / -20.0) *
+                               (double)TORIRS_AUDIO_VOLUME_MAX +
+                           0.5);
+    command.pan = TORIRS_AUDIO_PAN_CENTRE;
+    command.fade_ms = FADE_DB_TICKS * 20;
+    ToriRS_AudioQueue_Push(out, &command);
+}
+
 void
 ToriRS_Music_Tick(
     struct ToriRS_MusicPlayer* player,
@@ -596,7 +688,13 @@ ToriRS_Music_Tick(
      * independent; the actual ramp belongs to the music voice in the mixer. */
     if( player->fade_ticks > 0 )
     {
-        if( player->fade_ticks == (player->request_fade_out_ms + 19) / 20 && player->stream_open &&
+        if( player->request_fade_out_db > 0 )
+        {
+            if( player->stream_open && out )
+                fade_down_db(player, out);
+        }
+        else if(
+            player->fade_ticks == (player->request_fade_out_ms + 19) / 20 && player->stream_open &&
             out )
         {
             /* Music used to be a pushed STREAM, but is now a generator asset

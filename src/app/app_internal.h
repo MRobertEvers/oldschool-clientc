@@ -3211,6 +3211,14 @@ void
 app_title_state_changed(struct App* app);
 
 /** True when the title music button reads "on": enabled and audible. */
+/* Songs that are General MIDI, and the rules of the 2004 clients for them, when the
+ * profile has a [music] section (app/app_audio.c). After RS_Audio_Init. */
+void
+app_old_music_init(struct App* app);
+/* The song that the title has then, or -1. */
+int
+app_old_music_title_song(struct App* app);
+
 bool
 app_title_music_on(struct App const* app);
 

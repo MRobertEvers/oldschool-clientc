@@ -758,6 +758,17 @@ app_title_music_toggle(struct App* app)
 static void
 app_title_music_tick(struct App* app)
 {
+    /* The 2004 client's begins with the client, once: no button turns it off, and it
+     * does not come back after a logout. */
+    if( app->audio.old_music )
+    {
+        int const song = app->sound.title_music.playing ? -1 : app_old_music_title_song(app);
+
+        app->sound.title_music.playing = true;
+        if( song >= 0 )
+            RS_Audio_TitleSong(&app->audio, song);
+        return;
+    }
     enum RS_TitleMusicStep step = RS_TitleMusic_Step(
         &app->sound.title_music,
         RS_ClientPhase_OnTitle(&app->phase),

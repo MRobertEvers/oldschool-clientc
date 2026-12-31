@@ -30,7 +30,9 @@
  *
  * BLOCKING, and only usable where that is acceptable. On the desktop it is:
  * this is the same thread that already reads the disk synchronously, and the
- * caller is a task that would otherwise be parked.
+ * caller is a task that would otherwise be parked. A file of megabytes from a
+ * server that may be far away is another matter: PlatformX_HttpGetNew, below,
+ * which never waits.
  */
 
 /**
@@ -119,4 +121,37 @@ PlatformX_HttpRequest(
     int body_size,
     int* out_size,
     int* out_status);
+
+/*
+ * A GET that never waits:
+ *
+ *     get = PlatformX_HttpGetNew(host, port, "/client/font.sf2");
+ *     while( !PlatformX_HttpGetStep(get) )      once a frame
+ *         ...
+ *     body = PlatformX_HttpGetTakeBody(get, &size);
+ *     PlatformX_HttpGetFree(get);
+ *
+ * Step says 1 when it is over, well or not; it gives up after 10 s without a
+ * connection, or 30 s without a byte. The body is NET-allocated and the
+ * caller's, or NULL: nobody answered, or not with a 200.
+ */
+struct PlatformXHttpGet;
+
+struct PlatformXHttpGet*
+PlatformX_HttpGetNew(
+    const char* host,
+    int port,
+    const char* route);
+
+int
+PlatformX_HttpGetStep(struct PlatformXHttpGet* get);
+
+char*
+PlatformX_HttpGetTakeBody(
+    struct PlatformXHttpGet* get,
+    int* out_size);
+
+/* NULL is fine. */
+void
+PlatformX_HttpGetFree(struct PlatformXHttpGet* get);
 #endif

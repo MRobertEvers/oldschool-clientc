@@ -107,6 +107,9 @@ struct ToriRS_MusicPlayer
     bool request_loop;
     int request_fade_out_ms;
     int request_fade_in_ms;
+    /** Not 0: the fade-out goes down by so many decibels, as many in each
+     *  part of its time, rather than in a straight line to silence. */
+    int request_fade_out_db;
     /** A stop with no fade-out, waiting for the tick to retire the song. A
      *  stop request carries no song, so neither the fade path nor the
      *  retire-before-load path would ever act on it. */
@@ -203,6 +206,30 @@ ToriRS_Music_Request(
     bool loop,
     int fade_out_ms,
     int fade_in_ms);
+
+/**
+ * The same for a client that decides itself when a jingle is over (2004,
+ * game/rs_old_music.h): whatever plays goes down by `fade_out_db` first (0: it
+ * ends at once), in decibels, and the new song begins at its full volume.
+ * Asked for in the middle of such a fade, the fade goes on. And a song that
+ * plays, asked for again right after another one (a server that repeats it: it
+ * sends a song of silence, and in the same tick the song again, when it thinks
+ * the song is over, which is as many seconds too soon as the fade before the
+ * song took), is played to its end and then once more. No song comes
+ * back by itself after a jingle, and a jingle that plays begins again.
+ */
+void
+ToriRS_Music_RequestOld(
+    struct ToriRS_MusicPlayer* player,
+    int song_id,
+    enum ToriRS_MusicSource source,
+    bool loop,
+    int fade_out_db,
+    int fade_out_ms);
+
+/** What is installed from now on is General MIDI, on a SoundFont. */
+void
+ToriRS_Music_SetGeneralMidi(struct ToriRS_MusicPlayer* player);
 
 /** Stop, with an optional fade. */
 void

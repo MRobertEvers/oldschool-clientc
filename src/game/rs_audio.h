@@ -4,6 +4,7 @@
 #include "engine/asset_requests.h"
 #include "audio/torirs_audio.h"
 #include "audio/torirs_music.h"
+#include "game/rs_old_music.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -265,6 +266,10 @@ struct RS_Audio
     int next_voice_id;
 
     struct ToriRS_MusicPlayer music;
+    /** `old_music`: the songs and jingles are asked for as the 2004 clients
+     *  did (game/rs_old_music.h; RS_Audio_SetOldMusic). */
+    bool old_music;
+    struct OldMusic old;
 
     /**
      * The region's background bed (AMBIENTSOUND_START): an *unpositioned* set of
@@ -457,6 +462,27 @@ RS_Audio_Jingle(
     struct RS_Audio* audio,
     int jingle_id,
     int length_ms);
+
+/** From now on songs and jingles go by the rules of the 2004 clients: at
+ *  boot, for a world of theirs. */
+void
+RS_Audio_SetOldMusic(
+    struct RS_Audio* audio,
+    struct OldMusicRules const* rules);
+
+/** The title's song (2004: with the client's start). Needs old music. */
+void
+RS_Audio_TitleSong(
+    struct RS_Audio* audio,
+    int song_id);
+
+/** Varp clientcode 3 (reference Client.updateVarp): 0..3 the music's volume,
+ *  4 none. Of old music only; other values are ignored. */
+void
+RS_Audio_SetMusicLevel(
+    struct RS_Audio* audio,
+    int level,
+    struct ToriRS_AudioQueue* out);
 
 /**
  * Advance one client tick.

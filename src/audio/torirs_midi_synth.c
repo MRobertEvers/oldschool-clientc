@@ -231,6 +231,116 @@ node_pan(
     return 16384 - (((128 - node->pan) * (16384 - channel_pan) + 32) >> 6);
 }
 
+/* --- notes on an instrument of a SoundFont --------------------------------- */
+
+static struct ToriRS_FontChannel
+font_channel(
+    struct ToriRS_MidiSynth const* synth,
+    int channel_index)
+{
+    struct ToriRS_MidiChannel const* const channel = &synth->channels[channel_index];
+    struct ToriRS_FontChannel c;
+
+    c.volume = (float)channel->volume / 16383.0f * ((float)channel->expression / 16383.0f);
+    c.pan = (float)channel->pan / 16383.0f - 0.5f;
+    /* bend_range: 128 for each semitone. */
+    c.cents =
+        (float)((channel->pitch_bend - 8192) * channel->bend_range) * (100.0f / (8192.0f * 128.0f));
+    c.wheel = (float)channel->modulation / 16383.0f;
+    return c;
+}
+
+static void
+font_note_on(
+    struct ToriRS_MidiSynth* synth,
+    int channel_index,
+    struct ToriRS_SoundBankPatch* patch,
+    int note,
+    int velocity)
+{
+    int const strike = ++synth->strike;
+    int started = 0;
+
+    for( int r = 0; r < patch->font->region_count; r++ )
+    {
+        struct ToriRS_FontRegion const* const region = &patch->font->regions[r];
+        struct ToriRS_MidiNode* node;
+
+        if( note < region->key_low || note > region->key_high || velocity < region->velocity_low ||
+            velocity > region->velocity_high || region->sample < 0 )
+            continue;
+        for( int i = 0; region->group != 0 && i < synth->order_count; i++ )
+        {
+            struct ToriRS_MidiNode* const other = &synth->nodes[synth->order[i]];
+
+            if( other->font.region && other->patch->font == patch->font &&
+                other->font.region->group == region->group && other->strike != strike )
+            {
+                other->release_time = 0;
+                ToriRS_FontVoice_Silence(&other->font, synth->sample_rate);
+            }
+        }
+        node = node_alloc(synth);
+        if( !node )
+            return;
+        node->channel = channel_index;
+        node->patch = patch;
+        node->sound = &synth->bank->samples[region->sample].sound;
+        node->group = -1;
+        node->note = note;
+        node->release_time = -1;
+        node->strike = strike;
+        ToriRS_FontVoice_Start(
+            &node->font, region, node->sound, note, velocity, synth->sample_rate);
+        started++;
+    }
+    if( started > 0 )
+        synth->stats.notes_started++;
+    else
+        synth->stats.notes_dropped_no_sample++;
+}
+
+/* The key was struck more than once: it is the first of these that ends. */
+static void
+font_note_off(
+    struct ToriRS_MidiSynth* synth,
+    int channel_index,
+    int note)
+{
+    int strike = -1;
+
+    for( int i = 0; i < synth->order_count; i++ )
+    {
+        struct ToriRS_MidiNode* const node = &synth->nodes[synth->order[i]];
+
+        if( !node->font.region || node->channel != channel_index || node->note != note ||
+            node->release_time >= 0 )
+            continue;
+        if( strike < 0 )
+            strike = node->strike;
+        if( node->strike == strike )
+            node->release_time = 0;
+    }
+}
+
+static void
+font_node_render(
+    struct ToriRS_MidiSynth* synth,
+    struct ToriRS_MidiNode* node,
+    int32_t* out,
+    int frames)
+{
+    struct ToriRS_FontChannel const channel =
+        node->of_last_round ? node->last_round : font_channel(synth, node->channel);
+
+    /* The pedal holds what the key has let go. */
+    if( node->release_time >= 0 &&
+        (node->of_last_round || (synth->channels[node->channel].flags & 1) == 0) )
+        ToriRS_FontVoice_Release(&node->font, synth->sample_rate);
+    if( !ToriRS_FontVoice_Mix(&node->font, &channel, synth->sample_rate, out, frames) )
+        node_release(synth, node);
+}
+
 /* --- channel operations --------------------------------------------------- */
 
 static void
@@ -362,7 +472,7 @@ channel_reset(
         return;
     }
     channel = &synth->channels[channel_index];
-    channel->volume = 12800;
+    channel->volume = synth->general_midi ? 16383 : 12800;
     channel->pan = 8192;
     channel->expression = 16383;
     channel->pitch_bend = 8192;
@@ -468,6 +578,11 @@ channel_note_on(
     }
 
     patch = ToriRS_SoundBank_FindPatch(synth->bank, channel->patch_id);
+    if( patch && patch->font )
+    {
+        font_note_on(synth, channel_index, patch, note, velocity);
+        return;
+    }
     if( !patch || !patch->patch )
     {
         synth->stats.notes_dropped_no_patch++;
@@ -531,6 +646,36 @@ channel_note_on(
     }
     channel->note_on[note] = node;
     synth->stats.notes_started++;
+}
+
+/** What each channel plays when a song begins. */
+static void
+channel_programs_reset(struct ToriRS_MidiSynth* synth)
+{
+    for( int i = 0; i < TORIRS_MIDI_CHANNELS; i++ )
+    {
+        /* Channel 10 is percussion and lives in bank 1. */
+        synth->channels[i].bank = i == 9 ? 128 : 0;
+        synth->channels[i].patch_id = i == 9 ? 128 : 0;
+    }
+}
+
+/** A General MIDI song begins again: its notes are let go, and what they ring with stays. */
+static void
+begin_next_round(struct ToriRS_MidiSynth* synth)
+{
+    for( int i = 0; i < synth->order_count; i++ )
+    {
+        struct ToriRS_MidiNode* const node = &synth->nodes[synth->order[i]];
+
+        if( !node->font.region || node->of_last_round )
+            continue;
+        node->of_last_round = true;
+        node->last_round = font_channel(synth, node->channel);
+    }
+    channel_all_notes_off(synth, -1);
+    channel_reset(synth, -1);
+    channel_programs_reset(synth);
 }
 
 /* --- MIDI dispatch -------------------------------------------------------- */
@@ -670,6 +815,7 @@ dispatch_event(
     {
     case 0x80:
         channel_note_off(synth, channel_index, (packed >> 8) & 127);
+        font_note_off(synth, channel_index, (packed >> 8) & 127);
         break;
     case 0x90:
     {
@@ -685,7 +831,10 @@ dispatch_event(
         if( velocity > 0 && !synth->seeking )
             channel_note_on(synth, channel_index, note, velocity);
         else if( velocity == 0 )
+        {
             channel_note_off(synth, channel_index, note);
+            font_note_off(synth, channel_index, note);
+        }
         break;
     }
     case 0xA0: /* polyphonic aftertouch: the reference ignores it */
@@ -728,12 +877,7 @@ ToriRS_MidiSynth_Init(
     synth->master_volume = 256;
     channel_all_sound_off(synth, -1);
     channel_reset(synth, -1);
-    for( int i = 0; i < TORIRS_MIDI_CHANNELS; i++ )
-    {
-        /* Channel 10 is percussion and lives in bank 1. */
-        synth->channels[i].bank = i == 9 ? 128 : 0;
-        synth->channels[i].patch_id = i == 9 ? 128 : 0;
-    }
+    channel_programs_reset(synth);
 }
 
 void
@@ -755,13 +899,10 @@ ToriRS_MidiSynth_Stop(struct ToriRS_MidiSynth* synth)
     assert(synth);
     channel_all_sound_off(synth, -1);
     channel_reset(synth, -1);
-    for( int i = 0; i < TORIRS_MIDI_CHANNELS; i++ )
-    {
-        synth->channels[i].bank = i == 9 ? 128 : 0;
-        synth->channels[i].patch_id = i == 9 ? 128 : 0;
-    }
+    channel_programs_reset(synth);
     ToriRS_MidiFile_Close(&synth->file);
     synth->playing = false;
+    synth->once_more = false;
     synth->position = 0;
     synth->next_event_time = 0;
 }
@@ -908,14 +1049,24 @@ dispatch_due_events(struct ToriRS_MidiSynth* synth)
                      * A song that ends at tick 0 has no content; looping it
                      * would spin. The reference guards the same way.
                      */
-                    if( !synth->looping || tick == 0 )
+                    if( (!synth->looping && !synth->once_more) || tick == 0 )
                     {
-                        channel_all_sound_off(synth, -1);
-                        channel_reset(synth, -1);
+                        if( synth->general_midi )
+                        {
+                            channel_all_notes_off(synth, -1);
+                        }
+                        else
+                        {
+                            channel_all_sound_off(synth, -1);
+                            channel_reset(synth, -1);
+                        }
                         ToriRS_MidiFile_Close(&synth->file);
                         synth->playing = false;
                         return;
                     }
+                    synth->once_more = false;
+                    if( synth->general_midi )
+                        begin_next_round(synth);
                     ToriRS_MidiFile_Rewind(&synth->file, time);
                     synth->stats.loops++;
                 }
@@ -1063,6 +1214,11 @@ node_render(
     int offset = 0;
     int remaining = frames;
 
+    if( node->font.region )
+    {
+        font_node_render(synth, node, out, frames);
+        return;
+    }
     while( remaining > 0 )
     {
         int chunk = remaining <= node->step_countdown ? remaining : node->step_countdown;

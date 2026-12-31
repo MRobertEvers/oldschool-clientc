@@ -176,6 +176,86 @@ test_midi_swap(void)
     CHECK_EQ(out._midi_swap.fade_in_ms, 23 * 20);
 }
 
+/*
+ * 225's two: MidiSongEncoder (pjstr name, p4 crc, p4 length) and MidiJingleEncoder (p2 delay,
+ * then the stored file: p4 how long it is unpacked, bzip2). What they carry is the packet's
+ * own until it is freed.
+ */
+static int
+rs225_parse(
+    int pkt_name,
+    uint8_t const* data,
+    int len,
+    struct RevPacket* out)
+{
+    struct GameProtoRevTable const* rev = GameProtoRev_ByName("rs225");
+
+    return rev->parse_wire(rev, rev->packetin_wire(pkt_name), data, len, out);
+}
+
+static void
+test_midi_of_225(void)
+{
+    static char const name[] = "scape_main";
+    uint8_t bytes[64];
+    struct RevPacket out;
+
+    printf("-- MIDI_SONG and MIDI_JINGLE of 225\n");
+    memset(&out, 0, sizeof(out));
+    out.packet_type = PKT_NAME_MIDI_SONG;
+    memcpy(bytes, name, sizeof(name) - 1);
+    g_w = bytes + sizeof(name) - 1;
+    *g_w++ = 10; /* the end of a string */
+    p2(0x9ABC);
+    p2(0xDEF0);
+    p2(0);
+    p2(40000);
+    CHECK_EQ(rs225_parse(PKT_NAME_MIDI_SONG, bytes, (int)(g_w - bytes), &out), 1);
+    CHECK_EQ(out._midi_song.id, -1);
+    CHECK_EQ(strcmp(out._midi_song.name, name), 0);
+    CHECK_EQ(out._midi_song.crc, 0x9ABCDEF0L);
+    CHECK_EQ(out._midi_song.length, 40000);
+    gameproto_free(&out);
+    CHECK_EQ(out._midi_song.name == NULL, 1);
+
+    memset(&out, 0, sizeof(out));
+    out.packet_type = PKT_NAME_MIDI_JINGLE;
+    g_w = bytes;
+    p2(10910);
+    p2(0);
+    p2(1234);
+    memcpy(g_w, "1AY&SY", 6);
+    g_w += 6;
+    CHECK_EQ(rs225_parse(PKT_NAME_MIDI_JINGLE, bytes, (int)(g_w - bytes), &out), 1);
+    CHECK_EQ(out._midi_jingle.id, -1);
+    CHECK_EQ(out._midi_jingle.delay, 10910);
+    CHECK_EQ(out._midi_jingle.unpacked, 1234);
+    CHECK_EQ(out._midi_jingle.data_size, 6);
+    CHECK_EQ(memcmp(out._midi_jingle.data, "1AY&SY", 6), 0);
+    gameproto_free(&out);
+    CHECK_EQ(out._midi_jingle.data == NULL, 1);
+
+    /* And 289's carry nothing of the kind. */
+    {
+        struct GameProtoRevTable const* rev = GameProtoRev_ByName("rs289");
+
+        memset(&out, 0xAA, sizeof(out));
+        g_w = bytes;
+        p2(76);
+        CHECK_EQ(rev->parse_wire(rev, rev->packetin_wire(PKT_NAME_MIDI_SONG), bytes, 2, &out), 1);
+        CHECK_EQ(out._midi_song.id, 76);
+        CHECK_EQ(out._midi_song.name == NULL, 1);
+        memset(&out, 0xAA, sizeof(out));
+        g_w = bytes;
+        p2(233);
+        p2(4800);
+        CHECK_EQ(rev->parse_wire(rev, rev->packetin_wire(PKT_NAME_MIDI_JINGLE), bytes, 4, &out), 1);
+        CHECK_EQ(out._midi_jingle.id, 233);
+        CHECK_EQ(out._midi_jingle.delay, 4800);
+        CHECK_EQ(out._midi_jingle.data == NULL, 1);
+    }
+}
+
 /* The one-byte writers SoundAreaEncoder uses. */
 static void
 p1(int v)
@@ -335,6 +415,7 @@ main(void)
     test_midi_song_with_secondary();
     test_midi_song_with_secondary_absent_ids();
     test_midi_swap();
+    test_midi_of_225();
     test_sound_area();
     test_sound_area_does_not_truncate_a_zone_batch();
     test_short_buffers_are_rejected();

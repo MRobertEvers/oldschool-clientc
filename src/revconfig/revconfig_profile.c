@@ -23,6 +23,8 @@ RevConfigProfile_Init(struct RevConfigProfile* profile)
     profile->features.on_mobile = -1;
     profile->features.inv_component_mirror = -1;
     profile->features.rebuild_keys_skip_tutorial_squares = -1;
+    profile->music.song_waits_for_jingle = -1;
+    profile->music.songs_repeat = -1;
 
     /* One default per key, spelled the same way the INI spells it. The has_
      * flags stay 0: nothing has been STATED yet, which is what lets the band
@@ -351,6 +353,23 @@ profile_merge_memory(
 }
 
 static void
+profile_merge_music(
+    struct RevConfigMusicItem* dst,
+    struct RevConfigMusicItem const* src)
+{
+    if( src->soundfont[0] )
+        memcpy(dst->soundfont, src->soundfont, sizeof(dst->soundfont));
+    if( src->soundfont_file[0] )
+        memcpy(dst->soundfont_file, src->soundfont_file, sizeof(dst->soundfont_file));
+    if( src->title_song[0] )
+        memcpy(dst->title_song, src->title_song, sizeof(dst->title_song));
+    if( src->song_waits_for_jingle >= 0 )
+        dst->song_waits_for_jingle = src->song_waits_for_jingle;
+    if( src->songs_repeat >= 0 )
+        dst->songs_repeat = src->songs_repeat;
+}
+
+static void
 profile_merge_lowmem(
     struct RevConfigLowmemItem* dst,
     struct RevConfigLowmemItem const* src)
@@ -676,6 +695,23 @@ RevConfigProfile_RequireFeatures(
     abort();
 }
 
+void
+RevConfigProfile_RequireMusic(struct RevConfigProfile const* profile)
+{
+    struct RevConfigMusicItem const* music;
+
+    assert(profile);
+    music = &profile->music;
+    if( (!music->soundfont[0] && !music->soundfont_file[0]) ||
+        (music->song_waits_for_jingle >= 0 && music->songs_repeat >= 0) )
+        return;
+    TORIRS_ERR(
+        "revconfig: [music] %s= is not stated (0 or 1), and there is a soundfont= -- see "
+        "revconfig/README.md\n",
+        music->songs_repeat < 0 ? "songs_repeat" : "song_waits_for_jingle");
+    abort();
+}
+
 /* Each key by itself. */
 static void
 profile_merge_work_slice(
@@ -732,6 +768,8 @@ RevConfigProfile_AddItems(
             profile_merge_memory(&profile->memory, &item->u.memory);
         else if( item->kind == RCITEM_LOWMEM )
             profile_merge_lowmem(&profile->lowmem, &item->u.lowmem);
+        else if( item->kind == RCITEM_MUSIC )
+            profile_merge_music(&profile->music, &item->u.music);
         else if( item->kind == RCITEM_FRAME )
         {
             if( item->u.frame.has_cap_fps )
