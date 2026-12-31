@@ -4147,6 +4147,7 @@ gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     backend.zone_window = gl3_bake_zone_window;
     /* gpu_world_cap_bytes stays 0: no GPU cap. */
     memset(&caps, 0, sizeof(caps));
+    caps.ahead_bytes = TRSPK_ZONE_AHEAD_BYTES_DESKTOP;
     caps.vertex_bytes = renderer->vertex_size;
     caps.page_vertex_bytes = renderer->group_vertex_size;
     caps.layout = renderer->vertex_format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA

@@ -218,8 +218,10 @@ static int
 world_zone_put_tile(
     struct WorldBuilder* builder,
     struct ToriDraw_WireOut* out,
-    struct WorldZoneTile const* tile)
+    struct WorldZoneTile const* tile,
+    uint64_t* content)
 {
+    int32_t const place[3] = { tile->x % 8, tile->z % 8, tile->level };
     struct ToriDraw_Model* mesh;
     int faces;
 
@@ -229,28 +231,29 @@ world_zone_put_tile(
     ToriDraw_WirePutI32(out, WORLD_WIRE_NO_SEQ);
     ToriDraw_WirePutI32(out, WORLD_WIRE_OWNED);
     ToriDraw_WireModelPut(out, mesh);
+    *content = ToriDraw_WireModelContent(ToriDraw_WireContent(*content, place, sizeof(place)), mesh);
     ToriDraw_ModelFree(mesh);
     return faces;
 }
 
-/* The same bytes, the same number: it says that a zone is what the renderer holds
- * still. */
+/* The same models in the same places, the same number: it says that a zone is what the
+ * renderer holds still. Not of the bytes they are written in: one and the same model
+ * goes with arrays of its own, or as another one's, by what the stores have just then.
+ * And where a model stands is not in them. */
 static uint64_t
-world_zone_content(
-    uint8_t const* at,
-    size_t size)
+world_zone_loc_content(
+    struct WorldBuilder* builder,
+    struct WorldBuildPlacement const* p,
+    int x0,
+    int z0,
+    uint64_t sum)
 {
-    uint64_t sum = 0x9e3779b97f4a7c15ull ^ size;
+    int32_t const place[5] = { p->pos_x - x0 * 128, p->pos_y, p->pos_z - z0 * 128, p->yaw, p->seq_id };
+    struct ToriDraw_SceneElement const* const el =
+        p->element_id >= 0 ? ToriDraw_SceneElementGet(builder->scene, p->element_id) : NULL;
 
-    for( size_t i = 0; i < size; i += sizeof(uint64_t) )
-    {
-        uint64_t word = 0;
-
-        memcpy(&word, at + i, size - i < sizeof(word) ? size - i : sizeof(word));
-        sum = (sum ^ word) * 0xff51afd7ed558ccdull;
-        sum ^= sum >> 32;
-    }
-    return sum;
+    sum = ToriDraw_WireContent(sum, place, sizeof(place));
+    return el ? ToriDraw_WireModelContent(sum, ToriDraw_ModelRead(el->model)) : sum;
 }
 
 static int
@@ -275,7 +278,7 @@ WorldBuilder_ZonePut(
     struct WorldZoneTile tiles[WORLD_ZONE_TILES_MAX];
     int tile_count;
     size_t const head_at = out->at;
-    size_t models_at;
+    uint64_t content = 0x9e3779b97f4a7c15ull;
 
     assert(builder);
     assert(out);
@@ -291,12 +294,13 @@ WorldBuilder_ZonePut(
         ToriDraw_WirePutI32(out, z->members[m]);
     for( int i = 0; i < tile_count; i++ )
         ToriDraw_WirePutI32(out, tiles[i].id);
-    models_at = out->at;
     for( int m = z->member_first[zone]; m < z->member_first[zone + 1]; m++ )
     {
         struct WorldBuildPlacement const* const p = &z->placements[z->members[m]];
 
         head.faces += world_zone_faces(builder, p->element_id);
+        content = world_zone_loc_content(
+            builder, p, zone % z->size * 8, zone / z->size * 8, content);
         world_zone_put_model(
             builder,
             out,
@@ -306,12 +310,12 @@ WorldBuilder_ZonePut(
             p->seq_id >= 0 ? WORLD_WIRE_SEQ_TO_COME : WORLD_WIRE_NO_SEQ);
     }
     for( int i = 0; i < tile_count; i++ )
-        head.faces += world_zone_put_tile(builder, out, &tiles[i]);
+        head.faces += world_zone_put_tile(builder, out, &tiles[i], &content);
     ToriMem_Free(ToriMem_Scene(), seen.keys);
     ToriMem_Free(ToriMem_Scene(), seen.places);
     if( !out->base )
         return;
-    head.content = world_zone_content(out->base + models_at, out->at - models_at);
+    head.content = content ? content : 1u;
     memcpy(out->base + head_at, &head, sizeof(head));
 }
 

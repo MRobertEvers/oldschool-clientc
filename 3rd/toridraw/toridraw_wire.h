@@ -241,4 +241,18 @@ ToriDraw_WireModelPutPrivate(
 struct ToriDraw_Model*
 ToriDraw_WireModelGetPrivate(struct ToriDraw_WireIn* in);
 
+/* `sum`, and in it all that is drawn of the model, as one reads it: whether its arrays
+ * are its own, shared or lent is nothing to it. */
+uint64_t
+ToriDraw_WireModelContent(
+    uint64_t sum,
+    struct ToriDraw_Model const* model);
+
+/* The same of any bytes. */
+uint64_t
+ToriDraw_WireContent(
+    uint64_t sum,
+    void const* bytes,
+    size_t size);
+
 #endif
