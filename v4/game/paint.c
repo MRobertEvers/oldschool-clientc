@@ -9,6 +9,7 @@
 #include "game/core.h"
 #include "game/game_host.h"
 #include "game/rs_cs2_host.h"
+#include "game/scene_loads.h"
 #include "game/sound_changes.h"
 #include "game/world_changes.h"
 #include "mem/torirs_mem.h"
@@ -47,7 +48,6 @@ GameCore_OpenScene(struct GameCore* core)
 
     assert(!core->scene);
     core->scene = Scene_New(
-        Configs_Provider(core->configs),
         host->renderer_commands,
         GameCore_SceneNeeds(core),
         host->mixer_commands,
@@ -74,7 +74,8 @@ GameCore_StartLoads(struct GameCore* core)
             Scene_Remove(core->scene, unused.id);
         else
             Scene_Unlock(core->scene, unused.id);
-    for( ; (load = Scene_NextLoad(core->scene)); count++ )
+    for( ; (load = SceneLoads_CreateNextTask(core->scene, Configs_Provider(core->configs)));
+         count++ )
         GameCoreScheduler_Start(core->scheduler, load);
     return count;
 }

@@ -3,9 +3,10 @@
 
 /*
  * The makers of recipes (scene/recipe.h): how something looks by its type in the cache and by what
- * the server said of it, in Scene's steps. A type is one of v3's, as Configs answers it. Which npc
- * or loc a varp makes of another is looked up before. Included by game/ alone.
+ * the server said of it, in the steps of bodies/steps.h. A type is one of v3's, as Configs answers
+ * it. Which npc or loc a varp makes of another is looked up before. Included by game/ alone.
  */
+#include "bodies/steps.h"
 #include "scene/recipe.h"
 
 #include <stdbool.h>

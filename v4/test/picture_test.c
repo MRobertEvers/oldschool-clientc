@@ -25,6 +25,7 @@
 #include "game/game_host.h"
 #include "game/picture.h"
 #include "game/revision_rules.h"
+#include "game/scene_loads.h"
 #include "library/cache_library.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
@@ -248,7 +249,7 @@ settle(
     for( int i = 0; i < 3; i++ )
         do
         {
-            while( s && (load = Scene_NextLoad(s)) )
+            while( s && (load = SceneLoads_CreateNextTask(s, Configs_Provider(r->configs))) )
                 GameCoreScheduler_Start(r->scheduler, load);
             run_frame_alone(r->scheduler, r->background, now_us(NULL) + 1000000);
         } while( GameCoreScheduler_Count(r->scheduler) > 0 );
@@ -583,7 +584,6 @@ mine_open(
     g_drawn = m;
     g_commands = SceneCommands_New();
     m->scene = Scene_New(
-        Configs_Provider(r->configs),
         g_commands,
         (struct SceneNeeds){ renderer->features.uploads, renderer->features.vertex_maker },
         NULL,
@@ -640,7 +640,7 @@ mine_close(struct Mine* m)
             TOLD(Scene_GroupDrop(m->scene, m->zones[i]));
     Looks_Free(&m->looks);
     m->renderer->stop(m->drawn_by);
-    Scene_Free(m->scene);
+    SceneLoads_FreeScene(m->scene);
     SceneCommands_Free(g_commands);
     g_drawn = NULL;
     ToriMem_PointTRSPK(ToriMem_LibTRSPK());
@@ -1487,8 +1487,7 @@ test_place(
 {
     static struct View views[VIEWS_MOST];
     static struct Mine mine;
-    struct Scene* const shelf =
-        Scene_New(Configs_Provider(r->configs), NULL, (struct SceneNeeds){ 0 }, NULL, 16384, 0);
+    struct Scene* const shelf = Scene_New(NULL, (struct SceneNeeds){ 0 }, NULL, 16384, 0);
     struct V3Renderer v3 = { 0 };
     struct Side side;
     struct Gone gone;
@@ -1576,7 +1575,7 @@ test_place(
     mine_close(&mine);
     v3_forget_textures(&side);
     side_close(&side);
-    Scene_Free(shelf);
+    SceneLoads_FreeScene(shelf);
 }
 
 int

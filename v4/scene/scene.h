@@ -11,9 +11,9 @@
  * then the old one is drawn, or nothing.
  *
  *     lock      an empty id, and a Load is wanted for it. Again: the same id.
- *     load      Scene_NextLoad gives the Task, GameCore starts it: the bytes, decode, and for a
- *               renderer with a GPU the requests to upload it. When they are answered the id is
- *               filled. What the cache has not stays empty for good.
+ *     load      Scene_NextRequest says what is wanted. GameCore loads it and gives it with
+ *               Scene_FillAsset; with a GPU it is uploaded then, and filled when that is done. What
+ *               the cache does not have stays empty for good.
  *     unlock    by all: it stays until the unlocked ones together are over `keep_bytes`; then the
  *               one unlocked the longest ago goes. One that is loading is loaded first.
  *
@@ -35,13 +35,14 @@
 
 #include <stddef.h>
 
-struct CacheProvider;
 struct Scene;
 struct SceneRecipe;
 struct ToriDraw_Model;
 struct ToriDraw_Scene;
 struct ToriDraw_Sprite;
+struct ToriRS_MusicPlayer;
 struct ToriRS_Task;
+struct ToriRS_Trigger;
 
 /* What the renderer that runs wants of Scene (RendererFeatures). All 0, as for the software one: an
  * asset is filled when it is in memory, no vertices are made, and nothing is asked for. */
@@ -51,22 +52,24 @@ struct SceneNeeds
     int vertex_maker; /* of a zone's vertices. 0: none */
 };
 
-/* `provider` (Configs_Provider) and the buffers outlive it. `to_renderer` NULL: nobody draws;
+/* The buffers outlive it. `to_renderer` NULL: nobody draws;
  * `to_mixer` NULL: nobody plays. Then nothing is written, and what goes is freed at once.
  * `model_vertices`: of the largest model that the software renderer can draw (the revision's
  * [memory] model_scratch). */
 struct Scene*
 Scene_New(
-    struct CacheProvider* provider,
     struct SceneCommands* to_renderer,
     struct SceneNeeds needs,
     struct MixerCommands* to_mixer,
     int model_vertices,
     size_t keep_bytes);
 /* After GameCoreScheduler_Clear, and after the renderer and the mixer have ended: what is unread in
- * the buffers names what is gone then. NULL is fine. */
+ * the buffers names what is gone then. Between the two calls the
+ * caller takes its songs back (Scene_TakeUnusedSong). */
 void
-Scene_Free(struct Scene* s);
+Scene_FreeAssets(struct Scene* s);
+void
+Scene_Free(struct Scene* s); /* NULL is fine */
 
 /* ---- assets ---- */
 
@@ -121,12 +124,51 @@ Scene_GraphicId(
 
 /* Those that run have a turn each in every frame, and a bank that is opened wants eight hundred. */
 #define SCENE_LOADS_AT_ONCE 12
-/* A Task that is wanted, to be started; NULL: no more, or so many run. GameCore asks again when
- * some have ended; and a Load may want others (a model's textures). Beside the Loads: one that
- * frees what the reader has gone past, and one that tells everything again to a reader that had
- * stopped. */
+/* An asset that is to be loaded. */
+struct SceneRequest
+{
+    SceneId id;
+    enum SceneKind kind;
+    int cache_id;                     /* not for a body */
+    struct SceneRecipe const* recipe; /* of a body, else NULL. Valid until Scene_EndRequest */
+};
+/* The next asset to load, the most urgent first. False: there is none, or SCENE_LOADS_AT_ONCE are
+ * open already; ask again when one has ended, or was filled, for a model may want textures. For
+ * each request GameCore loads the asset, calls Scene_FillAsset if the cache has it, runs a
+ * CreateTask_SceneUpload to its end if that returns false, and always calls Scene_EndRequest. If
+ * the asset is unlocked meanwhile it is released only after that. */
+bool
+Scene_NextRequest(
+    struct Scene* s,
+    struct SceneRequest* out);
+/* Takes ownership of `data`, but for the pixels of a texture, which must outlive Scene. False: the
+ * asset has to be uploaded first (CreateTask_SceneUpload), and is not to be seen until then. */
+bool
+Scene_FillAsset(
+    struct Scene* s,
+    SceneId id,
+    union SceneData const* data);
+/* Without a Scene_FillAsset before it the asset is missing for good (Scene_IsMissing). */
+void
+Scene_EndRequest(
+    struct Scene* s,
+    SceneId id);
+/* A Task that frees what the renderer and the mixer have finished reading, or one that sends
+ * everything again to a renderer that had stopped reading. NULL: neither is needed now. */
 struct ToriRS_Task*
-Scene_NextLoad(struct Scene* s);
+Scene_NextMaintenanceTask(struct Scene* s);
+/* A song that nobody plays any more: whoever filled the asset with it frees it. NULL: no more. */
+struct ToriRS_MusicPlayer*
+Scene_TakeUnusedSong(struct Scene* s);
+
+/* Loads the texture that a model's face names (its cache id; -1: none) and keeps it for good. */
+void
+Scene_LockTexture(
+    struct Scene* s,
+    int name);
+/* Fires when all textures that were asked for are loaded. NULL: they are. */
+struct ToriRS_Trigger*
+Scene_PendingTexturesTrigger(struct Scene* s);
 
 /* ---- groups ---- */
 

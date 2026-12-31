@@ -22,6 +22,7 @@ LAYERS = (
     (
         "world",
         "scene",
+        "bodies",
         "scripts",
         "conditions",
     ),

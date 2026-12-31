@@ -34,17 +34,18 @@ picture is made, with what has come by then.
         platform/      the machine: window, files, sockets, renderers
         game/          GameCore: owns every module, and says who does what, and when
         pointer
-        interface chat frame painter worldbuilder sound minimap overlays worldmap sailing maploading title settingspickers plugins pluginpage
-        world scene scripts conditions
+        interface chat frame painter worldbuilder sound minimap overlays worldmap sailing maploading
+        title settingspickers plugins pluginpage
+        world scene bodies scripts conditions
         scheduler configs session mapmaking
-        timing device canvas phone worker revision compare
+        timing device canvas phone worker revision
 
    A module may call those in a lower layer, never one beside or above it. It is one struct and plain
    functions, calls nobody back, is given no table of functions to call up with, and starts no
    work. What it has to say it returns, or it is asked. What concerns several modules is GameCore's
    to decide: no module coordinates.
    **A module that needs something done asks for it with data:** GameCore takes its requests one by
-   one (`Session_TakeEvent`, `Scene_NextLoad`, `MapLoading_NextRequest`, `Title_NextRequest`), does
+   one (`Session_TakeEvent`, `Scene_NextRequest`, `MapLoading_NextRequest`, `Title_NextRequest`), does
    each, and hands the result back. A request has plain values in it, and ids that mean nothing to the
    module. So every call goes from GameCore to a module, and the order of things is read in one place.
    **It uses few others,** so that it can be read and tested by itself; `make -C v4 dependencies`

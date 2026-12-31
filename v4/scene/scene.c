@@ -1,6 +1,7 @@
-/* The ids, the groups, and the commands for the renderer and the mixer. load.c and upload.c have
+/* The ids, the groups, and the commands for the renderer and the mixer. upload.c and gone.c have
  * the Tasks. */
-#include "engine/cache_provider.h"
+#include "audio/torirs_music.h"
+#include "datatypes/music_song.h"
 #include "mem/torimem_toridraw.h"
 #include "mem/torirs_mem.h"
 #include "scene/scene_internal.h"
@@ -232,7 +233,6 @@ Scene_GetCounts(struct Scene const* s)
 
 struct Scene*
 Scene_New(
-    struct CacheProvider* provider,
     struct SceneCommands* to_renderer,
     struct SceneNeeds needs,
     struct MixerCommands* to_mixer,
@@ -242,8 +242,6 @@ Scene_New(
     struct Scene* const s = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*s));
 
     assert(s);
-    assert(provider);
-    s->provider = provider;
     s->to_renderer = to_renderer;
     s->to_mixer = to_mixer;
     Scene_SetNeeds(s, needs);
@@ -294,6 +292,30 @@ forget_animation(
 }
 
 static void
+queue_unused_song(
+    struct Scene* s,
+    struct ToriRS_MusicPlayer* song)
+{
+    struct SceneUnusedSongs* const gone = &s->unused_songs;
+
+    if( gone->count == gone->cap )
+    {
+        gone->cap = gone->cap ? gone->cap * 2 : 8;
+        gone->all =
+            ToriMem_Realloc(ToriMem_Scene(), gone->all, (size_t)gone->cap * sizeof(*gone->all));
+        assert(gone->all);
+    }
+    gone->all[gone->count++] = song;
+}
+
+struct ToriRS_MusicPlayer*
+Scene_TakeUnusedSong(struct Scene* s)
+{
+    assert(s);
+    return s->unused_songs.count > 0 ? s->unused_songs.all[--s->unused_songs.count] : NULL;
+}
+
+static void
 free_data(
     struct Scene* s,
     SceneId id,
@@ -328,7 +350,7 @@ free_data(
         break;
     case SCENE_SONG:
     case SCENE_JINGLE:
-        SceneSong_Free(data->song);
+        queue_unused_song(s, data->song);
         break;
     case SCENE_KINDS:
         assert(0 && "not a kind");
@@ -460,12 +482,9 @@ SceneSlot_Free(
 }
 
 void
-Scene_Free(struct Scene* s)
+Scene_FreeAssets(struct Scene* s)
 {
-    if( !s )
-        return;
-    ToriMem_Free(ToriMem_Scene(), s->filled_models.ids);
-    ToriMem_Free(ToriMem_Scene(), s->filled_models_and_sprites.ids);
+    assert(s);
     /* Nobody reads any more. */
     s->to_renderer = NULL;
     s->to_mixer = NULL;
@@ -476,6 +495,17 @@ Scene_Free(struct Scene* s)
     for( SceneId id = 1; id < s->slot_count; id++ )
         if( SceneSlot_Get(s, id)->use == SLOT_ASSET )
             asset_free(s, id);
+}
+
+void
+Scene_Free(struct Scene* s)
+{
+    if( !s )
+        return;
+    assert(s->unused_songs.count == 0);
+    ToriMem_Free(ToriMem_Scene(), s->unused_songs.all);
+    ToriMem_Free(ToriMem_Scene(), s->filled_models.ids);
+    ToriMem_Free(ToriMem_Scene(), s->filled_models_and_sprites.ids);
     ToriRS_Trigger_Retire(&s->textures_here);
     ToriDraw_SceneFree(s->drawn);
     for( int i = 0; i < s->page_count; i++ )
@@ -588,16 +618,12 @@ Scene_LockBody(
     struct SceneRecipe const* recipe)
 {
     uint32_t number = 2166136261u;
-    enum SceneKind kind = SCENE_MODEL;
 
     assert(s);
     assert(recipe);
     for( int i = 0; i < recipe->count; i++ )
         number = (number ^ (uint32_t)recipe->words[i]) * 16777619u;
-    for( int i = 0; i < recipe->count; i += 1 + k_scene_step_numbers[recipe->words[i]] )
-        if( recipe->words[i] == STEP_ICON )
-            kind = SCENE_SPRITE;
-    return lock(s, kind, (int)number, recipe);
+    return lock(s, recipe->is_icon ? SCENE_SPRITE : SCENE_MODEL, (int)number, recipe);
 }
 
 /* Nobody has it locked. It may stay, and then the one unlocked the longest ago may have to go. */
@@ -670,13 +696,23 @@ Scene_GraphicId(
 }
 
 struct ToriRS_Task*
-Scene_NextLoad(struct Scene* s)
+Scene_NextMaintenanceTask(struct Scene* s)
 {
     assert(s);
     if( !s->frees && Scene_CanFree(s) )
         return CreateTask_SceneFree(s);
     if( s->asleep && CommandBuffer_Unread(&s->to_renderer->buffer) == 0 )
         return CreateTask_SceneResend(s);
+    return NULL;
+}
+
+bool
+Scene_NextRequest(
+    struct Scene* s,
+    struct SceneRequest* out)
+{
+    assert(s);
+    assert(out);
     for( ;; )
     {
         struct SceneList* const wanted =
@@ -688,7 +724,7 @@ Scene_NextLoad(struct Scene* s)
         struct SceneSlot* slot;
 
         if( !id || (runs && *runs == SCENE_LOADS_AT_ONCE) )
-            return NULL;
+            return false;
         slot = SceneSlot_Get(s, id);
 
         list_take(s, wanted, id);
@@ -700,7 +736,11 @@ Scene_NextLoad(struct Scene* s)
         slot->u.asset.load = LOAD_RUNS;
         if( runs )
             ++*runs;
-        return CreateTask_SceneLoad(s, id);
+        *out = (struct SceneRequest){ .id = id,
+                                      .kind = slot->u.asset.kind,
+                                      .cache_id = slot->u.asset.cache_id,
+                                      .recipe = slot->u.asset.recipe };
+        return true;
     }
 }
 
@@ -791,6 +831,13 @@ Scene_LockTextures(
         Scene_LockTexture(s, model->face_textures[i]);
 }
 
+struct ToriRS_Trigger*
+Scene_PendingTexturesTrigger(struct Scene* s)
+{
+    assert(s);
+    return s->textures_coming > 0 ? &s->textures_here : NULL;
+}
+
 /* Near enough for a budget. */
 static size_t
 bytes_of(
@@ -818,7 +865,8 @@ bytes_of(
     if( kind == SCENE_SOUND )
         bytes = (size_t)data->sound->sample_count * sizeof(int16_t);
     if( kind == SCENE_SONG || kind == SCENE_JINGLE )
-        bytes = SceneSong_Bytes(data->song);
+        bytes = sizeof(*data->song) + (size_t)data->song->song->midi_size +
+                (size_t)data->song->bank.sample_bytes;
     return bytes; /* a texture's pixels are the provider's, for good */
 }
 
@@ -955,7 +1003,7 @@ Scene_FillAsset(
 }
 
 void
-Scene_LoadEnded(
+Scene_EndRequest(
     struct Scene* s,
     SceneId id)
 {

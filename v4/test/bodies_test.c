@@ -27,6 +27,7 @@
 #include "game/game_host.h"
 #include "game/recipes.h"
 #include "game/revision_rules.h"
+#include "game/scene_loads.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "modelfacts/modelfacts.h"
@@ -136,7 +137,7 @@ frame(uint64_t us)
 {
     struct ToriRS_Task* load;
 
-    while( R.scene && (load = Scene_NextLoad(R.scene)) )
+    while( R.scene && (load = SceneLoads_CreateNextTask(R.scene, R.provider)) )
         GameCoreScheduler_Start(R.scheduler, load);
     run_frame_alone(R.scheduler, R.background, now_us(NULL) + us);
     if( GameCoreScheduler_FirstTurnsUs(R.scheduler) > g_most_us )
@@ -1921,7 +1922,7 @@ test_life(void)
     static struct SceneRecipe other;
     static struct SceneRecipe none;
     static struct SceneRecipe missing = {
-        .count = 2, .words = { STEP_PART, 999999 }
+        .count = 2, .words = { STEP_ADD_MODEL, 999999 }
     };
     struct ToriRS_Npctype const* const type = Configs_Npc(R.configs, GOBLIN);
     struct ScenePose const stands = { .action = -1, .move = type->readyanim };
@@ -2194,7 +2195,7 @@ rig_open(void)
         TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
     UITreeSceneBridge_Init(&R.bridge, R.v3, R.provider);
     v3_textures();
-    R.scene = Scene_New(R.provider, NULL, (struct SceneNeeds){ 0 }, NULL, 8192, 32 * MB);
+    R.scene = Scene_New(NULL, (struct SceneNeeds){ 0 }, NULL, 8192, 32 * MB);
     g_moving = moving_group();
 }
 
@@ -2261,7 +2262,7 @@ main(
     GameCoreScheduler_Clear(R.scheduler);
     Background_Free(R.background);
     R.background = NULL;
-    Scene_Free(R.scene);
+    SceneLoads_FreeScene(R.scene);
     UITreeSceneBridge_Free(&R.bridge);
     ToriDraw_SceneFree(R.v3);
     Configs_Free(R.configs);

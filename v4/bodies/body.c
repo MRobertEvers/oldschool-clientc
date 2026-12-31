@@ -1,0 +1,413 @@
+#include "bodies/body.h"
+
+#include "bodies/steps.h"
+#include "mem/torirs_mem.h"
+#include "toridraw_light_model.h"
+#include "toridraw_model.h"
+#include "toridraw_model_sprite.h"
+#include "toridraw_model_transform.h"
+#include "toridraw_sprite.h"
+
+#include <assert.h>
+#include <string.h>
+
+enum
+{
+    /* Each step counts the vertices of its model. So many take 1 ms and more on a slow phone. */
+    VERTICES_PER_TURN = 6000,
+    ICON_WIDTH = 36,
+    ICON_HEIGHT = 32
+};
+
+struct Body
+{
+    int const* steps;
+    int count;
+    struct ToriDraw_Scene* drawn;
+    int step_at; /* the next step */
+    int vertices_this_turn;
+    /* One for each STEP_ADD_MODEL, in their order. */
+    int* input_model_ids;
+    struct ToriDraw_Model** input_models; /* NULL: not set yet, or already used */
+    int input_model_count;
+    int next_input_model;
+    struct ToriDraw_Model** work_models; /* what the steps work on: room for all input models */
+    int work_model_count;
+    struct ToriDraw_Sprite* icon;
+    bool is_taken;
+    bool has_disabled_textures;
+    /* A bit for each texture id: those that the models use, and those to be removed. */
+    uint8_t textures[TORIDRAW_TEXTURE_ID_CAPACITY / 8];
+    uint8_t disabled_textures[TORIDRAW_TEXTURE_ID_CAPACITY / 8];
+};
+
+int const k_body_step_numbers[STEPS] = {
+    [STEP_ADD_MODEL] = 1,  [STEP_JOIN] = 1,       [STEP_COLOUR] = 2, [STEP_TEXTURE] = 2,
+    [STEP_ONE_COLOUR] = 1, [STEP_TURN] = 1,       [STEP_SIZE] = 3,   [STEP_MOVE] = 3,
+    [STEP_POSED_TURN] = 1, [STEP_POSED_SIZE] = 3, [STEP_LIGHT] = 3,  [STEP_LIGHT_HEAD] = 1,
+    [STEP_FLAGS] = 1,      [STEP_ICON] = 7,
+};
+
+static int
+find_next_step(
+    struct Body const* b,
+    int step_at)
+{
+    return step_at + 1 + k_body_step_numbers[b->steps[step_at]];
+}
+
+static bool
+is_valid_texture(int id)
+{
+    return id >= 0 && id < TORIDRAW_TEXTURE_ID_CAPACITY;
+}
+
+static bool
+has_bit(
+    uint8_t const* bits,
+    int index)
+{
+    return bits[index / 8] >> (index % 8) & 1u;
+}
+
+static void
+set_bit(
+    uint8_t* bits,
+    int index)
+{
+    bits[index / 8] |= (uint8_t)(1u << (index % 8));
+}
+
+struct Body*
+Body_New(
+    int const* steps,
+    int count,
+    struct ToriDraw_Scene* drawn)
+{
+    struct Body* const b = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*b));
+    size_t input_models = 0;
+
+    assert(b);
+    assert(steps);
+    assert(drawn);
+    b->steps = steps;
+    b->count = count;
+    b->drawn = drawn;
+    for( int step_at = 0; step_at < count; step_at = find_next_step(b, step_at) )
+        input_models += steps[step_at] == STEP_ADD_MODEL;
+    b->input_model_ids =
+        ToriMem_Calloc(ToriMem_Scene(), input_models + 1, sizeof(*b->input_model_ids));
+    b->input_models = ToriMem_Calloc(ToriMem_Scene(), input_models + 1, sizeof(*b->input_models));
+    b->work_models = ToriMem_Calloc(ToriMem_Scene(), input_models + 1, sizeof(*b->work_models));
+    assert(b->input_model_ids);
+    assert(b->input_models);
+    assert(b->work_models);
+    for( int step_at = 0; step_at < count; step_at = find_next_step(b, step_at) )
+        if( steps[step_at] == STEP_ADD_MODEL )
+            b->input_model_ids[b->input_model_count++] = steps[step_at + 1];
+        else if( steps[step_at] == STEP_TEXTURE && is_valid_texture(steps[step_at + 2]) )
+            set_bit(b->textures, steps[step_at + 2]);
+    return b;
+}
+
+/* ---- models and textures ---- */
+
+int
+Body_GetModelId(
+    struct Body const* b,
+    int i)
+{
+    assert(b);
+    assert(i >= 0);
+    return i < b->input_model_count ? b->input_model_ids[i] : -1;
+}
+
+void
+Body_SetModel(
+    struct Body* b,
+    int i,
+    struct ToriDraw_Model* model)
+{
+    assert(b);
+    assert(i >= 0);
+    assert(i < b->input_model_count);
+    assert(!b->input_models[i]);
+    assert(model);
+    b->input_models[i] = model;
+    for( int face = 0; model->face_textures && face < model->face_count; face++ )
+        if( is_valid_texture((int)model->face_textures[face]) )
+            set_bit(b->textures, (int)model->face_textures[face]);
+}
+
+int
+Body_FindNextTexture(
+    struct Body const* b,
+    int after)
+{
+    assert(b);
+    assert(after >= -1);
+    for( int id = after + 1; id < TORIDRAW_TEXTURE_ID_CAPACITY; id++ )
+        if( id % 8 == 0 && !b->textures[id / 8] )
+            id += 7;
+        else if( has_bit(b->textures, id) )
+            return id;
+    return -1;
+}
+
+void
+Body_DisableTexture(
+    struct Body* b,
+    int texture)
+{
+    assert(b);
+    assert(is_valid_texture(texture));
+    set_bit(b->disabled_textures, texture);
+    b->has_disabled_textures = true;
+}
+
+/* ---- the steps ---- */
+
+static void
+add_work_model(
+    struct Body* b,
+    struct ToriDraw_Model* model)
+{
+    assert(model);
+    b->work_models[b->work_model_count++] = model;
+}
+
+static void
+free_work_models(struct Body* b)
+{
+    while( b->work_model_count > 0 )
+        ToriDraw_ModelFree(b->work_models[--b->work_model_count]);
+}
+
+static void
+remove_disabled_textures(
+    struct Body const* b,
+    struct ToriDraw_Model* model)
+{
+    for( int i = 0; b->has_disabled_textures && model->face_textures && i < model->face_count; i++ )
+        if( is_valid_texture((int)model->face_textures[i]) &&
+            has_bit(b->disabled_textures, (int)model->face_textures[i]) )
+            model->face_textures[i] = (faceint_t)-1;
+}
+
+static void
+merge_models(
+    struct Body* b,
+    bool even_one)
+{
+    struct ToriDraw_Model* one;
+
+    if( b->work_model_count == 1 && !even_one )
+        return;
+    one = ToriDraw_ModelMerge(b->work_models, b->work_model_count);
+    free_work_models(b);
+    add_work_model(b, one);
+}
+
+/* In its present pose. Disabled textures are removed first, because the light of a face depends on
+ * whether it has a texture. */
+static void
+light_model(
+    struct Body* b,
+    struct ToriDraw_Model* model,
+    int const* step)
+{
+    struct ToriDraw_ModelHandle const handle = ToriDraw_ModelHandleOwned(model);
+    struct ToriDraw_LightProfile const* const actor = ToriDraw_LightActorProfile();
+
+    remove_disabled_textures(b, model);
+    if( !ToriDraw_ModelIsLightable(model) )
+        return;
+    if( step[0] == STEP_LIGHT_HEAD )
+        ToriDraw_LightModelParams(
+            handle, step[1], actor->attenuation, actor->src_x, actor->src_y, actor->src_z);
+    else
+        (step[1] ? ToriDraw_LightModelActor : ToriDraw_LightModelScene)(handle, step[2], step[3]);
+    ToriDraw_ModelFreeNormals(model);
+}
+
+/* An icon that is there already is laid over the new one: a note shows its item over the paper. */
+static void
+draw_icon(
+    struct Body* b,
+    struct ToriDraw_Model* model,
+    int const* step)
+{
+    enum SceneIconBorder const border = (enum SceneIconBorder)step[7];
+    struct ToriDraw_Sprite* sprite;
+    struct ToriDraw_Sprite* const over = b->icon;
+
+    ToriDraw_ModelSetBoundsCylinder(model);
+    sprite = ToriDraw_SpriteNewFromObjIconRaster(
+        b->drawn,
+        ToriDraw_ModelHandleOwned(model),
+        step[1],
+        step[2],
+        step[3],
+        step[4],
+        step[5],
+        step[6],
+        ICON_WIDTH,
+        ICON_HEIGHT,
+        border == SCENE_ICON_SHADOW);
+    assert(sprite);
+    if( border == SCENE_ICON_WHITE )
+        ToriDraw_SpritePostprocessObjIconOutlineColor(
+            sprite->pixels_argb, ICON_WIDTH, ICON_HEIGHT, 0xFFFFFFFFu);
+    if( border == SCENE_ICON_BLACK )
+    {
+        int width;
+        int height;
+        uint32_t* const pixels = ToriDraw_SpriteNewGraphicOutline(
+            sprite->pixels_argb, ICON_WIDTH, ICON_HEIGHT, 1, &width, &height);
+
+        assert(pixels);
+        ToriDraw_SpriteFree(sprite);
+        sprite = ToriDraw_SpriteNewFromArgbOwned(pixels, width, height);
+        assert(sprite);
+    }
+    for( int i = 0; over && i < ICON_WIDTH * ICON_HEIGHT; i++ )
+        if( over->pixels_argb[i] & 0xFFFFFFu )
+            sprite->pixels_argb[i] = over->pixels_argb[i];
+    ToriDraw_SpriteFree(over);
+    b->icon = sprite;
+    free_work_models(b);
+}
+
+/* Animation frames start from these vertices. */
+static void
+capture_rest_pose(struct ToriDraw_Model* model)
+{
+    ToriDraw_ModelCaptureOriginalVertices(model);
+    ToriDraw_ModelApplyPostTransforms(model);
+}
+
+/* Returns how many vertices the step has worked on. */
+static int
+run_step(
+    struct Body* b,
+    int const* step)
+{
+    struct ToriDraw_Model* const model =
+        b->work_model_count > 0 ? b->work_models[b->work_model_count - 1] : NULL;
+    int const vertices = model ? model->vertex_count : 0;
+
+    switch( (enum BodyStep)step[0] )
+    {
+    case STEP_ADD_MODEL:
+        add_work_model(b, b->input_models[b->next_input_model]);
+        b->input_models[b->next_input_model++] = NULL;
+        break;
+    case STEP_JOIN:
+        merge_models(b, step[1]);
+        break;
+    case STEP_COLOUR:
+        ToriDraw_ModelRecolor(model, step[1], step[2]);
+        break;
+    case STEP_TEXTURE:
+        ToriDraw_ModelRetexture(model, step[1], step[2]);
+        break;
+    case STEP_ONE_COLOUR:
+        ToriDraw_ModelSetAllFaceColors(model, (hsl16_t)step[1]);
+        break;
+    case STEP_MIRROR:
+        ToriDraw_ModelMirror(model);
+        break;
+    case STEP_TURN:
+        ToriDraw_ModelOrient(model, step[1]);
+        break;
+    case STEP_SIZE:
+        ToriDraw_ModelScale(model, step[1], step[2], step[3]);
+        break;
+    case STEP_MOVE:
+        ToriDraw_ModelTranslate(model, step[1], step[2], step[3]);
+        break;
+    case STEP_POSED_TURN:
+        ToriDraw_ModelSetPostOrient(model, step[1]);
+        break;
+    case STEP_POSED_SIZE:
+        ToriDraw_ModelSetPostResize(model, step[1], step[2], step[3]);
+        break;
+    case STEP_REST:
+        capture_rest_pose(model);
+        break;
+    case STEP_LIGHT:
+    case STEP_LIGHT_HEAD:
+        light_model(b, model, step);
+        break;
+    case STEP_FLAGS:
+        model->flags |= (uint8_t)step[1];
+        break;
+    case STEP_ICON:
+        draw_icon(b, model, step);
+        break;
+    case STEPS:
+        assert(0 && "not a step");
+    }
+    return vertices;
+}
+
+bool
+Body_RunSteps(struct Body* b)
+{
+    assert(b);
+    for( ; b->step_at < b->count; b->step_at = find_next_step(b, b->step_at) )
+    {
+        if( b->vertices_this_turn > VERTICES_PER_TURN )
+        {
+            b->vertices_this_turn = 0;
+            return true;
+        }
+        b->vertices_this_turn += run_step(b, b->steps + b->step_at);
+    }
+    return false;
+}
+
+struct ToriDraw_Model*
+Body_TakeModel(struct Body* b)
+{
+    struct ToriDraw_Model* model;
+
+    assert(b);
+    assert(b->step_at == b->count);
+    assert(!b->is_taken);
+    assert(!b->icon);
+    assert(b->work_model_count <= 1);
+    b->is_taken = true;
+    model =
+        b->work_model_count ? b->work_models[--b->work_model_count] : ToriDraw_ModelNew(0, 0, 0);
+    ToriDraw_ModelSetBoundsCylinder(model);
+    return model;
+}
+
+struct ToriDraw_Sprite*
+Body_TakeIcon(struct Body* b)
+{
+    struct ToriDraw_Sprite* icon;
+
+    assert(b);
+    assert(b->step_at == b->count);
+    assert(b->icon);
+    icon = b->icon;
+    b->icon = NULL;
+    return icon;
+}
+
+void
+Body_Free(struct Body* b)
+{
+    if( !b )
+        return;
+    free_work_models(b);
+    for( int i = 0; i < b->input_model_count; i++ )
+        ToriDraw_ModelFree(b->input_models[i]);
+    ToriMem_Free(ToriMem_Scene(), b->work_models);
+    ToriMem_Free(ToriMem_Scene(), b->input_models);
+    ToriMem_Free(ToriMem_Scene(), b->input_model_ids);
+    ToriDraw_SpriteFree(b->icon);
+    ToriMem_Free(ToriMem_Scene(), b);
+}

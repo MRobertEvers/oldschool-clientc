@@ -17,6 +17,7 @@
 #include "game/game_config.h"
 #include "game/game_host.h"
 #include "game/revision_rules.h"
+#include "game/scene_loads.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
@@ -704,7 +705,7 @@ frame(
 {
     struct ToriRS_Task* load;
 
-    while( s && (load = Scene_NextLoad(s)) )
+    while( s && (load = SceneLoads_CreateNextTask(s, Configs_Provider(r->configs))) )
         GameCoreScheduler_Start(r->scheduler, load);
     run_frame_alone(r->scheduler, r->background, now_us(NULL) + us);
 }
@@ -803,12 +804,7 @@ scene_open(
     g_commands = drawn == BY_NOBODY ? NULL : SceneCommands_New();
     g_mixer_commands = drawn == BY_NOBODY ? NULL : MixerCommands_New();
     s = Scene_New(
-        Configs_Provider(r->configs),
-        g_commands,
-        needs,
-        g_mixer_commands,
-        r->revision->profile.memory.model_scratch,
-        keep);
+        g_commands, needs, g_mixer_commands, r->revision->profile.memory.model_scratch, keep);
     read_all();
     CHECK(drawn == BY_NOBODY || strcmp(g_gpu.log, "begin;") == 0);
     log_empty();
@@ -820,7 +816,7 @@ scene_open(
 static void
 scene_close(struct Scene* s)
 {
-    Scene_Free(s);
+    SceneLoads_FreeScene(s);
     SceneCommands_Free(g_commands);
     MixerCommands_Free(g_mixer_commands);
     g_commands = NULL;
@@ -846,16 +842,16 @@ test_lock(struct Rig* r)
     other = Scene_Lock(s, SCENE_MODEL, 0);
     CHECK(other != id);
     Scene_Unlock(s, other); /* before it began: it is not loaded at all */
-    load = Scene_NextLoad(s);
+    load = SceneLoads_CreateNextTask(s, Configs_Provider(r->configs));
     CHECK(load);
-    CHECK(!Scene_NextLoad(s));
+    CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     GameCoreScheduler_Start(r->scheduler, load);
 
     /* While it runs: the same id still, and no other Load. */
     frame(r, NULL, 0);
     CHECK(!Scene_Get(s, id));
     CHECK(Scene_Lock(s, SCENE_SPRITE, 0) == id);
-    CHECK(!Scene_NextLoad(s));
+    CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     CHECK(g_gpu.calls == 0);
     while( !Scene_Get(s, id) )
         frame(r, NULL, 0);
@@ -867,7 +863,7 @@ test_lock(struct Rig* r)
     /* After it. */
     CHECK(Scene_Lock(s, SCENE_SPRITE, 0) == id);
     CHECK(Scene_Get(s, id));
-    CHECK(!Scene_NextLoad(s));
+    CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     log_empty();
     for( int i = 0; i < 3; i++ )
         Scene_Unlock(s, id);
@@ -930,7 +926,7 @@ test_missing(struct Rig* r)
     }
     for( int kind = 0; kind < KINDS; kind++ )
         CHECK(Scene_Lock(s, kind, NO_SUCH_ID) == ids[kind]);
-    CHECK(!Scene_NextLoad(s)); /* not asked again */
+    CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs))); /* not asked again */
     scene_close(s);
 }
 
@@ -967,7 +963,7 @@ test_budget(struct Rig* r)
     /* One that stayed is there at once. */
     CHECK(Scene_Lock(s, SCENE_SPRITE, SPRITES - 1) == ids[SPRITES - 1]);
     CHECK(Scene_Get(s, ids[SPRITES - 1]));
-    CHECK(!Scene_NextLoad(s));
+    CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     /* And it is not among the unlocked any more, however many of those go. */
     for( int i = 0; i < SPRITES; i++ )
         ids[i] = i < SPRITES - 1 ? Scene_Lock(s, SCENE_SPRITE, i) : ids[i];
@@ -2003,7 +1999,8 @@ test_textures_first(struct Rig* r)
                 if( from->face_textures[i] >= 0 && from->face_textures[i] != HERE )
                     model = Scene_Lock(s, SCENE_MODEL, id);
         }
-    GameCoreScheduler_Start(r->scheduler, Scene_NextLoad(s));
+    GameCoreScheduler_Start(
+        r->scheduler, SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     for( int i = 0; i < 20; i++ )
         frame(r, NULL, 1000);
     CHECK(!Scene_Get(s, model));

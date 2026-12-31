@@ -524,6 +524,7 @@ both_step(
 #define Sound_FindNearby both_near
 #define Sound_Step both_step
 #define listen listen_there /* a socket's, under the sanitizers */
+#include "game/scene_loads.h"
 #include "game/sound_changes.c"
 #include "test/run_frame.h"
 #undef listen
@@ -1395,7 +1396,7 @@ rig_frame(
 {
     struct ToriRS_Task* load;
 
-    while( s && (load = Scene_NextLoad(s)) )
+    while( s && (load = SceneLoads_CreateNextTask(s, Configs_Provider(r->configs))) )
         GameCoreScheduler_Start(r->scheduler, load);
     PlatformIo_PumpCacheDownload(r->io, 1000);
     run_frame_alone(r->scheduler, r->background, now_us(NULL) + us);
@@ -1530,7 +1531,6 @@ scene_open(
     g_reader = plays ? MadeSound_Open(g_commands) : NULL;
     g_reads_commands = read_rig;
     return Scene_New(
-        Configs_Provider(r->configs),
         NULL,
         (struct SceneNeeds){ 0 },
         g_commands,
@@ -1543,7 +1543,7 @@ static void
 scene_close(struct Scene* s)
 {
     MadeSound_Close(g_reader);
-    Scene_Free(s);
+    SceneLoads_FreeScene(s);
     MixerCommands_Free(g_commands);
     memset(g_song, 0, sizeof(g_song));
     g_reader = NULL;
@@ -1570,15 +1570,15 @@ test_song_asset(
     other = Scene_Lock(s, kind == SCENE_SONG ? SCENE_JINGLE : SCENE_SONG, cache_id);
     CHECK(other != id);
     Scene_Unlock(s, other);
-    load = Scene_NextLoad(s);
+    load = SceneLoads_CreateNextTask(s, Configs_Provider(r->configs));
     CHECK(load);
-    CHECK(!Scene_NextLoad(s));
+    CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     GameCoreScheduler_Start(r->scheduler, load);
     /* While it runs. */
     rig_frame(r, NULL, 0);
     CHECK(!Scene_Get(s, id));
     CHECK(Scene_Lock(s, kind, cache_id) == id);
-    CHECK(!Scene_NextLoad(s));
+    CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     expect("", 0, 0);
     rig_settle(r, s);
     /* After it. */
@@ -1586,7 +1586,7 @@ test_song_asset(
     read_rig();
     CHECK(Scene_Get(s, id)->song == g_song[id]);
     CHECK(Scene_Lock(s, kind, cache_id) == id);
-    CHECK(!Scene_NextLoad(s));
+    CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     expect("song %d;", id, 0);
     /* The renderer's loss is not the mixer's: it is told nothing again, and has the song still. */
     GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
@@ -1626,7 +1626,7 @@ test_song_asset(
     CHECK(!Scene_Get(s, other));
     Scene_Unlock(s, other);
     CHECK(Scene_Lock(s, kind, NO_SUCH_ID) == other);
-    CHECK(!Scene_NextLoad(s));
+    CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     expect("", 0, 0);
     scene_close(s);
 
@@ -1809,12 +1809,7 @@ test_sdl(struct Rig* r)
     CHECK(sound);
     CHECK(strcmp(SDL_GetCurrentAudioDriver(), "dummy") == 0);
     s = Scene_New(
-        Configs_Provider(r->configs),
-        NULL,
-        (struct SceneNeeds){ 0 },
-        commands,
-        r->revision->profile.memory.model_scratch,
-        0);
+        NULL, (struct SceneNeeds){ 0 }, commands, r->revision->profile.memory.model_scratch, 0);
     song = Scene_Lock(s, SCENE_SONG, 76);
     rig_settle(r, s);
     Scene_PlayVoice(
@@ -1838,7 +1833,7 @@ test_sdl(struct Rig* r)
     }
     CHECK(Scene_Get(s, song)->song->synth.stats.notes_started > 0);
     PlatformSound_Close(sound);
-    Scene_Free(s);
+    SceneLoads_FreeScene(s);
     MixerCommands_Free(commands);
     printf("ok   SDL's device, with its dummy driver\n");
 #endif

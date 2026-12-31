@@ -23,6 +23,7 @@ V4 = pathlib.Path(__file__).resolve().parents[1]
 # seven (the 2004 songs and their SoundFont hang on the loaders of the old cache), scene one (the zones that are held).
 # One a line: several people change this list at once.
 MOST = {
+    "bodies": 7,
     "canvas": 0,
     "chat": 15,
     "conditions": 17,
@@ -41,7 +42,7 @@ MOST = {
     "pointer": 36,
     "revision": 32,
     "sailing": 23,
-    "scene": 198,
+    "scene": 9,
     "scheduler": 2,
     "scripts": 9,
     "session": 23,

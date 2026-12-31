@@ -11,6 +11,7 @@
 #include "game/protocol_table.h"
 #include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
+#include "game/scene_loads.h"
 #include "game/settings_changes.h"
 #include "game/world_changes.h"
 #include "mem/torirs_mem.h"
@@ -200,8 +201,8 @@ GameCore_Free(struct GameCore* core)
     OldPlayers_Free(core->old_players);
     WordFilter_Free(core->word_filter);
     OldMaps_Free(&core->old_maps);
-    Scene_Free(core->scene);     /* the renderer lets go of all it was told */
-    ToriDraw_NormalsPoolDrain(); /* that lighting left for the next model */
+    SceneLoads_FreeScene(core->scene); /* the renderer lets go of all it was told */
+    ToriDraw_NormalsPoolDrain();       /* that lighting left for the next model */
     painter_buffer_free(core->listed);
     WorldPainter_FreeLists();
     EntityInfoScratch_Free(&core->info_lists);

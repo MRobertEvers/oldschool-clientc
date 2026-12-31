@@ -110,7 +110,7 @@ v3's network, login and title. Here: session/, title/, game/login*.c, game/accou
     NetTransport_ReplayClock NetTransport_ReplayGetStatus NetTransport_ReplaySetNpcTypeLengths
     NetTransport_ReplaySetSpeed NetTransport_ReplaySetUnlocked NetTransport_ReplayWaitClock
 
-v3's queues, and Tasks of its App. Here: scheduler/, scene/load.c, configs/
+v3's queues, and Tasks of its App. Here: scheduler/, game/scene_loads.c, configs/
     AssetCache_HandlesKind AssetLoadTask_MarkCounted AssetLoadTask_Of Assets_Fail EntityAssets_NpcBodyResident
     EntityAssets_RegisterLoaders EntityAssets_WantPlayerHeldForPid Task_EntityInfoScratchFree CreateTask_GameProtoExec
     GameProtoExec_TaskPoolFree CreateTask_PluginAssetRead CreateTask_PluginFileRead CreateTask_PluginScriptRead

@@ -21,17 +21,18 @@
 static void
 step(
     struct SceneRecipe* r,
-    enum SceneStep what,
+    enum BodyStep what,
     ...)
 {
     va_list numbers;
 
-    assert(r->count + 1 + k_scene_step_numbers[what] <= SCENE_RECIPE_WORDS);
+    assert(r->count + 1 + k_body_step_numbers[what] <= SCENE_RECIPE_WORDS);
     r->words[r->count++] = (int)what;
     va_start(numbers, what);
-    for( int i = 0; i < k_scene_step_numbers[what]; i++ )
+    for( int i = 0; i < k_body_step_numbers[what]; i++ )
         r->words[r->count++] = va_arg(numbers, int);
     va_end(numbers);
+    r->is_icon |= what == STEP_ICON;
 }
 
 static void
@@ -39,6 +40,7 @@ begin(struct SceneRecipe* r)
 {
     assert(r);
     r->count = 0;
+    r->is_icon = false;
 }
 
 static void
@@ -49,13 +51,13 @@ parts(
 {
     for( int i = 0; i < count; i++ )
         if( models[i] >= 0 )
-            step(r, STEP_PART, models[i]);
+            step(r, STEP_ADD_MODEL, models[i]);
 }
 
 static void
 size(
     struct SceneRecipe* r,
-    enum SceneStep what,
+    enum BodyStep what,
     int x,
     int z,
     int height)
@@ -175,7 +177,7 @@ add_worn_model(
 {
     if( ++*model_count > PLAYER_MODELS_MAX )
         return false;
-    step(r, STEP_PART, model);
+    step(r, STEP_ADD_MODEL, model);
     for( int i = 0; i < colours; i++ )
         if( from[i] != 0 || to[i] != 0 )
             step(r, STEP_COLOUR, from[i], to[i]);
@@ -351,7 +353,7 @@ loc_parts(
         for( int j = 0;
              (!type->shapes || type->shapes[i] == shape) && j < type->lengths[i] && left > 0;
              j++, left-- )
-            step(r, STEP_PART, type->models[i][j]);
+            step(r, STEP_ADD_MODEL, type->models[i][j]);
 }
 
 /* A pair of small numbers names two textures: the oldest caches have them in one list. */
@@ -511,7 +513,7 @@ Recipe_GroundObj(
     assert(!custom || custom->customised);
     if( model <= 0 )
         return;
-    step(out, STEP_PART, model);
+    step(out, STEP_ADD_MODEL, model);
     if( custom && custom->custom_tint != -1 )
         step(out, STEP_ONE_COLOUR, custom->custom_tint);
     for( int i = 0; i < shape->recolor_count; i++ )
@@ -543,7 +545,7 @@ sized_obj(
     struct SceneRecipe* r,
     struct ToriRS_Objtype const* obj)
 {
-    step(r, STEP_PART, obj->inventory_model_id);
+    step(r, STEP_ADD_MODEL, obj->inventory_model_id);
     size(r, STEP_SIZE, obj->resize_x, obj->resize_z, obj->resize_y);
     for( int i = 0; i < obj->recolor_count; i++ )
         step(r, STEP_COLOUR, obj->recolors_from[i], obj->recolors_to[i]);
@@ -625,7 +627,7 @@ Recipe_Object(
     model = type ? type->model : model;
     if( model < 0 )
         return;
-    step(out, STEP_PART, model);
+    step(out, STEP_ADD_MODEL, model);
     for( int i = 0; type && i < type->recol_count; i++ )
         step(out, STEP_COLOUR, type->recol_s[i], type->recol_d[i]);
     for( int i = 0; type && i < type->retex_count; i++ )

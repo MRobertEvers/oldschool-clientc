@@ -127,7 +127,6 @@ struct SceneGoneList
 
 struct Scene
 {
-    struct CacheProvider* provider;
     struct SceneCommands* to_renderer; /* NULL: nobody draws */
     struct MixerCommands* to_mixer;    /* NULL: nobody plays */
     struct SceneNeeds needs;
@@ -137,6 +136,12 @@ struct Scene
     struct SceneGoneList gone_drawn;
     struct SceneGoneList gone_played;
     bool frees; /* the Task that frees them is there */
+    struct SceneUnusedSongs
+    {
+        struct ToriRS_MusicPlayer** all;
+        int count;
+        int cap;
+    } unused_songs; /* until they are taken */
     struct SceneCounts counts;
     struct ToriDraw_Scene* drawn;
 
@@ -191,25 +196,6 @@ SceneKind_IsSound(enum SceneKind kind)
 {
     return kind == SCENE_SOUND || kind == SCENE_SONG || kind == SCENE_JINGLE;
 }
-/* load.c */
-void
-SceneSong_Free(struct ToriRS_MusicPlayer* song); /* NULL is fine */
-size_t
-SceneSong_Bytes(struct ToriRS_MusicPlayer const* song);
-/* The Load's asset. False: it is filled only by its CreateTask_SceneUpload. */
-bool
-Scene_FillAsset(
-    struct Scene* s,
-    SceneId id,
-    union SceneData const* data);
-void
-Scene_LoadEnded(
-    struct Scene* s,
-    SceneId id);
-void
-Scene_LockTexture(
-    struct Scene* s,
-    int name); /* that a face has; -1: none */
 void
 Scene_LockTextures(
     struct Scene* s,
@@ -274,20 +260,9 @@ void
 SceneUpload_StrikeOut(
     struct Task_SceneUpload* sender,
     SceneId thing);
-struct ToriRS_Task*
-CreateTask_SceneLoad(
-    struct Scene* s,
-    SceneId id);
 /* All that is not up, the textures first. */
 struct ToriRS_Task*
 CreateTask_SceneUploadAll(struct Scene* s);
-/* body.c. `*made`: the cache has all of it, and `out` is filled. */
-struct ToriRS_Task*
-CreateTask_SceneMakeBody(
-    struct Scene* s,
-    SceneId id,
-    union SceneData* out,
-    bool* made);
 /* For pose.c: a thing of a moving group that has nothing to show yet; and what it shows from now
  * on, `model`, which is the caller's (NULL: what it showed, unchanged), at `place`. Returns what it
  * shows. */
