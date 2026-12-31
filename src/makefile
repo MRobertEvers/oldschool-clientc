@@ -10449,6 +10449,22 @@ test-wide-ids-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_uni
 		$(OBJ_DIR)/xteas.o -lm
 	./$(OBJ_DIR)/wide_ids_wire_test
 
+# The Grand Exchange's offer slot goes out under the number of the body that is
+# written, on every wire the server has.
+.PHONY: test-wire-stockmarket-slot
+test-wire-stockmarket-slot: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unity.o \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/xteas.o
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG $(RSPROT_INCLUDES) -o $(OBJ_DIR)/wire_stockmarket_slot_test $(TORIMEM_SRCS) \
+		torirsserver/test/wire_stockmarket_slot_test.c \
+		$(TORIRSSERVER_WIRE_SRCS) torirsserver/torirs_server_loc_ops.c \
+		torirsserver/torirs_server_interface_state.c torirsserver/torirs_server_mapkeys.c \
+		net/wordpack.c \
+		$(OBJ_DIR)/rsprot_packets_unity.o $(RSPROT_TEST_DEPS) \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/xteas.o -lm
+	./$(OBJ_DIR)/wire_stockmarket_slot_test
+
 test-content-register: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/content_register_test $(TORIMEM_SRCS) \
 		content/test/content_register_test.c content/content_register.c $(INI_SRC)
