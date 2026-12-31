@@ -1746,23 +1746,25 @@ that layout. A lane on another format refuses the flag at parse time.
 
 ### ANDROID-CPU-001 - The phone switches its second core off when the client is not busy enough
 
-- **Status:** Limitation; the cure for v4 (a higher priority for the game
-  thread) is measured, not landed
+- **Status:** Open: seen, but the runs that showed what it costs are in doubt
 - **Applies to:** Moto X gen 1 (two Krait cores, Motorola's 3.4 kernel)
-- **Behavior or symptom:** A client that does LESS can show MORE late pictures.
-  On the same walk v3 used 60 % of a core and had both cores on in 56 of 56
-  looks; v4 used 46 %, and had them in 27 of 56. Gaps of three or more screen
-  refreshes: v3 11, 16, 21; v4 28 to 37.
-- **Cause or reason:** with one core on, the game shares it with the system, the
-  driver's thread and the sound. 3 ms of useless work a picture brought v4 to 13
-  and 6, which shows the cause and is not a cure. A higher priority for the game
-  thread: 22, 14, 12. Which work of v3's keeps the core on is being looked for.
+- **Behavior or symptom:** On the same walk v3 used 60 % of a core and had both
+  cores on in 56 of 56 looks; v4 used 46 %, and had them in 27 of 56. In those
+  runs v4 also had more gaps of three or more screen refreshes (28 to 37 against
+  11 to 21).
+- **The doubt:** those runs asked the phone through `dumpsys` every 1.6 s, which
+  is work of its own on the core that is left. In the first run in which nothing
+  was asked, long frames were the other way round: v4 26, v3 49. A higher
+  priority for the game thread helped in the noisy runs and not in that one. Do
+  not build a cure on this before the quiet runs are done.
+- **Known:** v3's extra load is user time of its game thread (54.9 % of a core
+  against 40.5), not waiting and not another thread.
 - **Also:** `sched_setaffinity` returns 0 and does nothing on this kernel, so a
   thread cannot be tied to a core. The kernel's cycle counter is lost, until a
   restart, when the second core seems to go off during a measurement
   (`unable to request IRQ26`).
-- **Verification:** `/sys/devices/system/cpu/online` through the run. Count gaps
-  in screen refreshes of 16.7 ms, not "over 50 ms".
+- **Verification:** `/sys/devices/system/cpu/online`, looked at rarely. Count
+  gaps in screen refreshes of 16.7 ms, not "over 50 ms".
 - **Sources:** [`src/platform/platform_androidarmv7_renderer_dualcore.c`](../src/platform/platform_androidarmv7_renderer_dualcore.c)
   (`dualcore_pin_to_cpu`)
 
@@ -1780,6 +1782,9 @@ that layout. A lane on another format refuses the flag at parse time.
 
 - **Status:** Contract
 - **Applies to:** any run on the Moto X
+- Asking the phone during a run (`dumpsys`, `top`) is work on the same two cores,
+  and can turn a result round. Let the client write its own numbers, and read them
+  afterwards.
 - The screen saver covers the game after three minutes without a touch, and the
   run goes on without it: send `input keyevent 224` every 45 s and look at the
   last picture.
