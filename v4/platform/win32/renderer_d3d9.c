@@ -408,8 +408,12 @@ d3d9_draw(
     if( !is_device_ready(self) )
         return;
     if( picture->loading_percent >= 0 || picture->loading_text )
+    {
+        /* v3 draws the bar with what the last pass has left, and the world's culls it away. */
+        (void)IDirect3DDevice9_SetRenderState(d3d9->device, D3DRS_CULLMODE, D3DCULL_NONE);
         ToriPlatformWin32_Renderer_D3D9_DrawBootBar(
             d3d9, picture->loading_percent, RENDERER_BAR_FONT, picture->loading_text);
+    }
     else
     {
         if( picture->world_order )

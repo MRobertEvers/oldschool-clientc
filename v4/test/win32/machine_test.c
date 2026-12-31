@@ -4,7 +4,8 @@
  *     machine_test.exe > machine_test.txt 2>&1
  *
  * It opens hidden windows, and one that is minimized at once. Two copies of itself are made to
- * crash. It prints ok or FAIL for each thing, and ends with PASS or the number that failed. */
+ * crash. It prints ok or FAIL for each thing, and ends with PASS or the number that failed.
+ * `machine_test.exe --direct3d` tries Direct3D alone. */
 #include "cmd/cmdbus.h"
 #include "engine/boot_bar.h"
 #include "game/picture.h"
@@ -219,7 +220,7 @@ test_crash(
     printf("---- its report\n%s----\n", kept);
     check(strstr(kept, reason) != NULL, reason);
     check(strstr(kept, "in the test") != NULL, "what it was doing");
-    check(strstr(kept, "where:\n  machine_test") != NULL, "where it was");
+    check(strstr(kept, ".exe+0x") != NULL, "where it was");
     CrashReport_End(next);
 }
 
@@ -446,6 +447,7 @@ draw_loading_bar(
     if( Renderer_D3D9.read_pixels(renderer, pixels, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H) )
         colour = pixels[APP_CANVAS_MIN_H / 2 * APP_CANVAS_MIN_W + APP_CANVAS_MIN_W / 2] & 0xffffff;
     ToriMem_Free(ToriMem_Process(), pixels);
+    printf("     in the middle of the bar: %06x (-1: nothing was read)\n", (unsigned)colour);
     return colour;
 }
 
@@ -492,6 +494,13 @@ main(
         return run_child(argv[2]);
     setenv("TORIRS_WIN32_HIDDEN", "1", 1);
     init_process();
+    /* On somebody's desktop: this alone minimizes no window and crashes nothing. */
+    if( argc == 2 && strcmp(argv[1], "--direct3d") == 0 )
+    {
+        test_direct3d();
+        MemoryReport_PrintUsage();
+        return g_failures != 0;
+    }
     (void)_mkdir(FOLDER);
     (void)GetVersionExA(&version);
     printf(

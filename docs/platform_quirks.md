@@ -1046,7 +1046,7 @@ that layout. A lane on another format refuses the flag at parse time.
 
 ### V4-WINDOWS-001 - v4 on Windows is v3's window under v4's loop, made on a Mac
 
-- **Status:** Contract; built and checked on a Mac, not yet run on Windows
+- **Status:** Contract; runs on Windows 11, 32-bit and 64-bit (2026-12-31). Not yet tried on XP
 - **Applies to:** `v4/platform/win32`, Windows XP SP3 (32-bit) and Windows 10 and 11 (64-bit)
 - **Behavior:** `make -C v4/platform/win32 [LANE=win64]` cross-compiles with MinGW-w64 (WINXP-ABI-001 and
   WIN64-ABI-001 hold; v3's sources and flags are read from v3's Makefile). `check-image` refuses a library that
@@ -1076,7 +1076,7 @@ that layout. A lane on another format refuses the flag at parse time.
 
 ### V4-WINDOWS-002 - v4's Direct3D 9 renderer: a Reset loses the world, and what was shown cannot be read
 
-- **Status:** Contract; built and checked on a Mac, not yet run on Windows
+- **Status:** Contract; runs on Windows 11 (2026-12-31). Not yet tried on XP
 - **Applies to:** `v4/platform/win32/renderer_d3d9.c` (`--renderer d3d9`), over v3's core and depth pass
   (WINDOWS-D3D9-CORE-001, WINDOWS-D3D9-ZBUFFER-001). The rules of RENDER-DEFAULT-001 hold: Windows 10 and 11 start with
   it, XP with the software renderer.
@@ -1087,6 +1087,8 @@ that layout. A lane on another format refuses the flag at parse time.
   while a border is dragged, so there is one at its end.
 - **Sprites:** v3 uploads a sprite by drawing it. v4 draws one invisible pixel of each new one between two pictures;
   Direct3D draws only between BeginScene and EndScene, so the renderer opens a scene for it.
+- **Loading bar:** v3's `d3d9_draw_solid_rect` does not say how faces are culled, and the depth pass leaves "clockwise
+  ones are" behind: the bar is not there until some 2D pass has said otherwise. v4 says it before each.
 - **Read-back:** after Present the back buffer has anything in it (D3DSWAPEFFECT_DISCARD). A picture that will be read, for a
   screenshot, `--present-bmp` or the agent port, is copied before it is shown (`Renderer.keep_next_picture`).
 - **Depth:** 24 bits if the adapter has them, else 16, for the reason in ANDROID-GPU-005. v3 takes 16. Nothing is moved or biased
@@ -1094,11 +1096,12 @@ that layout. A lane on another format refuses the flag at parse time.
 - **Zone memory:** 16 MB beyond one picture, `TRSPK_ZONE_AHEAD_BYTES`, as in v3.
 - **Verification:** `make -C v4 test-vertex_makers` compares the vertices with OpenGL 3's. On Windows: `machine_test.exe`
   draws and reads a loading bar, before and after a resize; `TORIRS_BAKE_TRACE=1` compares each zone's vertices
-  with v3's as they go up, and prints how many differ.
+  with v3's as they go up, and prints how many differ (of 17,774 in 2004's Tutorial Island none, 2026-12-31).
 
 ### V4-WINDOWS-003 - The window of the plugins is counted in pixels on Windows, and in points on a Mac
 
-- **Status:** Contract; built and checked on a Mac, not yet run on Windows
+- **Status:** Contract; the rail and an empty page open on Windows 11 at 100 % (2026-12-31). Not tried: 150 %, a
+  page with something in it, XP
 - **Applies to:** `v4/platform/win32/plugin_surfaces_win32.c`, `v4/platform/plugin_surfaces.c`
 - **Behavior:** the rail and the page are v3's child windows (`platform_win32_chrome.c`), on XP as on Windows 11;
   neither WebView2 nor MSHTML is used. `PlatformWindow_ChromeRailWidth` and `_ChromePageWidth` answer in the
@@ -1106,6 +1109,16 @@ that layout. A lane on another format refuses the flag at parse time.
   they are right at 100 % alone: at 150 % each would be half as wide again.
 - **Verification:** `machine_test.exe` opens both, and prints their width and the display's density. It is worth a run
   at 150 %.
+
+### WINDOWS-ORDER-001 - GCC for 32-bit x86 works out the arguments of a call from the last to the first
+
+- **Status:** Resolved guardrail
+- **Applies to:** every C file; seen in the 32-bit Windows program
+- **Behavior or symptom:** `SetDrawings(m, MakeDrawings(from, &count), count)` hands over `count` as it was before the
+  call that fills it. C leaves the order open; clang on ARM goes from the first to the last, so no Mac, phone or browser
+  showed it. v4 read past the minimap's icons with it, and crashed as it ended.
+- **Rule:** what one argument fills no other argument of the call reads. `make -C v4 check` refuses it (`order`).
+- **Source:** [`v4/tools/check_v4.py`](../v4/tools/check_v4.py)
 
 ## Web (Emscripten and WebGL1)
 
