@@ -3832,7 +3832,12 @@ rs_cs2_settings_record_mirror(
     if( kind == RS_CS2_SETTINGS_MIRROR_VARBIT && host->varbit_settings_last_changed > 0 &&
         id == host->varbit_settings_last_changed )
     {
-        host->settings_mirror_root_script = root;
+        /* 0 is no row (the rows' ids start at 1): the category tabs' own
+         * script, settings_tab_op, writes it to say that nothing is being
+         * applied. Learned as a hub, that script had its next page change
+         * mirrored; the server refused `settings_category`, sent its own copy
+         * back, and every page but one fell back to it. */
+        host->settings_mirror_root_script = value > 0 ? root : -1;
         return;
     }
 

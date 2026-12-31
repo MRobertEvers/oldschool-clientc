@@ -82,6 +82,39 @@ static void apply_dropdown(struct RS_CS2Host* host, int setting, int choice)
 }
 
 
+/* `settings_tab_op`, script3835, a click on a category: the page, the search
+ * box shut, and `no row is being applied` -- in the cache's order. */
+#define SETTINGS_TAB_SCRIPT 3835
+#define SETTINGS_CATEGORY_VARBIT 9656
+#define SETTINGS_APPLYING_VARBIT 9657
+#define SETTINGS_SEARCHING_VARBIT 16073
+
+static void click_category(struct RS_CS2Host* host, int category)
+{
+    struct CS2VM2 vm;
+    struct CS2VM2_Script script;
+    uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_INT, CS2_OP_POP_VARBIT,
+                       CS2_OP_PUSH_CONSTANT_INT, CS2_OP_POP_VARBIT,
+                       CS2_OP_PUSH_CONSTANT_INT, CS2_OP_POP_VARBIT, CS2_OP_RETURN };
+    int operands[] = { category, SETTINGS_CATEGORY_VARBIT, 0, SETTINGS_SEARCHING_VARBIT,
+                       0, SETTINGS_APPLYING_VARBIT, 0 };
+    char* strings[] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL };
+
+    CS2VM2_Init(&vm);
+    CS2VM2_BindHost(&vm, host, RS_CS2Host_Exec);
+    CS2VM2_ScriptInit(&script);
+    script.script_id = SETTINGS_TAB_SCRIPT;
+    script.op_count = 7;
+    script.opcodes = ops;
+    script.int_operands = operands;
+    script.string_operands = strings;
+    struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(&vm);
+    CS2VM2_ScriptPrepare(&script); /* what a loader does */
+    assert(CS2VM2_PushCallScript(thread, &script) == CS2VM_EXECNO_OK);
+    assert(CS2VM2_RunScript(thread) == CS2VM_EXECNO_DONE);
+    CS2VM2_Free(&vm);
+}
+
 /*
  * The real path: `setting_dropdown_entry_op`, script3852.
  *
@@ -173,6 +206,8 @@ int main(void)
     bits[SAILING_CARGO_PRIVACY_VARBIT]=(struct VarBitType){0,22,23};
     bits[1]=(struct VarBitType){0,0,0};
     bits[9657]=(struct VarBitType){0,1,11};
+    bits[SETTINGS_CATEGORY_VARBIT]=(struct VarBitType){0,12,15};
+    bits[SETTINGS_SEARCHING_VARBIT]=(struct VarBitType){0,16,16};
     VarPManager_Init(&varps);
     assert(VarPManager_SetVarpTypes(&varps,&type,1));
     assert(VarPManager_SetVarbitTypes(&varps,bits,SAILING_CARGO_PRIVACY_VARBIT+1));
@@ -213,6 +248,22 @@ int main(void)
     assert(VarPManager_GetVarbit(&varps,SAILING_CARGO_PRIVACY_VARBIT)==1);
     assert(!SailingCargoPrivacy_Valid(-1));
     assert(!SailingCargoPrivacy_Valid(3));
+
+    /* The panel's pages are the panel's own: no click on a category is a
+     * settings write, however many came before it, and a row applied between
+     * two of them still is. */
+    for( int category = 4; category <= 7; ++category )
+    {
+        click_category(host, category);
+        assert(VarPManager_GetVarbit(&varps, SETTINGS_CATEGORY_VARBIT) == category);
+        assert(!take_settings_write(host, &kind, &bit, &value));
+    }
+    apply_dropdown(host, SAILING_CARGO_PRIVACY_SETTING, 1);
+    assert(take_settings_write(host, &kind, &bit, &value));
+    assert(bit == SAILING_CARGO_PRIVACY_VARBIT);
+    click_category(host, 2);
+    click_category(host, 3);
+    assert(!take_settings_write(host, &kind, &bit, &value));
 
     /*
      * The actual shipped path: script3852's label write, with struct6372's
