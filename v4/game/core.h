@@ -12,6 +12,7 @@
 #include "game/input_part.h"
 #include "game/interface_part.h"
 #include "game/loading_box.h"
+#include "game/login_part.h"
 #include "game/minimap_part.h"
 #include "game/phone_part.h"
 #include "game/picture.h"
@@ -28,7 +29,7 @@
 #include "game/rs_ui_slots.h"
 #include "game/scripts_part.h"
 #include "game/title_part.h"
-#include "game/worldmap_part.h"
+#include "game/worldmap_changes.h"
 #include "inv/inv_manager.h"
 #include "library/cache_library.h"
 #include "minimap/minimap.h"
@@ -47,6 +48,7 @@
 #include "varc/varc_manager.h"
 #include "varp/varp_manager.h"
 #include "world/game_world.h"
+#include "worldmap/worldmap.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -103,6 +105,7 @@ struct GameCore
     struct Revision* revision;
     struct Configs* configs;
     struct Session* session;
+    struct LoginPart login; /* login_part.h */
     struct VarPManager varps;
     struct RS_PlayerStats stats;
     struct InvManager invs;
@@ -174,6 +177,13 @@ struct GameCore
     struct Interface* interface; /* NULL until Configs has started */
     struct UITreeHost tree_asks;
     struct InterfaceShows shows;
+    /* In its list, those that are filled anew for every picture. NULL: the list has it not. Good
+     * until another list is made. */
+    struct
+    {
+        struct UITreeEmitDesc* world_map;
+        struct UITreeEmitDesc* world_map_overview;
+    } entries;
 
     /* paint_part.h */
     struct Scene* scene;           /* NULL until Configs has started */
@@ -188,7 +198,8 @@ struct GameCore
     struct MiniMap minimap;
     struct Overlays overlays;
     struct MapPart map;
-    struct WorldMapPart world_map; /* worldmap_part.h */
+    struct WorldMap world_map;          /* worldmap_changes.h */
+    struct ToriRS_Task* world_map_task; /* that gets what it misses, or NULL */
 
     /* sound_part.h */
     struct Sound* sound; /* NULL: nobody hears */

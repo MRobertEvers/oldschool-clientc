@@ -125,10 +125,7 @@ put_step(
     if( changes_map(self) )
         GameCore_RebuildMap(core);
     if( changes_world_map(self) )
-    {
-        GameCore_FreeWorldMap(core);
-        GameCore_OpenWorldMap(core);
-    }
+        GameCore_CloseWorldMap(core);
     TORIRS_LOG(
         "cache: table %d has %d groups anew; %d were let go of, the rest change at the next "
         "login\n",

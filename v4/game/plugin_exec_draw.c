@@ -883,7 +883,8 @@ open_map(struct GameCore* core)
 {
     struct RS_WorldMapState* const map = core->cs2->worldmap;
 
-    return map && core->world_map.shown && RS_WorldMap_IsLoaded(map) && RS_WorldMap_CurrentArea(map)
+    return map && core->entries.world_map && RS_WorldMap_IsLoaded(map) &&
+                   RS_WorldMap_CurrentArea(map)
                ? map
                : NULL;
 }
@@ -893,7 +894,7 @@ worldmap_bounds(
     void* core,
     struct ToriRS_Rect* out)
 {
-    struct UITreeEmitDesc const* const shown = ((struct GameCore*)core)->world_map.shown;
+    struct UITreeEmitDesc const* const shown = ((struct GameCore*)core)->entries.world_map;
 
     if( !open_map(core) )
         return 0;
@@ -910,7 +911,7 @@ worldmap_project(
     int* out_x,
     int* out_y)
 {
-    struct UITreeEmitDesc const* const shown = ((struct GameCore*)core)->world_map.shown;
+    struct UITreeEmitDesc const* const shown = ((struct GameCore*)core)->entries.world_map;
     struct RS_WorldMapState* const map = open_map(core);
     int from_x;
     int from_y;

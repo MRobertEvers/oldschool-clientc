@@ -7,6 +7,7 @@
 #define V4_TEST_RECORDED_SERVER_H
 
 #include "cmd/cmdbus.h"
+#include "game/core.h"
 #include "mem/torirs_mem.h"
 #include "net/isaac.h"
 #include "net/net.h"
@@ -45,10 +46,12 @@ static struct RsproxRecording g_rec;
 
 struct Server
 {
-    struct Session* session;
+    struct GameCore* core; /* the client: its session and its login are enough */
     struct Isaac* cipher;
-    /* A server reads the seed out of the login block; here it is looked up in the client. */
+    /* A server reads the seed out of the login block; here it is looked up in the client: in its
+     * login Task, for as long as there is one. */
     int32_t const* client_seed;
+    bool must_start_ciphers;
     uint8_t from_client[8192];
     int from_client_count;
     int connects;
@@ -74,12 +77,12 @@ seed_fn(
 static void
 server_start(
     struct Server* r,
-    struct Session* session)
+    struct GameCore* core)
 {
     memset(r, 0, sizeof(*r));
-    r->session = session;
+    r->core = core;
     r->cipher = isaac_new(NULL, 0);
-    ToriRS_Network_SetSeedFn(Session_Network(session), seed_fn, r);
+    ToriRS_Network_SetSeedFn(Session_Network(core->session), seed_fn, r);
 }
 
 static void
@@ -123,7 +126,7 @@ server_give(
 
         if( n > TORIRS_CMD_MAX_PAYLOAD )
             n = TORIRS_CMD_MAX_PAYLOAD;
-        Session_HandleNetCommand(r->session, TORIRS_CMD_NET_RECV, r->bytes + r->given, n);
+        GameCore_HandleNetCommand(r->core, TORIRS_CMD_NET_RECV, r->bytes + r->given, n);
         r->given += n;
         count -= n;
     }
@@ -136,16 +139,20 @@ link_status(
     struct Server* r,
     int32_t status)
 {
-    Session_HandleNetCommand(r->session, TORIRS_CMD_NET_STATUS, &status, (int)sizeof(status));
+    GameCore_HandleNetCommand(r->core, TORIRS_CMD_NET_STATUS, &status, (int)sizeof(status));
 }
 
 static void
 start_ciphers(struct Server* r)
 {
+    struct Session* const session = r->core->session;
+    int32_t const* const client =
+        Session_IsInGame(session) ? Session_Network(session)->prev_seed : r->client_seed;
     int seed[4];
 
     for( int i = 0; i < 4; i++ )
-        seed[i] = r->client_seed[i] + 50;
+        seed[i] = client[i] + 50;
+    r->must_start_ciphers = false;
     isaac_seed(r->cipher, seed, 4);
 }
 
@@ -156,7 +163,7 @@ serve(struct Server* r)
     struct ToriRS_CmdHeader header;
     static uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
 
-    while( ToriRS_Network_PopOut(Session_Network(r->session), &header, payload) )
+    while( ToriRS_Network_PopOut(Session_Network(r->core->session), &header, payload) )
     {
         if( header.type == TORIRS_NET_OUT_CONNECT )
         {
@@ -195,7 +202,7 @@ serve(struct Server* r)
             ok[10] = (uint8_t)g_rec.local_player_index;
             ok[11] = 1;
             r->logged_in_as = r->from_client[0];
-            start_ciphers(r);
+            r->must_start_ciphers = true;
             send_bytes(r, ok, (int)sizeof(ok));
         }
     }
@@ -208,10 +215,13 @@ send_packet(
     uint8_t const* payload,
     int length)
 {
-    struct GameProtoRevTable const* rev = Session_Network(r->session)->rev;
+    struct GameProtoRevTable const* rev = Session_Network(r->core->session)->rev;
     int const size = rev->packetin_size(opcode);
     uint8_t head[4];
     int n = 0;
+
+    if( r->must_start_ciphers )
+        start_ciphers(r);
 
     if( rev->opcode_smart2 && opcode >= 0x80 )
         head[n++] = (uint8_t)((opcode >> 8 | 0x80) + isaac_next(r->cipher));
@@ -234,7 +244,7 @@ send_named(
     int first,
     int second)
 {
-    struct GameProtoRevTable const* rev = Session_Network(r->session)->rev;
+    struct GameProtoRevTable const* rev = Session_Network(r->core->session)->rev;
     int const opcode = rev->packetin_wire(name);
     uint8_t payload[64] = { (uint8_t)first, (uint8_t)second };
 

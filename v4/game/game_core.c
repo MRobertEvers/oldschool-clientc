@@ -57,6 +57,7 @@ GameCore_New(
         GameCoreScheduler_Queue(core->scheduler), GameCoreScheduler_Workers(core->scheduler));
     server = RevisionRules_Server(core->revision);
     core->session = Session_New(&server);
+    GameCore_OpenLogin(core);
     VarPManager_Init(&core->varps);
     VarCManager_Init(&core->varcs);
     RS_PlayerStats_Init(&core->stats);
@@ -124,6 +125,7 @@ GameCore_Free(struct GameCore* core)
     GameCoreScheduler_Clear(core->scheduler); /* the Tasks first: they point into all the rest */
     Strand_Free(core->startup);
     Strand_Free(core->main);
+    GameCore_CloseLogin(core);
     GameCore_FreeLibrary(core);
 
     GameCore_CloseScripts(core);
@@ -132,7 +134,7 @@ GameCore_Free(struct GameCore* core)
     GameCore_FreeLoadingBox(core);
     Sound_Free(core->sound);
     GameCore_FreeMap(core);
-    GameCore_FreeWorldMap(core);
+    GameCore_CloseWorldMap(core);
     Overlays_Free(&core->overlays);
     GameCore_FreeDrawnMaps(core);
     GameWorld_Free(core->world);

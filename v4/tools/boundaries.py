@@ -34,7 +34,7 @@ OWN = {
     "world": r"world/ engine/world_builder/world_ask game/rs_entity_sync game/rs_loc_tasks game/rs_scene_frame",
     # What it builds is a World.
     "worldbuilder": r"engine/world_builder/ task/task_parcel world/ game/rs_loc_tasks",
-    "worldmap": r"game/rs_worldmap engine/asset_ engine/torirs_worldmap engine/world_builder/world_decode_tile graphics/ osrs/ ui/uitree_worldmap_tile",
+    "worldmap": r"game/rs_worldmap_view ui/uitree_worldmap_tile",
 }
 
 # FAULTS THAT ARE THERE, found on 2026-12-30: (module, header). Each is to go. Nothing is ever added: who needs a new one has

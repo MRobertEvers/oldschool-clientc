@@ -233,7 +233,7 @@ GameCore_IsPointerOverWorld(
     int y)
 {
     /* The world map is one entry of the list, and all of it is drawn there. */
-    struct UITreeEmitDesc const* const map = core->world_map.shown;
+    struct UITreeEmitDesc const* const map = core->entries.world_map;
 
     if( map && x >= map->x && y >= map->y && x < map->x + map->w && y < map->y + map->h )
         return false;

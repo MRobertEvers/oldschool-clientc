@@ -412,7 +412,7 @@ main(void)
     PlatformX_IO_InitDat2Disk(g_px, disk);
     host.store = g_px;
     core = GameCore_New(&config, &host);
-    server_start(&server, core->session);
+    server_start(&server, core);
     for( int i = 0; i < 2000 && !server.logged_in_as; i++ )
         frame(core, &server);
     CHECK(server.logged_in_as);

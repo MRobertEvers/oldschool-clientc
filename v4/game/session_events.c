@@ -74,6 +74,9 @@ session_event(
         core->cs2->staff_mod_level = Session_Network(core->session)->staff_mod_level;
         core->cs2->member = Session_Network(core->session)->member;
         break;
+    case SESSION_DIAL_AGAIN:
+        GameCore_LogInAgain(core);
+        break;
     case SESSION_LOST_REFUSED:
         TORIRS_LOG("login: refused, reply %d\n", Session_Network(core->session)->login_reply);
         show_title(core, event);
@@ -88,6 +91,7 @@ session_event(
     case SESSION_LOST_UPDATING:
     case SESSION_LOST_GAVE_UP:
         core->link_lost = false; /* nobody dials any more */
+        GameCore_CancelLogin(core);
         forget_world(core);
         forget_player(core);
         GameCore_StopAllSound(core); /* after a lost link the song goes on, as in v3 */

@@ -151,7 +151,7 @@ login_with_one_time_token(struct GameCore* core)
             save_accounts(core);
         update_title_accounts(core, NULL);
     }
-    Session_LoginWithToken(core->session, a->signin.name, a->signin.otl);
+    GameCore_LogInWithToken(core, a->signin.name, a->signin.otl);
 }
 
 /* The title says why, in the server's words. */

@@ -17,7 +17,7 @@ import sys
 MOST = {
     "configs": 230, "device": 4, "interface": 39, "minimap": 9, "overlays": 6, "painter": 20, "plugins": 35,
     "revision": 82, "scene": 198, "scheduler": 187, "scripts": 9, "session": 65, "sound": 2, "title": 258,
-    "worker": 89, "world": 27, "worldbuilder": 61, "worldmap": 37,
+    "worker": 89, "world": 27, "worldbuilder": 61, "worldmap": 2,
 }
 
 # Other modules of v4: the Painter reads the World by rule 1.

@@ -87,7 +87,7 @@ handle_network_commands(struct GameCore* core)
         assert(
             header.type == TORIRS_CMD_NET_CONNECT || header.type == TORIRS_CMD_NET_RECV ||
             header.type == TORIRS_CMD_NET_STATUS);
-        Session_HandleNetCommand(core->session, (int)header.type, payload, header.length);
+        GameCore_HandleNetCommand(core, (int)header.type, payload, header.length);
     }
 }
 
@@ -113,7 +113,7 @@ handle_commands(struct GameCore* core)
         else if(
             header.type == TORIRS_CMD_NET_CONNECT || header.type == TORIRS_CMD_NET_RECV ||
             header.type == TORIRS_CMD_NET_STATUS )
-            Session_HandleNetCommand(core->session, (int)header.type, payload, header.length);
+            GameCore_HandleNetCommand(core, (int)header.type, payload, header.length);
         else
             (void)GameCore_HandlePhoneCommand(core, (int)header.type, payload, header.length);
     Device_End(&core->device);

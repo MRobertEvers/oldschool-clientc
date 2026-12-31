@@ -3,17 +3,21 @@
  * out as whole server ticks, in order.
  */
 #include "game/game_config.h"
+#include "game/game_host.h"
 #include "game/revision_rules.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
+#include "net/login/login_osrs_messages.h"
 #include "net/net_link_watch.h"
 #include "revision/revision.h"
+#include "scheduler/game_core_scheduler.h"
 #include "session/session.h"
 #include "test/recorded_server.h"
 
 struct Rig
 {
-    struct Session* session;
+    struct GameCore* core;   /* of it only what a login needs */
+    struct Session* session; /* its */
     struct Server server;
     uint64_t cycle;
 
@@ -36,9 +40,16 @@ struct Rig
     int cut;     /* times it was left with an open tick: the backstop, or a closed link */
 };
 
+static void
+service_io(
+    void* user,
+    struct ToriRS_IODoor* door)
+{}
+
 static struct Rig*
 rig_new(char const* manifest)
 {
+    static struct GameHost const host = { .service_io = service_io };
     struct Rig* r = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*r));
     struct GameConfig const config = { .manifest_path = manifest, .frame_locked = true };
     struct SessionServer server;
@@ -47,15 +58,23 @@ rig_new(char const* manifest)
     revision = Revision_New(&config);
     server = RevisionRules_Server(revision);
     r->session = Session_New(&server);
+    r->core = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*r->core));
+    r->core->session = r->session;
+    r->core->scheduler = GameCoreScheduler_New(&host, true);
+    GameCore_OpenLogin(r->core);
     Revision_Free(revision);
-    server_start(&r->server, r->session);
+    server_start(&r->server, r->core);
     return r;
 }
 
 static void
 rig_free(struct Rig* r)
 {
+    GameCoreScheduler_Clear(r->core->scheduler);
+    GameCore_CloseLogin(r->core);
+    GameCoreScheduler_Free(r->core->scheduler);
     Session_Free(r->session);
+    ToriMem_Free(ToriMem_Process(), r->core);
     server_stop(&r->server);
     ToriMem_Free(ToriMem_Process(), r->names);
     ToriMem_Free(ToriMem_Process(), r);
@@ -87,17 +106,36 @@ note(
         r->open = false;
 }
 
+static void
+run_tasks(struct Rig* r)
+{
+    GameCoreScheduler_BeginFrame(r->core->scheduler);
+    (void)GameCoreScheduler_RunSlice(r->core->scheduler, 0, true);
+}
+
+static void
+log_in(struct Rig* r)
+{
+    GameCore_LogIn(r->core, "replay", "replay");
+    run_tasks(r);
+}
+
 /* As GameCore does in a frame. */
 static void
 take(struct Rig* r)
 {
     struct RevPacket packet;
 
+    run_tasks(r);
     for( enum SessionEvent e; (e = Session_TakeEvent(r->session)) != SESSION_NOTHING; )
         if( e == SESSION_LOGGED_IN )
             r->logins++;
+        else if( e == SESSION_DIAL_AGAIN )
+            GameCore_LogInAgain(r->core);
         else
         {
+            if( e != SESSION_LOST_REFUSED )
+                GameCore_CancelLogin(r->core);
             CHECK(r->lost_count < 8);
             r->lost[r->lost_count++] = e;
         }
@@ -122,6 +160,7 @@ take(struct Rig* r)
         r->cut++;
         r->open = false;
     }
+    run_tasks(r);
 }
 
 static void
@@ -149,7 +188,7 @@ rig_logged_in(void)
 {
     struct Rig* r = rig_new(MANIFEST);
 
-    Session_Login(r->session, "replay", "replay");
+    log_in(r);
     frames(r, 3);
     CHECK(r->logins == 1);
     CHECK(r->count == 1);
@@ -191,8 +230,8 @@ test_login(void)
     CHECK(r->server.connects == 0);
     CHECK(r->count == 0);
     CHECK(Session_Records(r->session)->pid == -1);
-    Session_Login(r->session, "replay", "replay");
-    for( int i = 0; i < 9 + 36; i++ ) /* the answers: a session id, and OK */
+    log_in(r);
+    for( int i = 0; i < 1 + 9 + 36; i++ ) /* the link; the answers: a session id, and OK */
     {
         CHECK(r->logins == 0);
         CHECK(!Session_IsInGame(r->session));
@@ -207,9 +246,8 @@ test_login(void)
 
     /* The login's answer and the first tick in one read. */
     r = rig_new(MANIFEST);
-    Session_Login(r->session, "replay", "replay");
-    serve(&r->server);
-    server_give(&r->server, 9);
+    log_in(r);
+    frames(r, 2);
     serve(&r->server);
     send_tick(&r->server, 0);
     frame(r, 1 << 30);
@@ -226,16 +264,15 @@ test_refused(void)
     struct Rig* r = rig_new(MANIFEST);
     uint8_t const invalid = 3;
 
-    Session_Login(r->session, "replay", "replay");
-    serve(&r->server);
-    server_give(&r->server, 9);
+    log_in(r);
+    frames(r, 2);
     send_bytes(&r->server, &invalid, 1);
     server_give(&r->server, 1);
     take(r);
     CHECK(r->lost_count == 1);
     CHECK(r->lost[0] == SESSION_LOST_REFUSED);
     CHECK(Session_Network(r->session)->login_reply == 3);
-    Session_Login(r->session, "replay", "replay");
+    log_in(r);
     link_status(&r->server, TORIRS_NET_STATUS_FAILED);
     frames(r, 1000);
     CHECK(r->lost_count == 2);
@@ -486,24 +523,26 @@ test_backstop(void)
     OK("the backstop: a tick without an end goes in its 30th cycle");
 }
 
-/* A revision that sends no SERVER_TICK_END: v3's rs289, whose login is another. */
+/* A revision that sends no SERVER_TICK_END: v3's rs289, whose login is another, which v4 does not
+ * speak. */
 static void
 test_no_tick_ends(void)
 {
     struct Rig* r = rig_new("manifests/manifest_rs289lc.ini");
-    uint8_t const zeros[8] = { 0 };
+    struct SessionAccount const account = { "replay", "replay", false };
+    static int32_t const seed[4] = { 1, 2, 3, 4 };
+    struct LoginOsrsAnswer const accepted = { .kind = LOGIN_OSRS_ANSWER_OK, .used = 1 };
     uint8_t const ok = 2;
 
     CHECK(Session_Network(r->session)->rev->packetin_wire(PKT_NAME_SERVER_TICK_END) < 0);
-    Session_Login(r->session, "replay", "replay");
+    Session_Dial(r->session, &account);
     serve(&r->server);
-    send_bytes(&r->server, zeros, 8);
-    server_give(&r->server, 17);
-    start_ciphers(&r->server);
+    r->server.client_seed = seed;
     r->server.logged_in_as = 16;
+    start_ciphers(&r->server);
     send_bytes(&r->server, &ok, 1);
-    send_bytes(&r->server, zeros, 2);
-    server_give(&r->server, 3);
+    server_give(&r->server, 1);
+    Session_EnterGame(r->session, seed, &accepted);
     take(r);
     CHECK(r->logins == 1);
     r->count = 0;
@@ -561,7 +600,7 @@ test_server_logout(void)
                                                    SESSION_LOST_KICKED,
                                                    SESSION_LOST_UPDATING };
 
-        Session_Login(r->session, "replay", "replay");
+        log_in(r);
         frames(r, 3);
         CHECK(Session_IsInGame(r->session));
         taken = r->count;
@@ -591,7 +630,7 @@ test_hop(void)
     uint8_t const world[] = { 'w', '3', 0, 1, 45, 0, 0, 0, 0 };
 
     send_packet(&r->server, opcode, world, (int)sizeof(world));
-    frames(r, 4);
+    frames(r, 6);
     CHECK(r->lost_count == 1);
     CHECK(r->lost[0] == SESSION_LOST_HOP);
     CHECK(r->server.connects == 2);
@@ -616,7 +655,7 @@ test_player_logout(void)
     CHECK(r->lost[0] == SESSION_LOST_LOGGED_OUT);
     CHECK(r->server.connects == 1);
 
-    Session_Login(r->session, "replay", "replay");
+    log_in(r);
     frames(r, 3);
     Session_Logout(r->session);
     frames(r, 251);

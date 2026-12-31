@@ -304,7 +304,7 @@ start_client(
 
     host.store = g_px;
     r->core = GameCore_New(&config, &host);
-    server_start(&r->server, r->core->session);
+    server_start(&r->server, r->core);
 }
 
 static void

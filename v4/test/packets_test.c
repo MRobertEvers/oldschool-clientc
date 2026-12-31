@@ -7,11 +7,13 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
+#include "game/world_part.h"
 #include "mem/torirs_mem_libs.h"
 #include "net/rev/gameproto_revisions.h"
 #include "platform/platform_x_io.h"
 #include "scheduler/game_core_scheduler.h"
 #include "test/recorded_server.h"
+#include <toridraw_model.h>
 
 #include <rscache.h>
 
@@ -79,7 +81,7 @@ rig_logged_in(void)
 
     memset(&r, 0, sizeof(r));
     r.core = GameCore_New(&config, &g_host);
-    server_start(&r.server, r.core->session);
+    server_start(&r.server, r.core);
     for( int i = 0; i < 400 && !Session_IsInGame(r.core->session); i++ )
         frame(&r);
     CHECK(Session_IsInGame(r.core->session));
@@ -494,7 +496,7 @@ test_logout(void)
     OK("LOGOUT: in its own frame all that the player had is gone; nothing behind it is read, "
        "nobody dials");
 
-    Session_Login(core->session, "replay", "replay");
+    GameCore_LogIn(core, "replay", "replay");
     for( int i = 0; i < 10 && !Session_IsInGame(core->session); i++ )
         frame(r);
     CHECK(Session_IsInGame(core->session));
@@ -540,6 +542,84 @@ test_hop(void)
     rig_free(r);
 }
 
+/* ---- a machine on which a login's step takes many frames ---- */
+
+static uint64_t g_slow_us;
+
+/* Whoever has so much time has used it up after one piece. */
+static uint64_t
+slow_clock(void* user)
+{
+    return g_slow_us += 11000;
+}
+
+static void
+slow_frame(
+    struct Server* server,
+    struct GameCore* core)
+{
+    uint64_t const at = g_slow_us;
+
+    serve(server);
+    server_give(server, server_waiting(server));
+    GameCore_Step(core, at, at + 20000);
+    GameCore_EndFrame(core, at + 20000);
+}
+
+/* The map is ready before the packets of the login's first tick are done. So it is put in frames
+ * later, behind them. `dropped`: and before that, nobody wants it any more. */
+static void
+test_map_in_slow_login(bool dropped)
+{
+    struct GameHost host = g_host;
+    struct GameConfig const config = {
+        .manifest_path = MANIFEST,
+        .user = "replay",
+        .password = "replay",
+        .canvas_width = 765,
+        .canvas_height = 503,
+    };
+    struct GameCore* core;
+    struct Server server;
+    bool waited = false;
+    int count = 0;
+
+    host.now_us = slow_clock;
+    core = GameCore_New(&config, &host);
+    server_start(&server, core);
+    for( int i = 0; i < 4000 && !Session_IsInGame(core->session); i++ )
+        slow_frame(&server, core);
+    CHECK(Session_IsInGame(core->session));
+    send_tick(&server, 0);
+    for( ; count < 20000 && (count < 5 || core->logging_in || core->world_windows[0]); count++ )
+    {
+        struct ToriRS_Task const* const window = core->world_windows[0];
+        int const waiting = Strand_Count(core->main);
+
+        slow_frame(&server, core);
+        if( waited || !window || window != core->world_windows[0] || core->drawn[0] ||
+            !window->parked ||
+            window->park.trigger != GameCoreScheduler_NextFrame(core->scheduler) )
+            continue;
+        CHECK(waiting > 1);
+        waited = true;
+        if( dropped )
+            GameCore_DropWorldWindow(core, 0);
+    }
+    CHECK(waited);
+    CHECK(!core->logging_in);
+    CHECK((core->drawn[0] != NULL) == !dropped);
+    OK("a slow login of %d frames: the map waits behind the packets%s",
+       count,
+       dropped ? ", and is dropped" : "");
+    /* A client that is closed in the middle of a read of the cache leaves 1 KB of v3's. Not
+     * here. */
+    for( int i = 0; i < 6000 && GameCoreScheduler_Count(core->scheduler) > 0; i++ )
+        slow_frame(&server, core);
+    GameCore_Free(core);
+    server_stop(&server);
+}
+
 int
 main(void)
 {
@@ -571,6 +651,10 @@ main(void)
     test_lost_in_tick();
     test_logout();
     test_hop();
+    test_map_in_slow_login(false);
+    test_map_in_slow_login(true);
+    /* What the process keeps for the next model or archive. */
+    ToriDraw_NormalsPoolDrain();
     ToriMem_PagePoolRelease();
     CHECK((long long)ToriMem_LiveTotal() == before);
     OK("every byte is given back");

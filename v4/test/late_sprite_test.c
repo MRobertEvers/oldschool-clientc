@@ -94,7 +94,7 @@ log_in(void)
     };
 
     g_core = GameCore_New(&config, &g_host);
-    server_start(&g_server, g_core->session);
+    server_start(&g_server, g_core);
     for( int i = 0; i < 400 && !Session_IsInGame(g_core->session); i++ )
         frames(1);
     CHECK(Session_IsInGame(g_core->session));

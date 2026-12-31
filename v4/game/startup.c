@@ -190,12 +190,11 @@ finish(struct GameCore* core)
     GameCore_OpenOverlays(core);
     GameCore_InitPointerInput(core);
     GameCore_OpenScripts(core);
-    GameCore_OpenWorldMap(core);
     GameCore_OpenPlugins(core);
     GameCore_SetLoading(core, -1);
     GameCore_OpenAccounts(core);
     if( core->config.user && core->config.user[0] && !core->accounts )
-        Session_Login(core->session, core->config.user, core->config.password);
+        GameCore_LogIn(core, core->config.user, core->config.password);
     else
         GameCore_ShowTitle(core);
 }

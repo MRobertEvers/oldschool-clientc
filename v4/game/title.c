@@ -160,20 +160,41 @@ GameCore_CloseTitle(struct GameCore* core)
 
 /* ---- */
 
+static bool
+was_escape_typed(struct LibToriRS_Input const* input)
+{
+    for( int i = 0; i < input->key_event_count; i++ )
+        if( input->key_events[i].key_typed == TORIRS_OSRSKEY_ESCAPE )
+            return true;
+    return false;
+}
+
+/* From the login on, until the title is let go. */
+static bool
+is_login_running(struct GameCore const* core)
+{
+    return GameCore_IsLoggingIn(core) || Session_IsInGame(core->session);
+}
+
 void
 GameCore_TitleInput(struct GameCore* core)
 {
     struct TitleRequest const request = Title_HandleInput(
         core->title.title, &core->title.asks, core->device.input, core->device.now_ms);
 
-    if( Session_Network(core->session)->state != TORIRS_NET_DISCONNECTED )
+    if( GameCore_IsLoggingIn(core) && was_escape_typed(core->device.input) )
+    {
+        GameCore_CancelLogin(core);
+        Title_Say(core->title.title, -1, NULL, NULL, NULL);
+    }
+    if( is_login_running(core) )
         return;
     if( core->accounts )
         GameCore_HandleAccountRequest(core, &request);
     if( core->accounts || request.is != TITLE_REQUEST_LOGIN )
         return;
     Title_Say(core->title.title, -1, NULL, words(core, "connecting"), NULL);
-    Session_Login(core->session, request.user, request.password);
+    GameCore_LogIn(core, request.user, request.password);
 }
 
 void
@@ -191,8 +212,7 @@ GameCore_ListTitle(struct GameCore* core)
         &core->title.asks,
         core->config.canvas_width,
         core->config.canvas_height,
-        GameCore_IsSigningIn(core) ||
-            Session_Network(core->session)->state != TORIRS_NET_DISCONNECTED,
+        GameCore_IsSigningIn(core) || is_login_running(core),
         &made);
     picture->interface = list;
     if( !made )

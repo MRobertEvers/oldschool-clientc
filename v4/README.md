@@ -16,7 +16,7 @@ The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the 
    functions to call up with, and starts no work. What it has to say it returns, or it is asked.
    (Two exceptions: the Painter reads the World; Scene tells the renderer and the mixer.)
    **A module that needs something done asks for it with data:** GameCore takes its requests one by
-   one (`Session_TakeEvent`, `Scene_NextLoad`, `WorldMap_NextIcon`), does each, and hands the result
+   one (`Session_TakeEvent`, `Scene_NextLoad`, `WorldMap_NextRequest`), does each, and hands the result
    back. A request has plain values in it, and ids that mean nothing to the module. So every call
    goes from GameCore to a module, and the order of things is read in one place.
    **A module has no dependency that matters:** it is linked and tested with what is its own. It does

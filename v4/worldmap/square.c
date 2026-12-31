@@ -1,12 +1,6 @@
 #include "worldmap/square.h"
 
-#include "engine/cache_provider.h"
-#include "engine/torirs_types.h"
-#include "engine/world_builder/world_decode_tile.h"
-#include "graphics/shared_tables.h"
-#include "mem/torimem_toridraw.h"
 #include "mem/torirs_mem.h"
-#include "osrs/palette.h"
 #include "toridraw_sprite.h"
 
 #include <assert.h>
@@ -18,8 +12,9 @@
 
 enum
 {
+    NOT_KNOWN = -2, /* a floor's colour */
     GROUND_COLUMNS = 8,
-    THING_COLUMNS = 1 /* their types may have to be decoded first */
+    THING_COLUMNS = 1 /* its locs are asked for before, so it is one */
 };
 
 /* ---- the shape of an overlay on its tile ---- */
@@ -137,6 +132,14 @@ cut_of(
 
 /* ---- colours ---- */
 
+static int
+colour_of(
+    struct FloorColours const* floors,
+    int id)
+{
+    return id < floors->count ? floors->rgb[id] : NOT_KNOWN;
+}
+
 /* The cache has a picture of the ground with its colours already mixed. Without it: the underlay's
  * own. */
 static int
@@ -145,17 +148,17 @@ underlay_rgb(
     int x,
     int y)
 {
-    int const id = (int)d->of->underlay[RSCache_WorldMapTileIndex(x, y)] - 1;
+    int const id = (int)d->tiles->underlay[RSCache_WorldMapTileIndex(x, y)] - 1;
     uint32_t const mixed =
-        d->of->has_ground ? d->of->ground[y * RSCACHE_WORLDMAP_TILE_COUNT + x] : 0;
-    struct ToriRS_Flotype const* underlay;
+        d->tiles->has_ground ? d->tiles->ground[y * RSCACHE_WORLDMAP_TILE_COUNT + x] : 0;
+    int rgb;
 
     if( id < 0 )
         return d->background;
     if( mixed )
         return (int)(mixed & 0xFFFFFF);
-    underlay = CacheProvider_UnderlayGet(d->provider, id);
-    return underlay ? underlay->rgb_color & 0xFFFFFF : d->background;
+    rgb = colour_of(&d->underlays, id);
+    return rgb < 0 ? d->background : rgb;
 }
 
 static int
@@ -163,24 +166,9 @@ overlay_rgb(
     struct SquareDrawing const* d,
     int id)
 {
-    struct ToriRS_Flotype const* const overlay = CacheProvider_FlotypeGet(d->provider, id);
-    struct ToriRS_Texture const* texture = NULL;
-    int hsl;
+    int const rgb = colour_of(&d->overlays, id);
 
-    if( !overlay )
-        return d->background;
-    if( overlay->secondary_rgb_color < 0 && overlay->texture >= 0 )
-        texture = CacheProvider_TextureGet(d->provider, overlay->texture);
-    else if( overlay->secondary_rgb_color < 0 && (overlay->rgb_color & 0xFFFFFF) == 0xFF00FF )
-        return d->background;
-    if( texture )
-        hsl = texture->average_hsl;
-    else
-        hsl = palette_rgb_to_hsl16(
-            (overlay->secondary_rgb_color >= 0 ? overlay->secondary_rgb_color
-                                               : overlay->rgb_color) &
-            0xFFFFFF);
-    return g_hsl16_to_pixel_table[terrain_adjust_lightness(hsl, 96) & 0xFFFF] & 0xFFFFFF;
+    return rgb < 0 ? d->background : rgb;
 }
 
 /* ---- tiles ---- */
@@ -243,10 +231,10 @@ draw_floor(
     int plane)
 {
     int const index = RSCache_WorldMapTileIndex(x, y);
-    int const id = (int)d->of->overlay[plane][index] - 1;
-    int const shape = d->of->overlay_shape[plane][index];
+    int const id = (int)d->tiles->overlay[plane][index] - 1;
+    int const shape = d->tiles->overlay_shape[plane][index];
     struct CutSpec const* const spec =
-        shape ? cut_of(shape, d->of->overlay_rotation[plane][index]) : NULL;
+        shape ? cut_of(shape, d->tiles->overlay_rotation[plane][index]) : NULL;
 
     if( id < 0 && plane == 0 )
         fill(d, x, y, underlay_rgb(d, x, y));
@@ -337,28 +325,26 @@ static void
 draw_thing(
     struct SquareDrawing* d,
     struct RSCache_WorldMapDecor const* thing,
+    struct WorldMapLoc const* loc,
     int x,
     int y,
     struct ToriDraw_Sprite* const* drawings,
     int drawing_count)
 {
-    struct ToriRS_Location const* const type =
-        CacheProvider_LocationGet(d->provider, thing->loc_id);
-    int const rgb = type && type->is_interactive ? DOOR : WALL;
+    int const rgb = loc->door ? DOOR : WALL;
 
-    if( type && type->map_function_id >= 0 )
-        mark(d, type->map_function_id, x, y);
+    if( loc->element >= 0 )
+        mark(d, loc->element, x, y);
     if( thing->shape == RSCACHE_LOC_SHAPE_SCENERY ||
         thing->shape == RSCACHE_LOC_SHAPE_SCENERY_DIAGONAL ||
         thing->shape == RSCACHE_LOC_SHAPE_FLOOR_DECORATION )
     {
-        if( type && type->map_scene_id >= 0 && type->map_scene_id < drawing_count &&
-            drawings[type->map_scene_id] )
+        if( loc->drawing >= 0 && loc->drawing < drawing_count && drawings[loc->drawing] )
         {
             int const deep =
-                thing->rotation == 1 || thing->rotation == 3 ? type->size_x : type->size_z;
+                thing->rotation == 1 || thing->rotation == 3 ? loc->size_x : loc->size_z;
 
-            draw_drawing(d, x, y + (deep < 1 ? 1 : deep), drawings[type->map_scene_id]);
+            draw_drawing(d, x, y + (deep < 1 ? 1 : deep), drawings[loc->drawing]);
         }
         return;
     }
@@ -374,53 +360,136 @@ draw_thing(
         draw_wall(d, x, y, thing->shape, thing->rotation, rgb);
 }
 
-/* ---- a piece at a time ---- */
+/* ---- what is asked ---- */
 
 void
-Square_Begin(struct SquareDrawing* d)
+Square_Begin(
+    struct SquareDrawing* d,
+    struct RSCache_WorldMapGeography const* tiles,
+    int scale,
+    int background)
 {
+    int const count = SQUARE_TILES * SQUARE_TILES * scale * scale;
+
     assert(d);
-    assert(d->of);
-    assert(!d->pixels);
-    assert(d->scale > 0);
-    d->pixels = TORIDRAW_MALLOC(
-        (size_t)(SQUARE_TILES * SQUARE_TILES * d->scale * d->scale) * sizeof(*d->pixels));
-    assert(d->pixels);
+    assert(tiles);
+    assert(!d->tiles);
+    assert(scale > 0);
+    if( count > d->pixels_cap )
+    {
+        ToriMem_Free(ToriMem_Ui(), d->pixels);
+        d->pixels = ToriMem_Alloc(ToriMem_Ui(), (size_t)count * sizeof(*d->pixels));
+        assert(d->pixels);
+        d->pixels_cap = count;
+    }
+    d->tiles = tiles;
+    d->scale = scale;
+    d->background = background;
+    d->mark_count = 0;
+    d->floor = 0;
     d->plane = 0;
     d->things = false;
     d->column = 0;
+    d->loc_count = 0;
 }
 
 void
-Square_Reset(struct SquareDrawing* d)
+Square_Free(struct SquareDrawing* d)
 {
     assert(d);
-    TORIDRAW_FREE(d->pixels);
+    ToriMem_Free(ToriMem_Ui(), d->pixels);
     ToriMem_Free(ToriMem_Ui(), d->marks);
-    d->pixels = NULL;
-    d->marks = NULL;
-    d->mark_count = 0;
-    d->mark_cap = 0;
+    ToriMem_Free(ToriMem_Ui(), d->underlays.rgb);
+    ToriMem_Free(ToriMem_Ui(), d->overlays.rgb);
+    ToriMem_Free(ToriMem_Ui(), d->locs);
+    *d = (struct SquareDrawing){ 0 };
+}
+
+/* First come the underlays, then the overlays of each plane. */
+bool
+Square_NextFloor(
+    struct SquareDrawing* d,
+    bool* overlay,
+    int* id)
+{
+    int planes;
+
+    assert(d);
+    assert(d->tiles);
+    assert(overlay);
+    assert(id);
+    planes = d->tiles->planes > 0 ? d->tiles->planes : 1;
+    for( ; d->floor < SQUARE_TILES * SQUARE_TILES * (1 + planes); d->floor++ )
+    {
+        int const plane = d->floor / (SQUARE_TILES * SQUARE_TILES) - 1;
+        int const index = d->floor % (SQUARE_TILES * SQUARE_TILES);
+
+        *overlay = plane >= 0;
+        *id = (int)(plane < 0 ? d->tiles->underlay[index] : d->tiles->overlay[plane][index]) - 1;
+        if( *id >= 0 && colour_of(*overlay ? &d->overlays : &d->underlays, *id) == NOT_KNOWN )
+            return true;
+    }
+    return false;
+}
+
+void
+Square_SetFloor(
+    struct SquareDrawing* d,
+    bool overlay,
+    int id,
+    int rgb)
+{
+    struct FloorColours* const floors = overlay ? &d->overlays : &d->underlays;
+
+    assert(id >= 0);
+    assert(rgb >= SQUARE_NO_COLOUR);
+    if( id >= floors->count )
+    {
+        int const count = id * 2 > 256 ? id * 2 : 256;
+
+        floors->rgb = ToriMem_Realloc(ToriMem_Ui(), floors->rgb, (size_t)count * sizeof(int));
+        assert(floors->rgb);
+        for( int i = floors->count; i < count; i++ )
+            floors->rgb[i] = NOT_KNOWN;
+        floors->count = count;
+    }
+    floors->rgb[id] = rgb;
 }
 
 int
-Square_NextLoc(
-    struct SquareDrawing const* d,
-    int* at)
+Square_NextLoc(struct SquareDrawing const* d)
 {
     assert(d);
-    assert(at);
+    assert(d->tiles);
     for( int seen = 0, y = 0; d->things && y < SQUARE_TILES; y++ )
     {
         struct RSCache_WorldMapDecorList const* const list =
-            &d->of->decor[d->plane][RSCache_WorldMapTileIndex(d->column, y)];
+            &d->tiles->decor[d->plane][RSCache_WorldMapTileIndex(d->column, y)];
 
-        if( *at < seen + list->count )
-            return list->items[(*at)++ - seen].loc_id;
+        if( d->loc_count < seen + list->count )
+            return list->items[d->loc_count - seen].loc_id;
         seen += list->count;
     }
     return -1;
 }
+
+void
+Square_AddLoc(
+    struct SquareDrawing* d,
+    struct WorldMapLoc const* loc)
+{
+    assert(d);
+    assert(loc);
+    if( d->loc_count == d->loc_cap )
+    {
+        d->loc_cap = d->loc_cap ? d->loc_cap * 2 : 64;
+        d->locs = ToriMem_Realloc(ToriMem_Ui(), d->locs, (size_t)d->loc_cap * sizeof(*d->locs));
+        assert(d->locs);
+    }
+    d->locs[d->loc_count++] = *loc;
+}
+
+/* ---- a piece at a time ---- */
 
 /* First the floors of all planes, then what stands on them. */
 bool
@@ -430,21 +499,24 @@ Square_DrawPiece(
     int drawing_count)
 {
     int const columns = d->things ? THING_COLUMNS : GROUND_COLUMNS;
-    int const planes = d->of->planes > 0 ? d->of->planes : 1;
+    int const planes = d->tiles->planes > 0 ? d->tiles->planes : 1;
+    int loc = 0;
 
-    assert(d->pixels);
     assert(drawings || drawing_count == 0);
+    assert(Square_NextLoc(d) < 0);
     for( int i = 0; i < columns; i++, d->column++ )
         for( int y = 0; y < SQUARE_TILES; y++ )
         {
             struct RSCache_WorldMapDecorList const* const list =
-                &d->of->decor[d->plane][RSCache_WorldMapTileIndex(d->column, y)];
+                &d->tiles->decor[d->plane][RSCache_WorldMapTileIndex(d->column, y)];
 
             if( !d->things )
                 draw_floor(d, d->column, y, d->plane);
             for( int k = 0; d->things && k < list->count; k++ )
-                draw_thing(d, &list->items[k], d->column, y, drawings, drawing_count);
+                draw_thing(
+                    d, &list->items[k], &d->locs[loc++], d->column, y, drawings, drawing_count);
         }
+    d->loc_count = 0;
     if( d->column < SQUARE_TILES )
         return true;
     d->column = 0;

@@ -4,6 +4,7 @@
  * game as it is, with the real cache; nobody logs in.
  */
 #include "configs/configs.h"
+#include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
@@ -93,7 +94,7 @@ frame(void)
 static struct WorldMap*
 map(void)
 {
-    return &g_core->world_map.map;
+    return &g_core->world_map;
 }
 
 static struct RS_WorldMapState*
@@ -102,14 +103,21 @@ said(void)
     return g_core->cs2->worldmap;
 }
 
+static bool
+is_whole(void)
+{
+    struct WorldMapRequest asked;
+
+    return !WorldMap_NextRequest(map(), &asked);
+}
+
 static void
 frames_until_whole(void)
 {
     int count = 0;
 
     frame();
-    while( g_core->world_map.task || !WorldMap_IsComplete(map()) ||
-           g_core->world_map.wanted_count > 0 )
+    while( g_core->world_map_task || !is_whole() )
     {
         CHECK(count++ < 3000);
         frame();
@@ -146,6 +154,58 @@ tiles_of(struct WorldMapSquare const* square)
     return count ? CacheProvider_WorldMapGeographyGet(provider, key) : NULL;
 }
 
+/* The square alone, by a map of its own that is drawn in here at once: for the time of its pieces,
+ * and to see that nobody else has a hand in it. Its pixels. */
+static uint32_t*
+draw_alone(
+    struct WorldMapSquare const* square,
+    struct RSCache_WorldMapGeography const* tiles)
+{
+    struct SquareDrawing d = { 0 };
+    struct Configs* const configs = g_core->configs;
+    struct ToriRS_Location const* loc;
+    uint32_t* pixels;
+    bool overlay;
+    bool more = true;
+    int id;
+
+    Square_Begin(&d, tiles, square->scale, map()->view.background);
+    /* The map has asked for the colours: it was drawn. */
+    while( Square_NextFloor(&d, &overlay, &id) )
+    {
+        struct FloorColours const* const known =
+            overlay ? &map()->drawing.overlays : &map()->drawing.underlays;
+
+        CHECK(id < known->count);
+        Square_SetFloor(&d, overlay, id, known->rgb[id]);
+    }
+    while( more )
+    {
+        double from = now_ms();
+
+        while( (id = Square_NextLoc(&d)) >= 0 )
+        {
+            loc = Configs_Loc(configs, id);
+            Square_AddLoc(
+                &d,
+                &(struct WorldMapLoc){ loc->map_function_id,
+                                       loc->map_scene_id,
+                                       loc->size_x,
+                                       loc->size_z,
+                                       loc->is_interactive });
+        }
+        more = Square_DrawPiece(&d, g_core->minimap.drawings, g_core->minimap.drawing_count);
+        from = now_ms() - from;
+        g_longest_ms = from > g_longest_ms ? from : g_longest_ms;
+        g_pieces++;
+        g_long_pieces += from > 1;
+    }
+    pixels = d.pixels;
+    d.pixels = NULL;
+    Square_Free(&d);
+    return pixels;
+}
+
 static void
 is_as_v3(struct WorldMapSquare const* square)
 {
@@ -154,13 +214,8 @@ is_as_v3(struct WorldMapSquare const* square)
     struct CacheProvider* const provider = Configs_Provider(g_core->configs);
     struct RSCache_WorldMapGeography const* const tiles = tiles_of(square);
     int const side = square->scale * SQUARE_TILES;
-    struct SquareDrawing again = { .provider = provider,
-                                   .of = tiles,
-                                   .background = WorldMap_Background(map()),
-                                   .scale = square->scale };
     struct ToriDraw_Sprite const* ours;
-    double from;
-    bool more = true;
+    uint32_t* again;
 
     CHECK(!tiles == !square->sprite);
     if( !tiles )
@@ -173,7 +228,7 @@ is_as_v3(struct WorldMapSquare const* square)
     worldmap_bake_region(
         provider,
         tiles,
-        WorldMap_Background(map()),
+        map()->view.background,
         square->scale,
         v3_pixels,
         &v3,
@@ -196,19 +251,9 @@ is_as_v3(struct WorldMapSquare const* square)
         CHECK(square->marks[i].x == v3.icons[i].tile_x);
         CHECK(square->marks[i].y == v3.icons[i].tile_y);
     }
-    /* Once more, for the time of its pieces. */
-    Square_Begin(&again);
-    while( more )
-    {
-        from = now_ms();
-        more = Square_DrawPiece(&again, g_core->minimap.drawings, g_core->minimap.drawing_count);
-        from = now_ms() - from;
-        g_longest_ms = from > g_longest_ms ? from : g_longest_ms;
-        g_pieces++;
-        g_long_pieces += from > 1;
-    }
-    CHECK(memcmp(v3_pixels, again.pixels, (size_t)side * (size_t)side * 4) == 0);
-    Square_Reset(&again);
+    again = draw_alone(square, tiles);
+    CHECK(memcmp(v3_pixels, again, (size_t)side * (size_t)side * 4) == 0);
+    ToriMem_Free(ToriMem_Ui(), again);
     CacheProvider_WorldMapGeographyRelease(
         provider, CacheProvider_WorldMapGeographyKey(square->area, square->x, square->y));
     g_compared++;
@@ -222,18 +267,19 @@ compare_seen(void)
     {
         CHECK(map()->shown[i] >= 0);
         CHECK(
-            map()->squares[map()->shown[i]].scale == map()->scale ||
+            map()->squares[map()->shown[i]].scale == map()->view.scale ||
             !map()->squares[map()->shown[i]].sprite);
     }
     for( int i = 0; i < map()->square_count; i++ )
-        if( map()->squares[i].scale == map()->scale && map()->squares[i].area == map()->area->id )
+        if( map()->squares[i].scale == map()->view.scale &&
+            map()->squares[i].area == map()->view.area )
             is_as_v3(&map()->squares[i]);
 }
 
 static struct UITreeEmitDesc const*
 entry(void)
 {
-    return g_core->world_map.shown;
+    return g_core->entries.world_map;
 }
 
 /* A button does that. */
@@ -259,9 +305,10 @@ test_open(void)
     half_frame();
     CHECK(entry());
     CHECK(entry()->w > 100);
-    CHECK(map()->area);
-    CHECK(!WorldMap_IsComplete(map()));
-    CHECK(g_core->world_map.task);
+    CHECK(map()->has_area);
+    CHECK(map()->icon_count > 0);
+    CHECK(!is_whole());
+    CHECK(g_core->world_map_task);
     rest_of_frame();
     OK("the world map is open, %d x %d, and has nothing yet", entry()->w, entry()->h);
     frames_until_whole();
@@ -277,9 +324,9 @@ test_open(void)
     OK("%d squares and %d icons", sprites, entry()->worldmap_tile_count - sprites);
     show_overview();
     frame();
-    CHECK(g_core->world_map.shown_small);
-    CHECK(g_core->world_map.shown_small->worldmap_tile_count == 1);
-    CHECK(Scene_Get(g_core->scene, g_core->world_map.overview));
+    CHECK(g_core->entries.world_map_overview);
+    CHECK(g_core->entries.world_map_overview->worldmap_tile_count == 1);
+    CHECK(Scene_Get(g_core->scene, map()->overview));
     OK("and the small picture of all of it");
 }
 
@@ -329,7 +376,7 @@ test_old_ones(void)
     frames_until_whole();
     RS_WorldMap_SetZoomInstant(said(), 100);
     half_frame();
-    CHECK(!WorldMap_IsComplete(map()));
+    CHECK(!is_whole());
     for( int i = 0; i < map()->visits->count; i++ )
         CHECK(map()->shown[i] >= 0);
     for( int i = 0; i < entry()->worldmap_tile_count; i++ )
@@ -359,18 +406,19 @@ test_close(void)
     /* In the middle of it. */
     RS_WorldMap_SetZoomInstant(said(), 75);
     half_frame();
-    CHECK(!WorldMap_IsComplete(map()));
-    CHECK(g_core->world_map.task);
+    CHECK(!is_whole());
+    CHECK(g_core->world_map_task);
     GameCore_OpenInterface(g_core, -1, TOP, 0);
     for( int i = 0; i < 20; i++ )
         frame();
-    CHECK(!g_core->world_map.task);
+    CHECK(!g_core->world_map_task);
     CHECK(map()->square_count == 0);
     CHECK(map()->bytes == 0);
     CHECK(!map()->squares);
     CHECK(!map()->visits);
-    CHECK(!g_core->world_map.elements);
-    CHECK(!g_core->world_map.overview);
+    CHECK(!map()->elements);
+    CHECK(!map()->unused);
+    CHECK(!map()->overview);
     OK("closed while it is being made, it holds nothing");
     GameCore_OpenInterface(g_core, -1, WORLD_MAP, 0);
     frames_until_whole();

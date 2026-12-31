@@ -3,7 +3,8 @@
 #include "cmd/cmdbus.h"
 #include "game/rs_server_tick.h"
 #include "mem/torirs_mem.h"
-#include "net/login/login_osrs_block.h"
+#include "net/login/login_osrs_messages.h"
+#include "net/login/login_vtable.h"
 #include "net/net.h"
 #include "net/net_link_watch.h"
 #include "net/net_out.h"
@@ -14,6 +15,7 @@
 #include "telemetry/telemetry.h"
 
 #include <assert.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -29,6 +31,8 @@ enum
 struct Session
 {
     struct ToriRS_Network net;
+    /* The revision's table, but for its login: that is k_login. */
+    struct GameProtoRevTable table;
     struct NetLinkWatch link;
     struct SessionRecords records;
     char host[160];
@@ -45,9 +49,16 @@ struct Session
     /* The last one seen ends the session. */
     bool logout_seen;
 
-    /* Not told yet. If both, it was logged in first: a login needs the platform, and so a frame. */
+    /* Of a login: what has come and is not read. */
+    uint8_t* login_bytes;
+    int login_count;
+    int login_capacity;
+    struct LoginOsrsAnswer const* accepted; /* while Session_EnterGame runs */
+
+    /* Not told yet, in this order: a session is dialled again only after it was lost. */
     bool logged_in;
     enum SessionEvent lost;
+    bool dial_again;
 
     bool is_new; /* the one that was dialled last asked for no old session */
     int game_streams;
@@ -59,6 +70,85 @@ struct Session
     uint64_t sent_at;
     /* The player asked to leave: a link lost before this is 0 is the logout. */
     int logout_wait;
+};
+
+/*
+ * v3's network drives a login itself, by the machine that the revision's table names, inside the
+ * call that brings the bytes. Ours is a Task. So the network is given a machine that does nothing:
+ * it waits until Session_EnterGame has the server's answer, and hands that over. Then the network
+ * does what it does after every login: it says the player's slot, reads the player table of a
+ * RECONNECT_OK, and takes the bytes behind the answer as the game stream.
+ */
+static void*
+login_begin(
+    struct ToriRS_Network* net,
+    char const* user,
+    char const* password)
+{
+    return (char*)net - offsetof(struct Session, net);
+}
+
+static int
+login_take_answer(
+    void* session,
+    uint8_t const* bytes,
+    int count)
+{
+    struct Session const* const s = session;
+
+    assert(s->accepted);
+    assert(count >= s->accepted->used);
+    return s->accepted->used;
+}
+
+static int
+login_send_nothing(
+    void* session,
+    uint8_t* out,
+    int size)
+{
+    return 0;
+}
+
+static int
+login_state(void* session)
+{
+    struct Session const* const s = session;
+
+    return s->accepted ? LOGINPROTO_SUCCESS : LOGINPROTO_AWAIT_RECV;
+}
+
+static int
+login_player_slot(void* session)
+{
+    struct Session const* const s = session;
+
+    return s->net.local_index;
+}
+
+static uint8_t const*
+login_player_info(
+    void* session,
+    int* count)
+{
+    struct Session const* const s = session;
+
+    *count = s->accepted->player_info_len;
+    return s->accepted->player_info;
+}
+
+static void
+login_end(void* session)
+{}
+
+static struct NetLoginVTable const k_login = {
+    .new_ = login_begin,
+    .recv = login_take_answer,
+    .send = login_send_nothing,
+    .poll = login_state,
+    .local_index = login_player_slot,
+    .reconnect_block = login_player_info,
+    .free_ = login_end,
 };
 
 static void
@@ -86,7 +176,7 @@ Session_New(struct SessionServer const* server)
         snprintf(s->host, sizeof(s->host), "%s", server->host[0] ? server->host : "replay");
     ToriRS_Network_Enable(&s->net);
     /* Asked of the table, not learned from the first end: the login's tick is a tick too. */
-    Session_SetRevision(s, s->net.rev, 0, "");
+    Session_SetRevision(s, server->rev, 0, "");
     NetLinkWatch_Reset(&s->link);
     forget_records(s);
     return s;
@@ -103,9 +193,11 @@ Session_SetRevision(
     assert(rev);
     assert(pack);
     assert(s->net.state == TORIRS_NET_DISCONNECTED);
-    if( client_version > 0 && rev != s->net.rev )
+    if( client_version > 0 && strcmp(rev->name, s->net.rev->name) != 0 )
         GameProtoRev_SetClientVersion(rev, client_version);
-    s->net.rev = rev;
+    s->table = *rev;
+    s->table.login = &k_login;
+    s->net.rev = &s->table;
     s->ticks_have_ends = rev->packetin_wire(PKT_NAME_SERVER_TICK_END) >= 0;
     ToriRS_Network_SetPackRevconfig(&s->net, pack[0] ? pack : OSRS_LOGIN_PACK_NONE);
 }
@@ -117,6 +209,7 @@ Session_Free(struct Session* s)
         return;
     ToriRS_Network_Free(&s->net);
     ProtoAdapt_FreePools();
+    ToriMem_Free(ToriMem_Net(), s->login_bytes);
     ToriMem_Free(ToriMem_Net(), s);
 }
 
@@ -168,6 +261,11 @@ Session_TakeEvent(struct Session* s)
     }
     event = s->lost;
     s->lost = SESSION_NOTHING;
+    if( event == SESSION_NOTHING && s->dial_again )
+    {
+        s->dial_again = false;
+        event = SESSION_DIAL_AGAIN;
+    }
     return event;
 }
 
@@ -232,43 +330,189 @@ Session_NextPacket(
     return true;
 }
 
-/* ---- the login and the end of a session ---- */
+/* ---- the login ---- */
+
+/* The network has another state, or more packets. */
+static void
+take_network_changes(struct Session* s)
+{
+    if( s->net.game_stream_serial != s->game_streams )
+    {
+        s->game_streams = s->net.game_stream_serial;
+        s->logged_in = true;
+        s->heard = true;
+    }
+    see_new_packets(s);
+    /* The link closed inside a tick: what came of it counts, as in the real client, and no more
+     * comes. */
+    if( !Session_IsInGame(s) )
+        close_tick(s);
+}
 
 static void
-begin_session(
+begin_login(struct Session* s)
+{
+    TORI_TELEM_LINE(DEBUG_TRACE, "session: log in to %s\n", s->host);
+    s->login_count = 0;
+    s->is_new = !login_osrs_can_present_seed(&s->net);
+    s->net.conn_status = TORIRS_NET_STATUS_CONNECTING; /* what it was is the last link's */
+}
+
+void
+Session_Dial(
     struct Session* s,
-    char const* user)
+    struct SessionAccount const* account)
 {
     assert(s);
-    assert(user);
-    assert(user[0]);
+    assert(account);
+    assert(account->user[0]);
     assert(s->net.state == TORIRS_NET_DISCONNECTED);
-    TORI_TELEM_LINE(DEBUG_TRACE, "session: log in to %s\n", s->host);
     NetLinkWatch_Reset(&s->link);
-    s->is_new = true;
+    if( account->with_token )
+        ToriRS_Network_ConnectLoginToken(&s->net, s->host, account->user, account->secret);
+    else
+        ToriRS_Network_ConnectLogin(&s->net, s->host, account->user, account->secret);
+    begin_login(s);
 }
 
 void
-Session_Login(
-    struct Session* s,
-    char const* user,
-    char const* password)
+Session_DialAgain(struct Session* s)
 {
-    assert(password);
-    begin_session(s, user);
-    ToriRS_Network_ConnectLogin(&s->net, s->host, user, password);
+    int dialled;
+
+    assert(s);
+    dialled = ToriRS_Network_Reconnect(&s->net);
+    assert(dialled && "somebody was logged in");
+    (void)dialled;
+    begin_login(s);
+}
+
+bool
+Session_IsLoggingIn(struct Session const* s)
+{
+    assert(s);
+    return s->net.state == TORIRS_NET_LOGIN;
+}
+
+bool
+Session_IsLinkUp(struct Session const* s)
+{
+    assert(s);
+    return s->net.conn_status == TORIRS_NET_STATUS_CONNECTED;
+}
+
+static void
+keep_login_bytes(
+    struct Session* s,
+    void const* bytes,
+    int count)
+{
+    if( s->login_count + count > s->login_capacity )
+    {
+        s->login_capacity = (s->login_count + count) * 2;
+        s->login_bytes = ToriMem_Realloc(ToriMem_Net(), s->login_bytes, (size_t)s->login_capacity);
+        assert(s->login_bytes);
+    }
+    memcpy(s->login_bytes + s->login_count, bytes, (size_t)count);
+    s->login_count += count;
+}
+
+uint8_t const*
+Session_LoginBytes(
+    struct Session const* s,
+    int* count)
+{
+    assert(s);
+    assert(count);
+    *count = s->login_count;
+    return s->login_bytes;
 }
 
 void
-Session_LoginWithToken(
+Session_DropLoginBytes(
     struct Session* s,
-    char const* user,
-    char const* token)
+    int count)
 {
-    assert(token);
-    begin_session(s, user);
-    ToriRS_Network_ConnectLoginToken(&s->net, s->host, user, token);
+    assert(s);
+    assert(count > 0);
+    assert(count <= s->login_count);
+    s->login_count -= count;
+    memmove(s->login_bytes, s->login_bytes + count, (size_t)s->login_count);
 }
+
+void
+Session_SendLoginBytes(
+    struct Session* s,
+    uint8_t const* bytes,
+    int count)
+{
+    assert(s);
+    assert(bytes);
+    if( Session_IsLoggingIn(s) )
+        ToriRS_Network_SendRaw(&s->net, bytes, count);
+}
+
+void
+Session_EnterGame(
+    struct Session* s,
+    int32_t const seed[4],
+    struct LoginOsrsAnswer const* answer)
+{
+    struct ToriRS_Network* const net = &s->net;
+
+    assert(s);
+    assert(seed);
+    assert(answer);
+    assert(answer->kind == LOGIN_OSRS_ANSWER_OK || answer->kind == LOGIN_OSRS_ANSWER_RECONNECT_OK);
+    assert(Session_IsLoggingIn(s));
+    memcpy(net->prev_seed, seed, sizeof(net->prev_seed));
+    net->has_prev_seed = 1;
+    if( answer->kind == LOGIN_OSRS_ANSWER_OK )
+    {
+        net->local_index = answer->local_index;
+        net->staff_mod_level = answer->staff_mod_level;
+        net->member = answer->member;
+    }
+    login_osrs_seed_ciphers(seed, net->random_out, net->random_in);
+    s->accepted = answer;
+    ToriRS_Network_HandleCmd(net, TORIRS_CMD_NET_RECV, s->login_bytes, s->login_count);
+    s->accepted = NULL;
+    s->login_count = 0;
+    assert(Session_IsInGame(s));
+    take_network_changes(s);
+}
+
+/* The network, told that the link is closed, forgets the seed that was presented, if one was: the
+ * next one is a new login (login_failed in net/net.c). */
+void
+Session_FailLogin(
+    struct Session* s,
+    int reply)
+{
+    int32_t const closed = TORIRS_NET_STATUS_DISCONNECTED;
+
+    assert(s);
+    assert(!Session_IsInGame(s));
+    if( Session_IsLoggingIn(s) )
+    {
+        ToriRS_Network_HandleCmd(
+            &s->net, TORIRS_CMD_NET_STATUS, (uint8_t const*)&closed, (int)sizeof(closed));
+        ToriRS_Network_Logout(&s->net); /* our end of the link too */
+    }
+    s->net.login_reply = reply;
+    if( !Session_Reconnecting(s) )
+        s->lost = SESSION_LOST_REFUSED;
+}
+
+void
+Session_GiveUpLogin(struct Session* s)
+{
+    assert(s);
+    if( Session_IsLoggingIn(s) )
+        ToriRS_Network_Logout(&s->net);
+}
+
+/* ---- the end of a session ---- */
 
 /* The close goes into the send ring, behind what was sent before it. */
 static void
@@ -288,6 +532,7 @@ end_session(
     s->logout_seen = false;
     s->heard = false;
     s->logout_wait = 0;
+    s->dial_again = false;
     if( why != SESSION_LOST_LINK )
         forget_records(s);
     /* The other two dial again; a watch that knows of no session does not. */
@@ -353,32 +598,21 @@ Session_HandleNetCommand(
     void const* payload,
     int bytes)
 {
-    enum ToriRS_NetState was;
-
     assert(s);
     assert(
         type == TORIRS_CMD_NET_CONNECT || type == TORIRS_CMD_NET_RECV ||
         type == TORIRS_CMD_NET_STATUS);
     if( bytes > 0 )
         assert(payload);
-    was = s->net.state;
+    if( type == TORIRS_CMD_NET_RECV && Session_IsLoggingIn(s) )
+    {
+        keep_login_bytes(s, payload, bytes);
+        return;
+    }
     ToriRS_Network_HandleCmd(&s->net, (uint32_t)type, payload, bytes);
     if( type == TORIRS_CMD_NET_RECV && Session_IsInGame(s) )
         s->heard = true;
-    if( s->net.game_stream_serial != s->game_streams )
-    {
-        s->game_streams = s->net.game_stream_serial;
-        s->logged_in = true;
-    }
-    else if(
-        was == TORIRS_NET_LOGIN && s->net.state == TORIRS_NET_DISCONNECTED &&
-        !Session_Reconnecting(s) )
-        s->lost = SESSION_LOST_REFUSED;
-    see_new_packets(s);
-    /* The link closed inside a tick: what came of it counts, as in the real client, and no more
-     * comes. */
-    if( !Session_IsInGame(s) )
-        close_tick(s);
+    take_network_changes(s);
 }
 
 static void
@@ -425,9 +659,7 @@ watch_link(struct Session* s)
     case NET_LINK_RECONNECT:
         TORI_TELEM_LINE(
             DEBUG_TRACE, "session: dial again, attempt %d\n", s->link.reconnect_attempts);
-        s->is_new = !s->net.has_prev_seed || s->net.rev->reconnect_kind != NET_RECONNECT_SEED;
-        if( !ToriRS_Network_Reconnect(&s->net) )
-            end_session(s, SESSION_LOST_GAVE_UP);
+        s->dial_again = true;
         break;
     case NET_LINK_GAVE_UP:
         end_session(s, SESSION_LOST_GAVE_UP);

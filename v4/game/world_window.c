@@ -73,9 +73,9 @@ struct Task_WorldWindow
     struct RegionBuild* build;
     /* ---- until it is put in ---- */
     struct DrawnMap* drawn;
-    struct WorldZoneFacts* facts; /* what its zones were made of */
-    uint8_t* keeps;               /* by zone: enum Keep */
-    bool posted;                  /* it is on the main strand to be put in */
+    struct WorldZoneFacts* facts;       /* what its zones were made of */
+    uint8_t* keeps;                     /* by zone: enum Keep */
+    struct Task_InstallWindow* install; /* on the main strand, to put it in. NULL: not there */
     /* ---- after that ---- */
     uint8_t* asked; /* by zone */
     int zone;
@@ -217,9 +217,12 @@ install_step(
     struct ToriRS_Pass* pass)
 {
     struct Task_WorldWindow* const self = ((struct Task_InstallWindow*)task)->window;
-    struct DrawnMap* const old = self->core->drawn[self->view];
+    struct DrawnMap* old;
 
     (void)pass;
+    if( !self )
+        return PT_ENDED;
+    old = self->core->drawn[self->view];
     keep_zones(self, old);
     GameCore_InstallWorldWindow(self->core, self->view, self->build, self->drawn);
     self->drawn = NULL;
@@ -234,14 +237,17 @@ install_step(
 static void
 install_free(struct ToriRS_Task* task)
 {
-    ((struct Task_InstallWindow*)task)->window->posted = false;
+    struct Task_WorldWindow* const window = ((struct Task_InstallWindow*)task)->window;
+
+    if( window )
+        window->install = NULL;
     ToriMem_Free(ToriMem_Scene(), task);
 }
 
 static struct ToriRS_TaskVTable const k_install = { .step = install_step, .free = install_free };
 
-/* No packet comes between this and the install, for what is on the main strand is done before the
- * next one. So nobody can have dropped the window meanwhile. */
+/* It is behind the packets that are there already. In a login their step takes many frames
+ * (finish_step in step.c), and one of them may drop this window: then the install does nothing. */
 static void
 post_install(struct Task_WorldWindow* self)
 {
@@ -251,7 +257,7 @@ post_install(struct Task_WorldWindow* self)
     install->task.vtable = &k_install;
     strcpy(install->task.name, "InstallWindow");
     install->window = self;
-    self->posted = true;
+    self->install = install;
     Strand_Post(self->core->main, &install->task);
 }
 
@@ -721,8 +727,8 @@ window_step(
     }
 
     post_install(self);
-    TASK_AWAIT_NEXT_FRAME(self, self->core->scheduler);
-    assert(!self->posted);
+    while( self->install )
+        TASK_AWAIT_NEXT_FRAME(self, self->core->scheduler);
     RegionBuild_FreeOldMap(self->build);
     if( TORI_TELEM_ON(REBUILD_TIMING) )
         log_slow_map(self, "walkable");
@@ -768,7 +774,8 @@ window_free(struct ToriRS_Task* task)
     struct Task_WorldWindow* const self = (struct Task_WorldWindow*)task;
     struct GameCoreScheduler* const scheduler = self->core->scheduler;
 
-    assert(!self->posted);
+    if( self->install )
+        self->install->window = NULL;
     for( int i = 0; i < self->part_count; i++ )
     {
         struct Part* const part = part_at(self, i);

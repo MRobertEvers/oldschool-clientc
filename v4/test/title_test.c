@@ -104,9 +104,12 @@ test_refused(
     click(core, "Existing User");
     CHECK(Title_HasFocusedField(core->title.title));
     log_in(core);
-    serve(server); /* the first word */
-    server_give(server, 1000);
-    frames(core, 1);
+    for( int i = 0; i < 2; i++ ) /* the link, and the first word */
+    {
+        serve(server);
+        server_give(server, 1000);
+        frames(core, 1);
+    }
     while( ToriRS_Network_PopOut(Session_Network(core->session), &header, payload) )
         continue; /* the block, to which there is another answer than serve()'s */
     send_bytes(server, &reply, 1);
@@ -210,7 +213,7 @@ main(void)
     PlatformX_IO_InitDat2Disk(g_px, disk);
     host.store = g_px;
     core = GameCore_New(&config, &host);
-    server_start(&server, core->session);
+    server_start(&server, core);
     test_comes(core);
     test_refused(core, &server);
     test_login_and_logout(core, &server);

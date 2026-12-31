@@ -455,7 +455,7 @@ start(
     memset(&g_book, 0, sizeof(g_book));
     memset(g_book.npcs, -1, sizeof(g_book.npcs));
     g_core = GameCore_New(&config, &g_host);
-    server_start(&g_server, g_core->session);
+    server_start(&g_server, g_core);
     for( ; on && !g_core->plugins; waited++ )
     {
         CHECK(waited < 400);

@@ -448,7 +448,7 @@ GameCore_Paint(struct GameCore* core)
     bool const has_map = core->scene && core->drawn[WORLDVIEW_ROOT];
 
     core->painted = core->seen_changed ||
-                    core->world_map.shown || /* that glides and flashes by itself */
+                    core->entries.world_map || /* that glides and flashes by itself */
                     core->loading_box.shown != GameCore_IsLoadingBoxNeeded(core);
     core->seen_changed = false;
     if( !core->painted )
