@@ -45,7 +45,7 @@
  *
  * SEALED TASKS (v3's task/task_sealed.h: decode this, given its bytes) have their turns here among
  * all others, by how long they wait. What they do, and on which thread, is not known here: whose
- * turn it is, is said to GameCore, which gives it (game/worker_and_library.h).
+ * turn it is, is said to GameCore, which gives it (game/background_tasks.h).
  *
  * One thread. From inside a Task only Start, Strand_PostTask and the TASK_* macros are called.
  */

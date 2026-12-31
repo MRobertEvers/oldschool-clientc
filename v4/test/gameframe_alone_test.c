@@ -1,10 +1,10 @@
 /*
- * The frame round the game of 2004 by itself: `make -C v4 test-frame_alone`. It is linked with
- * frame/ alone and what that needs of v3. This test has the description that Revision reads, for
- * each of the revisions that there are, and gives a number for each picture; there is no cache.
+ * The frame round the game of 2004 by itself: `make -C v4 test-gameframe_alone`. It is linked with
+ * gameframe/ alone and what that needs of v3. This test has the description that Revision reads,
+ * for each of the revisions that there are, and gives a number for each picture; there is no cache.
  */
 #include "engine/uitree_builder/uitree_builder_manifest.h"
-#include "frame/gameframe_build.h"
+#include "gameframe/gameframe_build.h"
 #include "mem/torirs_mem.h"
 #include "ui/torirs_chrome_skin.h"
 #include "ui/uitree.h"
@@ -217,6 +217,6 @@ main(void)
     test_frame(UI245, "revconfig/rs289lc/client_revconfig_rs289lc.ini");
     test_frame(UI245, "revconfig/rs245_2lc/client_revconfig_rs245_2lc.ini");
     test_frame(UI225, "revconfig/rs225lc/client_revconfig_rs225lc.ini");
-    printf("frame_alone: PASS\n");
+    printf("gameframe_alone: PASS\n");
     return 0;
 }

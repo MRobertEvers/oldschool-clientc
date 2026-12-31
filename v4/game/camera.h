@@ -2,18 +2,14 @@
 #define V4_GAME_CAMERA_H
 
 /*
- * GameCore's work for the camera (camera.c; the server's packets for it: packets_camera.c).
+ * GameCore's work for the camera (camera.c; the server's packets for it: packets_camera.c): who
+ * controls it, whom it follows, and what the ground is like where it goes. The arithmetic is
+ * camera/camera.h's.
  *
- * Two move it, and neither knows of the other: the server (v3's CamScript: where to, how fast, and
- * the shake) and the player (v3's WorldCameraOrbit: behind whom it follows, by his keys and mouse).
- * Who of them has it, the way back from the one to the other, and what the ground is like where it
- * goes is GameCore's to say. What comes of it is `still` and `eye`.
- *
- * Places are fine units of the map in use, a tile is 128; up is less y.
+ * The server moves it (CAM_*), or the player behind whom it follows, or the player's keys alone
+ * (CAM_MODE 1), and none of them knows of the others.
  */
-#include "render/cam_script.h"
-#include "render/world_camera_orbit.h"
-#include "render/world_picture_camera.h"
+#include "camera/camera.h"
 
 #include <stdbool.h>
 
@@ -22,69 +18,20 @@ struct RevConfigCameraItem;
 struct RevPacket;
 struct World;
 
-struct GameCamera
-{
-    struct CamScript server;
-    struct WorldCameraOrbit player;
-    struct WorldCameraKeys keys;   /* held now */
-    int zoom;                      /* how far back it sits, as the wheel moved it */
-    struct ToriDraw_Camera steady; /* without the shake */
-    struct ToriDraw_Position eye;
-    /* The server's look turns in eighths of `still`'s units. Good while `still` shows them. */
-    struct
-    {
-        bool is_valid;
-        int pitch;
-        int yaw;
-        int shown_pitch;
-        int shown_yaw;
-    } fine_angles;
-};
-
-/* Whom it follows. */
-struct CameraFocus
-{
-    int x;
-    int z;
-    int ground; /* there */
-};
-
+struct CameraRules
+GameCore_MakeCameraRules(struct RevConfigCameraItem const* from);
 /* As before anyone touched it: at a login. */
 void
-GameCamera_Reset(
-    struct GameCamera* c,
-    struct RevConfigCameraItem const* rules);
-/* How the camera may move now. `near`, `far`: extra distance in a low and in a high view of the
- * world (VIEWPORT_SETZOOM); `height`: height of the view. */
-struct WorldCameraLimits
-GameCamera_CalculateLimits(
-    struct GameCamera const* c,
-    struct RevConfigCameraItem const* rules,
-    int near,
-    int far,
-    int height);
-/* How far back it may sit. */
-int
-GameCamera_ClampZoom(
-    struct RevConfigCameraItem const* rules,
-    int zoom);
-/* One step of 20 ms. `focus` NULL: there is nobody to follow, and only the server moves the
- * camera. */
+GameCore_ResetCamera(struct GameCore* core);
+/* One step of 20 ms on `map`. `focus` NULL: there is nobody to follow, and only the server moves
+ * the camera. */
 void
 GameCamera_Step(
-    struct GameCamera* c,
+    struct Camera* c,
     struct WorldCameraLimits const* limits,
     struct World const* map,
     int level,
     struct CameraFocus const* focus);
-/* CAM_LOOKAT, at once. */
-void
-GameCamera_LookAt(
-    struct GameCamera* c,
-    struct WorldCameraLimits const* limits,
-    int x,
-    int y,
-    int z);
 
 struct WorldCameraLimits
 GameCore_GetCameraLimits(struct GameCore const* core);
@@ -104,12 +51,6 @@ void
 GameCore_ZoomCamera(
     struct GameCore* core,
     int notches);
-/* The map's corner has moved by so many tiles. */
-void
-GameCore_ShiftCameraToMap(
-    struct GameCore* core,
-    int tiles_x,
-    int tiles_z);
 /* The camera for drawing, with the shake. */
 struct WorldPictureCamera
 GameCore_GetPictureCamera(struct GameCore const* core);

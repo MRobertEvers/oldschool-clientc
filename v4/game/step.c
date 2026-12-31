@@ -1,6 +1,7 @@
 /* One frame of the game: before the picture (GameCore_Step), and after it (GameCore_EndFrame,
  * GameCore_RunUntilDeadline). */
 #include "cmd/cmdbus.h"
+#include "game/background_tasks.h"
 #include "game/core.h"
 #include "game/frame_log.h"
 #include "game/game_core.h"
@@ -9,7 +10,6 @@
 #include "game/plugin_changes.h"
 #include "game/settings_changes.h"
 #include "game/sound_changes.h"
-#include "game/worker_and_library.h"
 #include "game/world_changes.h"
 #include "interface/interface.h"
 #include "mem/torirs_mem.h"

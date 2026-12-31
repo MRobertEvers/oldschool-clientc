@@ -6,6 +6,7 @@
 LAYERS = (
     (
         "timing",
+        "camera",
         "device",
         "canvas",
         "phone",
@@ -31,7 +32,7 @@ LAYERS = (
         "interface",
         "actors",
         "chat",
-        "frame",
+        "gameframe",
         "painter",
         "worldbuilder",
         "sound",

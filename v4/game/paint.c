@@ -57,7 +57,7 @@ GameCore_CreateScene(struct GameCore* core)
     Scene_EndGroup(core->scene, core->dynamic_group);
     Scene_ShowGroup(core->scene, core->dynamic_group);
     core->world_paint_order = painter_buffer_new();
-    GameCamera_Reset(&core->camera, &core->rules.camera);
+    GameCore_ResetCamera(core);
 }
 
 int

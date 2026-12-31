@@ -325,3 +325,6 @@ v3's world map, and its map editor's. Here: worldmap/
 
 The window of the plugins in v3's browser asks whether its server of files is there, before it lists them. Here nobody does: the page is a desktop's, which has them on its disk (pluginwindow/)
     PlatformX_IO_ServerReachable
+
+v3's step of the followed point toward the focus, in a file that needs all of the world. Here: Camera_StepTowardFocus (camera/)
+    Wev_SmoothCameraFocus

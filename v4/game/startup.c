@@ -1,5 +1,6 @@
 /* The startup Task: on its own strand, for it waits. */
 #include "game/accounts.h"
+#include "game/background_tasks.h"
 #include "game/cache_reader.h"
 #include "game/core.h"
 #include "game/music_2004.h"
@@ -7,7 +8,6 @@
 #include "game/settings_changes.h"
 #include "game/sound_changes.h"
 #include "game/startup_cache.h"
-#include "game/worker_and_library.h"
 #include "mem/torirs_mem.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"

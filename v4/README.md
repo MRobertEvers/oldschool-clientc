@@ -34,11 +34,11 @@ picture is made, with what has come by then.
         platform/      the machine: window, files, sockets, renderers
         game/          GameCore: owns every module, and says who does what, and when
         duelisteners pluginsnapshots pointer
-        interface actors chat frame painter worldbuilder sound minimap overlays worldmap sailing maploading
+        interface actors chat gameframe painter worldbuilder sound minimap overlays worldmap sailing maploading
         title settingspickers recipes plugins pluginobjects pluginwindow
         world scene modelbuilder scripts conditions plugindrawing
         scheduler configs session mapmaking
-        timing device canvas phone worker revision
+        timing camera device canvas phone worker revision
 
    A module may call those in a lower layer, never one beside or above it. It is one struct and plain
    functions, calls nobody back, is given no table of functions to call up with, and starts no
@@ -52,8 +52,8 @@ picture is made, with what has come by then.
    counts what each one needs. A lower module is used where that is simpler than a request.
    What has state of its own is a module; a module that holds several of those and coordinates them is
    a second GameCore. The coordinating is written in `game/`, and the systems stand side by side
-   (`game/camera.c`: the server's camera and the player's). A calculation without state may be
-   called by anyone.
+   (`game/camera.c`: the server's camera and the player's; the arithmetic of both is in `camera/`). A
+   calculation without state may be called by anyone.
    What a module has inside is its own. The interface's components are v3's tree, and GameCore asks and
    changes them through `interface/*.h`, never by a `UITree_` function; only v3's own code that wants all
    of the tree is handed it (`Interface_GetTree`).

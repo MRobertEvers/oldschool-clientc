@@ -501,15 +501,15 @@ ground_of(
 static void
 test_camera(struct GameCore* core)
 {
-    struct GameCamera* const camera = &core->camera;
+    struct Camera* const camera = &core->camera;
     int const x = core->world->root->_base_tile_x;
     int const z = core->world->root->_base_tile_z;
     struct ToriDraw_Position rest;
-    struct GameCamera moved;
+    struct Camera moved;
     bool shakes = false;
 
     /* Behind him, whom it looks at: the way from the eye along the yaw meets him. */
-    GameCamera_Reset(camera, &core->revision->profile.camera);
+    GameCore_ResetCamera(core);
     camera->player.yaw = 512;
     steps(core, 300);
     CHECK(camera->eye.z == 6464 && camera->eye.x > 6464 && camera->steady.yaw == 512);
@@ -584,7 +584,7 @@ test_camera(struct GameCore* core)
 
     /* The map moves under it: the same place, counted from another corner. */
     moved = *camera;
-    GameCore_ShiftCameraToMap(core, 8, -16);
+    Camera_ShiftToMap(camera, 8, -16);
     CHECK(camera->eye.x == moved.eye.x - 1024 && camera->eye.z == moved.eye.z + 2048);
     *camera = moved;
 

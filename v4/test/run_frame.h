@@ -13,9 +13,9 @@
  *
  * Who does the requests, and V4_LATE_IO=1: test/fake_platform.h.
  */
+#include "game/background_tasks.h"
 #include "game/core.h"
 #include "game/game_core.h"
-#include "game/worker_and_library.h"
 #include "revision/revision.h"
 #include "scene/commands.h"
 #include "scheduler/game_core_scheduler.h"

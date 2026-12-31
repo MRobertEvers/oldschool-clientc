@@ -1204,7 +1204,7 @@ GameCore_InstallMap(
     {
         struct World const* const root = GameWorld_GetRootMap(w);
 
-        GameCore_ShiftCameraToMap(core, root->_base_tile_x - was_x, root->_base_tile_z - was_z);
+        Camera_ShiftToMap(&core->camera, root->_base_tile_x - was_x, root->_base_tile_z - was_z);
         GameCore_MoveMiniMapToMap(core, root->_base_tile_x - was_x, root->_base_tile_z - was_z);
         GameCore_CloseMenu(core); /* its rows name tiles of the old map */
         GameCore_NotifyPluginsMapChanged(core);
@@ -1268,7 +1268,7 @@ GameCore_ResetWorld(struct GameCore* core)
     MapLoading_Reset(&core->map_loading);
     GameWorld_Reset(core->world);
     if( core->scene )
-        GameCamera_Reset(&core->camera, &core->rules.camera);
+        GameCore_ResetCamera(core);
 }
 
 void

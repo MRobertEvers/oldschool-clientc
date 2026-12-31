@@ -15,6 +15,8 @@ engine/torirs_types\.h engine/cache_provider\.h ui/uitree_emit\.h"""
 OWN = {
     # v3's rules of PLAYER_INFO and NPC_INFO, and what these ask of the look and the chat in it.
     "actors": r"game/rs_entity_apply game/rs_chat_text\.h game/rs_social\.h net/rev/gameproto_revisions\.h net/rev/packets/pkt_player_appearance world/entity_npc",
+    # v3's two cameras, the server's and the player's, and the way from a point to an eye behind it.
+    "camera": r"render/cam_script\.h render/world_camera_orbit\.h render/world_picture_camera\.h render/torirs_viewport_projection\.h render/torirs_world_projection\.h",
     # v3's rules, which are functions in a header and know no window.
     "canvas": r"platform/client_scale\.h",
     # v3's host of them writes the results into the nodes.
@@ -23,7 +25,7 @@ OWN = {
     "chat": r"game/rs_chat\.h input/torirs_input\.h input/torirs_keymap\.h",
     "device": r"input/ cmd/ perf/frame_clock",
     # What RevConfig says of the nodes, and v3's tree, into which they go.
-    "frame": r"engine/uitree_builder/uitree_builder_manifest\.h input/torirs_keymap\.h ui/",
+    "gameframe": r"engine/uitree_builder/uitree_builder_manifest\.h input/torirs_keymap\.h ui/",
     "interface": r"ui/ engine/uitree_from_component engine/torirs_component cs1vm/cs1_opcode\.h game/rs_clientcode\.h game/rs_session_info\.h game/rs_social\.h",
     # Zones, ids and numbers.
     "maploading": r"",
@@ -96,7 +98,6 @@ WORLD_CALCULATIONS = {
     "World_PickSetReset": "empties a list of the pointer's, which v3 has given World's name",
     "World_PickSetAdd": "adds a row to that list",
     "Wev_ParentFromDeck": "turns a point by a deck's box",
-    "Wev_SmoothCameraFocus": "moves two numbers of the camera nearer to two others",
 }
 # What World has inside is not read past its functions either; its entity models (GameWorld.entity_models) and its
 # cycle are public.

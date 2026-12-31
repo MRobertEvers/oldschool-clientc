@@ -247,7 +247,7 @@ struct GameCore
     /* paint.h */
     struct Scene* scene;                      /* NULL until Configs has started */
     int dynamic_group;                        /* its group of all that moves */
-    struct GameCamera camera;                 /* camera.h */
+    struct Camera camera;                     /* camera.h */
     bool has_depth_test;                      /* ZBUF */
     SceneId requested_sky;                    /* CAM_SKYBOX's model. Locked; 0: none */
     SceneId shown_sky;                        /* the one before, until that is here */

@@ -321,7 +321,11 @@ feature_set(
     if( strcmp(key, "camera_zoom") == 0 && value == REVCONFIG_CAMERA_WHEEL_PINNED )
         core->camera.zoom = camera->rest;
     if( f->at != FEATURE_IN_TABLE )
-        core->camera.zoom = GameCamera_ClampZoom(camera, core->camera.zoom);
+    {
+        struct CameraRules const rules = GameCore_MakeCameraRules(camera);
+
+        core->camera.zoom = Camera_ClampZoom(&rules, core->camera.zoom);
+    }
     core->picture_dirty = true;
     return 1;
 }

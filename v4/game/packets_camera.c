@@ -14,7 +14,6 @@
 #include "world/ground.h"
 
 #include <assert.h>
-#include <math.h>
 
 /* ---- where ---- */
 
@@ -81,7 +80,7 @@ start_camera_move(
     struct CameraMovement how,
     bool ignores_ground)
 {
-    struct GameCamera* const camera = &core->camera;
+    struct Camera* const camera = &core->camera;
     int from;
     int to;
 
@@ -116,24 +115,22 @@ start_camera_turn_to_tile(
     struct CameraTile at,
     struct CameraMovement how)
 {
-    struct GameCamera* const camera = &core->camera;
+    struct Camera* const camera = &core->camera;
     struct WorldCameraLimits const limits = GameCore_GetCameraLimits(core);
     int const up = CamScript_LookHeightFor(&camera->server, how.height, how.relative);
-    double const dx = tile_center(at.x) - camera->eye.x;
-    double const dz = tile_center(at.z) - camera->eye.z;
-    double const dy = at.ground_height - up - camera->eye.y;
-    int const pitch = (int)(atan2(dy, (double)(int)sqrt(dx * dx + dz * dz)) * 325.949) & 0x7ff;
 
-    CamScript_RotateCycles(
-        &camera->server,
-        camera->steady.pitch,
-        WorldCameraLimits_ClampPitch(&limits, pitch),
-        camera->steady.yaw,
-        (int)(atan2(dx, dz) * -325.949) & 0x7ff,
-        up,
-        GameWorld_GetRootMap(core->world)->cycle,
-        how.cycles,
-        how.easing);
+    Camera_StartTimedTurn(
+        camera,
+        &limits,
+        &(struct CameraTimedTurn){
+            .x = tile_center(at.x),
+            .y = at.ground_height - up,
+            .z = tile_center(at.z),
+            .look_height = up,
+            .start_cycle = GameWorld_GetRootMap(core->world)->cycle,
+            .duration = how.cycles,
+            .easing = how.easing,
+        });
 }
 
 /* `by`: else to. An axis that is to turn by 0, or to less than 0, goes on with what it does. */
@@ -232,7 +229,7 @@ handle_camera_packet(
     struct PktCamMoveTo const* const move = &packet->_cam_moveto;
     struct PktCamLookAt const* const look = &packet->_cam_lookat;
     struct PktCamShake const* const shake = &packet->_cam_shake;
-    struct GameCamera* const camera = &core->camera;
+    struct Camera* const camera = &core->camera;
     struct CamScript* const script = &camera->server;
     struct WorldCameraLimits limits;
     struct CameraTile at;
@@ -250,7 +247,7 @@ handle_camera_packet(
         at = to_map_tile(core, look->absolute, look->local_x, look->local_z);
         limits = GameCore_GetCameraLimits(core);
         if( CamScript_LookAt(script, at.x, at.z, look->height, look->rate, look->rate2) )
-            GameCamera_LookAt(
+            Camera_LookAtPoint(
                 camera,
                 &limits,
                 tile_center(at.x),

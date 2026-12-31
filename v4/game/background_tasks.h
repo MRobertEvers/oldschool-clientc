@@ -1,5 +1,5 @@
-#ifndef V4_GAME_WORKER_AND_LIBRARY_H
-#define V4_GAME_WORKER_AND_LIBRARY_H
+#ifndef V4_GAME_BACKGROUND_TASKS_H
+#define V4_GAME_BACKGROUND_TASKS_H
 
 /*
  * GameCore's work for what is done beside it: the sealed tasks (worker/kinds.h) and the one

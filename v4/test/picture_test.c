@@ -839,12 +839,12 @@ view_from(
     int yaw,
     bool depth)
 {
-    struct RevConfigCameraItem const* const rules = &r->revision->profile.camera;
+    struct CameraRules const rules = GameCore_MakeCameraRules(&r->revision->profile.camera);
     struct ToriRS_ViewportClamp const clamp = { TORIRS_VIEWPORT_CLAMP_FOV_MIN_UNSET,
                                                 TORIRS_VIEWPORT_CLAMP_FOV_MAX_UNSET,
                                                 TORIRS_VIEWPORT_CLAMP_ASPECT_MIN_UNSET,
                                                 TORIRS_VIEWPORT_CLAMP_ASPECT_MAX_UNSET };
-    struct GameCamera camera;
+    struct Camera camera;
     struct WorldCameraLimits limits;
     struct ToriDraw_Position before;
     struct View v = { 0 };
@@ -852,12 +852,19 @@ view_from(
     int const z = (stand[1] - world->_base_tile_z) * 128 + 64;
     struct CameraFocus const focus = { x, z, World_HeightAt(world, x, z, stand[2]) };
 
-    GameCamera_Reset(&camera, rules);
-    camera.steady.projection_scale =
-        ToriRS_ProjectionForViewport(
-            TORIRS_ENV_SCALE_AUTO, -1, rules->viewport_zoom, true, WIDTH, HEIGHT, 256, 256, &clamp)
-            .scale;
-    limits = GameCamera_CalculateLimits(&camera, rules, 256, 320, HEIGHT);
+    Camera_Reset(&camera, &rules);
+    camera.steady.projection_scale = ToriRS_ProjectionForViewport(
+                                         TORIRS_ENV_SCALE_AUTO,
+                                         -1,
+                                         rules.zooms_with_height,
+                                         true,
+                                         WIDTH,
+                                         HEIGHT,
+                                         256,
+                                         256,
+                                         &clamp)
+                                         .scale;
+    limits = Camera_CalculateLimits(&camera, &rules, 256, 320, HEIGHT);
     for( int i = 0; i < 400; i++ )
     {
         before = camera.eye;

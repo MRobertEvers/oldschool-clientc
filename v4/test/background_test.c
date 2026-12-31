@@ -2,8 +2,8 @@
  * v3's sealed tasks among the scheduler's Tasks, without a thread: reads and unpacking of
  * cache.osrs243, when that is there. `make -C v4 test-background`. With the thread: worker_test.c.
  */
+#include "game/background_tasks.h"
 #include "game/game_host.h"
-#include "game/worker_and_library.h"
 #include "platform/platform_x_io.h"
 #include "scheduler/game_core_scheduler.h"
 #include "task/kinds/task_archive_bytes.h"

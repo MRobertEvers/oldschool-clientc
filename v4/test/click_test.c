@@ -826,7 +826,7 @@ test_free_camera(
     struct GameCore* core,
     struct Server* server)
 {
-    struct GameCamera const* const camera = &core->camera;
+    struct Camera const* const camera = &core->camera;
     struct RevPacket packet = { .packet_type = PKT_NAME_CAM_MODE, ._int_value = { .value = 1 } };
     float from_x;
     float from_z;

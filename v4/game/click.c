@@ -379,7 +379,7 @@ turn_camera(
     bool over_world,
     bool wheel_free)
 {
-    struct GameCamera* const camera = &core->camera;
+    struct Camera* const camera = &core->camera;
     bool const by_server = CamScript_IsScripted(&camera->server);
     int const controls = core->rules.camera.controls;
     bool const arrows = controls & REVCONFIG_CAMERA_CONTROL_ARROW_KEYS;
