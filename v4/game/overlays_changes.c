@@ -1,13 +1,13 @@
 /* What is over the actors in this picture: World says who has something to show, their types and
  * Scene how it looks, the camera where that is on the canvas; Overlays puts it together. And the
  * layers that scripts hang there. */
+#include "chat/chat_rules_2004.h"
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/combat_area_2004.h"
 #include "game/core.h"
 #include "game/paint.h"
 #include "game/private_messages_2004.h"
-#include "game/revision_rules.h"
 #include "game/rs_chat.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_friends_chat.h"
@@ -274,7 +274,11 @@ fill_speech(
     struct WorldEntityFacet_Chat const* chat,
     struct OverlayActor* a)
 {
-    struct ChatRules2004 const* effects;
+    static enum OverlayEffect const k_effects[] = {
+        [CHAT_EFFECT_NONE] = OVERLAY_EFFECT_NONE,     [CHAT_EFFECT_WAVE] = OVERLAY_EFFECT_WAVE,
+        [CHAT_EFFECT_WAVE2] = OVERLAY_EFFECT_WAVE2,   [CHAT_EFFECT_SHAKE] = OVERLAY_EFFECT_SHAKE,
+        [CHAT_EFFECT_SCROLL] = OVERLAY_EFFECT_SCROLL, [CHAT_EFFECT_SLIDE] = OVERLAY_EFFECT_SLIDE,
+    };
 
     if( chat->timer <= 0 || chat->text == MOVER_TEXT_NONE )
         return;
@@ -283,10 +287,9 @@ fill_speech(
         chat->colour, chat->timer, GameWorld_GetRootMap(core->world)->cycle);
     if( !Interface_HasGameframe(core->interface) )
         return;
-    effects = RevisionRules_GetChatRules2004(core->protocol->number);
     a->speech_cycles_left = chat->timer;
-    if( chat->effect > 0 && chat->effect <= effects->count )
-        a->speech_effect = effects->effects[chat->effect - 1];
+    a->speech_effect = k_effects[ChatRules2004_FindEffect(
+        ChatRules2004_FindByRevision(core->protocol->number), chat->effect)];
 }
 
 /* `level`: his own, of a deck. */

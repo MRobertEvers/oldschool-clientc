@@ -1,11 +1,11 @@
 #include "game/chat_changes.h"
 
+#include "chat/chat_rules_2004.h"
 #include "game/chat_lines_2004.h"
 #include "game/core.h"
 #include "game/player_names_2004.h"
 #include "game/plugin_changes.h"
 #include "game/private_messages_2004.h"
-#include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_minimenu_build.h"
 #include "game/rs_social.h"
@@ -79,7 +79,7 @@ end_chat_box_filter(struct GameCore* core)
 static struct ChatRules2004 const*
 get_chat_rules(struct GameCore const* core)
 {
-    return RevisionRules_GetChatRules2004(core->protocol ? core->protocol->number : 0);
+    return ChatRules2004_FindByRevision(core->protocol ? core->protocol->number : 0);
 }
 
 static bool

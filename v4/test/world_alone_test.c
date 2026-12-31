@@ -10,6 +10,7 @@
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "toridraw_alloc.h"
+#include "world/combat_areas_2004.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 #include "world/pending_models.h"
@@ -345,6 +346,22 @@ test_sequence_timing(void)
     CHECK(SequenceTiming_FindFrame(&seq, 4, true) == 1);
 }
 
+/* Client.java 245.2, updateWorldLocation. */
+static void
+test_combat_areas_2004(void)
+{
+    CHECK(CombatAreas2004_FindAreaAt(3200, 3519).wilderness_level == 0);
+    CHECK(CombatAreas2004_FindAreaAt(3200, 3520).wilderness_level == 1);
+    CHECK(CombatAreas2004_FindAreaAt(3200, 3528).wilderness_level == 2);
+    CHECK(CombatAreas2004_FindAreaAt(3200, 9920).wilderness_level == 1); /* its dungeons */
+    CHECK(CombatAreas2004_FindAreaAt(3392, 3520).wilderness_level == 0);
+    CHECK(CombatAreas2004_FindAreaAt(3332, 3206).is_arena);
+    CHECK(!CombatAreas2004_FindAreaAt(3332, 3206).is_duel_lobby);
+    CHECK(!CombatAreas2004_FindAreaAt(3331, 3206).is_arena);
+    CHECK(CombatAreas2004_FindAreaAt(3331, 3206).is_duel_lobby);
+    CHECK(!CombatAreas2004_FindAreaAt(3331, 3202).is_duel_lobby);
+}
+
 static void
 test_pending_graphics(void)
 {
@@ -389,6 +406,7 @@ main(void)
     test_hand_items();
     test_pending_graphics();
     test_sequence_timing();
+    test_combat_areas_2004();
     test_ground();
     test_no_way();
     test_things();

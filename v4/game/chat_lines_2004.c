@@ -1,5 +1,6 @@
 #include "game/chat_lines_2004.h"
 
+#include "chat/chat_rules_2004.h"
 #include "chat/word_filter.h"
 #include "configs/configs.h"
 #include "engine/cache_provider.h"
@@ -7,7 +8,6 @@
 #include "game/chat_changes.h"
 #include "game/core.h"
 #include "game/plugin_changes.h"
-#include "game/revision_rules.h"
 #include "game/rs_social.h"
 #include "interface/gameframe.h"
 #include "interface/interface.h"
@@ -42,7 +42,7 @@ enum
 static struct ChatRules2004 const*
 find_chat_rules(struct GameCore const* core)
 {
-    return RevisionRules_GetChatRules2004(core->protocol->number);
+    return ChatRules2004_FindByRevision(core->protocol->number);
 }
 
 /* ---- the word filter's lists ---- */

@@ -11,6 +11,7 @@
 #include "playerdata/menu_options.h"
 #include "revision/revision.h"
 #include "session/session.h"
+#include "world/combat_areas_2004.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 
@@ -46,49 +47,6 @@ enum
     LABEL_BASELINE = 329
 };
 
-struct CombatArea
-{
-    int wilderness_level; /* 0: it is not the wilderness */
-    bool is_arena;        /* a ring of the Duel Arena, where a duel is fought */
-    bool is_duel_lobby;   /* round the rings: here a player is challenged */
-    bool is_tutorial_island;
-};
-
-static bool
-is_within(
-    int value,
-    int first,
-    int last)
-{
-    return value >= first && value <= last;
-}
-
-/* Six rings, two beside each other and three rows, all in one map square. */
-static bool
-is_in_arena_ring(
-    int x,
-    int z)
-{
-    int const x_in_square = x - 3328;
-    int const z_in_square = z - 3200;
-
-    return (is_within(x_in_square, 4, 29) || is_within(x_in_square, 36, 61)) &&
-           (is_within(z_in_square, 6, 20) || is_within(z_in_square, 25, 39) ||
-            is_within(z_in_square, 44, 58));
-}
-
-static int
-find_wilderness_level(
-    int x,
-    int z)
-{
-    int const first_row = is_within(z, 3520, 6399)    ? 3520
-                          : is_within(z, 9920, 12799) ? 9920 /* its dungeons */
-                                                      : -1;
-
-    return first_row >= 0 && is_within(x, 2944, 3391) ? (z - first_row) / 8 + 1 : 0;
-}
-
 /* The server says none of it. */
 static bool
 is_menu_fixed(struct GameCore const* core)
@@ -97,25 +55,32 @@ is_menu_fixed(struct GameCore const* core)
            core->protocol->packetin_wire(PKT_NAME_SET_PLAYER_OP) < 0;
 }
 
+/* Where the player is drawn. False: nowhere yet. */
+static bool
+find_player_tile(
+    struct GameCore const* core,
+    int* x,
+    int* z)
+{
+    struct World const* const map = GameWorld_GetRootMap(core->world);
+    struct WorldEntity_Player const* const player = GameWorld_LocalPlayer(core->world);
+
+    if( !player )
+        return false;
+    *x = map->_base_tile_x + ((int)player->draw_position.x >> 7);
+    *z = map->_base_tile_z + ((int)player->draw_position.z >> 7);
+    return true;
+}
+
 static struct CombatArea
 find_combat_area(struct GameCore* core)
 {
-    struct World const* const map = GameWorld_GetRootMap(core->world);
-    struct WorldEntity_Player const* const player =
-        is_menu_fixed(core) ? GameWorld_LocalPlayer(core->world) : NULL;
-    struct CombatArea area = { 0 };
     int x;
     int z;
 
-    if( !player )
-        return area;
-    x = map->_base_tile_x + ((int)player->draw_position.x >> 7);
-    z = map->_base_tile_z + ((int)player->draw_position.z >> 7);
-    area.wilderness_level = find_wilderness_level(x, z);
-    area.is_arena = is_in_arena_ring(x, z);
-    area.is_duel_lobby = !area.is_arena && is_within(x, 3328, 3393) && is_within(z, 3203, 3325);
-    area.is_tutorial_island = RS_Chat_InTutorialArea(x, z);
-    return area;
+    if( !is_menu_fixed(core) || !find_player_tile(core, &x, &z) )
+        return (struct CombatArea){ 0 };
+    return CombatAreas2004_FindAreaAt(x, z);
 }
 
 /* ---- the sign ---- */
@@ -181,6 +146,8 @@ GameCore_SetFixedPlayerOps(struct GameCore* core)
 {
     struct PlayerData* const player = core->player_data;
     struct CombatArea area;
+    int x;
+    int z;
 
     assert(core);
     if( !is_menu_fixed(core) )
@@ -189,7 +156,7 @@ GameCore_SetFixedPlayerOps(struct GameCore* core)
     for( int op = 1; op <= OPS; op++ )
         PlayerData_SetPlayerOption(player, op, "", false);
     PlayerData_SetPlayerOption(player, OP_FOLLOW, "Follow", false);
-    if( !area.is_tutorial_island )
+    if( !find_player_tile(core, &x, &z) || !RS_Chat_InTutorialArea(x, z) )
         PlayerData_SetPlayerOption(player, OP_TRADE, "Trade with", false);
     /* v3's builder makes "Attack" the default click by the two combat levels, as the original. */
     if( area.wilderness_level > 0 )

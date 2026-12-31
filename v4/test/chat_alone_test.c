@@ -4,6 +4,7 @@
  * What is right is the original client's (LostCity_JavaClient, Client.handleInputKey).
  */
 #include "chat/chat_box.h"
+#include "chat/chat_rules_2004.h"
 #include "chat/report.h"
 #include "game/rs_social.h"
 #include "input/torirs_input.h"
@@ -356,6 +357,23 @@ test_text_markup_escape(void)
     CHECK(strcmp(escaped, "abc") == 0);
 }
 
+/* The server's 2 is another effect from 289 on. */
+static void
+test_rules_by_revision(void)
+{
+    struct ChatRules2004 const* const old = ChatRules2004_FindByRevision(225);
+    struct ChatRules2004 const* const newer = ChatRules2004_FindByRevision(289);
+
+    CHECK(ChatRules2004_FindEffect(old, 0) == CHAT_EFFECT_NONE);
+    CHECK(ChatRules2004_FindEffect(old, 2) == CHAT_EFFECT_SCROLL);
+    CHECK(ChatRules2004_FindEffect(old, 3) == CHAT_EFFECT_NONE);
+    CHECK(ChatRules2004_FindEffect(newer, 2) == CHAT_EFFECT_WAVE2);
+    CHECK(ChatRules2004_FindEffect(newer, 5) == CHAT_EFFECT_SLIDE);
+    CHECK(old->first_moderator_rank == 2);
+    CHECK(ChatRules2004_FindByRevision(254)->first_moderator_rank == 1);
+    CHECK(ChatRules2004_FindByRevision(245)->word_filter == WORD_FILTER_REV_245);
+}
+
 static void
 test_report(void)
 {
@@ -390,6 +408,7 @@ main(void)
     test_sentences();
     test_typed_line_is_escaped();
     test_text_markup_escape();
+    test_rules_by_revision();
     test_report();
     printf("chat_alone: PASS\n");
     return 0;
