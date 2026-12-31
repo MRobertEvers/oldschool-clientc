@@ -11,6 +11,7 @@
 #include "game/rs_cs2_host.h"
 #include "interface/hooks.h"
 #include "interface/interface.h"
+#include "pointer/menu.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "session/session.h"
@@ -20,11 +21,6 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-
-enum
-{
-    STEP_MS = 20
-};
 
 /* The platform told it once, perhaps before there were scripts. */
 static void
@@ -147,7 +143,8 @@ GameCore_IsPointOnInterface(
     int x,
     int y)
 {
-    struct UIMinimenu const* const menu = core->interface ? &core->pointer.minimenu : NULL;
+    struct UIMinimenu const* const menu =
+        core->interface ? &core->pointer.interaction.minimenu : NULL;
 
     assert(core);
     if( !menu )
@@ -259,13 +256,11 @@ GameCore_KeepFieldInSight(struct GameCore* core)
 void
 GameCore_StepPhone(struct GameCore* core)
 {
-    struct UIMinimenu* const menu = core->interface ? &core->pointer.minimenu : NULL;
-    bool const fades = menu && UIMinimenu_AfterimageActive(menu);
+    bool const has_tap = Phone_StepTap(&core->phone);
+    bool const has_row = core->interface && Pointer_StepChosenRow(&core->pointer);
 
-    if( !Phone_StepTap(&core->phone) && !fades )
+    if( !has_tap && !has_row )
         return;
-    if( fades )
-        UIMinimenu_AfterimageTick(menu, STEP_MS);
     UITree_HostInputsChanged(&core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
     core->seen_changed = true;
 }

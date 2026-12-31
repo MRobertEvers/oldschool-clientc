@@ -39,6 +39,8 @@ OWN = {
     "plugins": r"plugin/ game/rs_save_debounce ui/uitree_entity_overlay render/panel_overlay_stage render/torirs_polygon",
     # v3's panel, in which a page is made, and the chrome toolkit that it is made of.
     "pluginpage": r"plugin/ sideapp/side_app\.h input/torirs_input\.h perf/frame_clock revconfig/revconfig\.h render/panel_overlay_stage render/redraw_request render/torirs_frame ui/",
+    # v3's walk over the tree, and what it keeps of a hand: the interface hands over its tree for that.
+    "pointer": r"ui/ input/torirs_input\.h game/rs_clientop\.h game/rs_minimenu_build\.h game/rs_cs2_host\.h revconfig/revconfig\.h render/torirs_pick\.h render/torirs_render\.h painters/painters\.h world/world_pickset\.h world/entity_scenery\.h world/world\.h world/wev\.h ui/minimap_view\.h game/rs_minimap_state\.h",
     # contour_ground bends a model over heights that it is told, and knows no World.
     "scene": r"audio/ engine/asset_ engine/dat2/ engine/entity_model_build engine/world_builder/contour_ground engine/store_read engine/toridraw_",
     # It runs the queue of reads.

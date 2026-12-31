@@ -117,7 +117,7 @@ v3's queues, and Tasks of its App. Here: scheduler/, scene/load.c, configs/
     ToriRS_Clock_Advance ToriRS_Clock_Init ToriRS_Clock_Retire ToriRS_TaskWaitName ToriRS_TaskWake ToriRS_TaskWakes
     ToriRS_TriggerOwner_Name CreateTask_SealedBegun TaskWorkers_IsRead TaskWorkers_WaitedFor
 
-v3's scene elements, pictures and picks. Here: scene/, world/looks.c, painter/, overlays/, minimap/, game/paint.c, game/pick.c, game/click.c, game/phone.c
+v3's scene elements, pictures and picks. Here: scene/, world/looks.c, painter/, overlays/, minimap/, game/paint.c, game/recipes.c, game/pick.c, game/click.c, game/phone.c
     ToriDraw_BonesFree ToriDraw_LightSetProfiles ToriDraw_ModelAnimayaFree ToriDraw_ModelMergeLit
     ToriDraw_RasterSetCompat ToriDraw_SceneAnimatedElements ToriDraw_SceneElementApplyAnimation
     ToriDraw_SceneElementModelForWrite ToriDraw_SceneElementPool ToriDraw_SceneElementPoseInvalidate
@@ -131,6 +131,7 @@ v3's scene elements, pictures and picks. Here: scene/, world/looks.c, painter/, 
     EntitySpotanim_NeedsMerge EntitySpotanim_NoteMerged EntitySpotanim_SlotWant EntitySpotanim_Slots
     EntitySpotanims_Claim EntitySpotanims_Find EntitySpotanims_Free EntitySpotanims_Init
     CreateTask_PlayerAppearanceLoad ToriDraw_ElementSetAnim ToriDraw_ModelTextureWantsTake
+    PlayerHeadModel_CollectHeadModelIds
     UITreeSceneBridge_AssetRevision UITreeSceneBridge_BuildInterfacePlayerModel UITreeSceneBridge_BuildLocalPlayerModel
     UITreeSceneBridge_ChromeScaleQ UITreeSceneBridge_ChromeTextSmooth UITreeSceneBridge_EnsureInkwell
     UITreeSceneBridge_EnsureNpcHeadCustom UITreeSceneBridge_EnsureObjIconBordered UITreeSceneBridge_EnsureObjIconPlain

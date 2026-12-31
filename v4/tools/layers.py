@@ -41,6 +41,10 @@ LAYERS = (
         "plugins",
         "pluginpage",
     ),
+    # What is under the pointer both the interface and the painter are asked: so it is over them.
+    (
+        "pointer",
+    ),
 )
 MAY = {}
 for i, layer in enumerate(LAYERS):

@@ -1,7 +1,9 @@
 /*
- * The menu (player_input.h). A left click runs the default row of the menu that a right click would
- * show: so there is one builder, v3's RS_Minimenu_Build, and one way to run a row.
+ * The menu (pointer_changes.h). A left click runs the default row of the menu that a right click
+ * would show: so there is one builder, v3's RS_Minimenu_Build, and one way to run a row.
  */
+#include "pointer/menu.h"
+
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
@@ -53,7 +55,8 @@ run_target_hook(
     struct GameCore* core,
     enum UITreeHookKind kind)
 {
-    int32_t const node = Interface_FindNode(core->interface, core->armed.target.component_id);
+    int32_t const node =
+        Interface_FindNode(core->interface, core->pointer.armed.target.component_id);
     struct RS_CS2Call call;
 
     if( node >= 0 && GameCore_FindHook(core, node, kind, &call) )
@@ -63,7 +66,7 @@ run_target_hook(
 void
 GameCore_ClearTarget(struct GameCore* core)
 {
-    struct UITargetSelect* const armed = &core->armed;
+    struct UITargetSelect* const armed = &core->pointer.armed;
 
     if( !UITargetSelect_Armed(armed) )
         return;
@@ -84,7 +87,11 @@ arm_item(
 
     GameCore_ClearTarget(core);
     UITargetSelect_ArmObj(
-        &core->armed, pick->tertiary_id, pick->secondary_id, pick->id, name[0] ? name : "item");
+        &core->pointer.armed,
+        pick->tertiary_id,
+        pick->secondary_id,
+        pick->id,
+        name[0] ? name : "item");
     menu_changed(core);
 }
 
@@ -93,7 +100,7 @@ arm_spell(
     struct GameCore* core,
     int component)
 {
-    struct UITargetSelect* const armed = &core->armed;
+    struct UITargetSelect* const armed = &core->pointer.armed;
     struct InterfaceTarget spell;
 
     GameCore_ClearTarget(core);
@@ -142,9 +149,9 @@ note_helm(
     bool const is_held = Helm_IsHeld(&core->helm, &core->varps);
 
     ctx->sailing_navigating = Helm_CanSteer(&core->helm, &core->varps, &core->world->boats);
-    for( int i = 0; !is_held && i < core->picked.set.count; i++ )
-        if( core->picked.set.items[i].type == WORLD_PICK_TERRAIN &&
-            core->picked.set.items[i].view_id == Wevs_AboardView(&core->world->boats) )
+    for( int i = 0; !is_held && i < core->pointer.picked.set.count; i++ )
+        if( core->pointer.picked.set.items[i].type == WORLD_PICK_TERRAIN &&
+            core->pointer.picked.set.items[i].view_id == Wevs_AboardView(&core->world->boats) )
             ctx->sailing_navigating = false;
     ctx->sailing_heading_valid =
         ctx->sailing_navigating && GameCore_HeadingAt(core, x, y, &ctx->sailing_heading);
@@ -154,7 +161,7 @@ note_helm(
 static struct RS_MinimenuSelection
 selection_of(struct GameCore* core)
 {
-    struct UITargetSelect const* const armed = &core->armed;
+    struct UITargetSelect const* const armed = &core->pointer.armed;
     struct RS_MinimenuSelection s = { .mode = RS_MINIMENU_SELECT_NONE,
                                       .hide_npc_ops = core->hidden_ops.npc,
                                       .hide_loc_ops = core->hidden_ops.loc,
@@ -206,7 +213,7 @@ build(
         .npc_attack_option = ops->npc_attack_option,
         .attack_option_model = core->rules.features.attack_option_model,
         .world = core->world->root,
-        .world_pickset = in_world ? &core->picked.set : NULL,
+        .world_pickset = in_world ? &core->pointer.picked.set : NULL,
         .click_in_world = in_world,
         .wevs = &core->world->boats,
         .view_world_fn = world_of_view,
@@ -218,20 +225,11 @@ build(
     note_helm(core, x, y, &ctx);
     UIMinimenu_Reset(out);
     out->font_id = font;
-    GameCore_BeginPickedLocs(core);
+    Picked_BeginLocs(&core->pointer.picked, core->world);
     core->world->root->local_pid = GameWorld_LocalPid(core->world); /* v3 looks for him there */
     RS_Minimenu_Build(&ctx, x, y, out);
-    GameCore_EndPickedLocs(core);
-    for( int i = 0; i < out->option_count; i++ ) /* a loc by its EntityId again */
-        for( int j = 0; j < core->picked.set.count; j++ )
-            if( out->options[i].pick.kind == UI_MINIMENU_PICK_SCENERY &&
-                core->picked.set.items[j].type == WORLD_PICK_SCENERY &&
-                out->options[i].pick.view_id == core->picked.set.items[j].view_id &&
-                out->options[i].pick.id == core->picked.set.items[j].element_id )
-            {
-                out->options[i].pick.id = core->picked.locs[j];
-                break;
-            }
+    Picked_EndLocs(&core->pointer.picked, core->world);
+    Picked_NameRows(&core->pointer.picked, out);
     GameCore_AddChatRows(core, x, y, out);
     GameCore_FilterMenu(core, out, opening);
     Interface_StampMenuRows(core->interface, out);
@@ -273,46 +271,6 @@ GameCore_IsPointerOverWorld(
            Interface_IsWorldUncovered(core->interface, &core->tree_asks, &core->picture.view, x, y);
 }
 
-/* Where the boat would go with a click. */
-static void
-point_arrow(
-    struct GameCore* core,
-    struct UIMinimenu const* menu)
-{
-    struct UIMinimenuPick const* const pick =
-        menu && menu->option_count > 0 ? &menu->options[menu->option_count - 1].pick : NULL;
-    int const heading = pick && pick->kind == UI_MINIMENU_PICK_HEADING ? pick->id : -1;
-
-    core->seen_changed |= Helm_PointAt(&core->helm, heading);
-}
-
-/* v3 writes it in the corner of the world. */
-static void
-write_hover_text(
-    struct GameCore* core,
-    struct UIMinimenu const* menu)
-{
-    enum
-    {
-        INSET_X = 4,
-        INSET_Y = 2
-    };
-    struct UIHoverText* const hover = &core->hover_text;
-    struct UITreeEmitClip const* const world = &core->picture.view.clip;
-    struct UIHoverText const was = *hover;
-
-    hover->visible = false;
-    hover->text[0] = '\0';
-    if( menu )
-        UIHoverText_Compose(menu, hover);
-    hover->x = world->x + INSET_X;
-    hover->y = world->y + INSET_Y;
-    hover->w = world->w - INSET_X;
-    if( was.visible != hover->visible || strcmp(was.text, hover->text) != 0 )
-        UITree_HostInputsChanged(
-            &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
-}
-
 void
 GameCore_BuildHoverText(
     struct GameCore* core,
@@ -320,7 +278,7 @@ GameCore_BuildHoverText(
     int y,
     bool points)
 {
-    struct UIMinimenu* const menu = &core->left_click;
+    struct UIMinimenu* const menu = &core->pointer.left_click;
 
     bool const over_world = points && GameCore_IsPointerOverWorld(core, x, y);
 
@@ -329,9 +287,12 @@ GameCore_BuildHoverText(
         build(core, x, y, over_world, false, menu);
         GameCore_PluginsBuildMenu(core, menu, true);
     }
-    if( Interface_HasFrame(core->interface) )
-        write_hover_text(core, points ? menu : NULL);
-    point_arrow(core, points ? menu : NULL);
+    if( Interface_HasFrame(core->interface) &&
+        Pointer_WriteHoverText(&core->pointer, points ? menu : NULL, &core->picture.view.clip) )
+        UITree_HostInputsChanged(
+            &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
+    /* Where the boat would go with a click. */
+    core->seen_changed |= Helm_PointAt(&core->helm, Menu_DefaultHeading(points ? menu : NULL));
     GameCore_TellScriptsHoveredTile(core, over_world);
     GameCore_TellScriptsMenuEntry(core, points ? menu : NULL);
 }
@@ -355,13 +316,10 @@ run_click_hook(
     int32_t leaf,
     struct ScriptsEvent const* event)
 {
-    int component = -1;
-    struct UITreeRuntimeScriptHook const hook =
-        UITree_ResolveClickHook(Interface_Tree(core->interface), leaf, &component);
-    int32_t const node = Interface_FindNode(core->interface, component);
+    int32_t const node = Pointer_FindClickHook(core->interface, leaf);
     struct RS_CS2Call call;
 
-    if( hook.script_id <= 0 || node < 0 )
+    if( node < 0 )
         return false;
     if( !GameCore_FindHook(core, node, UITREE_HOOK_ON_OP, &call) &&
         !GameCore_FindHook(core, node, UITREE_HOOK_ON_CLICK, &call) )
@@ -387,7 +345,7 @@ send_use(
     struct GameCore* core,
     struct InterfaceCell const* on)
 {
-    struct UITargetSelect const* const armed = &core->armed;
+    struct UITargetSelect const* const armed = &core->pointer.armed;
 
     if( armed->obj.active )
         SESSION_SEND(
@@ -563,18 +521,6 @@ GameCore_RunMenuRow(
     GameCore_ClearTarget(core); /* whatever was chosen, what was armed has had its click */
 }
 
-/* In 2004 a click opens the menu if a friend would be added, and wherever there is a choice for him
- * who has a mouse with one button. */
-static bool
-opens_instead(
-    struct GameCore const* core,
-    struct UIMinimenu const* menu)
-{
-    return Interface_HasFrame(core->interface) && menu->option_count > 2 &&
-           (core->client_varps.one_button ||
-            menu->options[menu->option_count - 1].action == REVCONFIG_MINIMENU_FRIENDLIST_ADD);
-}
-
 bool
 GameCore_RunDefaultRow(
     struct GameCore* core,
@@ -582,12 +528,13 @@ GameCore_RunDefaultRow(
     int y,
     bool in_world)
 {
-    struct UIMinimenu* const menu = &core->left_click;
+    struct UIMinimenu* const menu = &core->pointer.left_click;
     int row;
 
     build(core, x, y, in_world, false, menu);
     GameCore_PluginsBuildMenu(core, menu, false);
-    if( opens_instead(core, menu) )
+    if( Interface_HasFrame(core->interface) &&
+        Menu_OpensByClick(menu, core->client_varps.one_button) )
     {
         GameCore_OpenMenu(core, x, y);
         return true;
@@ -615,51 +562,32 @@ font_of(
     return data ? data->font : NULL;
 }
 
-static int
-width_of(
-    void* core,
-    int font,
-    char const* text)
-{
-    struct ToriDraw_Font* const f = font_of(core, font);
-
-    return f ? ToriDraw2D_MeasureString(f, text) : 0;
-}
-
 void
 GameCore_OpenMenu(
     struct GameCore* core,
     int x,
     int y)
 {
-    struct UIMinimenu* const menu = &core->pointer.minimenu;
-    struct ToriDraw_Font* const font = font_of(core, menu->font_id);
-    struct UIMinimenuLayout layout;
-    int width = 0;
+    struct UIMinimenu* const menu = &core->pointer.interaction.minimenu;
 
     build(core, x, y, GameCore_IsPointerOverWorld(core, x, y), true, menu);
     GameCore_PluginsBuildMenu(core, menu, false);
-    if( UIMinimenu_PrepareShowStyled(
-            menu,
-            font ? ToriDraw_FontLineBoxHeight(font) : 0,
-            core->phone.fingers ? UI_MINIMENU_STYLE_TOUCH : UI_MINIMENU_STYLE_DESKTOP,
-            width_of,
-            core,
-            &layout,
-            &width) )
-        UIMinimenu_ShowAt(
-            menu, layout, width, x, y, core->config.canvas_width, core->config.canvas_height);
+    Pointer_ShowMenu(
+        &core->pointer,
+        font_of(core, menu->font_id),
+        core->phone.fingers,
+        x,
+        y,
+        core->config.canvas_width,
+        core->config.canvas_height);
     menu_changed(core);
 }
 
 void
 GameCore_CloseStaleMenu(struct GameCore* core)
 {
-    struct UIMinimenu const* const menu = &core->pointer.minimenu;
-
-    for( int i = 0; menu->visible && i < menu->option_count; i++ )
-        if( !Interface_IsMenuRowValid(core->interface, &core->tree_asks, &menu->options[i].pick) )
-            GameCore_CloseMenu(core);
+    if( Pointer_HasStaleRow(&core->pointer, core->interface, &core->tree_asks) )
+        GameCore_CloseMenu(core);
 }
 
 void
@@ -669,14 +597,10 @@ GameCore_RunShownMenuRow(
     int x,
     int y)
 {
-    struct UIMinimenu* const menu = &core->pointer.minimenu;
-    struct UIMinimenuOption chosen;
+    /* Out of it before it runs: a script of it may open another menu. */
+    struct UIMinimenuOption const chosen =
+        Pointer_ChooseRow(&core->pointer, row, core->phone.fingers);
 
-    assert(row >= 0);
-    assert(row < menu->option_count);
-    chosen = menu->options[row]; /* a script of it may open another menu */
-    if( core->phone.fingers )    /* which has no hover: he sees which one he took */
-        UIMinimenu_AfterimageShow(menu, row);
     GameCore_CloseMenu(core);
     GameCore_RunMenuRow(core, &chosen, x, y);
 }
@@ -684,8 +608,6 @@ GameCore_RunShownMenuRow(
 void
 GameCore_CloseMenu(struct GameCore* core)
 {
-    if( !core->interface || !core->pointer.minimenu.visible )
-        return;
-    UIMinimenu_Hide(&core->pointer.minimenu);
-    menu_changed(core);
+    if( core->interface && Pointer_HideMenu(&core->pointer) )
+        menu_changed(core);
 }

@@ -279,7 +279,7 @@ GameCore_AnswerTreeOld(
         *answer = *request->u.get_reboot_timer.out_text != NULL;
         return true;
     case UITREE_HOST_GET_HOVERTEXT_STATE:
-        *request->u.get_hovertext_state.out = &core->hover_text;
+        *request->u.get_hovertext_state.out = &core->pointer.hover_text;
         *answer = 1;
         return true;
     default:

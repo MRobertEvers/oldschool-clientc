@@ -64,7 +64,7 @@ selected_icon(
     struct GameCore* core,
     struct UITreeHostRequest const* request)
 {
-    struct UITargetSelectObj const* const armed = &core->armed.obj;
+    struct UITargetSelectObj const* const armed = &core->pointer.armed.obj;
 
     if( !armed->active || armed->component_id != request->u.get_inv_select_icon.com_id ||
         armed->slot != request->u.get_inv_select_icon.slot )
@@ -84,7 +84,7 @@ GameCore_AnswerTreeRequest(
     struct GameCore* const core = user;
     int answer;
 
-    if( GameCore_AnswerTreePointer(core, request, &answer) ||
+    if( Pointer_AnswerTree(&core->pointer, request, &answer) ||
         GameCore_AnswerTreeOld(core, request, &answer) ||
         Interface_AnswerFrame(core->interface, request, &answer) )
         return answer;
@@ -180,7 +180,8 @@ GameCore_ListInterface(struct GameCore* core)
     GameCore_ListChatBox(core);
     Interface_BeginList(ui);
     GameCore_AnswerInterface(core);
-    list = Interface_List(ui, &core->tree_asks, core->pointer.published_hover_com_id, &change);
+    list = Interface_List(
+        ui, &core->tree_asks, core->pointer.interaction.published_hover_com_id, &change);
     picture->interface = list;
     core->seen_changed |= change != INTERFACE_LIST_SAME;
     if( change != INTERFACE_LIST_NEW )

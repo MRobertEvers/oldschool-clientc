@@ -1,41 +1,28 @@
 /*
  * What a row of the world does: one packet, and with it the mark of the click and the flag on the
  * map: on the tile of a loc and an item, taken down for somebody who moves. The server finds the
- * way there, and puts the flag where that leads.
+ * way there, and puts the flag where that leads. On what a row is comes from the pointer
+ * (pointer/world_click.h).
  */
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/rs_client_trigger.h"
 #include "game/rs_cs2_host.h"
-#include "game/rs_minimap_state.h"
-#include "interface/cells.h"
-#include "interface/interface.h"
 #include "net/net_out.h"
 #include "net/rev/pktnames.h"
+#include "pointer/menu.h"
+#include "pointer/world_click.h"
 #include "revision/revision.h"
 #include "session/session.h"
-#include "toridraw.h"
-#include "ui/minimap_view.h"
 #include "world/entities.h"
 #include "world/game_world.h"
 #include "world/routes.h"
 #include "world/world.h"
 
 #include <assert.h>
-#include <math.h>
 
 #define OUT net->rev, net->random_out, buf, sizeof(buf)
-
-struct Click
-{
-    struct GameCore* core;
-    struct UIMinimenuPick const* pick;
-    int op;                    /* 1..: what is done with nothing armed */
-    bool armed;                /* an item or a spell is used on it */
-    struct InterfaceCell with; /* obj -1: a spell */
-    struct World const* map;   /* whose tiles they are: the big one, or a deck's */
-};
 
 static void
 mark(
@@ -46,64 +33,16 @@ mark(
     int y)
 {
     Phone_ShowTap(&core->phone, words, x, y);
-    UICross_Show(&core->click_mark, mode, x, y);
+    UICross_Show(&core->pointer.mark, mode, x, y);
     UITree_HostInputsChanged(&core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
 }
 
 /* ---- the way there ---- */
 
-/* The player, if he may be sent to that tile, which counts from the map in use. It has to be one of
- * the map that the server speaks of: while another map is on its way, that one. The round map shows
- * tiles of it that the one in use does not have. */
-static struct WorldEntity_Player const*
-walker(
-    struct GameCore* core,
-    int x,
-    int z)
+static bool
+runs(struct GameCore const* core)
 {
-    struct World const* const world = GameWorld_BigMap(core->world);
-    struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(core->world);
-    int const of_server_x = x - world->window_dx;
-    int const of_server_z = z - world->window_dz;
-
-    return me && !me->view_placement.parked && of_server_x >= 0 && of_server_z >= 0 &&
-                   of_server_x < world->_scene_size && of_server_z < world->_scene_size
-               ? me
-               : NULL;
-}
-
-/* No further than the revision lets a click on the ground go. */
-static void
-keep_near(
-    int most,
-    struct WorldEntity_Player const* me,
-    int* x,
-    int* z)
-{
-    int const from_x = (int)me->draw_position.x >> 7;
-    int const from_z = (int)me->draw_position.z >> 7;
-    int const dx = from_x - *x;
-    int const dz = from_z - *z;
-    int const over = (int)sqrt((double)(dx * dx + dz * dz)) - most;
-
-    if( most <= 0 || over <= 0 )
-        return;
-    *x = (from_x * over + *x * most) / (over + most);
-    *z = (from_z * over + *z * most) / (over + most);
-}
-
-static void
-send_walk(
-    struct GameCore* core,
-    struct World const* map,
-    int x,
-    int z)
-{
-    bool const runs = Device_IsKeyHeld(&core->device, TORIRSK_CTRL);
-
-    SESSION_SEND(
-        core->session,
-        net_out_move_gameclick(OUT, map->_base_tile_x, map->_base_tile_z, &x, &z, 1, runs));
+    return Device_IsKeyHeld(&core->device, TORIRSK_CTRL);
 }
 
 /* A server of 2004 is told each corner of the way. */
@@ -127,13 +66,7 @@ walk_beside(
     SESSION_SEND(
         core->session,
         net_out_move_opclick(
-            OUT,
-            map->_base_tile_x,
-            map->_base_tile_z,
-            way.x,
-            way.z,
-            way.count,
-            Device_IsKeyHeld(&core->device, TORIRSK_CTRL)));
+            OUT, map->_base_tile_x, map->_base_tile_z, way.x, way.z, way.count, runs(core)));
     GameCore_SetMapFlag(core, WORLDVIEW_ROOT, way.x[0], way.z[0]);
     return true;
 }
@@ -149,47 +82,43 @@ GameCore_WalkToPlayer(
         (void)walk_beside(core, &goal);
 }
 
-static bool
-walk_own_way(
+static void
+send_walk(
     struct GameCore* core,
-    int x,
-    int z)
+    struct WorldClick const* click,
+    struct WorldRoute const* way)
 {
-    struct World const* const map = GameWorld_BigMap(core->world);
-    struct WorldGoal const goal = GameWorld_GroundGoal(x, z);
-    struct WorldRoute way;
-
-    if( !GameWorld_FindRoute(core->world, &goal, &way) )
-        return false;
     SESSION_SEND(
         core->session,
         net_out_move_gameclick(
-            OUT,
-            map->_base_tile_x,
-            map->_base_tile_z,
-            way.x,
-            way.z,
-            way.count,
-            Device_IsKeyHeld(&core->device, TORIRSK_CTRL)));
-    GameCore_SetMapFlag(core, WORLDVIEW_ROOT, way.x[0], way.z[0]);
-    return true;
+            OUT, click->map_x, click->map_z, way->x, way->z, way->count, runs(core)));
 }
 
+/* The server knows what is meant by a tile that is clicked from a boat, or on one: at the helm a
+ * course, else the rail that is nearest. */
 static bool
 walk(
     struct GameCore* core,
-    int x,
-    int z)
+    struct WorldClick const* click)
 {
-    struct WorldEntity_Player const* const me = walker(core, x, z);
+    bool const is_ashore = Wevs_AboardView(&core->world->boats) == WORLDVIEW_ROOT;
+    struct WorldGoal const goal = GameWorld_GroundGoal(click->x, click->z);
+    int x = click->x;
+    int z = click->z;
+    struct WorldRoute way = { .x = &x, .z = &z, .count = 1 };
 
-    if( !me )
+    if( !is_ashore || click->is_on_deck )
+    {
+        send_walk(core, click, &way);
+        return true;
+    }
+    if( !WorldClick_CanWalkTo(core->world, x, z) ||
+        (finds_the_way(core) && !GameWorld_FindRoute(core->world, &goal, &way)) )
         return false;
-    if( finds_the_way(core) )
-        return walk_own_way(core, x, z);
-    keep_near(core->rules.features.ground_click_clamp_tiles, me, &x, &z);
-    send_walk(core, GameWorld_BigMap(core->world), x, z);
-    GameCore_SetMapFlag(core, WORLDVIEW_ROOT, x, z);
+    if( !finds_the_way(core) )
+        WorldClick_KeepNear(core->world, core->rules.features.ground_click_clamp_tiles, &x, &z);
+    send_walk(core, click, &way);
+    GameCore_SetMapFlag(core, WORLDVIEW_ROOT, way.x[0], way.z[0]);
     return true;
 }
 
@@ -199,226 +128,151 @@ GameCore_ClickMiniMap(
     int x,
     int y)
 {
-    struct MinimapView const* const view = &core->minimap.view;
-    int const yaw = MinimapView_Yaw(view);
-    struct MinimapRotation const turned = { .sin = ToriDraw_Sin(yaw), .cos = ToriDraw_Cos(yaw) };
-    struct World const* const world = GameWorld_BigMap(core->world);
-    struct WorldEntity_Player const* me = GameWorld_LocalPlayer(core->world);
-    int at_x;
-    int at_y;
-    int right;
-    int down;
-    int tile_x;
-    int tile_z;
+    struct World const* const map = GameWorld_BigMap(core->world);
+    struct MiniMapClick click;
     struct WorldGoal goal;
     struct WorldRoute way;
 
-    if( !me || !(RS_MinimapPermissions(MinimapView_ToggleState(view)) & RS_MINIMAP_WALK) ||
-        !MinimapView_ClickToFineOffset(view, &turned, x, y, &at_x, &at_y, &right, &down) )
+    if( !WorldClick_ReadMiniMap(core->world, &core->minimap.view, x, y, &click) ||
+        !WorldClick_CanWalkTo(core->world, click.x, click.z) )
         return;
-    tile_x = ((int)me->draw_position.x + right) >> 7;
-    tile_z = ((int)me->draw_position.z - down) >> 7;
-    me = walker(core, tile_x, tile_z);
-    goal = GameWorld_GroundGoal(tile_x, tile_z);
-    way = (struct WorldRoute){ .x = &tile_x, .z = &tile_z, .count = 1 };
-    if( !me || (finds_the_way(core) && !GameWorld_FindRoute(core->world, &goal, &way)) )
+    goal = GameWorld_GroundGoal(click.x, click.z);
+    way = (struct WorldRoute){ .x = &click.x, .z = &click.z, .count = 1 };
+    if( finds_the_way(core) && !GameWorld_FindRoute(core->world, &goal, &way) )
         return;
     SESSION_SEND(
         core->session,
         net_out_move_minimapclick(
             OUT,
-            world->_base_tile_x,
-            world->_base_tile_z,
+            map->_base_tile_x,
+            map->_base_tile_z,
             way.x,
             way.z,
             way.count,
-            Device_IsKeyHeld(&core->device, TORIRSK_CTRL),
-            at_x,
-            at_y,
-            yaw,
+            runs(core),
+            click.at_x,
+            click.at_y,
+            click.yaw,
             0,
             0,
-            (int)me->draw_position.x,
-            (int)me->draw_position.z,
+            click.from_x,
+            click.from_z,
             way.is_near));
     GameCore_SetMapFlag(core, WORLDVIEW_ROOT, way.x[0], way.z[0]);
 }
 
-/* ---- what is there ---- */
-
-/* He goes there with the same click. On a deck the server finds the way alone, and says itself
- * where the flag goes. */
+/* He goes there with the same click. Somebody may be elsewhere by the time that he is there: he has
+ * no flag. */
 static void
-go_to_tile(
-    struct Click const* c,
-    struct WorldGoal const* goal)
+go_there(
+    struct GameCore* core,
+    struct WorldClick const* click)
 {
-    if( c->pick->view_id != WORLDVIEW_ROOT )
+    bool const is_somebody = click->kind == WORLD_CLICK_NPC || click->kind == WORLD_CLICK_PLAYER;
+
+    if( click->is_on_deck && !is_somebody )
         return;
-    if( finds_the_way(c->core) )
-        (void)walk_beside(c->core, goal);
-    else
-        GameCore_SetMapFlag(c->core, WORLDVIEW_ROOT, goal->x, goal->z);
+    if( !finds_the_way(core) )
+        GameCore_SetMapFlag(
+            core,
+            WORLDVIEW_ROOT,
+            is_somebody ? -1 : click->goal.x,
+            is_somebody ? -1 : click->goal.z);
+    else if( !walk_beside(core, &click->goal) && click->kind == WORLD_CLICK_ITEM )
+        (void)walk_beside(core, &click->beside);
 }
 
-/* Somebody may be elsewhere by the time that he is there. */
-static void
-go_to_somebody(
-    struct Click const* c,
-    struct WorldGoal const* goal)
-{
-    if( finds_the_way(c->core) )
-        (void)walk_beside(c->core, goal);
-    else
-        GameCore_SetMapFlag(c->core, WORLDVIEW_ROOT, -1, -1);
-}
+/* ---- what is done there: `op` 1 and up, with nothing armed ---- */
 
 static void
-on_npc(struct Click const* c)
+send_npc(
+    struct GameCore* core,
+    struct WorldClick const* c,
+    int op)
 {
-    struct WorldEntity_NPC const* const npc = GameWorld_NpcById(c->core->world, c->pick->id);
-    struct WorldGoal goal;
+    struct InterfaceCell const* const with = &c->with;
 
-    if( !npc || npc->server_slot < 0 )
-        return;
-    goal = GameWorld_NpcGoal(npc);
-    go_to_somebody(c, &goal);
-    if( c->armed && c->with.obj >= 0 )
+    if( c->armed && with->obj >= 0 )
         SESSION_SEND(
-            c->core->session,
-            net_out_opnpcu(OUT, npc->server_slot, c->with.obj, c->with.sub, c->with.component));
+            core->session, net_out_opnpcu(OUT, c->what, with->obj, with->sub, with->component));
     else if( c->armed )
-        SESSION_SEND(c->core->session, net_out_opnpct(OUT, npc->server_slot, c->with.component));
+        SESSION_SEND(core->session, net_out_opnpct(OUT, c->what, with->component));
     else
-        SESSION_SEND(c->core->session, net_out_opnpc(OUT, c->op, npc->server_slot));
+        SESSION_SEND(core->session, net_out_opnpc(OUT, op, c->what));
 }
 
 static void
-on_player(struct Click const* c)
+send_player(
+    struct GameCore* core,
+    struct WorldClick const* c,
+    int op)
 {
-    struct WorldEntity_Player const* const player =
-        GameWorld_PlayerById(c->core->world, c->pick->id);
-    struct WorldGoal goal;
+    struct InterfaceCell const* const with = &c->with;
 
-    if( !player || player->server_pid < 0 ||
-        player->server_pid == GameWorld_LocalPid(c->core->world) )
-        return;
-    goal = GameWorld_PlayerGoal(player);
-    go_to_somebody(c, &goal);
-    if( c->armed && c->with.obj >= 0 )
+    if( c->armed && with->obj >= 0 )
         SESSION_SEND(
-            c->core->session,
-            net_out_opplayeru(
-                OUT, player->server_pid, c->with.obj, c->with.sub, c->with.component));
+            core->session, net_out_opplayeru(OUT, c->what, with->obj, with->sub, with->component));
     else if( c->armed )
-        SESSION_SEND(
-            c->core->session, net_out_opplayert(OUT, player->server_pid, c->with.component));
+        SESSION_SEND(core->session, net_out_opplayert(OUT, c->what, with->component));
     else
-        SESSION_SEND(c->core->session, net_out_opplayer(OUT, c->op, player->server_pid));
+        SESSION_SEND(core->session, net_out_opplayer(OUT, op, c->what));
 }
 
 static void
-on_loc(struct Click const* c)
+send_loc(
+    struct GameCore* core,
+    struct WorldClick const* c,
+    int op)
 {
-    int const loc = c->pick->secondary_id;
-    int const x = c->map->_base_tile_x + c->pick->tertiary_id;
-    int const z = c->map->_base_tile_z + c->pick->quaternary_id;
-    int view;
-    struct WorldEntity_Scenery const* const is = GameCore_FindLoc(c->core, c->pick->id, &view);
-    struct WorldGoal goal;
+    struct InterfaceCell const* const with = &c->with;
 
-    if( !is )
-        return; /* gone since the menu was opened */
-    goal = GameWorld_LocGoal(is, c->pick->tertiary_id, c->pick->quaternary_id);
-    go_to_tile(c, &goal);
-    if( c->armed && c->with.obj >= 0 )
+    if( c->armed && with->obj >= 0 )
         SESSION_SEND(
-            c->core->session,
-            net_out_oplocu(OUT, x, z, loc, c->with.obj, c->with.sub, c->with.component));
+            core->session,
+            net_out_oplocu(OUT, c->x, c->z, c->what, with->obj, with->sub, with->component));
     else if( c->armed )
-        SESSION_SEND(c->core->session, net_out_oploct(OUT, x, z, loc, c->with.component));
+        SESSION_SEND(core->session, net_out_oploct(OUT, c->x, c->z, c->what, with->component));
     else
-        SESSION_SEND(c->core->session, net_out_oploc(OUT, c->op, x, z, loc));
+        SESSION_SEND(core->session, net_out_oploc(OUT, op, c->x, c->z, c->what));
 }
 
 static void
-go_to_item(struct Click const* c)
+send_item(
+    struct GameCore* core,
+    struct WorldClick const* c,
+    int op)
 {
-    int const x = c->pick->tertiary_id;
-    int const z = c->pick->quaternary_id;
-    struct WorldGoal const on = GameWorld_ItemGoal(x, z, false);
-    struct WorldGoal const beside = GameWorld_ItemGoal(x, z, true);
+    struct InterfaceCell const* const with = &c->with;
 
-    if( !finds_the_way(c->core) )
-        go_to_tile(c, &on);
-    else if( !walk_beside(c->core, &on) )
-        (void)walk_beside(c->core, &beside);
-}
-
-static void
-on_item(struct Click const* c)
-{
-    int const obj = c->pick->secondary_id;
-    int const x = c->map->_base_tile_x + c->pick->tertiary_id;
-    int const z = c->map->_base_tile_z + c->pick->quaternary_id;
-
-    go_to_item(c);
-    if( c->armed && c->with.obj >= 0 )
+    if( c->armed && with->obj >= 0 )
         SESSION_SEND(
-            c->core->session,
-            net_out_opobju(OUT, x, z, obj, c->with.obj, c->with.sub, c->with.component));
+            core->session,
+            net_out_opobju(OUT, c->x, c->z, c->what, with->obj, with->sub, with->component));
     else if( c->armed )
-        SESSION_SEND(c->core->session, net_out_opobjt(OUT, x, z, obj, c->with.component));
+        SESSION_SEND(core->session, net_out_opobjt(OUT, c->x, c->z, c->what, with->component));
     else
-        SESSION_SEND(c->core->session, net_out_opobj(OUT, c->op, x, z, obj));
-}
-
-/* The server knows what is meant by it: at the helm a course, else the rail that is nearest. */
-static bool
-on_ground(struct Click const* c)
-{
-    int const x = c->pick->secondary_id;
-    int const z = c->pick->tertiary_id;
-
-    if( x < 0 )
-        return false;
-    if( Wevs_AboardView(&c->core->world->boats) == WORLDVIEW_ROOT &&
-        c->pick->view_id == WORLDVIEW_ROOT )
-        return walk(c->core, x, z);
-    send_walk(c->core, c->map, x, z);
-    return true;
+        SESSION_SEND(core->session, net_out_opobj(OUT, op, c->x, c->z, c->what));
 }
 
 /* The cache has a script for each kind of thing that is clicked. */
 static void
-tell_scripts(struct Click const* c)
+tell_scripts(
+    struct GameCore* core,
+    struct UIMinimenuPick const* pick)
 {
-    struct RS_CS2Host const* const host = c->core->cs2;
+    struct RS_CS2Host const* const host = core->cs2;
+    int const kind = Menu_KindOf(pick);
+    int const script = kind == RS_CLIENTOP_NPC      ? host->script_onclick_npc
+                       : kind == RS_CLIENTOP_LOC    ? host->script_onclick_loc
+                       : kind == RS_CLIENTOP_OBJ    ? host->script_onclick_obj
+                       : kind == RS_CLIENTOP_PLAYER ? host->script_onclick_player
+                                                    : -1;
     struct RS_ClientOpContext about;
-    int script = -1;
-    int kind = RS_CLIENTOP_NPC;
 
-    if( c->pick->kind == UI_MINIMENU_PICK_NPC )
-        script = host->script_onclick_npc;
-    else if( c->pick->kind == UI_MINIMENU_PICK_SCENERY )
-    {
-        kind = RS_CLIENTOP_LOC;
-        script = host->script_onclick_loc;
-    }
-    else if( c->pick->kind == UI_MINIMENU_PICK_OBJ )
-    {
-        kind = RS_CLIENTOP_OBJ;
-        script = host->script_onclick_obj;
-    }
-    else if( c->pick->kind == UI_MINIMENU_PICK_PLAYER )
-    {
-        kind = RS_CLIENTOP_PLAYER;
-        script = host->script_onclick_player;
-    }
-    if( script < 0 || !GameCore_FindScriptSubject(c->core, kind, c->pick->id, &about) )
+    if( script < 0 || !GameCore_FindScriptSubject(core, kind, pick->id, &about) )
         return;
     about.script_id = script;
-    GameCore_QueueScriptAbout(c->core, script, &about);
+    GameCore_QueueScriptAbout(core, script, &about);
 }
 
 /* The cache of 2004 has the words for a loc and an npc, too. */
@@ -464,14 +318,10 @@ GameCore_RunWorldMenuRow(
     int x,
     int y)
 {
-    struct UITargetSelect const* const armed = &core->armed;
-    struct Click click = { .core = core,
-                           .pick = &row->pick,
-                           .op = row->action_index + 1,
-                           .armed = true,
-                           .map = GameWorld_Map(core->world, row->pick.view_id) };
+    int const op = row->action_index + 1;
+    struct WorldClick click;
 
-    if( !click.map )
+    if( !GameWorld_Map(core->world, row->pick.view_id) )
         return; /* the boat went while the menu was open */
     if( examine(core, row) )
         return;
@@ -479,44 +329,40 @@ GameCore_RunWorldMenuRow(
     if( row->pick.kind != UI_MINIMENU_PICK_TERRAIN && row->pick.kind != UI_MINIMENU_PICK_HEADING )
     {
         mark(core, UI_CROSS_INTERACT, row->text, x, y);
-        tell_scripts(&click);
+        tell_scripts(core, &row->pick);
     }
-    if( armed->obj.active )
-        click.with =
-            (struct InterfaceCell){ armed->obj.component_id, armed->obj.slot, armed->obj.obj_id };
-    else if( armed->target.active )
-        click.with = Interface_FindItemCell(core->interface, armed->target.component_id);
-    else
-        click.armed = false;
-    switch( row->pick.kind )
+    click = Pointer_ReadWorldRow(&core->pointer, core->interface, core->world, &row->pick);
+    switch( click.kind )
     {
-    case UI_MINIMENU_PICK_TERRAIN:
-        if( on_ground(&click) )
+    case WORLD_CLICK_NOTHING:
+        break;
+    case WORLD_CLICK_GROUND:
+        if( walk(core, &click) )
             mark(core, UI_CROSS_WALK, "", x, y);
         break;
-    case UI_MINIMENU_PICK_NPC:
-        on_npc(&click);
+    case WORLD_CLICK_NPC:
+        go_there(core, &click);
+        send_npc(core, &click, op);
         break;
-    case UI_MINIMENU_PICK_PLAYER:
-        on_player(&click);
+    case WORLD_CLICK_PLAYER:
+        go_there(core, &click);
+        send_player(core, &click, op);
         break;
-    case UI_MINIMENU_PICK_SCENERY:
-        on_loc(&click);
+    case WORLD_CLICK_LOC:
+        go_there(core, &click);
+        send_loc(core, &click, op);
         break;
-    case UI_MINIMENU_PICK_OBJ:
-        on_item(&click);
+    case WORLD_CLICK_ITEM:
+        go_there(core, &click);
+        send_item(core, &click, op);
         break;
-    case UI_MINIMENU_PICK_WEV: /* a boat, by its view */
-        if( Wevs_IsLive(&core->world->boats, row->pick.id) )
-            SESSION_SEND(
-                core->session,
-                net_out_opworldentity(OUT, row->pick.secondary_id + 1, row->pick.id));
+    case WORLD_CLICK_BOAT:
+        SESSION_SEND(
+            core->session, net_out_opworldentity(OUT, row->pick.secondary_id + 1, click.what));
         break;
-    case UI_MINIMENU_PICK_HEADING:
-        GameCore_SetHeading(core, row->pick.id);
+    case WORLD_CLICK_HEADING:
+        GameCore_SetHeading(core, click.what);
         mark(core, UI_CROSS_WALK, "", x, y);
-        break;
-    default:
         break;
     }
 }

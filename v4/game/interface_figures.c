@@ -37,19 +37,6 @@ struct ComponentFigure
     int gender;
 };
 
-/* Every kit and obj that a recipe names has been asked of Configs then. */
-static void
-know_worn(
-    struct GameCore* core,
-    int const slots[12])
-{
-    for( int i = 0; i < 12; i++ )
-        if( Appearance_SlotKind(slots[i]) == APPEARANCE_SLOT_KIT )
-            (void)Configs_Idk(core->configs, Appearance_SlotKit(slots[i]));
-        else if( Appearance_SlotKind(slots[i]) == APPEARANCE_SLOT_OBJ )
-            (void)Configs_Obj(core->configs, Appearance_SlotObj(slots[i]));
-}
-
 static int
 dressed(
     struct GameCore* core,
@@ -60,8 +47,7 @@ dressed(
 {
     static struct SceneRecipe recipe;
 
-    know_worn(core, slots);
-    Recipe_Player(&recipe, slots, colours, gender);
+    Recipe_Player(&recipe, core->configs, slots, colours, gender);
     return GameCore_BodyForComponent(core, name, &recipe);
 }
 
@@ -75,9 +61,9 @@ GameCore_LockPlayerHead(struct GameCore* core)
         return -1;
     if( player->transmog_npc_id >= 0 )
         return GameCore_LockNpcHead(core, player->transmog_npc_id);
-    know_worn(core, player->appearance.slots);
     Recipe_PlayerHead(
         &recipe,
+        core->configs,
         player->appearance.slots,
         player->appearance.colors,
         player->gender,

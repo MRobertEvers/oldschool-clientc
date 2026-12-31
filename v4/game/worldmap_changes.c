@@ -132,8 +132,8 @@ GameCore_DragWorldMap(
         .pressed = LibToriRS_Input_IsMouseDown(in, TORIRSM_LEFT),
         .held = LibToriRS_Input_IsMouseHeld(in, TORIRSM_LEFT),
         .released = in->curr.mouse_button_up[TORIRSM_LEFT],
-        .taken =
-            taken || core->pointer.minimenu.visible || core->pointer.published_hover_com_id >= 0,
+        .taken = taken || core->pointer.interaction.minimenu.visible ||
+                 core->pointer.interaction.published_hover_com_id >= 0,
     };
     struct WorldMapView view;
     bool const is = core->entries.world_map && RS_WorldMap_IsLoaded(said) && read_view(core, &view);

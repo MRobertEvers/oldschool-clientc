@@ -658,7 +658,7 @@ ask_keyboard(void)
 static void
 test_menu(void)
 {
-    struct UIMinimenu const* const menu = &g_core->pointer.minimenu;
+    struct UIMinimenu const* const menu = &g_core->pointer.interaction.minimenu;
     struct UITreeEmitDesc const view = g_core->picture.view;
     int const x = view.x + view.w / 3;
     int const y = view.y + view.h / 2;

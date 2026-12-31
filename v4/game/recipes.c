@@ -1,10 +1,12 @@
 /* Each says what v3's own builder of the same thing does, in its order; they are named. */
 #include "game/recipes.h"
 
+#include "configs/configs.h"
 #include "engine/entity_model_build.h"
 #include "engine/torirs_types.h"
 #include "engine/world_builder/world_builder.h"
 #include "features/features.h"
+#include "game/design_colours.h"
 #include "net/rev/packets/pkt_player_appearance.h"
 #include "toridraw_types.h"
 #include "world/entity_npc.h"
@@ -156,32 +158,129 @@ Recipe_NpcHead(
 
 /* ---- players ---- */
 
-static void
-player(
-    struct SceneRecipe* r,
-    enum SceneStep what,
-    int const slots[12],
-    int const colours[5],
-    int gender)
+enum
 {
+    PLAYER_MODELS_MAX = 16 /* v3 merges no more than these, and leaves the rest out */
+};
+
+/* A model of a kit or a worn obj, recoloured as its type says. False: the limit is reached. */
+static bool
+add_worn_model(
+    struct SceneRecipe* r,
+    int model,
+    int const* from,
+    int const* to,
+    int colours,
+    int* model_count)
+{
+    if( ++*model_count > PLAYER_MODELS_MAX )
+        return false;
+    step(r, STEP_PART, model);
+    for( int i = 0; i < colours; i++ )
+        if( from[i] != 0 || to[i] != 0 )
+            step(r, STEP_COLOUR, from[i], to[i]);
+    return true;
+}
+
+/* The models of one appearance slot: a kit or a worn obj. `only_head`: those of the chathead, which
+ * the types list apart from the body's. */
+static bool
+add_slot_models(
+    struct SceneRecipe* r,
+    struct Configs* configs,
+    int slot,
+    bool woman,
+    bool only_head,
+    int* model_count)
+{
+    if( Appearance_SlotKind(slot) == APPEARANCE_SLOT_KIT )
+    {
+        struct ToriRS_Idk const* const kit = Configs_Idk(configs, Appearance_SlotKit(slot));
+        int const count = only_head ? 10 : kit->model_ids_count;
+
+        for( int i = 0; i < count; i++ )
+        {
+            int const model = only_head ? kit->heads[i] : kit->model_ids[i];
+
+            /* As a head 0 means none; as a body model it is one. */
+            if( model >= (only_head ? 1 : 0) &&
+                !add_worn_model(r, model, kit->recolors_from, kit->recolors_to, 10, model_count) )
+                return false;
+        }
+    }
+    else if( Appearance_SlotKind(slot) == APPEARANCE_SLOT_OBJ )
+    {
+        struct ToriRS_Objtype const* const obj = Configs_Obj(configs, Appearance_SlotObj(slot));
+        int const body[] = { woman ? obj->womanwear : obj->manwear,
+                             woman ? obj->womanwear2 : obj->manwear2,
+                             woman ? obj->womanwear3 : obj->manwear3 };
+        int const face[] = { woman ? obj->womanhead : obj->manhead,
+                             woman ? obj->womanhead2 : obj->manhead2 };
+
+        for( int i = 0; i < (only_head ? 2 : 3); i++ )
+        {
+            int const model = only_head ? face[i] : body[i];
+
+            if( model >= 0 && !add_worn_model(
+                                  r,
+                                  model,
+                                  obj->recolors_from,
+                                  obj->recolors_to,
+                                  obj->recolor_count,
+                                  model_count) )
+                return false;
+        }
+    }
+    return true;
+}
+
+/* The models of all slots, merged, in the colours that the player chose, as in
+ * PlayerModel_BuildFromAppearance and PlayerHeadModel_BuildFromAppearance. False: they wear
+ * nothing, and there is nothing to draw. */
+static bool
+add_player_models(
+    struct SceneRecipe* r,
+    struct Configs* configs,
+    int const slots[12],
+    int const colours[DESIGN_PARTS],
+    int gender,
+    bool only_head)
+{
+    struct DesignRecolour recolours[DESIGN_RECOLOURS_MAX];
+    int counts[DESIGN_PARTS];
+    int count;
+    int model_count = 0;
+
     begin(r);
+    assert(configs);
     assert(slots);
     assert(colours);
-    r->words[r->count++] = (int)what;
-    memcpy(r->words + r->count, slots, 12 * sizeof(int));
-    memcpy(r->words + r->count + 12, colours, 5 * sizeof(int));
-    r->words[r->count + 17] = gender;
-    r->count += k_scene_step_numbers[what];
+    for( int i = 0; i < 12; i++ )
+        if( !add_slot_models(r, configs, slots[i], gender == 1, only_head, &model_count) )
+            break;
+    if( model_count == 0 )
+        return false;
+    step(r, STEP_JOIN, 1);
+    for( int i = 0; i < DESIGN_PARTS; i++ )
+        counts[i] = PlayerModel_DesignColourCount(Configs_Provider(configs), i);
+    count = DesignColours_ListRecolours(counts, colours, recolours);
+    for( int i = 0; i < count; i++ )
+        step(r, STEP_COLOUR, recolours[i].from, recolours[i].to);
+    return true;
 }
 
 void
 Recipe_Player(
     struct SceneRecipe* out,
+    struct Configs* configs,
     int const slots[12],
     int const colours[5],
     int gender)
 {
-    player(out, STEP_PLAYER, slots, colours, gender);
+    if( !add_player_models(out, configs, slots, colours, gender, false) )
+        return;
+    step(out, STEP_LIGHT, 1, 0, 0);
+    step(out, STEP_REST);
     step(out, STEP_FLAGS, TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS);
 }
 
@@ -189,13 +288,16 @@ Recipe_Player(
 void
 Recipe_PlayerHead(
     struct SceneRecipe* out,
+    struct Configs* configs,
     int const slots[12],
     int const colours[5],
     int gender,
     struct ToriRS_FeatureTable const* features)
 {
-    player(out, STEP_PLAYER_HEAD, slots, colours, gender);
     assert(features);
+    if( !add_player_models(out, configs, slots, colours, gender, true) )
+        return;
+    step(out, STEP_REST);
     if( features->player_head_light_ambient )
         step(out, STEP_LIGHT_HEAD, features->player_head_light_ambient);
     else

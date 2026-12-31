@@ -1,7 +1,6 @@
 /* Makes a body: its parts from the cache, then the steps of its recipe, one after the other. */
 #include "engine/asset_cache_loaders.h"
 #include "engine/cache_provider.h"
-#include "engine/entity_model_build.h"
 #include "engine/toridraw_model_from_torirs.h"
 #include "engine/torirs_types.h"
 #include "mem/torirs_mem.h"
@@ -20,7 +19,6 @@ enum
 {
     /* Vertices, counted for each step they go through. 1 ms and more of it on a slow phone. */
     BODY_PIECE = 6000,
-    PLAYER_MODELS = 64,
     ICON_WIDTH = 36,
     ICON_HEIGHT = 32
 };
@@ -44,10 +42,10 @@ struct Task_SceneBody
 };
 
 int const k_scene_step_numbers[STEPS] = {
-    [STEP_PART] = 1,   [STEP_PLAYER] = 18,    [STEP_PLAYER_HEAD] = 18, [STEP_JOIN] = 1,
-    [STEP_COLOUR] = 2, [STEP_TEXTURE] = 2,    [STEP_ONE_COLOUR] = 1,   [STEP_TURN] = 1,
-    [STEP_SIZE] = 3,   [STEP_MOVE] = 3,       [STEP_POSED_TURN] = 1,   [STEP_POSED_SIZE] = 3,
-    [STEP_LIGHT] = 3,  [STEP_LIGHT_HEAD] = 1, [STEP_FLAGS] = 1,        [STEP_ICON] = 7,
+    [STEP_PART] = 1,       [STEP_JOIN] = 1,       [STEP_COLOUR] = 2, [STEP_TEXTURE] = 2,
+    [STEP_ONE_COLOUR] = 1, [STEP_TURN] = 1,       [STEP_SIZE] = 3,   [STEP_MOVE] = 3,
+    [STEP_POSED_TURN] = 1, [STEP_POSED_SIZE] = 3, [STEP_LIGHT] = 3,  [STEP_LIGHT_HEAD] = 1,
+    [STEP_FLAGS] = 1,      [STEP_ICON] = 7,
 };
 
 /* ---- its models ---- */
@@ -56,25 +54,6 @@ static struct AssetKey
 model_key(int id)
 {
     return AssetKey_Make(ASSET_KIND_MODEL, id, 0);
-}
-
-/* That a step names. Of a player: his kits' and what he wears. */
-static int
-models_of(
-    struct CacheProvider* p,
-    int const* step,
-    int out[PLAYER_MODELS])
-{
-    if( step[0] == STEP_PART )
-    {
-        out[0] = step[1];
-        return 1;
-    }
-    if( step[0] == STEP_PLAYER )
-        return PlayerModel_CollectAppearanceModelIds(p, step + 1, step[18], out, PLAYER_MODELS);
-    if( step[0] == STEP_PLAYER_HEAD )
-        return PlayerHeadModel_CollectHeadModelIds(p, step + 1, step[18], out, PLAYER_MODELS);
-    return 0;
 }
 
 /* False: one is not here. `load`: then all of those are asked for at once. */
@@ -89,18 +68,12 @@ models_here(
 
     for( int at = 0; at < self->recipe->count; at += 1 + k_scene_step_numbers[words[at]] )
     {
-        int ids[PLAYER_MODELS];
-        int const count = models_of(p, words + at, ids);
-
-        for( int i = 0; i < count; i++ )
-        {
-            if( CacheProvider_ModelHas(p, ids[i]) )
-                continue;
-            here = false;
-            if( load )
-                (void)Task_Spawn(
-                    &self->task, AssetCache_LoadTask(p, model_key(ids[i]), NULL), &self->join);
-        }
+        if( words[at] != STEP_PART || CacheProvider_ModelHas(p, words[at + 1]) )
+            continue;
+        here = false;
+        if( load )
+            (void)Task_Spawn(
+                &self->task, AssetCache_LoadTask(p, model_key(words[at + 1]), NULL), &self->join);
     }
     return here;
 }
@@ -141,23 +114,6 @@ parts_free(struct Task_SceneBody* self)
 {
     while( self->part_count > 0 )
         ToriDraw_ModelFree(self->parts[--self->part_count]);
-}
-
-/* He who wears nothing at all is not seen. */
-static void
-player_add(
-    struct Task_SceneBody* self,
-    int const* step)
-{
-    struct CacheProvider* const p = self->s->provider;
-    int ids[PLAYER_MODELS];
-
-    if( models_of(p, step, ids) == 0 )
-        part_add(self, ToriDraw_ModelNew(0, 0, 0));
-    else if( step[0] == STEP_PLAYER )
-        part_add(self, PlayerModel_BuildFromAppearance(p, step + 1, step + 13, step[18]));
-    else
-        part_add(self, PlayerHeadModel_BuildFromAppearance(p, step + 1, step + 13, step[18]));
 }
 
 static void
@@ -267,10 +223,6 @@ do_step(
         part_add(
             self,
             ToriDraw_ModelFromToriRSQuiet(CacheProvider_ModelGet(self->s->provider, step[1])));
-        break;
-    case STEP_PLAYER:
-    case STEP_PLAYER_HEAD:
-        player_add(self, step);
         break;
     case STEP_JOIN:
         join(self, step[1]);

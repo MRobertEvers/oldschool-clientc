@@ -1,25 +1,17 @@
-#ifndef V4_GAME_PLAYER_INPUT_H
-#define V4_GAME_PLAYER_INPUT_H
+#ifndef V4_GAME_POINTER_CHANGES_H
+#define V4_GAME_POINTER_CHANGES_H
 
 /*
- * GameCore's work for what the player does. Included by game/ alone.
+ * GameCore's work for what the player does: what Pointer says was done becomes scripts, packets and
+ * changes. Included by game/ alone.
  *
- *   click.c        a frame's clicks and keys: Interface is asked first, and if it was not for it,
- *                  the world. It stops where it is taken.
+ *   click.c        a frame's clicks and keys: the interface is asked first, and if it was not for
+ *                  it, the world. It stops where it is taken.
  *   pick.c         what is under the pointer in the world
- *   pointer_input.c  the pointer over the interface, and the item that is held
  *   menu.c         the menu: its rows, and what a row of the interface does
- *   menu_rules.c   what scripts and settings make of its rows, and what they are told of them
+ *   menu_scripts.c what scripts have to do with it: rows of their own, and what they are told
  *   menu_world.c   what a row of the world does
- *
- * UNDER THE POINTER is what the player saw there: the CommandList of the last picture is walked
- * once more, at the start of GameCore_Step, before a packet or a step changes anything. Then the
- * models still stand as they were drawn. What is found is kept by EntityId, which is never used
- * again: so what is gone by the time that the click has its turn is simply not found.
  */
-#include "render/torirs_pick.h"
-#include "world/world_pickset.h"
-
 #include <stdbool.h>
 
 struct GameCore;
@@ -29,16 +21,6 @@ struct UIMinimenuOption;
 struct UITreeHostRequest;
 struct WorldEntity_Player;
 struct WorldEntity_Scenery;
-
-struct Picked
-{
-    /* From near the eye to far is from the last to the first. A loc is here by v3's number for it,
-     * which has its place in World's pool; its EntityId is beside it. */
-    struct World_PickSet set;
-    int locs[WORLD_PICKSET_MAX];
-    struct ToriRS_PickResult tile; /* the nearest ground */
-    int told_coord;                /* that scripts were told of last. -1: none */
-};
 
 /* At the start of GameCore_Step: what is where the pointer is, or where the right button went down
  * in this step. */
@@ -53,39 +35,12 @@ GameCore_StepInput(struct GameCore* core);
 /* The nodes of the menu and of the mark, in a new tree. */
 void
 GameCore_InitPointerInput(struct GameCore* core);
-/* What v3's walk asks for them. False: not one of these. (The icon of an armed item, which is white
- * round its edge, is Scene's.) */
-bool
-GameCore_AnswerTreePointer(
-    struct GameCore* core,
-    struct UITreeHostRequest* request,
-    int* answer);
-/* The item in the cell there, if there is one. */
-void
-GameCore_PickUpItem(
-    struct GameCore* core,
-    int x,
-    int y);
-/* The cell is there, and has that item still. */
-bool
-GameCore_StillHoldsItem(struct GameCore* core);
-void
-GameCore_DropHeldItem(struct GameCore* core);
-
-/* A loc by its EntityId: those under the pointer are known by their place, any other is looked for.
- * `view`: whose it is. NULL: it is gone. */
+/* A loc by its EntityId (pointer/pick.h). `view`: whose it is. NULL: it is gone. */
 struct WorldEntity_Scenery const*
 GameCore_FindLoc(
     struct GameCore* core,
     int entity,
     int* view);
-/* v3 finds a loc by the number of its place in the pool: for as long as v3 looks, those that were
- * picked, and are there still, have such a number. */
-void
-GameCore_BeginPickedLocs(struct GameCore* core);
-void
-GameCore_EndPickedLocs(struct GameCore* core);
-
 /* ---- the menu ---- */
 
 /* The pointer is over the world, and nothing of the interface. */

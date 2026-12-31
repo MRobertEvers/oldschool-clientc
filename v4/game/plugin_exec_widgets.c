@@ -8,8 +8,8 @@
 #include "engine/uitree_scene_bridge.h"
 #include "game/core.h"
 #include "game/interface_changes.h"
-#include "game/player_input.h"
 #include "game/plugin_changes.h"
+#include "game/pointer_changes.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_entity_overlay.h"
 #include "game/rs_minimenu_build.h"
@@ -235,7 +235,11 @@ state_of(
     struct InterfaceWidgetState now;
 
     Interface_ReadWidgetState(
-        core->interface, &core->tree_asks, core->pointer.published_hover_com_id, node, &now);
+        core->interface,
+        &core->tree_asks,
+        core->pointer.interaction.published_hover_com_id,
+        node,
+        &now);
     out->bounds = bounds_of(now.drawn);
     out->local = bounds_of(now.in_parent);
     out->presented = now.is_seen;
@@ -359,7 +363,7 @@ detail_of(
         .font_id = has.font >= 0 ? has.font : -1,
         .text_color = has.colour,
         .hidden = !Interface_IsWidgetSeen(
-            ui, &core->tree_asks, core->pointer.published_hover_com_id, node),
+            ui, &core->tree_asks, core->pointer.interaction.published_hover_com_id, node),
         .self_hidden = Interface_IsHidden(ui, node),
         .original_x = has.x,
         .original_y = has.y,
@@ -714,7 +718,10 @@ read_node(
         return TORIRS_CONTRACT_OK;
     case PLUGIN_WIDGET_VISIBLE:
         *r->flag = Interface_IsWidgetSeen(
-            core->interface, &core->tree_asks, core->pointer.published_hover_com_id, node);
+            core->interface,
+            &core->tree_asks,
+            core->pointer.interaction.published_hover_com_id,
+            node);
         return TORIRS_CONTRACT_OK;
     case PLUGIN_WIDGET_STATE:
         state_of(core, node, r->state);

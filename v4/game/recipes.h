@@ -10,6 +10,7 @@
 
 #include <stdbool.h>
 
+struct Configs;
 struct ToriRS_FeatureTable;
 struct ToriRS_Location;
 struct ToriRS_Npctype;
@@ -37,16 +38,18 @@ Recipe_NpcHead(
     struct WorldNpcOverride const* custom);
 
 /* `slots` and `colours` as in struct PktPlayerAppearance, with what a sequence puts in his hands
- * already in them. Every kit and obj that they name was asked of Configs before. */
+ * already in them. */
 void
 Recipe_Player(
     struct SceneRecipe* out,
+    struct Configs* configs,
     int const slots[12],
     int const colours[5],
     int gender);
 void
 Recipe_PlayerHead(
     struct SceneRecipe* out,
+    struct Configs* configs,
     int const slots[12],
     int const colours[5],
     int gender,

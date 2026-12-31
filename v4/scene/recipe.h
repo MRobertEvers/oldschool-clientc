@@ -32,12 +32,10 @@ enum SceneIconBorder
 /* Each is followed by its numbers. A step is about the model that was made last, but for JOIN. */
 enum SceneStep
 {
-    STEP_PART,        /* a model of the cache */
-    STEP_PLAYER,      /* v3 makes him whole: slots, colours, gender */
-    STEP_PLAYER_HEAD, /* the same, unlit */
-    STEP_JOIN,        /* all parts are one. 1: a single one too, for that welds it */
-    STEP_COLOUR,      /* from, to */
-    STEP_TEXTURE,     /* from, to */
+    STEP_PART,    /* a model of the cache */
+    STEP_JOIN,    /* all parts are one. 1: a single one too, for that welds it */
+    STEP_COLOUR,  /* from, to */
+    STEP_TEXTURE, /* from, to */
     STEP_ONE_COLOUR,
     STEP_MIRROR,
     STEP_TURN, /* quarters */

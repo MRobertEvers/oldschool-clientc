@@ -111,7 +111,7 @@ check_picks(
     struct GameCore* core,
     struct Counts* counts)
 {
-    struct Picked const* const picked = &core->picked;
+    struct Picked const* const picked = &core->pointer.picked;
     struct World_Picked const* ground = NULL;
     int view;
 
@@ -218,10 +218,10 @@ test_no_order(struct GameCore* core)
             int count;
 
             point_at(core, x, y);
-            nearest = core->picked.tile;
-            count = core->picked.set.count;
+            nearest = core->pointer.picked.tile;
+            count = core->pointer.picked.set.count;
             for( int i = 0; i < count; i++ )
-                in_order[i] = core->picked.set.items[i].element_id;
+                in_order[i] = core->pointer.picked.set.items[i].element_id;
             for( int i = 0; i < list->command_count / 2; i++ )
             {
                 struct PaintersElementCommand const one = list->commands[i];
@@ -239,17 +239,20 @@ test_no_order(struct GameCore* core)
                 list->commands[i] = list->commands[list->command_count - 1 - i];
                 list->commands[list->command_count - 1 - i] = one;
             }
-            CHECK(core->picked.set.count == count);
+            CHECK(core->pointer.picked.set.count == count);
             for( int i = 0; i < count; i++ )
-                found[i] = core->picked.set.items[i].element_id;
+                found[i] = core->pointer.picked.set.items[i].element_id;
             qsort(in_order, (size_t)count, sizeof(int), by_number);
             qsort(found, (size_t)count, sizeof(int), by_number);
             CHECK(memcmp(in_order, found, (size_t)count * sizeof(int)) == 0);
-            CHECK(core->picked.tile.hover_tile_valid == nearest.hover_tile_valid);
+            CHECK(core->pointer.picked.tile.hover_tile_valid == nearest.hover_tile_valid);
             if( !nearest.hover_tile_valid )
                 continue;
             CHECK(
-                far_of(core, core->picked.tile.hover_tile_x, core->picked.tile.hover_tile_z) <=
+                far_of(
+                    core,
+                    core->pointer.picked.tile.hover_tile_x,
+                    core->pointer.picked.tile.hover_tile_z) <=
                 far_of(core, nearest.hover_tile_x, nearest.hover_tile_z));
             compared++;
         }
@@ -293,9 +296,9 @@ find_ground(
             bool alone = GameCore_IsPointerOverWorld(core, *x, *y);
 
             point_at(core, *x, *y);
-            for( int i = 0; i < core->picked.set.count; i++ )
-                alone &= core->picked.set.items[i].type == WORLD_PICK_TERRAIN;
-            if( alone && core->picked.tile.hover_tile_valid )
+            for( int i = 0; i < core->pointer.picked.set.count; i++ )
+                alone &= core->pointer.picked.set.items[i].type == WORLD_PICK_TERRAIN;
+            if( alone && core->pointer.picked.tile.hover_tile_valid )
                 return true;
         }
     return false;
@@ -329,7 +332,7 @@ test_menu_of_press(
     int x,
     int y)
 {
-    struct UIMinimenu const* const menu = &core->pointer.minimenu;
+    struct UIMinimenu const* const menu = &core->pointer.interaction.minimenu;
     char words[UITREE_MINIMENU_MAX_OPTIONS][sizeof(menu->options[0].text)];
     int count;
     int left;
@@ -371,7 +374,7 @@ test_clicks(
     struct GameCore* core,
     struct Server* server)
 {
-    struct UIMinimenu const* const menu = &core->pointer.minimenu;
+    struct UIMinimenu const* const menu = &core->pointer.interaction.minimenu;
     int sent;
     int x;
     int y;
@@ -379,12 +382,12 @@ test_clicks(
     CHECK(find_ground(core, &x, &y));
     frame(core, server);
     sent = server->sent_in_game;
-    CHECK(!UICross_IsActive(&core->click_mark));
+    CHECK(!UICross_IsActive(&core->pointer.mark));
     button(core, server, TORIRSM_LEFT, x, y);
     frame(core, server);
     CHECK(server->sent_in_game - sent >= 7); /* MOVE_GAMECLICK; a keepalive is one byte */
-    CHECK(UICross_IsActive(&core->click_mark));
-    CHECK(core->click_mark.mode == UI_CROSS_WALK);
+    CHECK(UICross_IsActive(&core->pointer.mark));
+    CHECK(core->pointer.mark.mode == UI_CROSS_WALK);
     CHECK(core->minimap.view.flag_tile_x >= 0);
     OK("a click on the ground: one packet, its mark, and the flag");
 
@@ -449,7 +452,7 @@ test_unseen_item(
 {
     struct World* const world = core->world->root;
     struct PktObjAdd const item = { .obj_id = 526, .count = 1 };
-    struct Picked const* const picked = &core->picked;
+    struct Picked const* const picked = &core->pointer.picked;
     int before = 0;
     int after = 0;
     int x;
@@ -553,7 +556,7 @@ test_hover_text(
         (int16_t)y);
     for( int i = 0; i < 4; i++ )
         frame(core, server);
-    CHECK(core->pointer.minimenu.visible);
+    CHECK(core->pointer.interaction.minimenu.visible);
     CHECK(!says(core, words)); /* the menu says it all */
     GameCore_CloseMenu(core);
     frame(core, server);
@@ -626,7 +629,7 @@ test_attack_options(struct GameCore* core)
     static char const* const attack[5] = { "", "Attack", "", "", "" };
     struct World* const world = core->world->root;
     struct UITreeEmitDesc const view = core->picture.view;
-    struct UIMinimenu const* const menu = &core->left_click;
+    struct UIMinimenu const* const menu = &core->pointer.left_click;
     int const of_npcs = varp_with_code(core, 22);
     int const of_players = varp_with_code(core, 18);
     int entity = -1;
@@ -637,9 +640,9 @@ test_attack_options(struct GameCore* core)
         for( x = view.x + 1; x < view.x + view.w && entity < 0; x += 4 )
         {
             point_at(core, x, y);
-            for( int i = 0; i < core->picked.set.count; i++ )
-                if( core->picked.set.items[i].type == WORLD_PICK_NPC )
-                    entity = core->picked.set.items[i].element_id;
+            for( int i = 0; i < core->pointer.picked.set.count; i++ )
+                if( core->pointer.picked.set.items[i].type == WORLD_PICK_NPC )
+                    entity = core->pointer.picked.set.items[i].element_id;
         }
     CHECK(entity > 0);
     x -= 4;
@@ -751,7 +754,7 @@ test_stale_menu(
     struct Server* server)
 {
     struct UITree const* const tree = Interface_Tree(core->interface);
-    struct UIMinimenu const* const menu = &core->pointer.minimenu;
+    struct UIMinimenu const* const menu = &core->pointer.interaction.minimenu;
     int32_t const node = find_item(core);
     int obj;
     int x;
@@ -803,14 +806,14 @@ test_held_item_goes(
         (void)CmdBus_PushMouseMove(GameCore_CommandBus(core), x + 2 * i, y);
         frame(core, server);
     }
-    CHECK(UIInvDrag_Promoted(&core->held));
-    CHECK(core->held.dx != 0);
+    CHECK(UIInvDrag_Promoted(&core->pointer.held));
+    CHECK(core->pointer.held.dx != 0);
     GameCore_SetComponentObj(core, node, obj == 995 ? 526 : 995, 1, 0);
     frame(core, server);
-    CHECK(!UIInvDrag_Armed(&core->held));
+    CHECK(!UIInvDrag_Armed(&core->pointer.held));
     GameCore_SetComponentObj(core, node, obj, 1, 0);
     frame(core, server);
-    CHECK(!UIInvDrag_Armed(&core->held)); /* although the button is down still */
+    CHECK(!UIInvDrag_Armed(&core->pointer.held)); /* although the button is down still */
     (void)CmdBus_PushMouseButton(
         GameCore_CommandBus(core), TORIRS_CMD_INPUT_MOUSE_UP, TORIRSM_LEFT, x + 20, y);
     frame(core, server);

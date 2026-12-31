@@ -17,31 +17,12 @@
 #include "platform/client_scale.h"
 #include "render/torirs_frame.h"
 #include "ui/uitree_emit.h"
+#include "world/deck_place.h"
 #include "world/worldview.h"
 
 #include <stdbool.h>
 
 struct PaintersBuffer;
-
-/* Where a boat's deck is drawn. A thing on it has its place in the world like any other, on the
- * deck's own map, which lies far away; from there it is brought to the boat. */
-struct PictureDeck
-{
-    int parent;   /* the view that this one is drawn in: a deck's, or 0 */
-    int corner_x; /* the deck's map */
-    int corner_z;
-    int x; /* where that corner is drawn */
-    int y;
-    int z;
-    int yaw;      /* round it */
-    float height; /* how high all on it is, of 1: less for a boat that lies flat */
-};
-
-/* `place` of a thing on that deck, as it is drawn. boats.c */
-struct ToriDraw_Position
-PictureDeck_Place(
-    struct PictureDeck const* deck,
-    struct ToriDraw_Position const* place);
 
 /* A tile that a plugin has marked, as part of the ground: drawn behind the entry `after` of
  * `world`, and so under all that stands on it. They are in that order. */

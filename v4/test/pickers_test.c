@@ -81,7 +81,7 @@ click(
     (void)CmdBus_PushMouseButton(
         bus, TORIRS_CMD_INPUT_MOUSE_DOWN, TORIRSM_LEFT, (int16_t)x, (int16_t)y);
     frames(r, 1);
-    CHECK(!UICross_IsActive(&r->core->click_mark), "the click at %d,%d is not the world's", x, y);
+    CHECK(!UICross_IsActive(&r->core->pointer.mark), "the click at %d,%d is not the world's", x, y);
     (void)CmdBus_PushMouseButton(
         bus, TORIRS_CMD_INPUT_MOUSE_UP, TORIRSM_LEFT, (int16_t)x, (int16_t)y);
     frames(r, 1);

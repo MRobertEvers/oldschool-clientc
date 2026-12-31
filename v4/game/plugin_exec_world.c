@@ -430,7 +430,7 @@ hover_tile(
     int* out_level)
 {
     struct GameCore* const core = user;
-    struct ToriRS_PickResult const* const at = &core->picked.tile;
+    struct ToriRS_PickResult const* const at = &core->pointer.picked.tile;
     bool const deck =
         at->hover_view_valid && WorldviewRegistry_IsLive(&core->world->views, at->hover_view);
     struct World const* const world =
@@ -473,16 +473,17 @@ hover_entity(
     struct GameCore* const core = user;
     struct World const* const root = GameWorld_BigMap(core->world);
 
-    for( int i = 0; i < core->picked.set.count; i++ )
+    for( int i = 0; i < core->pointer.picked.set.count; i++ )
     {
-        struct World_Picked const* const hit = &core->picked.set.items[i];
+        struct World_Picked const* const hit = &core->pointer.picked.set.items[i];
         int const kind = hover_kind(hit->type);
 
         if( kind == TORIRS_HOVER_NONE )
             continue;
         *out = (struct ToriRS_HoverTarget){
             .kind = kind,
-            .element_id = kind == TORIRS_HOVER_SCENERY ? core->picked.locs[i] : hit->element_id,
+            .element_id =
+                kind == TORIRS_HOVER_SCENERY ? core->pointer.picked.locs[i] : hit->element_id,
             .tile_x = root->_base_tile_x + hit->tile_x,
             .tile_z = root->_base_tile_z + hit->tile_z,
             .level = Ground_WalkedLevel(root, hit->tile_x, hit->tile_z, hit->tile_level),

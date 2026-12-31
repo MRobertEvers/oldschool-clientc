@@ -27,8 +27,8 @@
 #include "game/phone_changes.h"
 #include "game/picture.h"
 #include "game/platform_features.h"
-#include "game/player_input.h"
 #include "game/plugin_changes.h"
+#include "game/pointer_changes.h"
 #include "game/rs_chat.h"
 #include "game/rs_idk_design.h"
 #include "game/rs_interaction_mode.h"
@@ -50,6 +50,7 @@
 #include "net/rev/pktnames.h"
 #include "overlays/overlays.h"
 #include "phone/phone.h"
+#include "pointer/pointer.h"
 #include "render/viewport_blank.h"
 #include "revconfig/revconfig_profile.h"
 #include "scene/scene.h"
@@ -58,13 +59,8 @@
 #include "task/task_trigger.h"
 #include "timing/frame_timing.h"
 #include "title/title.h"
-#include "ui/inv_drag.h"
-#include "ui/target_select.h"
 #include "ui/torirs_chrome_skin.h"
-#include "ui/uitree_cross.h"
 #include "ui/uitree_host.h"
-#include "ui/uitree_hovertext.h"
-#include "ui/uitree_interact.h"
 #include "ui/uitree_minimenu.h"
 #include "varc/varc_manager.h"
 #include "varp/varp_manager.h"
@@ -163,7 +159,6 @@ struct GameCore
         bool one_button;    /* a click opens the menu, where there is a choice */
         bool split_letters; /* private messages stand over the world, not in the chat box */
     } client_varps;
-    struct UIHoverText hover_text;
     bool client_rows_told; /* a name, or what else is in its rows, is another */
     struct LootStore loot;
     /* scripts_changes.h */
@@ -211,15 +206,9 @@ struct GameCore
     struct SceneGround loc_ground;       /* that GameCore_PoseLoc's answer points to */
     struct EntityInfoScratch info_lists; /* what a PLAYER_INFO and an NPC_INFO are read into */
 
-    /* player_input.h */
+    /* pointer_changes.h */
     struct Device device;
-    struct Picked picked;
-    bool turning;                 /* the camera, by the mouse */
-    struct UIInteraction pointer; /* over the interface; its minimenu is the one that is shown */
-    struct UITargetSelect armed;  /* an item to be used, or a spell */
-    struct UIInvDrag held;
-    struct UICross click_mark;
-    struct UIMinimenu left_click; /* what one runs: the default row of the same menu, unseen */
+    struct Pointer pointer; /* over the interface, and what it holds */
 
     struct Phone phone; /* phone_changes.h */
 

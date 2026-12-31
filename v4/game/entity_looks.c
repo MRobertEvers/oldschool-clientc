@@ -28,19 +28,6 @@ want(
 
 /* ---- players ---- */
 
-/* Every kit and obj that a recipe names has been asked of Configs then. */
-static void
-know_worn(
-    struct GameCore* core,
-    int const slots[12])
-{
-    for( int i = 0; i < 12; i++ )
-        if( Appearance_SlotKind(slots[i]) == APPEARANCE_SLOT_KIT )
-            (void)Configs_Idk(core->configs, Appearance_SlotKit(slots[i]));
-        else if( Appearance_SlotKind(slots[i]) == APPEARANCE_SLOT_OBJ )
-            (void)Configs_Obj(core->configs, Appearance_SlotObj(slots[i]));
-}
-
 /* An action that plays now may put something in his hands, over what he wears there. */
 static bool
 acts(struct WorldEntityFacet_Animation const* anim)
@@ -75,8 +62,7 @@ dressed(
 
     memcpy(slots, player->appearance.slots, sizeof(slots));
     fill_hands(core, player, slots);
-    know_worn(core, slots);
-    Recipe_Player(recipe, slots, player->appearance.colors, player->gender);
+    Recipe_Player(recipe, core->configs, slots, player->appearance.colors, player->gender);
 }
 
 /* Npcs that the server made mirrors of the player. */
@@ -206,8 +192,7 @@ npc_as_player(
 
     first_kits(core, custom->body_type, kits);
     Recipe_NpcLook(custom, kits, slots, colours);
-    know_worn(core, slots);
-    Recipe_Player(recipe, slots, colours, custom->body_type);
+    Recipe_Player(recipe, core->configs, slots, colours, custom->body_type);
 }
 
 void

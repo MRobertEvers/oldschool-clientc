@@ -33,6 +33,7 @@ picture is made, with what has come by then.
 
         platform/      the machine: window, files, sockets, renderers
         game/          GameCore: owns every module, and says who does what, and when
+        pointer
         interface chat frame painter worldbuilder sound minimap overlays worldmap helm maploading title pickers plugins pluginpage
         world scene scripts conditions
         scheduler configs session
@@ -54,8 +55,7 @@ picture is made, with what has come by then.
    called by anyone.
    What a module has inside is its own. The interface's components are v3's tree, and GameCore asks and
    changes them through `interface/*.h`, never by a `UITree_` function; only v3's own code that wants all
-   of the tree is handed it (`Interface_Tree`). (`game/click.c`, `menu.c` and `pointer_input.c` still name
-   some: they are to be a module.)
+   of the tree is handed it (`Interface_Tree`).
    Of v3 it names only the parts that are its own (`tools/boundaries.py`, checked): not by an
    include, not by a `struct X;`. What it needs of somebody else's, GameCore hands it as plain
    values or in a small struct in the module's own words (`struct CameraRules`).

@@ -1,7 +1,7 @@
 /* PluginExec, of the menu: a plugin adds rows, takes some away, and says their order. */
 #include "game/core.h"
-#include "game/player_input.h"
 #include "game/plugin_changes.h"
+#include "game/pointer_changes.h"
 #include "game/rs_minimenu_build.h"
 #include "interface/nodes.h"
 #include "mem/torirs_mem.h"
@@ -281,7 +281,7 @@ menu_shown(
     void* core,
     struct ToriRS_Rect* out)
 {
-    struct UIMinimenu const* const menu = &((struct GameCore*)core)->pointer.minimenu;
+    struct UIMinimenu const* const menu = &((struct GameCore*)core)->pointer.interaction.minimenu;
 
     if( !menu->visible )
         return 0;

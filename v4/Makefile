@@ -36,39 +36,7 @@ LIBS := -L/opt/homebrew/lib -lSDL2 -framework OpenGL -framework Cocoa -framework
   -framework UniformTypeIdentifiers -framework Carbon -lpthread -lm -lz
 
 # MODS="scheduler" compiles only those directories: another's half-written file is not yours to wait for.
-# One a line: several people change this list at once.
-MODS ?= \
-  device \
-  canvas \
-  phone \
-  worker \
-  scheduler \
-  timing \
-  session \
-  configs \
-  revision \
-  world \
-  worldbuilder \
-  scene \
-  painter \
-  interface \
-  chat \
-  frame \
-  scripts \
-  conditions \
-  sound \
-  minimap \
-  overlays \
-  title \
-  pickers \
-  worldmap \
-  helm \
-  maploading \
-  plugins \
-  pluginpage \
-  compare \
-  game \
-  platform
+MODS ?= $(filter-out test build tools,$(patsubst $(ROOT)/v4/%/,%,$(wildcard $(ROOT)/v4/*/)))
 GAME_SRCS := $(foreach d,$(filter-out platform,$(MODS)),$(wildcard $(ROOT)/v4/$(d)/*.c))
 # Without the sound of a phone and of a browser: SDL has another here.
 PLATFORM_SRCS := $(if $(filter platform,$(MODS)),$(filter-out %/sound_v3_device.c,$(wildcard $(ROOT)/v4/platform/*.c)))
@@ -104,7 +72,10 @@ WITH_scheduler := timing
 .SECONDEXPANSION:
 $(OBJ)/test/%_alone: $(OBJ)/v4/test/%_alone_test.o $$(call o,$$(wildcard $$(addsuffix /*.c,$$(addprefix $$(ROOT)/v4/,$$* $$(WITH_$$*))))) $(LIBV3)
 	@mkdir -p $(dir $@)
-	$(CC) $(OPT) -o $@ $^ -lm
+	$(CC) $(OPT) -o $@ $^ $(ALONE_LIBS) -lm
+# What is under it this one asks the interface, the painter, the world and the assets, and with them comes all.
+$(OBJ)/test/pointer_alone: $(LIBGAME)
+$(OBJ)/test/pointer_alone: ALONE_LIBS := $(LIBV3) $(LIBS)
 # A test links the game and v3, and the platform without its main().
 $(OBJ)/test/%: $(OBJ)/v4/test/%_test.o $(filter-out $(call o,$(MAIN_SRC)),$(call o,$(PLATFORM_SRCS))) $(LIBGAME) $(LIBV3)
 	@mkdir -p $(dir $@)

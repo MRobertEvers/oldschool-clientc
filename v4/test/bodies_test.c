@@ -1263,16 +1263,6 @@ read_recordings(void)
             printf("bodies: SKIPPED %s, it is not here\n", k_recordings[i]);
 }
 
-static void
-need_types(struct PktPlayerAppearance const* a)
-{
-    for( int i = 0; i < 12; i++ )
-        if( Appearance_SlotKind(a->slots[i]) == APPEARANCE_SLOT_KIT )
-            (void)Configs_Idk(R.configs, Appearance_SlotKit(a->slots[i]));
-        else if( Appearance_SlotKind(a->slots[i]) == APPEARANCE_SLOT_OBJ )
-            (void)Configs_Obj(R.configs, Appearance_SlotObj(a->slots[i]));
-}
-
 /* Sequences that leave room for the walk: classic ones by a list, skeletal ones by a mask. */
 static int
 blending(
@@ -1398,7 +1388,7 @@ player_head(
     struct ToriDraw_Model* v3;
     SceneId body;
 
-    Recipe_PlayerHead(&recipe, a->slots, a->colors, a->gender, R.features);
+    Recipe_PlayerHead(&recipe, R.configs, a->slots, a->colors, a->gender, R.features);
     body = Scene_LockBody(R.scene, &recipe);
     settle();
     v3 = PlayerHeadModel_BuildFromAppearance(R.provider, a->slots, a->colors, a->gender);
@@ -1409,6 +1399,79 @@ player_head(
         is_as_v3("head of player", i, body, v3);
         ToriDraw_ModelFree(v3);
     }
+    Scene_Unlock(R.scene, body);
+}
+
+/* Every colour of each part, and one below and one above: those change nothing. v3's builder has
+ * its tables for itself. */
+static void
+test_design_colours(void)
+{
+    static struct SceneRecipe recipe;
+    /* Hair, jaw, torso, arms, hands, legs and feet of a man and of a woman. */
+    static int const kits[2][7] = {
+        { 0,  10, 18, 26, 33, 36, 42 },
+        { 45, -1, 56, 61, 67, 70, 79 }
+    };
+    int compared = 0;
+
+    for( int gender = 0; gender < 2; gender++ )
+        for( int part = 0; part < 5; part++ )
+            for( int colour = -1; colour <= PlayerModel_DesignColourCount(R.provider, part);
+                 colour++ )
+            {
+                struct PktPlayerAppearance a = { .gender = gender };
+                struct ToriDraw_Model* v3;
+                SceneId body;
+
+                for( int i = 0; i < 7; i++ )
+                    if( kits[gender][i] >= 0 )
+                    {
+                        (void)Configs_Idk(R.configs, kits[gender][i]);
+                        a.slots[PlayerModel_DesignPartWearpos(i)] =
+                            Appearance_PackKit(kits[gender][i]);
+                    }
+                a.colors[part] = colour;
+                Recipe_Player(&recipe, R.configs, a.slots, a.colors, gender);
+                body = Scene_LockBody(R.scene, &recipe);
+                settle();
+                v3 = PlayerModel_BuildFromAppearance(R.provider, a.slots, a.colors, gender);
+                CHECK(v3);
+                v3->flags |= TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS;
+                is_as_v3("colour of a player", part * 100 + colour, body, v3);
+                ToriDraw_ModelFree(v3);
+                Scene_Unlock(R.scene, body);
+                player_head(&a, part * 100 + colour);
+                compared++;
+            }
+    printf("bodies: %d colours of players as v3 has them\n", compared);
+}
+
+/* The most that a player can wear fits into a recipe; and one who wears nothing has an empty
+ * model. */
+static void
+test_recipe_limits(void)
+{
+    int most = 0;
+    static struct SceneRecipe recipe;
+    int const nothing[12] = { 0 };
+    int const colours[5] = { 0 };
+    SceneId body;
+
+    for( int id = 0; id < OBJS; id++ )
+        if( Configs_Obj(R.configs, id)->manwear >= 0 &&
+            Configs_Obj(R.configs, id)->recolor_count > most )
+            most = Configs_Obj(R.configs, id)->recolor_count;
+    CHECK(16 * (2 + 3 * most) + 40 <= SCENE_RECIPE_WORDS);
+    printf("bodies: a worn obj changes at most %d colours\n", most);
+    Recipe_PlayerHead(&recipe, R.configs, nothing, colours, 0, R.features);
+    CHECK(recipe.count == 0);
+    Recipe_Player(&recipe, R.configs, nothing, colours, 0);
+    CHECK(recipe.count == 0);
+    body = Scene_LockBody(R.scene, &recipe);
+    settle();
+    CHECK(body_of(body));
+    CHECK(body_of(body)->vertex_count == 0);
     Scene_Unlock(R.scene, body);
 }
 
@@ -1439,8 +1502,7 @@ test_players(void)
             as_npcs++;
             continue;
         }
-        need_types(a);
-        Recipe_Player(&recipe, a->slots, a->colors, a->gender);
+        Recipe_Player(&recipe, R.configs, a->slots, a->colors, a->gender);
         body = timed(&recipe, i, &longest);
         v3 = PlayerModel_BuildFromAppearance(R.provider, a->slots, a->colors, a->gender);
         if( v3 )
@@ -1975,8 +2037,7 @@ gather(struct Crowd* c)
         do
             a = &g_dressed[player++];
         while( a->npc_id >= 0 );
-        need_types(a);
-        Recipe_Player(&recipe, a->slots, a->colors, a->gender);
+        Recipe_Player(&recipe, R.configs, a->slots, a->colors, a->gender);
         c->bodies[i] = Scene_LockBody(R.scene, &recipe);
         c->poses[i] =
             (struct ScenePose){ .action = -1, .move = i % 2 ? a->walkanim : a->readyanim };
@@ -2142,18 +2203,20 @@ static struct
     char const* name;
     void (*test)(void);
 } const k_parts[] = {
-    { "life",     test_life         },
-    { "npcs",     test_npcs         },
-    { "changed",  test_changed_npcs },
-    { "colours",  test_colours      },
-    { "objs",     test_objs         },
-    { "shown",    test_shown_objs   },
-    { "icons",    test_icons        },
-    { "graphics", test_spotanims    },
-    { "players",  test_players      },
-    { "masks",    test_masks        },
-    { "locs",     test_locs         },
-    { "crowd",    test_crowd        },
+    { "life",     test_life           },
+    { "npcs",     test_npcs           },
+    { "changed",  test_changed_npcs   },
+    { "colours",  test_colours        },
+    { "objs",     test_objs           },
+    { "shown",    test_shown_objs     },
+    { "icons",    test_icons          },
+    { "graphics", test_spotanims      },
+    { "colours",  test_design_colours },
+    { "limits",   test_recipe_limits  },
+    { "players",  test_players        },
+    { "masks",    test_masks          },
+    { "locs",     test_locs           },
+    { "crowd",    test_crowd          },
 };
 
 int

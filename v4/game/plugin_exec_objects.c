@@ -451,7 +451,7 @@ object_hit(
 {
     struct GameCore* const core = user;
     struct PluginObject const* const object = object_of(core, handle);
-    struct World_PickSet const* const under = &core->picked.set;
+    struct World_PickSet const* const under = &core->pointer.picked.set;
 
     for( int i = 0; object && object->active && i < under->unclassified_count; i++ )
         if( under->unclassified[i] == object->element_id )
