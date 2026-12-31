@@ -2,7 +2,6 @@
 #define V4_PLATFORM_IO_H
 
 /* The files and the cache of this machine: v3's native executor (platform/platform_io.h). */
-#include "platform/platform_io.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -34,9 +33,6 @@ void
 PlatformIo_PumpIO(
     struct PlatformIo* io,
     struct IoQueue* queue);
-/* v3's executor of reads. */
-Platform_IO*
-PlatformIo_GetV3Io(struct PlatformIo* io);
 /* Goes on downloading for about `us` microseconds, and writes what has come to the disk. */
 void
 PlatformIo_PumpCacheDownload(

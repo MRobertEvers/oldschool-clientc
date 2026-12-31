@@ -864,7 +864,6 @@ play_recording(
     io = PlatformIo_New(&config.revision->manifest, false);
     CHECK(io);
     g_platform_io = io;
-    host.v3_io = PlatformIo_GetV3Io(io);
     wire = Transport_Open(&config);
     g.written = MixerCommands_New();
     g.passed_on = MixerCommands_New();

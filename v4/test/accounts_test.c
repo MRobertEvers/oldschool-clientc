@@ -298,7 +298,6 @@ start_client(
 
     r->revision = load_revision(manifest);
     config.revision = r->revision;
-    host.v3_io = g_px;
     r->core = GameCore_New(&config, &host);
     server_start(&r->server, r->core);
 }

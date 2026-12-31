@@ -543,8 +543,7 @@ play(
     CHECK(px);
     g_px = px;
     host = (struct GameHost){ .now_us = PlatformX_GetHost(px)->now_us,
-                              .user = PlatformX_GetHost(px)->user,
-                              .v3_io = PlatformX_GetHost(px)->v3_io };
+                              .user = PlatformX_GetHost(px)->user };
     g_late = late;
     g_later = 0;
     g_late_reads = 0;

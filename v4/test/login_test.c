@@ -693,7 +693,6 @@ start_client_as(
     static struct GameHost host = { .now_us = now_us };
     struct GameCore* core;
 
-    host.v3_io = g_px;
     g_revision = load_revision(MANIFEST);
     config.revision = g_revision;
     core = GameCore_New(&config, &host);

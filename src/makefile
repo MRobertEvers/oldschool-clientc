@@ -7173,8 +7173,8 @@ test-cache-provider-budgets: $(OBJS_NO_MAIN) | $(OBJ_DIR)
 # The world rebuild's sealed tasks (task/test/task_world_test.c): twelve scenes
 # made here, on the worker and in a shuffled order, the same bytes each time;
 # then the worker lost, a window superseded, a worker with too little memory,
-# and an encrypted cache's keys. WRW_ROOT: the directory holding cache.osrs242
-# and cache.osrs231 (read only).
+# and an encrypted cache's keys. WRW_ROOT: the directory holding cache.osrs242,
+# cache.osrs231 and cache.osrs184 (read only).
 WRW_ROOT ?= ..
 TASK_WORLD_TEST_BIN = $(OBJ_DIR)/task_world_test$(PLATFORM_EXE_SUFFIX)
 .PHONY: test-task-world

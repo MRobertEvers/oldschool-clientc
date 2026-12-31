@@ -3040,7 +3040,7 @@ main(
     h.px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(h.px, h.disk);
     ToriDraw_Init();
-    h.library = CacheLibrary_NewClient(h.provider, h.px, &h.no_scene, h.queue);
+    h.library = CacheLibrary_NewClient(h.provider, &h.no_scene, h.queue);
     TaskWorkers_SetLibrary(h.provider->task_workers, h.library);
 
     for( int q = 0; q < SQUARE_COUNT; q++ )

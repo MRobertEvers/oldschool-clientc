@@ -28,7 +28,7 @@
  * PERSISTED, because a worker thread reads persisted data only
  * (platform_worker_io.h): the square's EFFECTIVE key (the one Get answers),
  * written whenever a SENT key changes it and when the client warms a square a
- * worker asked for (Platform_IO_MapKeyPersist), beside the cache's records:
+ * worker asked for (TORIRS_IOK_MAP_KEY_PERSIST), beside the cache's records:
  *   native   one file, `map_keys.bin` in the cache's derived directory
  *            (`<cache dir>.derived/`, or `<TORIRS_DERIVED_DIR>/<basename>/`:
  *            the derived-record rule, platform_io.h), rewritten whole and

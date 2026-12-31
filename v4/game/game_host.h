@@ -7,7 +7,6 @@
  * the platform takes with GameCore_Take... after a step. */
 
 #include "game/platform_features.h"
-#include "platform/platform_io.h"
 #include "scheduler/io_queue.h"
 #include "scheduler/scheduler_host.h"
 
@@ -31,11 +30,6 @@ struct GameHost
     struct ToriPlatform_WorkerThread* worker;
     /* Where the cache is, for that one to read by itself. NULL without a cache, as in a test. */
     char const* cache_dir;
-    /* v3's executor, for v3's CacheLibrary_NewClient alone (background_tasks.c), which takes no
-     * queue. Of all IO it does one thing by a call: when the background thread lacks the key of a
-     * map square, it writes that key to the disk for it. Only an Old School cache before revision
-     * 237 has such keys; with any other the call returns at once. */
-    Platform_IO* v3_io;
 
     /* What the renderer and the mixer have to know, written by Scene (scene/commands.h) and read by
      * the platform when it has its turn. NULL: nobody draws, or nobody plays and no sound is

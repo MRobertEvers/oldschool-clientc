@@ -387,13 +387,6 @@ PlatformIo_GetCheckedPercent(struct PlatformIo const* io)
     return io->download ? CacheDownload_GetCheckedPercent(io->download) : 100;
 }
 
-Platform_IO*
-PlatformIo_GetV3Io(struct PlatformIo* io)
-{
-    assert(io);
-    return io->px;
-}
-
 int
 PlatformIo_ListChecksums(
     struct PlatformIo* io,

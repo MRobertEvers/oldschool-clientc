@@ -1465,8 +1465,7 @@ main(
     viewer.scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
     TaskWorkers_SetLibrary(
         viewer.provider->task_workers,
-        CacheLibrary_NewClient(
-            viewer.provider, viewer.runner.px, &viewer.scene, viewer.runner.queue));
+        CacheLibrary_NewClient(viewer.provider, &viewer.scene, viewer.runner.queue));
     assert(viewer.scene);
 
     viewer.pane_branching = malloc(sizeof(int) * PANE_W * PANE_H);

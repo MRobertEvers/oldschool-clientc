@@ -460,7 +460,7 @@ rig_open(
     Dat2BuildCache_AttachAssets((struct Dat2BuildCache*)r->provider, r->assets);
     AssetCache_RegisterLoaders(r->assets, r->provider);
     r->library = CacheLibrary_NewClient(
-        r->provider, g_px, &r->builds_in, GameCoreScheduler_GetTaskQueue(r->scheduler));
+        r->provider, &r->builds_in, GameCoreScheduler_GetTaskQueue(r->scheduler));
     TaskWorkers_SetLibrary(Background_Workers(r->background), r->library);
 }
 
@@ -1391,7 +1391,6 @@ main(
     CHECK(RSCache_ProfileByName("osrs243", &profile));
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
-    g_host.v3_io = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
 #ifndef NO_PLATFORM
     if( !only || !only[0] )

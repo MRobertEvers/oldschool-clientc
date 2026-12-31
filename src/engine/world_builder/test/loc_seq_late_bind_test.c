@@ -206,7 +206,7 @@ main(
     AssetCache_RegisterLoaders(assets, provider);
     ToriDraw_Init();
     struct ToriDraw_Scene* scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
-    struct CacheLibrary* const library = CacheLibrary_NewClient(provider, px, &scene, queue);
+    struct CacheLibrary* const library = CacheLibrary_NewClient(provider, &scene, queue);
     TaskWorkers_SetLibrary(task_workers, library);
     struct World* world = World_New();
     struct VarPManager varp;

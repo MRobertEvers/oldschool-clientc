@@ -180,7 +180,6 @@ PlatformX_Open(struct PlatformConfig const* config)
         .now_us = host_now_us,
         .worker = px->worker,
         .cache_dir = config->revision->manifest.cache_dir,
-        .v3_io = PlatformIo_GetV3Io(px->io),
         .renderer_commands =
             px->renderer_run.renderer->handle_command ? px->renderer_run.commands : NULL,
         .mixer_commands = px->sound ? px->mixer_commands : NULL,

@@ -146,13 +146,6 @@ V3_TREE_USERS = {
     "pointer/pointer.c": "v3's walk (UITree_InteractFrame)",
 }
 
-# v3's executor of IO, which no game file calls: IO is a request in the queue. v3's library of the cache wants it (GameHost.v3_io
-# says for what), so it is handed on in one place. It goes when v3's library asks for the map keys by a request.
-V3_IO_USERS = {
-    "game/game_host.h": "GameHost has it",
-    "game/background_tasks.c": "CacheLibrary_NewClient",
-}
-
 # WHAT THE PLAYER HAS is changed and asked by the functions of v4/playerdata/. GameCore calls none of v3's for it, but for
 # these: they have no state, or it is not the player's.
 PLAYER_DATA_CALL = r"\b((?:VarPManager_|VarCManager_|InvManager_|RS_PlayerStats_|RS_Social_|RS_PlayerOps_|RS_InteractionMode_|RS_AttackOption_|LootStore_)[A-Za-z]\w*)\s*\("

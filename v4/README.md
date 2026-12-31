@@ -251,10 +251,7 @@ with a key where v3 does something else, or less:
    has moved, a sound plays.
 8. **The game calls no function of the platform that does IO or can wait.** What the platform knows it tells
    (`struct PlatformFeatures`, `GameCore_SetMemoryUsed`). What the game wants of it is data that the platform takes: the
-   queue, the picture, `GameCore_TakePageToOpen`.
-
-   One exception is left, in v3's library of the cache: `GameHost.v3_io`. It is used for the keys of maps in Old School
-   caches before revision 237, and `make check` holds it to one place.
+   queue, the picture, `GameCore_TakePageToOpen`. `make check` refuses v3's executor everywhere outside `platform/`.
 
    The files that say what this client is, the manifest and RevConfig, are loaded by the platform before there is a game
    (`Revision_Load`). After that the Revision is only read. The two parts of it that a plugin may change while the client

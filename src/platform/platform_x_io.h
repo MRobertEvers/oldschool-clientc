@@ -138,7 +138,8 @@ PlatformX_IO_DerivedDir(struct PlatformX_IO const* px);
 
 /*
  * THE MAP KEY STORE's two game-thread calls (platform/platform_map_keys.h;
- * the reads go through the queue, TORIRS_IOK_MAP_KEY).
+ * the reads go through the queue, TORIRS_IOK_MAP_KEY). A task asks for the
+ * second by a request, TORIRS_IOK_MAP_KEY_PERSIST.
  *
  * MapKeyPut: square (map_x, map_z)'s loc key as a server's REBUILD sent it
  * (SENT: a key loaded for this cache beats it). Persisted when it changes the

@@ -324,7 +324,6 @@ main(void)
     PlatformX_IO_InitDat2Disk(g_px, disk);
     PlatformX_IO_InitConfigPath(g_px, "config");
     PlatformX_IO_InitScriptPath(g_px, "script");
-    g_host.v3_io = g_px;
     snprintf(g_file, sizeof(g_file), "%s/v4_settings_%d.ini", getenv("TMPDIR"), (int)getpid());
     snprintf(temporary, sizeof(temporary), "%s.tmp", g_file);
     (void)unlink(g_file);

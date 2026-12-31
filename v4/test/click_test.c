@@ -961,7 +961,6 @@ main(void)
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(g_px, disk);
-    host.v3_io = g_px;
     revision = load_revision(MANIFEST);
     config.revision = revision;
     core = GameCore_New(&config, &host);

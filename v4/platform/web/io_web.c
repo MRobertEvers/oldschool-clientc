@@ -51,7 +51,6 @@ struct PlatformIo
     int listed; /* how many of them there are. 0: that is not known yet */
     int next_number;
     char const* account_url;
-    Platform_IO* store; /* v3's library asks for one, and calls it for the keys of old maps alone */
 };
 
 /* The page's to ask: WebClient_GetGroupChecksum. */
@@ -459,7 +458,7 @@ start_file_request(
             item->u.derived.name,
             item->data,
             item->data_size);
-    else /* the keys of maps before revision 237: nobody here has any */
+    else /* TORIRS_IOK_MAP_KEY and its like, of maps before revision 237: there is no key here */
         fail_request(item);
 }
 
@@ -759,7 +758,6 @@ PlatformIo_New(
     snprintf(name, sizeof(name), "%d %s", manifest->cache_revision, url ? url : made);
     io->game = manifest->cache_game;
     io->next_number = FIRST_NUMBER;
-    io->store = Platform_IO_New();
     if( manifest->cache_epoch != RSCACHE_EPOCH_DAT2 )
     {
         if( open_dat1(io, manifest, url) )
@@ -795,15 +793,7 @@ PlatformIo_Free(struct PlatformIo* io)
     for( int i = 0; i < TABLES; i++ )
         RSCache_ReferenceTableFree(io->lists[i].list);
     CacheDat1_Free(io->dat1);
-    Platform_IO_Free(io->store);
     ToriMem_Free(ToriMem_Process(), io);
-}
-
-Platform_IO*
-PlatformIo_GetV3Io(struct PlatformIo* io)
-{
-    assert(io);
-    return io->store;
 }
 
 /* The network has its own turns here. */

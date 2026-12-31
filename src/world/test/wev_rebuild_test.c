@@ -844,7 +844,7 @@ test_raft_deck_rebuild(char const* cache_dir)
 
     ToriDraw_Init();
     scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
-    struct CacheLibrary* const library = CacheLibrary_NewClient(provider, px, &scene, queue);
+    struct CacheLibrary* const library = CacheLibrary_NewClient(provider, &scene, queue);
     TaskWorkers_SetLibrary(task_workers, library);
     VarPManager_Init(&varp);
 

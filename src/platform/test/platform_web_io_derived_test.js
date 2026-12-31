@@ -18,6 +18,9 @@
  *   - __torirs_io_telemetry.derived counts reads, misses, writes, failures
  *     and bytes.
  *
+ * And the key of a map square for a worker (TORIRS_IOK_MAP_KEY_PERSIST): answered
+ * inside Process, 0 with the write issued, or -1 with none.
+ *
  *   node src/platform/test/platform_web_io_derived_test.js
  */
 const assert = require('assert');
@@ -48,7 +51,7 @@ const abiFor = (magic, withDerived) => {
   return v;
 };
 
-const K = { DERIVED_READ: 8, DERIVED_WRITE: 9 };
+const K = { DERIVED_READ: 8, DERIVED_WRITE: 9, MAP_KEY_PERSIST: 14 };
 
 function makeRuntime(abi) {
   const buffer = new ArrayBuffer(1 << 20);
@@ -227,6 +230,42 @@ async function main() {
     assert.strictEqual(d.writes, 2);
     assert.strictEqual(d.writeFailures, 1);
     assert.strictEqual(d.writeBytes, 16);
+    ok();
+  }
+
+  /* 4. A map square's key, to where a worker reads it. */
+  {
+    const rt = makeRuntime(abiFor(0x494f4139, true));
+    const key = [0x01020304, -2, 3, 4];
+    const written = [];
+    rt.ctx._ToriRS_WebApi_MapKeyGet = (x, z, out) => {
+      if (x !== 50 || z !== 49) { return 0; }
+      rt.HEAP32.set(key, out >> 2);
+      return 1;
+    };
+    rt.ctx.Module.torirsHostIO = {
+      writeMapKey(square, bytes) { written.push([square, bytes]); return Promise.resolve(); },
+    };
+    const persist = (n, x) => {
+      const item = queueItem(rt, n, K.MAP_KEY_PERSIST, '');
+      rt.HEAP32[(item + ITEM.u) >> 2] = x;
+      rt.HEAP32[(item + ITEM.u + 4) >> 2] = 49;
+      rt.L.PlatformWeb_IO_Process(px, IO_PTR);
+      assert.strictEqual(field(rt, item, ITEM.pending), 0, 'answered inside Process');
+      return field(rt, item, ITEM.error);
+    };
+    let px = rt.L.PlatformWeb_IO_New();
+    assert.strictEqual(persist(0, 50), 0);
+    assert.strictEqual(written.length, 1, 'the write is issued before the answer');
+    assert.strictEqual(written[0][0], (50 << 8) | 49);
+    assert.deepStrictEqual(Array.from(new Int32Array(written[0][1].buffer)), key);
+    assert.strictEqual(persist(1, 51), -1, 'nobody has its key');
+    assert.strictEqual(written.length, 1);
+    ok();
+
+    rt.ctx.Module.torirsHostIO = {};
+    px = rt.L.PlatformWeb_IO_New();
+    assert.strictEqual(persist(2, 50), -1, 'a page that stores none');
     ok();
   }
 

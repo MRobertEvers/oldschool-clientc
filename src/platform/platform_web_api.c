@@ -226,19 +226,6 @@ PlatformWeb_IO_MapKeyPut(
     return 1;
 }
 
-int
-PlatformWeb_IO_MapKeyPersist(
-    struct PlatformWeb_IO* px,
-    int map_x,
-    int map_z)
-{
-    int32_t key[4];
-
-    if( !s_web_map_keys || !ToriPlatform_MapKeys_Get(s_web_map_keys, map_x, map_z, key, NULL) )
-        return 0;
-    return PlatformWeb_MapKeyStore(px, ToriPlatform_MapKeys_Square(map_x, map_z));
-}
-
 /**
  * The disk table id this cache's branch keeps a logical table at.
  *

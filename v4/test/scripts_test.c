@@ -637,7 +637,6 @@ main(void)
     }
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
-    g_host.v3_io = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
     before = (long long)ToriMem_LiveTotal();
     revision = load_revision("manifests/manifest_osrs243_replay.ini");

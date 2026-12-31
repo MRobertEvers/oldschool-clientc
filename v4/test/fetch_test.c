@@ -872,7 +872,6 @@ open_game(
     g->host = (struct GameHost){ .now_us = no_clock, .features.has_cache_download = from_network };
     g_platform_io = g->io = PlatformIo_New(manifest, false);
     CHECK(g->io);
-    g->host.v3_io = PlatformIo_GetV3Io(g->io);
     g->wire = Transport_Open(&g->config);
     g->core = GameCore_New(&g->config.game, &g->host);
 }

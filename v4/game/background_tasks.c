@@ -341,7 +341,7 @@ GameCore_CreateMapLibrary(struct GameCore* core)
         Dat2BuildCache_AttachAssets((struct Dat2BuildCache*)provider, core->assets_loading);
     AssetCache_RegisterLoaders(core->assets_loading, provider);
     core->library = CacheLibrary_NewClient(
-        provider, core->host->v3_io, &k_no_scene, GameCoreScheduler_GetTaskQueue(core->scheduler));
+        provider, &k_no_scene, GameCoreScheduler_GetTaskQueue(core->scheduler));
     TaskWorkers_SetLibrary(Background_Workers(core->background), core->library);
 }
 

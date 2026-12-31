@@ -2039,6 +2039,17 @@ PlatformX_IO_MapKeyPersist(
     return 1;
 }
 
+/* TORIRS_IOK_MAP_KEY_PERSIST. */
+static int
+answer_map_key_persist(
+    struct PlatformX_IO* px,
+    struct ToriRS_IOItem* item)
+{
+    item->error_code =
+        PlatformX_IO_MapKeyPersist(px, item->u.map_key.map_x, item->u.map_key.map_z) ? 0 : -1;
+    return item->error_code;
+}
+
 /* A stored group as `item`'s answer, with what its table lists of it. */
 static int
 dat2_answer_archive(
@@ -2938,6 +2949,8 @@ PlatformX_IO_LoadItem(
         return answer_map_key(px, item);
     case TORIRS_IOK_MAP_KEY_REFUSE:
         return answer_map_key_refuse(px, item);
+    case TORIRS_IOK_MAP_KEY_PERSIST:
+        return answer_map_key_persist(px, item);
     default:
         item->error_code = -1;
         return -1;

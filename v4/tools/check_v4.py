@@ -3,8 +3,7 @@
 
   memory      no malloc, calloc, realloc, strdup or free: ToriMem, on the right group
   io          the game asks for IO in the queue (scheduler/io_queue.h): it opens no file, is handed no
-              function that does IO, and calls no executor (README rule 8)
-              v3's executor (GameHost.v3_io) is handed on in one place (boundaries.py, V3_IO_USERS)
+              function that does IO, and neither names nor calls v3's executor (README rule 8)
   startup     the files that say what this client is are opened by revision/revision.c alone, for the
               platform: Revision_Load is called in platform/ (and by tests)
   rules       the game reads what a plugin can change from GameCore.rules, not from the Revision
@@ -49,7 +48,7 @@ INC = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
 # What draws, and what a machine is, are the platform's alone. The core may have v3's plain data and rules
 # (left), but no graphics library, no vertex format, no window and no renderer.
 OUTSIDE = re.compile(r'^\s*#\s*include\s+["<]((?:core/|render/trspk_|es3/|gl[0-9]/|gles[0-9]/|webgl[0-9]?/|d3d[0-9]*/|metal/|opengl\w*/|GL/|GLES[0-9]/|EGL/|OpenGL/|SDL|platform/)[^">]*)[">]', re.M)
-PLAIN = ("platform/client_scale.h", "platform/platform_worker_thread.h", "platform/platform_io.h", "platform/device_caps.h", "platform/text_input_gate.h")
+PLAIN = ("platform/client_scale.h", "platform/platform_worker_thread.h", "platform/device_caps.h", "platform/text_input_gate.h")
 # What GameCore owns, and the platform is told of by GameCore alone.
 PAST_GAME = re.compile(r"(plugin/(torirs_plugin_(host|panel|api)|plugin_panel)|world/(game_world|world)\.h|ui/uitree\.h|cs2vm2/)")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -181,8 +180,8 @@ for d in sorted(os.listdir(V4)):
                 bad.append((path, i, "tree", "Interface_GetTree is for v3's own functions (V3_TREE_USERS)"))
             if d != "interface" and re.search(r"Interface_GetTree\([^;]*?\)\s*->|\btree->\w", code) and d not in boundaries.TREE_CALLERS:
                 bad.append((path, i, "tree", "what is in the interface's tree is its own"))
-            if d != "platform" and re.search(r"\bv3_io\b|\bPlatform\w*_IO\b", code) and path not in boundaries.V3_IO_USERS:
-                bad.append((path, i, "io", "v3's executor is for v3's library alone (V3_IO_USERS)"))
+            if d != "platform" and re.search(r"\bPlatform\w*_IO\b", code):
+                bad.append((path, i, "io", "v3's executor is the platform's: put a request into the queue"))
             for m in re.finditer(boundaries.PLAYER_DATA_CALL, code) if d == "game" else ():
                 if m.group(1) not in boundaries.PLAYER_DATA_CALCULATIONS:
                     bad.append((path, i, "player data", "%s: a function of v4/playerdata/ does this" % m.group(1)))

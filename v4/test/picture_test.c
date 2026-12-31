@@ -285,8 +285,8 @@ rig_open(struct Rig* r)
     r->assets = Assets_New(ToriRS_TaskQueue_Triggers(GameCoreScheduler_GetTaskQueue(r->scheduler)));
     Dat2BuildCache_AttachAssets((struct Dat2BuildCache*)r->v3, r->assets);
     AssetCache_RegisterLoaders(r->assets, r->v3);
-    r->library = CacheLibrary_NewClient(
-        r->v3, g_px, &r->builds_in, GameCoreScheduler_GetTaskQueue(r->scheduler));
+    r->library =
+        CacheLibrary_NewClient(r->v3, &r->builds_in, GameCoreScheduler_GetTaskQueue(r->scheduler));
     TaskWorkers_SetLibrary(Background_Workers(r->background), r->library);
 }
 

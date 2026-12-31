@@ -258,7 +258,6 @@ main(void)
     CHECK(RSCache_ProfileByName("osrs243", &profile));
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
-    g_host.v3_io = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
     CHECK(recording_open(0));
 
