@@ -170,10 +170,10 @@ PlatformX_Open(struct PlatformConfig const* config)
         px->features.safe_area = config->mobile.safe_area;
     }
     px->plugin_window = config->plugin_window ? PluginWindow_OpenSurfaces(px->window) : NULL;
+    px->features.plugin_window = px->plugin_window != NULL;
     px->host = (struct GameHost){
         .user = px,
         .now_us = host_now_us,
-        .plugin_window = px->plugin_window ? PluginWindow_Callbacks(px->plugin_window) : NULL,
         .worker = px->worker,
         .cache_dir = config->revision->manifest.cache_dir,
         .store = PlatformIo_Store(px->io),
@@ -355,6 +355,16 @@ PlatformX_ReadCommands(struct PlatformX* px)
     PlatformSound_ReadCommands(px->sound);
 }
 
+void
+PlatformX_ShowPluginWindow(
+    struct PlatformX* px,
+    struct PluginWindowShown const* shown)
+{
+    assert(px);
+    if( px->plugin_window )
+        PluginWindow_Show(px->plugin_window, px->bus, shown);
+}
+
 /* A run that nobody watches opens nothing on somebody's screen. */
 void
 PlatformX_OpenPage(
@@ -383,6 +393,15 @@ PlatformX_NowUs(struct PlatformX const* px)
     return now_us(px);
 }
 
+static void
+collect_plugin_window(
+    struct PlatformX* px,
+    struct ToriRS_CmdBus* bus)
+{
+    if( px->plugin_window )
+        PluginWindow_CollectInput(px->plugin_window, bus);
+}
+
 uint64_t
 PlatformX_CollectInput(
     struct PlatformX* px,
@@ -404,6 +423,7 @@ PlatformX_CollectInput(
         began_us =
             InputReplay_NextFrame(px->played, Touch_InputBus(px->touch, bus), network, px->loading);
         Touch_PushInput(px->touch, bus, began_us / 1000u, px->loading);
+        collect_plugin_window(px, bus);
         return began_us;
     }
     if( !px->followed )
@@ -422,6 +442,7 @@ PlatformX_CollectInput(
         attach_network(px, network);
         Wire_Poll(px->wire, network, bus, cycle);
     }
+    collect_plugin_window(px, bus);
     pump_cache_download(px);
     return px->next_us > 0 && px->began_us < px->next_us + px->late_wake_us ? px->next_us
                                                                             : px->began_us;

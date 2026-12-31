@@ -6,9 +6,9 @@ LAYERS = (
     ("timing", "device", "canvas", "worker", "revision", "compare"),
     ("scheduler", "configs", "session"),
     ("world", "scene", "scripts", "conditions"),
-    ("interface", "chat", "frame", "painter", "worldbuilder", "sound", "minimap", "overlays", "worldmap", "maploading", "title", "pickers", "plugins"),
+    ("interface", "chat", "frame", "painter", "worldbuilder", "sound", "minimap", "overlays", "worldmap", "maploading", "title", "pickers", "plugins", "pluginpage"),
 )
 MAY = {}
 for i, layer in enumerate(LAYERS):
     MAY.update((module, tuple(sum(LAYERS[:i], ()))) for module in layer)
-MAY["platform"] = ("game", "scene", "plugins", "worker", "revision")
+MAY["platform"] = ("game", "scene", "plugins", "pluginpage", "worker", "revision")

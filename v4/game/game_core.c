@@ -15,6 +15,7 @@
 #include "painter/world_painter.h"
 #include "painters/painters.h"
 #include "pickers/pickers.h"
+#include "pluginpage/plugin_page.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
@@ -99,6 +100,8 @@ GameCore_New(
     RS_NpcUpdateOrigin_Forget(&core->npc_origin);
     World_SetFeatures(core->world->root, &core->rules.features);
 
+    if( core->features.plugin_window ) /* before the platform has said anything of it */
+        core->plugin_page = PluginPage_New();
     core->tasks_stopped = TASKS_HAVE_NOTHING_TO_DO;
     core->sound_dice = 0x9e3779b9u;
     core->starting = true;
@@ -164,6 +167,7 @@ GameCore_Free(struct GameCore* core)
     TORI_TELEM_LINE(
         MEM, "run: %.1f MB held at its end\n", (double)ToriMem_LiveTotal() / (1024.0 * 1024.0));
     GameCore_ClosePlugins(core); /* they let go of what they hold, everywhere */
+    PluginPage_Free(core->plugin_page);
     GameCore_CloseLibrary(core);
     GameCoreScheduler_Clear(core->scheduler); /* the Tasks first: they point into all the rest */
     Strand_Free(core->saves);

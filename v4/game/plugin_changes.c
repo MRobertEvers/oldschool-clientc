@@ -16,6 +16,7 @@
 #include "net/rev/revpacket.h"
 #include "plugin/native_script_hooks.gen.h"
 #include "plugin/task_plugin_io.h"
+#include "pluginpage/plugin_page.h"
 #include "plugins/plugins.h"
 #include "render/panel_overlay_stage.h"
 #include "revision/revision.h"
@@ -37,31 +38,54 @@ make_host(
     GameCore_ConnectPluginsToScripts(core);
 }
 
-/* ---- their window: it is told whose it is, and looked after ---- */
+/* ---- their window ---- */
 
 static void
-tell_window(struct GameCore* core)
+show_in_window(struct GameCore* core)
 {
-    struct PluginWindowDoor const* const window = core->host->plugin_window;
     struct Plugins* const p = core->plugins;
 
-    if( !window )
+    if( !core->plugin_page )
         return;
-    if( p )
-    {
-        p->on_panel.wells = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*p->on_panel.wells));
-        assert(p->on_panel.wells);
-    }
-    window->show(window->user, core, p ? p->host : NULL, p ? p->on_panel.wells : NULL);
+    p->on_panel.wells = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*p->on_panel.wells));
+    assert(p->on_panel.wells);
+    PluginPage_SetPlugins(core->plugin_page, p->host, p->on_panel.wells);
 }
 
 void
-GameCore_PluginWindowFrame(struct GameCore* core)
+GameCore_StepPluginWindow(struct GameCore* core)
 {
-    struct PluginWindowDoor const* const window = core->host->plugin_window;
+    if( core->plugin_page && PluginPage_Step(core->plugin_page, core->device.input, core->steps) )
+        GameCore_LoadAllPlugins(core);
+}
 
-    if( window && !core->starting )
-        window->frame(window->user, core->device.input, core->steps);
+bool
+GameCore_HandlePluginWindowCommand(
+    struct GameCore* core,
+    int type,
+    void const* payload,
+    int length)
+{
+    if( type < PLUGIN_WINDOW_RESIZED || type >= PLUGIN_WINDOW_COMMANDS_END )
+        return false;
+    if( core->plugin_page ) /* what was recorded in a window is played without one */
+        PluginPage_HandleCommand(core->plugin_page, type, payload, length);
+    return true;
+}
+
+struct PluginWindowShown const*
+GameCore_PluginWindow(struct GameCore* core)
+{
+    struct PluginWindowPicture* picture;
+
+    assert(core);
+    if( !core->plugin_page )
+        return NULL;
+    while( (picture = PluginPage_NextPicture(core->plugin_page)) )
+        if( !GameCore_PluginPicture(
+                core, picture->id, &picture->argb, &picture->width, &picture->height) )
+            picture->argb = NULL;
+    return PluginPage_Shown(core->plugin_page);
 }
 
 /* ---- */
@@ -86,8 +110,6 @@ GameCore_OpenPlugins(struct GameCore* core)
     core->raid_group = RevConfigRefs_Get(&core->revision->refs, "iface", "raids_overlay");
     if( config->plugins == GAME_PLUGINS_ALL && config->plugins_are_on )
         GameCore_LoadAllPlugins(core);
-    else
-        tell_window(core);
 }
 
 static void
@@ -113,12 +135,10 @@ GameCore_SaveLastPluginSettings(struct GameCore* core)
 void
 GameCore_ClosePlugins(struct GameCore* core)
 {
-    struct PluginWindowDoor const* const window = core->host->plugin_window;
-
     if( !core->plugins )
         return;
-    if( window && core->plugins->on_panel.wells )
-        window->show(window->user, core, NULL, NULL);
+    if( core->plugins->on_panel.wells )
+        PluginPage_SetPlugins(core->plugin_page, NULL, NULL);
     Plugins_Free(core->plugins);
     core->plugins = NULL;
 }
@@ -130,7 +150,7 @@ GameCore_LoadAllPlugins(struct GameCore* core)
     assert(!has_unsaved_settings(core->plugins));
     GameCore_ClosePlugins(core);
     make_host(core, true);
-    tell_window(core);
+    show_in_window(core);
     /* It ends by starting those that are on. Not on the main strand, for it waits; like the rest of
      * the startup. */
     Strand_Post(
@@ -467,8 +487,7 @@ bool
 GameCore_GivePluginsKeys(struct GameCore* core)
 {
     struct LibToriRS_Input* const input = core->device.input;
-    struct PluginWindowDoor const* const window = core->host->plugin_window;
-    bool taken = window && window->has_keys(window->user);
+    bool taken = core->plugin_page && PluginPage_HasKeys(core->plugin_page);
 
     if( !core->plugins || taken )
         return taken;

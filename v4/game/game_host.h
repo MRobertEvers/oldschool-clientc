@@ -14,7 +14,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-struct PluginWindowDoor;
 struct SceneCommands;
 struct MixerCommands;
 struct ToriPlatform_WorkerThread;
@@ -41,9 +40,6 @@ struct GameHost
      * loaded. */
     struct SceneCommands* renderer_commands;
     struct MixerCommands* mixer_commands;
-
-    /* The window of the plugins (game/plugin_window.h). NULL: this run has none. */
-    struct PluginWindowDoor const* plugin_window;
 };
 
 /* What of it is the scheduler's. */

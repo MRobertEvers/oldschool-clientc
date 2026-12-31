@@ -24,7 +24,6 @@
  * core->plugins is NULL until a plugin is on (GameCore_LoadBuiltInPlugins): each function here that
  * tells looks at that first, and there is no other cost.
  */
-#include "game/plugin_window.h" /* and the platform's: what is asked of here by their window */
 #include "plugin/torirs_plugin_host.h"
 
 #include <stdbool.h>
@@ -59,11 +58,29 @@ GameCore_ClosePlugins(struct GameCore* core);
 void
 GameCore_LoadBuiltInPlugins(struct GameCore* core);
 
-/* Their window, if there is one (plugin_window.h), in each GameCore_Step before the game has the
- * hands' input.
- */
+/* A host with all plugins, from now on. */
 void
-GameCore_PluginWindowFrame(struct GameCore* core);
+GameCore_LoadAllPlugins(struct GameCore* core);
+
+/* Their window beside the game, if this platform has one (pluginpage/): in each GameCore_Step
+ * before the game has the hands' input. */
+void
+GameCore_StepPluginWindow(struct GameCore* core);
+/* What was done in it. False: not of these. */
+bool
+GameCore_HandlePluginWindowCommand(
+    struct GameCore* core,
+    int type,
+    void const* payload,
+    int length);
+/* A picture that a plugin shows, by its number in what is drawn. False: it is not there yet. */
+bool
+GameCore_PluginPicture(
+    struct GameCore const* core,
+    int id,
+    uint32_t const** argb,
+    int* width,
+    int* height);
 
 /* ---- when they run ---- */
 

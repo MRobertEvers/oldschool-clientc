@@ -84,6 +84,7 @@ struct LocToCome;
 struct PaintersBuffer;
 struct Pickers;
 struct PktUpdateInvPartialEntry;
+struct PluginPage;
 struct Plugins;
 struct Revision;
 struct RS_Prefs;
@@ -265,6 +266,7 @@ struct GameCore
     SceneId
         picker_pictures[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* what they are drawn with. 0: not yet */
     struct Plugins* plugins;                            /* plugin_changes.h. NULL: none is on */
+    struct PluginPage* plugin_page; /* their window beside the game. NULL: there is none */
     int cannon_varp; /* what calls for one of the client's own. -1: this revision has none */
     int raid_group;
     /* A script marks something in the world, if it is there. Until there are plugins, which look by

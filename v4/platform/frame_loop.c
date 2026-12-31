@@ -103,6 +103,7 @@ FrameLoop_Draw(
     char const* page;
 
     PlatformX_Present(loop->px, is_seen ? GameCore_Picture(loop->core) : NULL);
+    PlatformX_ShowPluginWindow(loop->px, GameCore_PluginWindow(loop->core));
     GameCore_EndFrame(loop->core, loop->next_us);
     if( (page = GameCore_TakePageToOpen(loop->core)) )
         PlatformX_OpenPage(loop->px, page);

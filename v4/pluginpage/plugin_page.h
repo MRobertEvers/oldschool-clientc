@@ -1,0 +1,63 @@
+#ifndef V4_PLUGINPAGE_PLUGIN_PAGE_H
+#define V4_PLUGINPAGE_PLUGIN_PAGE_H
+
+/*
+ * WHAT IS IN THE WINDOW OF THE PLUGINS: v3's panel, unchanged (plugin/torirs_plugin_panel.u.c),
+ * which makes the list of all plugins, a plugin's settings and its own page, and does to the
+ * plugins what is done there. This module knows no window: it says what is shown (plugin_window.h)
+ * and is told what was done.
+ *
+ *     PluginPage_HandleCommand   for each record of the bus that is its
+ *     PluginPage_Step            once a frame, before the game has the keys
+ *     PluginPage_Shown           after that
+ *
+ * While there are no plugins there is one button. Who presses it wants them: PluginPage_Step says
+ * so, and as soon as they have started the page opens.
+ */
+#include "pluginpage/plugin_window.h"
+
+#include <stdbool.h>
+#include <stdint.h>
+
+struct LibToriRS_Input;
+struct PanelOverlayStage;
+struct PluginPage;
+struct ToriRS_PluginHost;
+
+struct PluginPage*
+PluginPage_New(void);
+void
+PluginPage_Free(struct PluginPage* p); /* NULL is fine */
+
+/* These are the plugins from now on, and `drawn` is what one of them draws on its page: both stay
+ * until the next call. Both NULL: there are none. */
+void
+PluginPage_SetPlugins(
+    struct PluginPage* p,
+    struct ToriRS_PluginHost* plugins,
+    struct PanelOverlayStage* drawn);
+/* enum PluginWindowCommand. */
+void
+PluginPage_HandleCommand(
+    struct PluginPage* p,
+    int type,
+    void const* payload,
+    int length);
+/* `input`: the game's keys, which are a field's of the page while that is typed into; a press in
+ * the game ends that. `step`: of 20 ms. True: all plugins are wanted. */
+bool
+PluginPage_Step(
+    struct PluginPage* p,
+    struct LibToriRS_Input* input,
+    uint64_t step);
+/* A field of it is typed into: the keyboard is not the game's. */
+bool
+PluginPage_HasKeys(struct PluginPage const* p);
+struct PluginWindowShown const*
+PluginPage_Shown(struct PluginPage const* p);
+/* The pictures of a page that is another now, one after the other: they have their numbers, and
+ * whoever has pictures fills in the rest. NULL: no more. */
+struct PluginWindowPicture*
+PluginPage_NextPicture(struct PluginPage* p);
+
+#endif

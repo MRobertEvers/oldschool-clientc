@@ -9,6 +9,7 @@
   rules       the game reads what a plugin can change from GameCore.rules, not from the Revision
   telemetry   no print, getenv or clock of one's own: a source of src/telemetry
   layers      a module includes no other module (README rule 1)
+  past game   the platform names no plugin host, no panel and no world of v3's: what it wants of them GameCore says
   v3 app      nothing of src/app or src/main
   callbacks   no function pointer in a header, but for those agreed: what one side has to know of the other
               is data (AGREED_CALLS)
@@ -34,6 +35,8 @@ INC = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
 # (left), but no graphics library, no vertex format, no window and no renderer.
 OUTSIDE = re.compile(r'^\s*#\s*include\s+["<]((?:core/|render/trspk_|es3/|gl[0-9]/|gles[0-9]/|webgl[0-9]?/|d3d[0-9]*/|metal/|opengl\w*/|GL/|GLES[0-9]/|EGL/|OpenGL/|SDL|platform/)[^">]*)[">]', re.M)
 PLAIN = ("platform/client_scale.h", "platform/platform_worker_thread.h", "platform/platform_worker_io.h", "platform/platform_io.h", "platform/device_caps.h", "platform/text_input_gate.h")
+# What GameCore owns, and the platform is told of by GameCore alone.
+PAST_GAME = re.compile(r"(plugin/(torirs_plugin_(host|panel|api)|plugin_panel)|world/(game_world|world)\.h|ui/uitree\.h|cs2vm2/)")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layers import MAY
 import boundaries
@@ -46,8 +49,6 @@ AGREED_CALLS = {
     # The clock.
     "scheduler/scheduler_host.h": {"now_us"},
     "game/game_host.h": {"now_us"},
-    # TO GO: the plugins' window beside the game.
-    "game/plugin_window.h": {"show", "frame", "has_keys"},
 }
 CALL = re.compile(r"\(\s*\*\s*(?:const\s+)?(\w*)\s*\)\s*\(")
 
@@ -127,6 +128,8 @@ for d in sorted(os.listdir(V4)):
             top = inc.split("/")[0]
             if not os.path.exists(os.path.join(V4, inc)) and os.path.exists(os.path.join(SRC, inc)):
                 names_v3(path, i, d, inc, inc)
+            if d == "platform" and PAST_GAME.match(inc):
+                bad.append((path, i, "past game", inc))
             if re.match(r"(app/|main/|app\.h)", inc):
                 bad.append((path, i, "v3 app", inc))
             if not os.path.exists(os.path.join(V4, inc)) or top == d:

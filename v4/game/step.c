@@ -89,7 +89,8 @@ handle_commands(struct GameCore* core)
             header.type == TORIRS_CMD_NET_CONNECT || header.type == TORIRS_CMD_NET_RECV ||
             header.type == TORIRS_CMD_NET_STATUS )
             GameCore_HandleNetCommand(core, (int)header.type, payload, header.length);
-        else
+        else if( !GameCore_HandlePluginWindowCommand(
+                     core, (int)header.type, payload, header.length) )
             (void)GameCore_HandlePhoneCommand(core, (int)header.type, payload, header.length);
     Device_End(&core->device);
     GameCore_GivePickersInput(core);
@@ -254,7 +255,7 @@ begin_frame(
      * last picture, such as "put the new map in". */
     run_main_strand(core);
     run_steps(core, began_us);
-    GameCore_PluginWindowFrame(core);
+    GameCore_StepPluginWindow(core);
     GameCore_Input(core);
     if( core->cs2 )
         GameCore_OpenPickers(core);

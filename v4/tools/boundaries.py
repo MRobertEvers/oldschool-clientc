@@ -33,6 +33,8 @@ OWN = {
     # v3's two windows, which are handed what the scripts' host has written down of a row.
     "pickers": r"input/torirs_input\.h ui/ game/rs_cs2_host\.h",
     "plugins": r"plugin/ game/rs_save_debounce ui/uitree_entity_overlay render/panel_overlay_stage render/torirs_polygon",
+    # v3's panel, in which a page is made, and the chrome toolkit that it is made of.
+    "pluginpage": r"plugin/ sideapp/side_app\.h input/torirs_input\.h perf/frame_clock revconfig/revconfig\.h render/panel_overlay_stage render/redraw_request render/torirs_frame ui/",
     # contour_ground bends a model over heights that it is told, and knows no World.
     "scene": r"audio/ engine/asset_ engine/dat2/ engine/entity_model_build engine/world_builder/contour_ground engine/store_read engine/toridraw_",
     # It runs the queue of reads.

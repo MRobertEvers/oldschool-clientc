@@ -43,7 +43,8 @@ struct PlatformFeatures
     struct WorkerFeatures worker; /* the one background thread. All 0: this run has none now */
     struct RendererFeatures renderer;
     bool sound;
-    bool fetches; /* what the cache has not can come over the network */
+    bool fetches;       /* what the cache has not can come over the network */
+    bool plugin_window; /* there is room for one beside the game: for all of the run */
 
     /* ---- what it is held and seen by ---- */
     bool is_phone;        /* what this client is, unless a manifest or a recording says otherwise */

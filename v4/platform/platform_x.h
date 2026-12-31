@@ -15,6 +15,7 @@ struct Picture;
 struct PlatformConfig;
 struct PlatformFeatures;
 struct PlatformX;
+struct PluginWindowShown;
 struct ToriRS_CmdBus;
 struct ToriRS_Network;
 
@@ -99,6 +100,12 @@ PlatformX_SetTouchHitTest(
         int x,
         int y),
     void* user);
+/* After the picture: what is new in the window of the plugins (GameCore_PluginWindow). What is done
+ * in it goes onto the bus with the other input. */
+void
+PlatformX_ShowPluginWindow(
+    struct PlatformX* px,
+    struct PluginWindowShown const* shown);
 /* In this machine's browser. */
 void
 PlatformX_OpenPage(

@@ -18,6 +18,7 @@
 #include "platform/platform_x_io.h"
 #include "platform/plugin_window.h"
 #include "plugin/torirs_plugin_api.h"
+#include "pluginpage/plugin_page.h"
 #include "plugins/plugins.h"
 #include "scripts/scripts.h"
 #include "test/recorded_server.h"
@@ -35,6 +36,7 @@
 #define FRAMES 5 /* a tick: more than enough for what is sent in it */
 #define KEEPS "tile-indicator-c"
 #define SETTINGS "v4/build/plugins_test/settings.ini"
+#define FIELD_HAS "40" /* how much of the true tile is filled, by KEEPS' own settings */
 #define NEST 5075
 #define MY_ROW "Write into the book"
 #define MARK_OF_GRACE 11849
@@ -46,6 +48,7 @@ static struct PlatformX_IO* g_px;
 static struct GameCore* g_core;
 static struct Server g_server;
 static int g_frame;
+static struct PluginWindow* g_window; /* NULL: the platform has none */
 
 /* ---- the plugin ---- */
 
@@ -435,7 +438,12 @@ frames(int count)
 
         serve(&g_server);
         server_give(&g_server, server_waiting(&g_server));
-        run_frame(g_core, at, at + 20000);
+        if( g_window )
+            PluginWindow_CollectInput(g_window, GameCore_CommandBus(g_core));
+        run_step(g_core, at, at + 20000);
+        if( g_window )
+            PluginWindow_Show(g_window, GameCore_CommandBus(g_core), GameCore_PluginWindow(g_core));
+        end_frame(g_core, at + 20000);
     }
 }
 
@@ -1184,6 +1192,12 @@ static struct
     int word_count;
     int click_x; /* 0: none */
     int click_y;
+    char const* typed; /* NULL: nothing */
+    bool rail_lost;
+    bool page_lost;
+    int rails; /* so often was each drawn */
+    int icons;
+    int pages;
 } g_surface;
 
 static int
@@ -1205,7 +1219,32 @@ surface_rail(
     struct ToriRSChromeRailSnapshot const* rail)
 {
     g_surface.rail = *rail;
+    g_surface.rails++;
     return 1;
+}
+
+static int
+surface_icon(
+    void* user,
+    struct ToriRSChromeRailIcon const* icon)
+{
+    g_surface.icons++;
+    return 1;
+}
+
+static int
+surface_rail_lost(void* user)
+{
+    bool const lost = g_surface.rail_lost;
+
+    g_surface.rail_lost = false;
+    return lost;
+}
+
+static int
+surface_page_lost(void* user)
+{
+    return g_surface.page_lost;
 }
 
 static int
@@ -1242,6 +1281,13 @@ surface_input(
     void* user,
     struct ToriRSChromeSurfaceInput* out)
 {
+    if( g_surface.typed )
+    {
+        *out = (struct ToriRSChromeSurfaceInput){ .mouse_x = -1, .mouse_y = -1 };
+        snprintf(out->text, sizeof(out->text), "%s", g_surface.typed);
+        g_surface.typed = NULL;
+        return 1;
+    }
     if( !g_surface.click_x )
         return 0;
     *out = (struct ToriRSChromeSurfaceInput){
@@ -1263,6 +1309,8 @@ surface_prims(
     void* pixels_user)
 {
     g_surface.word_count = 0;
+    g_surface.pages++;
+    g_surface.page_lost = false;
     for( int i = 0; i < count && g_surface.word_count < 512; i++ )
         if( prims[i].kind == TORIRS_CHROME_PRIM_TEXT && prims[i].text )
         {
@@ -1280,24 +1328,42 @@ static struct ToriRSChromeExec const g_surfaces = {
     .begin = surface_begin,
     .end = surface_end,
     .rail_sync = surface_rail,
+    .rail_icon = surface_icon,
     .rail_poll = surface_rail_poll,
+    .take_rail_snapshot_request = surface_rail_lost,
     .surface_size = surface_size,
     .surface_input = surface_input,
     .surface_prims = surface_prims,
+    .surface_stale = surface_page_lost,
 };
+
+static int
+find_words(char const* words)
+{
+    for( int i = 0; i < g_surface.word_count; i++ )
+        if( strcmp(g_surface.words[i].text, words) == 0 )
+            return i;
+    CHECK(!"the page has no such line");
+    return -1;
+}
 
 /* The switch is at the right end of the line that has the plugin's name. */
 static void
 click_switch_of(char const* title)
 {
-    for( int i = 0; i < g_surface.word_count; i++ )
-        if( strcmp(g_surface.words[i].text, title) == 0 )
-        {
-            g_surface.click_x = 270;
-            g_surface.click_y = g_surface.words[i].y + 4;
-            return;
-        }
-    CHECK(!"the page has no such line");
+    g_surface.click_y = g_surface.words[find_words(title)].y + 4;
+    g_surface.click_x = 270;
+}
+
+static void
+click_beside(
+    char const* words,
+    int right)
+{
+    int const at = find_words(words);
+
+    g_surface.click_x = g_surface.words[at].x + 2 + right;
+    g_surface.click_y = g_surface.words[at].y + 4;
 }
 
 static char const*
@@ -1312,17 +1378,91 @@ read_settings(void)
     return text;
 }
 
+static bool
+is_on_page(char const* words)
+{
+    for( int i = 0; i < g_surface.word_count; i++ )
+        if( strstr(g_surface.words[i].text, words) )
+            return true;
+    return false;
+}
+
+static void
+press_keys(
+    enum LibToriRS_KeyCode held,
+    enum LibToriRS_KeyCode key)
+{
+    struct ToriRS_CmdBus* const bus = GameCore_CommandBus(g_core);
+
+    (void)CmdBus_PushKey(bus, TORIRS_CMD_INPUT_KEY_DOWN, held);
+    (void)CmdBus_PushKey(bus, TORIRS_CMD_INPUT_KEY_DOWN, key);
+    frames(1);
+    (void)CmdBus_PushKey(bus, TORIRS_CMD_INPUT_KEY_UP, key);
+    (void)CmdBus_PushKey(bus, TORIRS_CMD_INPUT_KEY_UP, held);
+}
+
+/* What the window is drawn on has lost it all: it is drawn once more, and only once. */
+static void
+test_lost(void)
+{
+    int const rails = g_surface.rails;
+    int const icons = g_surface.icons;
+    int const pages = g_surface.pages;
+
+    frames(20);
+    CHECK(g_surface.rails == rails);
+    CHECK(g_surface.pages == pages);
+    g_surface.rail_lost = g_surface.page_lost = true;
+    frames(20);
+    CHECK(g_surface.rails == rails + 1);
+    CHECK(g_surface.pages == pages + 1);
+    CHECK(g_surface.icons == icons + g_surface.rail.entry_count - 1);
+    OK("nothing changes, and nothing is drawn; what was lost is drawn again");
+}
+
+/* The platform's half has no part in it: the clipboard is whoever's it is who runs this. */
+static void
+test_field(int plugin)
+{
+    struct PluginWindow* const window = g_window;
+    char const pasted[] = "7";
+
+    click_beside(PluginHost_Title(g_core->plugins->host, plugin), 0);
+    frames(3);
+    CHECK(is_on_page("Back to plugins"));
+    click_beside(FIELD_HAS, 60); /* the caret goes behind it */
+    frames(2);
+    CHECK(PluginPage_HasKeys(g_core->plugin_page));
+    CHECK(GameCore_GivePluginsKeys(g_core));
+    g_surface.typed = "34";
+    frames(2);
+    CHECK(is_on_page(FIELD_HAS "34"));
+    g_window = NULL;
+    press_keys(TORIRSK_CTRL, TORIRSK_V);
+    CHECK(GameCore_PluginWindow(g_core)->wants_clipboard);
+    CHECK(!GameCore_PluginWindow(g_core)->copied);
+    (void)CmdBus_Push(
+        GameCore_CommandBus(g_core), PLUGIN_WINDOW_PASTED, pasted, sizeof(pasted) - 1);
+    frames(1);
+    CHECK(!GameCore_PluginWindow(g_core)->wants_clipboard);
+    press_keys(TORIRSK_CTRL, TORIRSK_C);
+    CHECK(strcmp(GameCore_PluginWindow(g_core)->copied, FIELD_HAS "347") == 0);
+    frames(1);
+    CHECK(!GameCore_PluginWindow(g_core)->copied);
+    g_window = window;
+    OK("a field of the page takes letters and what is pasted, and gives what is copied");
+}
+
 static void
 test_window(void)
 {
     struct ToriRS_PluginHost* host;
-    struct PluginWindow* window;
     int of;
 
     (void)unlink(SETTINGS);
     memset(&g_surface, 0, sizeof(g_surface));
-    window = PluginWindow_New(&g_surfaces);
-    g_host.plugin_window = PluginWindow_Callbacks(window);
+    g_window = PluginWindow_New(&g_surfaces);
+    g_host.features.plugin_window = true;
     start(GAME_PLUGINS_ALL, false, SETTINGS);
     log_in();
     CHECK(!g_core->plugins);
@@ -1348,12 +1488,25 @@ test_window(void)
     click_switch_of(PluginHost_Title(host, of));
     frames(3);
     OK("it is pressed: all of them are listed, none is on; one is switched on, off, and on");
+    test_lost();
+
+    g_surface.selects = TORIRS_CHROME_SHELL_PAGE_MANAGE;
+    frames(3);
+    CHECK(!g_surface.begun);
+    CHECK(!GameCore_PluginWindow(g_core)->open);
+    g_surface.selects = TORIRS_CHROME_SHELL_PAGE_MANAGE;
+    frames(3);
+    CHECK(g_surface.begun == 1);
+    CHECK(is_on_page(PluginHost_Title(host, of)));
+    OK("pressed once more it closes, and then it is there again");
+    test_field(of);
 
     end();
+    PluginWindow_Free(g_window);
     CHECK(!g_surface.begun);
     CHECK(Plugins_HasSavedSettings(read_settings()));
-    g_host.plugin_window = NULL;
-    PluginWindow_Free(window);
+    g_host.features.plugin_window = false;
+    g_window = NULL;
     OK("the client is closed, and so is the page; the settings say that it is on");
 }
 

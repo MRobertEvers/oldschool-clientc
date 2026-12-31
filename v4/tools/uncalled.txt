@@ -321,3 +321,6 @@ v3's world map, and its map editor's. Here: worldmap/
     RS_WorldMapSurface_HeatmapStale RS_WorldMapSurface_SetHeatmap RS_WorldMapSurface_Init RS_WorldMapSurface_LoadingBar
     RS_WorldMapSurface_ScreenToDisplay RS_WorldMapSurface_SetBox RS_WorldMapSurface_TakeRender RS_WorldMapTiles_Push
     RS_WorldMapTiles_Reset
+
+The window of the plugins in v3's browser asks whether its server of files is there, before it lists them. Here nobody does: the page is a desktop's, which has them on its disk (pluginpage/)
+    PlatformX_IO_ServerReachable
