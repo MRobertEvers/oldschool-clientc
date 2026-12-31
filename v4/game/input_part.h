@@ -39,7 +39,8 @@ struct Picked
     int told_coord;                /* that scripts were told of last. -1: none */
 };
 
-/* At the start of GameCore_Step: `points` is where the pointer is. */
+/* At the start of GameCore_Step: what is where the pointer is, or where the right button went down
+ * in this step. */
 void
 GameCore_Pick(struct GameCore* core);
 /* After the steps. */

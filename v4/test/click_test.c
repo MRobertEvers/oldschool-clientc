@@ -321,6 +321,51 @@ test_actions_stop(struct GameCore* core)
     OK("RESET_ANIMS: nobody acts any more");
 }
 
+/* The mouse goes on in the same step in which the button went down. */
+static void
+test_menu_of_press(
+    struct GameCore* core,
+    struct Server* server,
+    int x,
+    int y)
+{
+    struct UIMinimenu const* const menu = &core->pointer.minimenu;
+    char words[UITREE_MINIMENU_MAX_OPTIONS][sizeof(menu->options[0].text)];
+    int count;
+    int left;
+    int top;
+
+    button(core, server, TORIRSM_RIGHT, x, y);
+    CHECK(menu->visible);
+    count = menu->option_count;
+    left = menu->x;
+    top = menu->y;
+    for( int i = 0; i < count; i++ )
+        snprintf(words[i], sizeof(words[i]), "%s", menu->options[i].text);
+    GameCore_CloseMenu(core);
+    frame(core, server);
+    (void)CmdBus_PushMouseButton(
+        GameCore_CommandBus(core),
+        TORIRS_CMD_INPUT_MOUSE_DOWN,
+        TORIRSM_RIGHT,
+        (int16_t)x,
+        (int16_t)y);
+    (void)CmdBus_PushMouseMove(GameCore_CommandBus(core), 2, 2);
+    frame(core, server);
+    CHECK(menu->visible);
+    CHECK(menu->x == left);
+    CHECK(menu->y == top);
+    CHECK(menu->option_count == count);
+    for( int i = 0; i < count; i++ )
+        CHECK(strcmp(menu->options[i].text, words[i]) == 0);
+    (void)CmdBus_PushMouseButton(
+        GameCore_CommandBus(core), TORIRS_CMD_INPUT_MOUSE_UP, TORIRSM_RIGHT, 2, 2);
+    GameCore_CloseMenu(core);
+    frame(core, server);
+    OK("the menu is of where the button went down, not of where the mouse is by then: %d rows",
+       count);
+}
+
 static void
 test_clicks(
     struct GameCore* core,
@@ -393,6 +438,7 @@ test_clicks(
     GameCore_CloseMenu(core);
     CHECK(!menu->visible);
     OK("a right click: the menu, inside the canvas; \"Cancel\" sends nothing");
+    test_menu_of_press(core, server, x, y);
 }
 
 /* An item is there for the hand before it is there for the eye. */

@@ -347,7 +347,11 @@ GameCore_Pick(struct GameCore* core)
 {
     struct UITreeEmitDesc const* const view = &core->picture.view;
     struct LibToriRS_Input const* const in = core->device.input;
-    int const point[2] = { in->curr.mouse_x, in->curr.mouse_y };
+    /* The menu is of where the button went down, however far the mouse is by now (rev-239
+     * class497.mousePressed, client.method1893). */
+    bool const menu = in->curr.mouse_button_down[TORIRSM_RIGHT] != 0;
+    int const point[2] = { menu ? in->press_origin_x[TORIRSM_RIGHT] : in->curr.mouse_x,
+                           menu ? in->press_origin_y[TORIRSM_RIGHT] : in->curr.mouse_y };
     struct Found found;
 
     World_PickSetReset(&core->picked.set);
