@@ -1160,6 +1160,184 @@ test_rules(void)
         EFFECTS_MOST);
 }
 
+/* 2004: one that would be over before the last one is not played, but the last one again is. Every
+ * sound here is 20 cycles long. */
+static void
+test_one_effect(void)
+{
+    static struct RS_Soundscapes const none = { 0 };
+    static struct
+    {
+        int id;
+        int loops;
+        bool plays;
+    } const k_row[] = {
+        { 60, 3, true  }, /* until 60 */
+        { 61, 1, false },
+        { 60, 3, true  }, /* again */
+        { 60, 1, false }, /* the same one, but not as often */
+        { 61, 4, true  }, /* until 84: longer than what sounds */
+        { 60, 3, false },
+    };
+    struct Sound* const s = Sound_New(&none);
+
+    Sound_SetVolume(s, TORIRS_AUDIO_BUS_EFFECTS, FULL);
+    for( int one = 1; one >= 0; one-- )
+    {
+        Sound_SetOneEffect(s, one != 0);
+        for( size_t i = 0; i < sizeof(k_row) / sizeof(k_row[0]); i++ )
+        {
+            Sound_Play(s, k_row[i].id, k_row[i].loops, 0, NULL);
+            Sound_Begin(s, 10, 10, 0, false);
+            CHECK(cycle_of(s, true, SOUND_PLAY) == (one ? k_row[i].plays : 1));
+        }
+        for( int i = 0; i < 100; i++ )
+        {
+            Sound_Begin(s, 10, 10, 0, false);
+            (void)cycle_of(s, true, SOUND_PLAY);
+        }
+    }
+    Sound_Free(s);
+    printf("ok   2004: an effect that ends before the last one is not played\n");
+}
+
+/* ---- the songs of 2004 ---- */
+
+enum
+{
+    OLD_SONG_CYCLES = 1000,
+    OLD_JINGLE_CYCLES = 80
+};
+
+struct Heard
+{
+    int plays; /* the song or jingle that begins; -1: none */
+    int stops;
+    int volume; /* of what plays, when it is changed; -1: it is not */
+};
+
+/* One cycle; all sounds are here. */
+static struct Heard
+old_cycle(struct Sound* s)
+{
+    struct Heard heard = { .plays = -1, .volume = -1 };
+    struct SoundOrder const* orders;
+    struct SoundClip* clips;
+    int count;
+
+    Sound_Begin(s, 10, 10, 0, false);
+    clips = Sound_Clips(s, &count);
+    for( int i = 0; i < count; i++ )
+        if( clips[i].needed )
+        {
+            clips[i].asset = 100 + clips[i].id;
+            clips[i].here = true;
+            clips[i].length = clips[i].kind == SOUND_SONG ? OLD_SONG_CYCLES : OLD_JINGLE_CYCLES;
+        }
+    orders = Sound_Step(s, &count);
+    for( int i = 0; i < count; i++ )
+        if( orders[i].what == SOUND_PLAY )
+        {
+            CHECK(orders[i].loops == 0);
+            CHECK(heard.plays < 0);
+            heard.plays = orders[i].asset - 100;
+        }
+        else if( orders[i].what == SOUND_STOP )
+            heard.stops++;
+        else if( orders[i].what == SOUND_CHANGE )
+            heard.volume = orders[i].volume;
+    return heard;
+}
+
+/* Nothing begins or ends, and nothing is changed. */
+static void
+old_quiet(
+    struct Sound* s,
+    int cycles)
+{
+    while( cycles-- > 0 )
+    {
+        struct Heard const heard = old_cycle(s);
+
+        CHECK(heard.plays < 0);
+        CHECK(heard.stops == 0);
+        CHECK(heard.volume < 0);
+    }
+}
+
+static void
+test_old_songs(void)
+{
+    static struct RS_Soundscapes const none = { 0 };
+    struct OldMusicRules const rules = { .song_waits_for_jingle = true };
+    struct Sound* const s = Sound_New(&none);
+    struct Heard heard;
+    int const fade = OLD_MUSIC_FADE_DB * 50 / OLD_MUSIC_FADE_DB_PER_SECOND;
+    int volume = FULL;
+
+    Sound_UseOldSongs(s, &rules);
+    Sound_SetMusicLevel(s, 0);
+    Sound_PlayTitleSong(s, 1);
+    CHECK(old_cycle(s).plays == 1);
+    old_quiet(s, 50);
+    /* The world's song: the title's goes down first. */
+    Sound_PlayOldSong(s, 2);
+    for( int i = 1; i < fade; i++ )
+    {
+        heard = old_cycle(s);
+        CHECK(heard.plays < 0);
+        CHECK(heard.stops == 0);
+        CHECK((heard.volume >= 0) == (i % 5 == 1));
+        CHECK(heard.volume <= volume);
+        volume = heard.volume >= 0 ? heard.volume : volume;
+    }
+    CHECK(volume == 4); /* 36 dB below 255 */
+    heard = old_cycle(s);
+    CHECK(heard.plays == 2);
+    CHECK(heard.stops == 1);
+    Sound_PlayOldSong(s, 2);
+    old_quiet(s, 600);
+    printf(
+        "ok   2004: a song goes down for %d cycles before the next; the same again is none\n",
+        fade);
+
+    /* The LOOP button: silence and the song again, before it is over. */
+    Sound_PlayOldSong(s, 9);
+    Sound_PlayOldSong(s, 2);
+    old_quiet(s, OLD_SONG_CYCLES + BLOCK_CYCLES - 601);
+    CHECK(old_cycle(s).plays == 2);
+    old_quiet(s, OLD_SONG_CYCLES + BLOCK_CYCLES - 1);
+    old_quiet(s, 400); /* that was the last time */
+    CHECK(clip_count(s) == 0);
+    printf("ok   2004: a song that the server repeats is played to its end, and once more\n");
+
+    /* A jingle breaks it off, at once; what the server names meanwhile waits. */
+    Sound_PlayOldSong(s, 3);
+    CHECK(old_cycle(s).plays == 3);
+    Sound_PlayOldJingle(s, 7, 1000);
+    heard = old_cycle(s);
+    CHECK(heard.plays == 7);
+    CHECK(heard.stops == 1);
+    Sound_PlayOldSong(s, 4);
+    old_quiet(s, 48);
+    CHECK(old_cycle(s).stops == 1); /* the 50th: before its notes are over */
+    CHECK(old_cycle(s).plays == 4); /* now it is here */
+    printf("ok   2004: a jingle at once, and the song when the packet's time is over\n");
+
+    Sound_SetMusicLevel(s, 4);
+    CHECK(old_cycle(s).stops == 1);
+    Sound_PlayOldSong(s, 5);
+    old_quiet(s, 30);
+    Sound_SetMusicLevel(s, 3);
+    CHECK(s->volume[TORIRS_AUDIO_BUS_MUSIC] == 64); /* 12 dB below 255 */
+    CHECK(old_cycle(s).plays == 5);
+    Sound_Clear(s);
+    CHECK(old_cycle(s).stops >= 1); /* and what has ended a moment ago, once more */
+    old_quiet(s, 30);
+    Sound_Free(s);
+    printf("ok   2004: none, and back again; and silence after a logout\n");
+}
+
 /* ---- songs ---- */
 
 /* A cache, a scheduler and a Scene, without a game. */
@@ -2033,6 +2211,8 @@ main(void)
     if( !getenv("V4_SOUND_RECORDINGS_ONLY") )
     {
         test_rules();
+        test_one_effect();
+        test_old_songs();
         test_songs();
         test_song_loads();
     }

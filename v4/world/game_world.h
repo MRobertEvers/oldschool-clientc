@@ -56,6 +56,8 @@ struct GameWorldZone
 struct GameWorldRules
 {
     bool still_decor_blocks; /* a floor decoration that nothing can be done with blocks, too */
+    int near_ground;         /* where he goes who clicks on ground that cannot be reached: v3's enum
+                                ToriRS_NearestModel */
     int route_window;        /* as far a route is looked for, in tiles; 0: over all the map */
 };
 
@@ -97,6 +99,7 @@ struct GameWorld
     struct LocMerge* merges;
     int merge_count;
     int merge_cap;
+    int* route; /* the last that was found (routes.h). NULL: none was looked for */
     uint64_t cycle;
     int last_id;
 };

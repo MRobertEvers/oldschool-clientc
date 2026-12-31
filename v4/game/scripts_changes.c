@@ -22,6 +22,7 @@
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/interface_changes.h"
+#include "game/old_buttons.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_server_state.h"
 #include "game/scripts_part.h"
@@ -60,8 +61,12 @@ varp_written(
     struct GameCore* const core = user;
     struct RS_CS2Host* const host = core->cs2;
 
-    RS_CS2Host_SyncAudioVarp(host, varp); /* four of them are the volumes */
+    if( GameCore_HasOldInterfaces(core) )
+        GameCore_HandleClientVarp(core, varp); /* the cache says which are the volumes */
+    else
+        RS_CS2Host_SyncAudioVarp(host, varp); /* four of them are the volumes, by their numbers */
     GameCore_ApplyVolumeSettings(core);
+    Conditions_Tell(&core->conditions, CONDITION_VARPS);
     GameCore_UpdateWorldForVarp(core, varp);
     if( varp == core->cannon_varp && varp > 0 && VarPManager_GetVarp(&core->varps, varp) > 0 )
         GameCore_LoadBuiltInPlugins(core);
@@ -92,6 +97,13 @@ GameCore_OpenScripts(struct GameCore* core)
     host->loot = &core->loot;
     host->world_user = core;
     core->cs2 = host;
+    Conditions_Init(
+        &core->conditions,
+        Interface_Tree(core->interface),
+        Configs_Provider(core->configs),
+        &core->invs,
+        &core->varps,
+        &core->stats);
     core->scripts = (struct Scripts){ .vms = host->vms, .exec = GameCore_HostExec, .user = host };
     GameCore_OpenListeners(core);
     GameCore_ForgetPlayerOps(core);

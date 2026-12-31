@@ -54,6 +54,7 @@ struct InterfaceTarget
     int kinds;        /* TORIRS_TARGET_MASK_...: the cache's and the server's */
     char const* verb; /* "Cast". Good until the tree is changed */
     char const* name;
+    bool is_old; /* of 2004: the name goes into the verb, "Cast Wind Strike on" */
 };
 /* False: there is no such component. */
 bool
@@ -72,6 +73,16 @@ Interface_IsWorldUncovered(
 
 /* ---- an item in a cell ---- */
 
+/* What a cell of an interface has, by its place. In an old cache's grid (`grid`) the item is the
+ * game's own, by the grid's component; in a newer one each cell is a component. -1: nothing. */
+int
+Interface_FindItemIn(
+    struct Interface* ui,
+    struct UITreeHost const* host,
+    int component,
+    int sub,
+    int32_t* node,
+    bool* grid);
 /* The server says what may be done with it. False: no item is there. */
 bool
 Interface_FindItemAt(
@@ -104,6 +115,7 @@ Interface_MenuRowNode(
 bool
 Interface_IsMenuRowValid(
     struct Interface* ui,
+    struct UITreeHost const* host,
     struct UIMinimenuPick const* pick);
 
 #endif

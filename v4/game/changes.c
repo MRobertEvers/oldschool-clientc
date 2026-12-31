@@ -1,5 +1,6 @@
 /* What can change of the player's data: one function for each kind (core.h). */
 #include "game/core.h"
+#include "game/old_buttons.h"
 #include "game/rs_attack_option.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_entity_sync.h"
@@ -62,6 +63,7 @@ varp_told(
     /* World is told by the write itself (scripts_changes.c, varp_written): a script's writes,
      * too. */
     RS_CS2Host_NotifyVarChanged(((struct GameCore*)core)->cs2, id);
+    Conditions_Tell(&((struct GameCore*)core)->conditions, CONDITION_VARPS);
 }
 
 void
@@ -73,6 +75,19 @@ GameCore_SetVarp(
     assert(core);
     if( VarPManager_ApplyLarge(&core->varps, id, value) )
         varp_told(core, id);
+}
+
+void
+GameCore_SetVarpAtOnce(
+    struct GameCore* core,
+    int id,
+    int value)
+{
+    assert(core);
+    if( VarPManager_GetVarp(&core->varps, id) == value )
+        return;
+    VarPManager_SetVarpOptimistic(&core->varps, id, value);
+    varp_told(core, id);
 }
 
 void
@@ -117,6 +132,7 @@ GameCore_SetStat(
     core->stats.current_level[stat] = level;
     RS_PlayerStats_RecomputeCombatLevel(&core->stats);
     RS_CS2Host_NotifyStatChanged(core->cs2, stat);
+    Conditions_Tell(&core->conditions, CONDITION_STATS);
     GameCore_TellPluginsStatChanged(core, stat);
 }
 
@@ -130,6 +146,7 @@ GameCore_SetRunEnergy(
     core->stats.run_energy = percent;
     core->stats.run_energy_raw = hundredths;
     core->cs2->misc_transmit_dirty = 1;
+    Conditions_Tell(&core->conditions, CONDITION_ENERGY);
 }
 
 void
@@ -140,16 +157,19 @@ GameCore_SetRunWeight(
     assert(core);
     core->stats.run_weight = weight;
     core->cs2->misc_transmit_dirty = 1;
+    Conditions_Tell(&core->conditions, CONDITION_WEIGHT);
 }
 
 /* ---- inventories ---- */
 
-static void
-inventory_told(
+void
+GameCore_TellInventory(
     struct GameCore* core,
     int inv)
 {
     RS_CS2Host_NotifyInvChanged(core->cs2, inv);
+    Conditions_Tell(&core->conditions, CONDITION_INVENTORIES);
+    UITree_HostInputsChanged(&core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_INVENTORY));
     GameCore_TellPluginsInventoryChanged(core, inv);
 }
 
@@ -165,7 +185,7 @@ GameCore_SetInventory(
     assert(inv >= 0);
     (void)InvManager_ServerContainer(&core->invs, inv, count);
     InvManager_ApplyFull(&core->invs, inv, objs, counts, count);
-    inventory_told(core, inv);
+    GameCore_TellInventory(core, inv);
 }
 
 void
@@ -182,7 +202,7 @@ GameCore_SetInventorySlots(
         InvManager_ApplyPartial(
             &core->invs, inv, &slots[i].slot, &slots[i].obj_id, &slots[i].count, 1);
     if( count > 0 )
-        inventory_told(core, inv);
+        GameCore_TellInventory(core, inv);
 }
 
 void
@@ -192,7 +212,7 @@ GameCore_EmptyInventory(
 {
     assert(core);
     InvManager_ApplyFull(&core->invs, inv, NULL, NULL, 0);
-    inventory_told(core, inv);
+    GameCore_TellInventory(core, inv);
 }
 
 /* ---- what v3's packet rules write ---- */
@@ -255,11 +275,18 @@ GameCore_AddChat(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
+    char text[RS_CHAT_TEXT_LEN];
+    struct RevPacket shown;
+
     assert(core);
     assert(packet);
-    if( !applied(core, packet) )
+    if( GameCore_HearRequest(core, packet) )
+        return;
+    shown = GameCore_WriteLetter(core, packet, text, (int)sizeof(text));
+    if( !applied(core, &shown) )
         return;
     core->cs2->chat_transmit_dirty = 1;
+    GameCore_TellChatBox(core);
     GameCore_TellPluginsChatMessage(core, packet);
     /* step 8: World: the words over a head */
 }
@@ -274,6 +301,9 @@ GameCore_SetFriends(
     if( !applied(core, packet) )
         return;
     core->cs2->friend_transmit_dirty = 1; /* one of them reads the filters, too */
+    core->client_rows_told = true;
+    GameCore_SayWhoCame(core);
+    GameCore_TellChatBox(core);
 }
 
 void

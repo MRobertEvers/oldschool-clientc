@@ -2,6 +2,7 @@
 #define V4_SOUND_SOUND_INTERNAL_H
 
 /* sound/ alone. */
+#include "game/rs_old_music.h"
 #include "sound/sound.h"
 
 enum
@@ -87,6 +88,19 @@ struct SoundMusic
     int second;
 };
 
+/* Of 2004: old_song.c. It shares SoundMusic, but for `fade`, `resume` and `second`. */
+struct SoundOldSongs
+{
+    bool used;
+    struct OldMusic rules;
+    bool repeats; /* what plays now */
+    bool next_repeats;
+    bool again; /* when it is over, once more */
+    int fade_db;
+    int fade_cycles;
+    int fade_left; /* before the next one begins */
+};
+
 struct Sound
 {
     struct RS_Soundscapes const* soundscapes;
@@ -98,11 +112,16 @@ struct Sound
     int level;
     bool anew;
 
+    bool one_effect;
+    int64_t effect_until; /* the end of the last one that was not the same again */
+    int last_effect;      /* -1: none */
+    int last_loops;
     struct SoundEffect effects[EFFECTS_MOST];
     int effect_count;
     struct SoundSite sites[PLACES_MOST];
     struct SoundAmbience ambience;
     struct SoundMusic music;
+    struct SoundOldSongs old;
 
     struct SoundClip* clips;
     int clip_count;
@@ -128,6 +147,12 @@ SoundClip_Find(
     int id);
 struct SoundOrder*
 Sound_QueueCommand(struct Sound* s);
+/* It is locked for so many cycles from now. */
+void
+Sound_KeepClip(
+    struct Sound const* s,
+    struct SoundClip* clip,
+    int cycles);
 /* Returns the voice. `loops` -1: for ever. */
 int
 Sound_Start(
@@ -175,5 +200,13 @@ void
 Sound_RequestSong(struct Sound* s);
 void
 Sound_StepSong(struct Sound* s);
+
+/* ---- old_song.c ---- */
+
+void
+Sound_StepOldSongs(struct Sound* s);
+/* The session has ended. */
+void
+Sound_ForgetOldSongs(struct Sound* s);
 
 #endif

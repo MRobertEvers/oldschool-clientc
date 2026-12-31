@@ -274,6 +274,59 @@ field_line(
     return 1;
 }
 
+static int
+answer_fire(
+    struct Title* t,
+    struct UITreeHostRequest const* request)
+{
+    int const side = request->u.get_title_flames.side;
+    struct TitleFire* fire;
+
+    if( side < 0 || side >= TITLE_FIRES )
+        return 0;
+    fire = &t->fires[side];
+    fire->placed = true;
+    fire->bias = request->u.get_title_flames.bias;
+    fire->sway = request->u.get_title_flames.sway;
+    fire->run = request->u.get_title_flames.run;
+    fire->row = request->u.get_title_flames.row;
+    fire->blur = request->u.get_title_flames.blur;
+    *request->u.get_title_flames.out_scene_id = fire->sprite;
+    return fire->sprite > 0;
+}
+
+struct TitleFire const*
+Title_FirePlace(
+    struct Title const* t,
+    int side)
+{
+    assert(t);
+    assert(side >= 0);
+    assert(side < TITLE_FIRES);
+    return t->fires[side].placed ? &t->fires[side] : NULL;
+}
+
+int
+Title_SwapFire(
+    struct Title* t,
+    int side,
+    int sprite)
+{
+    int const was = t->fires[side].sprite;
+
+    assert(side >= 0);
+    assert(side < TITLE_FIRES);
+    t->fires[side].sprite = sprite;
+    /* The first and the last make another list; in between only the picture is another. */
+    if( !was || !sprite )
+        t->changed = true;
+    else
+        for( int i = 0; i < t->list.count; i++ )
+            if( t->list.cmds[i].kind == UITREE_EMIT_SPRITE && t->list.cmds[i].scene_id == was )
+                t->list.cmds[i].scene_id = sprite;
+    return was;
+}
+
 /* v3's tree asks by calling this. */
 static int
 answer_tree(
@@ -295,6 +348,8 @@ answer_tree(
             return 0;
         *request->u.get_title_message.out_text = t->form.messages[at];
         return 1;
+    case UITREE_HOST_GET_TITLE_FLAMES:
+        return answer_fire(t, request);
     case UITREE_HOST_GET_TITLE_TOGGLE:
         at = request->u.get_title_toggle.toggle;
         if( at == RS_TITLE_TOGGLE_MUSIC )

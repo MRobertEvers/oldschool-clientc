@@ -8,30 +8,29 @@ TO COME with low memory: models, scripts and bodies are let go of sooner, and a 
     CacheProvider_TrimBuildInputs TorirsModelInstCache_Clear TorirsModelInstCache_CopyGet TorirsModelInstCache_Free
     TorirsModelInstCache_Init TorirsModelInstCache_Put WorldBuilder_LowmemLevelBuilt
 
-TO COME with the caches of 2004 (their interfaces, tabs, held items, routes and on-demand cache)
-    RSCache_EpochName CacheMounts_ArmJagCrcFromOnDemand CacheMounts_JagCrcFromOnDemand
-    CacheMounts_SetOnDemand CacheMounts_TakeDat1Prefetch
-    CreateTask_Dat1Preload TitleFlames_Advance
-    TitleFlames_ElapsedSince TitleFlames_Free TitleFlames_Init TitleFlames_Pixels TitleFlames_SetBlur
-    TitleFlames_SetGeometry RS_Audio_SetFeatures RS_BootState_BakeStarted RS_BootState_ConfigReady
-    RS_BootState_InterfaceId RS_BootState_MarkConfigReady RS_BootState_Progress RS_BootState_SetProgress
-    RS_Chat_BuildView RS_Chat_HandleKey RS_Chat_LineAt RS_Chat_Scroll RS_Chat_ScrollbarHeld RS_Chat_ScrollbarRelease
-    RS_Chat_SetEventSink RS_ClientCode_Tick RS_CS1Host_EvalTree RS_CS1Host_Init RS_DesignPanel_Apply
-    RS_DesignPanel_Arrow RS_IdkDesign_Init RS_IF1_ApplyButtonClick RS_MouseoverReport_Changed RS_MouseoverReport_Reset
-    RS_PlayerOps_SetAttackOptions RS_SessionInfo_Multiway RS_SessionInfo_RebootTimerText RS_UISlots_ChatRegionIface
-    RS_UISlots_ClosingModalsBegin RS_UISlots_ClosingModalsEnd RS_UISlots_CycleChatFilter RS_UISlots_ModalHost
-    RS_UISlots_OpenChat RS_UISlots_OpenMain RS_UISlots_OpenMainSide RS_UISlots_OpenOverlay RS_UISlots_OpenSide
-    RS_UISlots_OpenTut RS_UISlots_RebindTree RS_UISlots_SetChatFilter RS_UISlots_SetModalHost RS_UISlots_SetSideTab
-    RS_UISlots_SetTab RS_UISlots_TabEnabled RS_UISlots_TabFlashHidden RS_UISlots_TabGiven InvManager_SetChangeCallback
-    InvManager_SlotWantsIcon InvManager_SwapSlots ToriRS_Network_SetMapDataSink net_out_idk_savedesign
-    net_out_if_button net_out_inv_button net_out_move_opclick net_out_opheld net_out_opheld_component_op
-    net_out_opheld_subop GameProtoRev_SetJagChecksums PlatformXIO_Dat1JagEnable PlatformXIO_Dat1JagMapChunk
-    PlatformXIO_Dat1JagMapDone PlatformXIO_Dat1OnDemandEnable PlatformXIO_Dat1OnDemandJagChecksums
-    PlatformXIO_Dat1OnDemandJagChecksumsRefresh UIChatLine_Cover UIChatLine_CoveredText
-    UIChatLine_InputActive UIChatLine_Open UIChatLine_SetInputActive UIChatLine_SetOpen UIInvDrag_AddressingKey
-    UITargetSelect_SetTargetOpClassic ToriRSInkwell_SetDensity ToriRSInkwell_Shutdown UITree_MenuTargetBase
-    UIHoverText_Compose UIHoverText_Reset UIInk_Frame UIKeyboard_PrintableKeysTaken UIKeyboard_TextInputFocused
-    UITree_ObjCellDynamicSwap collision_map_try_route_op
+TO COME with revision 225, whose maps come in the game's own packets
+    ToriRS_Network_SetMapDataSink PlatformXIO_Dat1JagEnable PlatformXIO_Dat1JagMapChunk PlatformXIO_Dat1JagMapDone
+
+TO COME, or needed by nobody: not looked at one by one yet
+    RS_PlayerOps_SetAttackOptions RS_MouseoverReport_Changed RS_MouseoverReport_Reset UIKeyboard_PrintableKeysTaken
+    UIKeyboard_TextInputFocused net_out_opheld_component_op net_out_opheld_subop ToriRSInkwell_SetDensity
+    ToriRSInkwell_Shutdown UIInk_Frame UIHoverText_Reset RS_Chat_SetEventSink RSCache_EpochName
+    UIInvDrag_AddressingKey
+
+v3's way to a cache of 2004, its tabs, chat box, buttons, design screen and title fires. Here: platform/fetch_dat1.c and kept_dat1.c, configs/ and game/ startup_dat1.c, interface/frame.c and client_rows.c, chat/, game/old_buttons.c, game/title_fire.c
+    CacheMounts_ArmJagCrcFromOnDemand CacheMounts_JagCrcFromOnDemand CacheMounts_SetOnDemand
+    CacheMounts_TakeDat1Prefetch CreateTask_Dat1Preload TitleFlames_ElapsedSince RS_Audio_SetFeatures
+    RS_BootState_BakeStarted RS_BootState_ConfigReady RS_BootState_InterfaceId RS_BootState_MarkConfigReady
+    RS_BootState_Progress RS_BootState_SetProgress RS_ClientCode_Tick RS_DesignPanel_Apply RS_DesignPanel_Arrow
+    RS_IdkDesign_Init RS_IF1_ApplyButtonClick RS_UISlots_ChatRegionIface RS_UISlots_ClosingModalsBegin
+    RS_UISlots_ClosingModalsEnd RS_UISlots_CycleChatFilter RS_UISlots_ModalHost RS_UISlots_OpenChat
+    RS_UISlots_OpenMain RS_UISlots_OpenMainSide RS_UISlots_OpenOverlay RS_UISlots_OpenSide RS_UISlots_OpenTut
+    RS_UISlots_RebindTree RS_UISlots_SetChatFilter RS_UISlots_SetModalHost RS_UISlots_SetSideTab RS_UISlots_SetTab
+    RS_UISlots_TabEnabled RS_UISlots_TabFlashHidden RS_UISlots_TabGiven InvManager_SetChangeCallback
+    InvManager_SlotWantsIcon GameProtoRev_SetJagChecksums PlatformXIO_Dat1OnDemandEnable
+    PlatformXIO_Dat1OnDemandJagChecksums PlatformXIO_Dat1OnDemandJagChecksumsRefresh UIChatLine_Cover
+    UIChatLine_CoveredText UIChatLine_InputActive UIChatLine_Open UIChatLine_SetInputActive UIChatLine_SetOpen
+    UITree_ObjCellDynamicSwap
 
 TO COME, for speed: what a run has learned of the models is kept for the next
     CreateTask_Dat2ModelFacts

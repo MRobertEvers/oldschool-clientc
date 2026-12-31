@@ -133,6 +133,7 @@ GameWorld_Free(struct GameWorld* w)
     RS_EntitySync_Free(&w->sync);
     Looks_Free(&w->looks);
     ToriMem_Free(ToriMem_Scene(), w->merges);
+    ToriMem_Free(ToriMem_Scene(), w->route);
     ToriMem_Free(ToriMem_Scene(), w);
 }
 

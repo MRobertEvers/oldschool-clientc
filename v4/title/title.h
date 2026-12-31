@@ -126,6 +126,20 @@ Title_SetMusic(
 int
 Title_Song(struct Title const* t);
 
+/* ---- its fires ---- */
+
+/* NULL: the revision has none there, or it was not drawn yet. */
+struct TitleFire const*
+Title_FirePlace(
+    struct Title const* t,
+    int side);
+/* Its picture from now on; returns the one before, the caller's again. 0: none. */
+int
+Title_SwapFire(
+    struct Title* t,
+    int side,
+    int sprite);
+
 /* ---- it comes and goes ---- */
 
 /* `enter_credentials`: what it says of a form that is still empty; NULL: nothing. It outlives the
@@ -192,6 +206,23 @@ Title_FindFocusedRows(
 
 /* ---- its data ---- */
 
+enum
+{
+    TITLE_FIRES = 2 /* left and right */
+};
+
+/* A fire of the revision's: its place in its strip, in v3's words (engine/title_flames.h). */
+struct TitleFire
+{
+    bool placed; /* it was drawn: so all of this is known */
+    int bias;
+    int sway;
+    int run;
+    int row;
+    int blur;
+    int sprite; /* 0: none yet */
+};
+
 struct Title
 {
     bool open;
@@ -199,6 +230,7 @@ struct Title
     struct RS_Title form; /* v3's: the page, the fields, the three lines */
     struct TitleComponents components;
     struct UIInteraction* pointer; /* on them */
+    struct TitleFire fires[TITLE_FIRES];
     char account_names[TITLE_ACCOUNTS_MAX][64];
     int account_count;
     bool accounts_known;

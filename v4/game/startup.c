@@ -3,6 +3,7 @@
 #include "game/account_part.h"
 #include "game/background_part.h"
 #include "game/core.h"
+#include "game/old_music.h"
 #include "game/paint_part.h"
 #include "game/revision_rules.h"
 #include "game/settings_part.h"
@@ -128,6 +129,7 @@ finish(struct GameCore* core)
         GameCore_LogIn(core, core->config.user, core->config.password);
     else
         GameCore_ShowTitle(core);
+    GameCore_PlayTitleSong(core);
 }
 
 static enum ToriRS_TaskStep

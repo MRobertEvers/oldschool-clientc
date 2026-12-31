@@ -460,8 +460,7 @@ GameCore_TellScriptsNote(
         npc_went(core, n->slot);
     else if( n->kind == RS_ENTITY_NOTE_CHAT )
     {
-        RS_Chat_AddMessage(
-            &core->chat, n->chat_type, n->sender, n->sender_key, n->text, core->cs2->client_clock);
+        GameCore_HearPlayer(core, n);
         core->cs2->chat_transmit_dirty = 1;
     }
     else if(
@@ -475,6 +474,8 @@ GameCore_TellScriptsNote(
         snprintf(
             host->local_player_name, sizeof(host->local_player_name), "%s", n->appearance->name);
     }
+    if( n->kind == RS_ENTITY_NOTE_PLAYER_APPEARANCE )
+        GameCore_WritePlayerName(core, n);
 }
 
 /* His tile is marked, if he wants it so. */

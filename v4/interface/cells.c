@@ -2,11 +2,18 @@
 
 #include "engine/torirs_types.h"
 #include "interface/interface_own.h"
+#include "ui/uitree_component_options.h"
+#include "ui/uitree_host.h"
 #include "ui/uitree_input.h"
 #include "ui/uitree_obj_cell.h"
 #include "ui/uitree_scroll.h"
 
 #include <assert.h>
+
+enum
+{
+    BUTTON_OF_SPELL = 2 /* the cache of 2004 says it */
+};
 
 int
 Interface_FindEvents(
@@ -79,6 +86,11 @@ Interface_FindTarget(
         .verb = UITree_MenuTargetVerb(tree, node).text,
         .name = UITree_MenuOption(tree, node).text,
     };
+    if( UITree_CompButtonType(tree, node) == BUTTON_OF_SPELL )
+    {
+        target->is_old = true;
+        target->name = UITree_MenuTargetBase(tree, node).text;
+    }
     /* One that a script made has its kinds of target from the server alone. */
     if( UITree_CompIf3(tree, node) )
         target->kinds |= (int)((Interface_Events(ui, component) >> TORIRS_TARGET_MASK_IF3_SHIFT) &
@@ -120,6 +132,75 @@ Interface_IsWorldUncovered(
 
 /* ---- an item in a cell ---- */
 
+static int
+grid_item(
+    struct UITree const* tree,
+    struct UITreeHost const* host,
+    int32_t node,
+    int sub)
+{
+    struct UIInvSlotData in_it = { .obj_id = -1 };
+    struct UITreeHostRequest asked = {
+        .kind = UITREE_HOST_GET_INV_SOURCE_SLOT,
+        .u.get_inv_source_slot = { .source_id = UITree_CompRsInv(tree, node)->inv_source_id,
+                                  .slot = sub,
+                                  .out = &in_it },
+    };
+
+    return UITree_Host(host, &asked) ? in_it.obj_id : -1;
+}
+
+/* -1: it is no grid, or not there. */
+static int32_t
+grid_node(
+    struct Interface const* ui,
+    int component)
+{
+    int32_t const node = UITree_FindByComponentId(ui->tree, component);
+
+    return node >= 0 && UITree_CompType(ui->tree, node) == UIELEM_RS_INV ? node : -1;
+}
+
+int
+Interface_FindItemIn(
+    struct Interface* ui,
+    struct UITreeHost const* host,
+    int component,
+    int sub,
+    int32_t* node,
+    bool* grid)
+{
+    int obj = -1;
+
+    assert(ui);
+    assert(host);
+    assert(node);
+    assert(grid);
+    *node = grid_node(ui, component);
+    *grid = *node >= 0;
+    if( *grid )
+        return grid_item(ui->tree, host, *node, sub);
+    (void)UITree_ObjCellDynamicAtSlot(ui->tree, component, sub, node, &obj, NULL);
+    return obj;
+}
+
+/* An empty one of a grid, too. */
+static bool
+cell_at(
+    struct Interface* ui,
+    struct UITreeHost const* host,
+    int x,
+    int y,
+    struct UITreeObjCell* out)
+{
+    if( !UITree_ObjCellAt(ui->tree, host, x, y, out) )
+        return false;
+    UITree_ObjCellApplyEvents(out, UIIfEventTable_At(&ui->events, out->component_id, out->slot));
+    if( out->kind == UITREE_OBJ_CELL_GRID )
+        out->obj_id = grid_item(ui->tree, host, out->node_index, out->slot);
+    return true;
+}
+
 bool
 Interface_FindItemAt(
     struct Interface* ui,
@@ -129,10 +210,7 @@ Interface_FindItemAt(
     struct UITreeObjCell* out)
 {
     assert(ui);
-    if( !UITree_ObjCellAt(ui->tree, host, x, y, out) || out->kind != UITREE_OBJ_CELL_DYNAMIC )
-        return false; /* step 9: the grids of old caches */
-    UITree_ObjCellApplyEvents(out, UIIfEventTable_At(&ui->events, out->component_id, out->slot));
-    return true;
+    return cell_at(ui, host, x, y, out) && out->obj_id >= 0;
 }
 
 /* It is hidden: so each component that the server armed for drops is asked for its cell there. */
@@ -175,7 +253,7 @@ Interface_FindDropTarget(
 {
     struct UITreeObjCell cell;
 
-    if( !Interface_FindItemAt(ui, host, x, y, &cell) || !cell.can_drop )
+    if( !cell_at(ui, host, x, y, &cell) || !cell.can_drop )
         return empty_cell_at(ui, x, y, out, out_node);
     *out = (struct InterfaceCell){ cell.component_id, cell.slot, cell.obj_id };
     *out_node = cell.node_index;
@@ -195,10 +273,13 @@ Interface_MenuRowNode(
         (pick->kind != UI_MINIMENU_PICK_UI && pick->kind != UI_MINIMENU_PICK_INV_SLOT) )
         return -1;
     if( pick->kind == UI_MINIMENU_PICK_INV_SLOT )
-        return UITree_ObjCellDynamicAtSlot(
-                   ui->tree, pick->id, pick->secondary_id, &node, NULL, NULL)
-                   ? node
-                   : -1;
+    {
+        node = grid_node(ui, pick->id);
+        if( node < 0 )
+            (void)UITree_ObjCellDynamicAtSlot(
+                ui->tree, pick->id, pick->secondary_id, &node, NULL, NULL);
+        return node;
+    }
     return UITree_FindByComponentId(ui->tree, pick->id);
 }
 
@@ -232,10 +313,11 @@ Interface_StampMenuRows(
 bool
 Interface_IsMenuRowValid(
     struct Interface* ui,
+    struct UITreeHost const* host,
     struct UIMinimenuPick const* pick)
 {
     int32_t node;
-    int obj = -1;
+    bool grid;
 
     if( pick->kind != UI_MINIMENU_PICK_UI && pick->kind != UI_MINIMENU_PICK_INV_SLOT )
         return true;
@@ -248,6 +330,7 @@ Interface_IsMenuRowValid(
         return false;
     if( pick->kind == UI_MINIMENU_PICK_UI || pick->tertiary_id < 0 )
         return true;
-    (void)UITree_ObjCellDynamicAtSlot(ui->tree, pick->id, pick->secondary_id, NULL, &obj, NULL);
-    return obj == pick->tertiary_id; /* not another item in the same cell */
+    /* Not another item in the same cell. */
+    return Interface_FindItemIn(ui, host, pick->id, pick->secondary_id, &node, &grid) ==
+           pick->tertiary_id;
 }

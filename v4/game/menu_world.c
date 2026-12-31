@@ -3,6 +3,8 @@
  * map: on the tile of a loc and an item, taken down for somebody who moves. The server finds the
  * way there, and puts the flag where that leads.
  */
+#include "configs/configs.h"
+#include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/rs_client_trigger.h"
 #include "game/rs_cs2_host.h"
@@ -10,11 +12,13 @@
 #include "interface/cells.h"
 #include "interface/interface.h"
 #include "net/net_out.h"
+#include "net/rev/pktnames.h"
 #include "revision/revision.h"
 #include "session/session.h"
 #include "toridraw.h"
 #include "ui/minimap_view.h"
 #include "world/game_world.h"
+#include "world/routes.h"
 #include "world/world.h"
 
 #include <assert.h>
@@ -31,17 +35,6 @@ struct Click
     struct InterfaceCell with; /* obj -1: a spell */
     struct World const* map;   /* whose tiles they are: the big one, or a deck's */
 };
-
-/* On a deck the server finds the way alone, and says itself where the flag goes. */
-static void
-put_flag(
-    struct Click const* c,
-    int x,
-    int z)
-{
-    if( c->pick->view_id == WORLDVIEW_ROOT )
-        GameCore_SetMapFlag(c->core, WORLDVIEW_ROOT, x, z);
-}
 
 static void
 mark(
@@ -112,6 +105,75 @@ send_walk(
         net_out_move_gameclick(OUT, map->_base_tile_x, map->_base_tile_z, &x, &z, 1, runs));
 }
 
+/* A server of 2004 is told each corner of the way. */
+static bool
+finds_the_way(struct GameCore const* core)
+{
+    return core->rules.features.pathing_mode == TORIRS_PATHING_CLIENT_BFS;
+}
+
+/* False: there is none, and nothing is sent. */
+static bool
+walk_beside(
+    struct GameCore* core,
+    struct WorldGoal const* goal)
+{
+    struct World const* const map = core->world->root;
+    struct WorldRoute way;
+
+    if( !GameWorld_FindRoute(core->world, goal, &way) )
+        return false;
+    SESSION_SEND(
+        core->session,
+        net_out_move_opclick(
+            OUT,
+            map->_base_tile_x,
+            map->_base_tile_z,
+            way.x,
+            way.z,
+            way.count,
+            Device_IsKeyHeld(&core->device, TORIRSK_CTRL)));
+    GameCore_SetMapFlag(core, WORLDVIEW_ROOT, way.x[0], way.z[0]);
+    return true;
+}
+
+void
+GameCore_WalkToPlayer(
+    struct GameCore* core,
+    struct WorldEntity_Player const* player)
+{
+    struct WorldGoal const goal = GameWorld_PlayerGoal(player);
+
+    if( finds_the_way(core) )
+        (void)walk_beside(core, &goal);
+}
+
+static bool
+walk_own_way(
+    struct GameCore* core,
+    int x,
+    int z)
+{
+    struct World const* const map = core->world->root;
+    struct WorldGoal const goal = GameWorld_GroundGoal(x, z);
+    struct WorldRoute way;
+
+    if( !GameWorld_FindRoute(core->world, &goal, &way) )
+        return false;
+    SESSION_SEND(
+        core->session,
+        net_out_move_gameclick(
+            OUT,
+            map->_base_tile_x,
+            map->_base_tile_z,
+            way.x,
+            way.z,
+            way.count,
+            Device_IsKeyHeld(&core->device, TORIRSK_CTRL)));
+    GameCore_SetMapFlag(core, WORLDVIEW_ROOT, way.x[0], way.z[0]);
+    return true;
+}
+
 static bool
 walk(
     struct GameCore* core,
@@ -120,9 +182,10 @@ walk(
 {
     struct WorldEntity_Player const* const me = walker(core, x, z);
 
-    /* Later: an old protocol's client finds the way itself. */
-    if( !me || core->rules.features.pathing_mode != TORIRS_PATHING_SERVER_AUTHORITATIVE )
+    if( !me )
         return false;
+    if( finds_the_way(core) )
+        return walk_own_way(core, x, z);
     keep_near(core->rules.features.ground_click_clamp_tiles, me, &x, &z);
     send_walk(core, core->world->root, x, z);
     GameCore_SetMapFlag(core, WORLDVIEW_ROOT, x, z);
@@ -146,6 +209,8 @@ GameCore_ClickMiniMap(
     int down;
     int tile_x;
     int tile_z;
+    struct WorldGoal goal;
+    struct WorldRoute way;
 
     if( !me || !(RS_MinimapPermissions(MinimapView_ToggleState(view)) & RS_MINIMAP_WALK) ||
         !MinimapView_ClickToFineOffset(view, &turned, x, y, &at_x, &at_y, &right, &down) )
@@ -153,7 +218,9 @@ GameCore_ClickMiniMap(
     tile_x = ((int)me->draw_position.x + right) >> 7;
     tile_z = ((int)me->draw_position.z - down) >> 7;
     me = walker(core, tile_x, tile_z);
-    if( !me || core->rules.features.pathing_mode != TORIRS_PATHING_SERVER_AUTHORITATIVE )
+    goal = GameWorld_GroundGoal(tile_x, tile_z);
+    way = (struct WorldRoute){ .x = &tile_x, .z = &tile_z, .count = 1 };
+    if( !me || (finds_the_way(core) && !GameWorld_FindRoute(core->world, &goal, &way)) )
         return;
     SESSION_SEND(
         core->session,
@@ -161,9 +228,9 @@ GameCore_ClickMiniMap(
             OUT,
             world->_base_tile_x,
             world->_base_tile_z,
-            &tile_x,
-            &tile_z,
-            1,
+            way.x,
+            way.z,
+            way.count,
             Device_IsKeyHeld(&core->device, TORIRSK_CTRL),
             at_x,
             at_y,
@@ -172,21 +239,50 @@ GameCore_ClickMiniMap(
             0,
             (int)me->draw_position.x,
             (int)me->draw_position.z,
-            0));
-    GameCore_SetMapFlag(core, WORLDVIEW_ROOT, tile_x, tile_z);
+            way.is_near));
+    GameCore_SetMapFlag(core, WORLDVIEW_ROOT, way.x[0], way.z[0]);
 }
 
 /* ---- what is there ---- */
+
+/* He goes there with the same click. On a deck the server finds the way alone, and says itself
+ * where the flag goes. */
+static void
+go_to_tile(
+    struct Click const* c,
+    struct WorldGoal const* goal)
+{
+    if( c->pick->view_id != WORLDVIEW_ROOT )
+        return;
+    if( finds_the_way(c->core) )
+        (void)walk_beside(c->core, goal);
+    else
+        GameCore_SetMapFlag(c->core, WORLDVIEW_ROOT, goal->x, goal->z);
+}
+
+/* Somebody may be elsewhere by the time that he is there. */
+static void
+go_to_somebody(
+    struct Click const* c,
+    struct WorldGoal const* goal)
+{
+    if( finds_the_way(c->core) )
+        (void)walk_beside(c->core, goal);
+    else
+        GameCore_SetMapFlag(c->core, WORLDVIEW_ROOT, -1, -1);
+}
 
 static void
 on_npc(struct Click const* c)
 {
     struct WorldEntity_NPC const* const npc =
         World_NpcGetByElementId(c->core->world->root, c->pick->id, NULL);
+    struct WorldGoal goal;
 
     if( !npc || npc->server_slot < 0 )
         return;
-    GameCore_SetMapFlag(c->core, WORLDVIEW_ROOT, -1, -1);
+    goal = GameWorld_NpcGoal(npc);
+    go_to_somebody(c, &goal);
     if( c->armed && c->with.obj >= 0 )
         SESSION_SEND(
             c->core->session,
@@ -202,11 +298,13 @@ on_player(struct Click const* c)
 {
     struct WorldEntity_Player const* const player =
         World_PlayerGetByElementId(c->core->world->root, c->pick->id);
+    struct WorldGoal goal;
 
     if( !player || player->server_pid < 0 ||
         player->server_pid == GameWorld_LocalPid(c->core->world) )
         return;
-    GameCore_SetMapFlag(c->core, WORLDVIEW_ROOT, -1, -1);
+    goal = GameWorld_PlayerGoal(player);
+    go_to_somebody(c, &goal);
     if( c->armed && c->with.obj >= 0 )
         SESSION_SEND(
             c->core->session,
@@ -225,11 +323,14 @@ on_loc(struct Click const* c)
     int const loc = c->pick->secondary_id;
     int const x = c->map->_base_tile_x + c->pick->tertiary_id;
     int const z = c->map->_base_tile_z + c->pick->quaternary_id;
-    struct RS_ClientOpContext about;
+    int view;
+    struct WorldEntity_Scenery const* const is = GameCore_FindLoc(c->core, c->pick->id, &view);
+    struct WorldGoal goal;
 
-    if( !GameCore_FindScriptSubject(c->core, RS_CLIENTOP_LOC, c->pick->id, &about) )
+    if( !is )
         return; /* gone since the menu was opened */
-    put_flag(c, c->pick->tertiary_id, c->pick->quaternary_id);
+    goal = GameWorld_LocGoal(is, c->pick->tertiary_id, c->pick->quaternary_id);
+    go_to_tile(c, &goal);
     if( c->armed && c->with.obj >= 0 )
         SESSION_SEND(
             c->core->session,
@@ -241,13 +342,27 @@ on_loc(struct Click const* c)
 }
 
 static void
+go_to_item(struct Click const* c)
+{
+    int const x = c->pick->tertiary_id;
+    int const z = c->pick->quaternary_id;
+    struct WorldGoal const on = GameWorld_ItemGoal(x, z, false);
+    struct WorldGoal const beside = GameWorld_ItemGoal(x, z, true);
+
+    if( !finds_the_way(c->core) )
+        go_to_tile(c, &on);
+    else if( !walk_beside(c->core, &on) )
+        (void)walk_beside(c->core, &beside);
+}
+
+static void
 on_item(struct Click const* c)
 {
     int const obj = c->pick->secondary_id;
     int const x = c->map->_base_tile_x + c->pick->tertiary_id;
     int const z = c->map->_base_tile_z + c->pick->quaternary_id;
 
-    put_flag(c, c->pick->tertiary_id, c->pick->quaternary_id);
+    go_to_item(c);
     if( c->armed && c->with.obj >= 0 )
         SESSION_SEND(
             c->core->session,
@@ -306,12 +421,33 @@ tell_scripts(struct Click const* c)
     GameCore_QueueScriptAbout(c->core, script, &about);
 }
 
-/* Of a loc and an npc the server says it. */
+/* The cache of 2004 has the words for a loc and an npc, too. */
+static bool
+examine_here(
+    struct GameCore* core,
+    struct UIMinimenuOption const* row)
+{
+    int const type = row->pick.secondary_id;
+
+    if( row->action == REVCONFIG_MINIMENU_OPLOC6 )
+        GameCore_SayExamined(
+            core, Configs_Loc(core->configs, type)->desc, Configs_Loc(core->configs, type)->name);
+    else if( row->action == REVCONFIG_MINIMENU_OPNPC6 )
+        GameCore_SayExamined(
+            core, Configs_Npc(core->configs, type)->desc, Configs_Npc(core->configs, type)->name);
+    else
+        return false;
+    return true;
+}
+
+/* Of a loc and an npc the server says it, if it knows the question. */
 static bool
 examine(
     struct GameCore* core,
     struct UIMinimenuOption const* row)
 {
+    if( core->revision->protocol->packetout_code(PKTOUT_NAME_OPLOC6) < 0 )
+        return examine_here(core, row);
     if( row->action == REVCONFIG_MINIMENU_OPLOC6 )
         SESSION_SEND(core->session, net_out_oploc6(OUT, row->pick.secondary_id));
     else if( row->action == REVCONFIG_MINIMENU_OPNPC6 )

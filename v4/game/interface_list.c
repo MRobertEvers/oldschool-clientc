@@ -3,6 +3,7 @@
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/interface_changes.h"
+#include "game/old_buttons.h"
 #include "game/rs_cs2_host.h"
 #include "game/settings_part.h"
 #include "interface/frame.h"
@@ -84,6 +85,7 @@ GameCore_AnswerTreeRequest(
     int answer;
 
     if( GameCore_AnswerTreePointer(core, request, &answer) ||
+        GameCore_AnswerTreeOld(core, request, &answer) ||
         Interface_AnswerFrame(core->interface, request, &answer) )
         return answer;
     switch( request->kind )
@@ -175,6 +177,7 @@ GameCore_ListInterface(struct GameCore* core)
             list_nothing(core);
         return;
     }
+    GameCore_ListChatBox(core);
     Interface_BeginList(ui);
     GameCore_AnswerInterface(core);
     list = Interface_List(ui, &core->tree_asks, core->pointer.published_hover_com_id, &change);

@@ -115,6 +115,9 @@ struct Frame
     bool changed; /* since the last list */
     bool asking;  /* something is asked for in the chat box */
     int32_t chat; /* the node of the chat box; -1: none */
+    /* client_rows.c */
+    int client_rows; /* so many were there when they were written */
+    int gender_pictures[2];
 };
 
 struct Interface

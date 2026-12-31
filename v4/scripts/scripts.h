@@ -9,7 +9,7 @@
  * memory, and what it shows is an id that is filled later. All that a script asks of the world
  * outside the VM goes to one function, HostExec, and that is GameCore (game/host_exec.c).
  *
- * The older machine, CS1 (dat1 caches), comes later.
+ * The old one, CS1, has a module of its own: conditions/.
  */
 #include "cs2vm2/cs2vm2_host.h"
 #include "game/cs2_call.h"

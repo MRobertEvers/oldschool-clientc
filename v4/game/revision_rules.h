@@ -6,6 +6,7 @@
  * read by the Revision and known to GameCore; no other module names it.
  */
 #include "configs/configs.h"
+#include "overlays/overlays.h"
 #include "session/session.h"
 #include "world/game_world.h"
 
@@ -20,5 +21,16 @@ RevisionRules_World(struct ToriRS_FeatureTable const* features);
 /* The manifest's. Its strings are the revision's. */
 struct SessionServer
 RevisionRules_Server(struct Revision const* r);
+
+/* What may stand before a line in 2004, and how the words over his head are shown then. The number
+ * of each is its place, from 1 on. */
+struct OldChatEffects
+{
+    char const* words[5];
+    enum OverlayEffect shown[5];
+    int count;
+};
+struct OldChatEffects const*
+RevisionRules_OldChatEffects(int revision);
 
 #endif

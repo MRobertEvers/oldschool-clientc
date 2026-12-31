@@ -4,6 +4,7 @@
 #include "game/core.h"
 #include "game/rs_cs2_host.h"
 #include "game/sound_part.h"
+#include "game/title_fire.h"
 #include "revision/revision.h"
 #include "session/session.h"
 
@@ -57,6 +58,7 @@ GameCore_CloseTitle(struct GameCore* core)
         return;
     core->picture.interface = NULL; /* its list */
     core->seen_changed = true;
+    GameCore_PutOutTitleFire(core);
     Title_Close(&core->title);
     GameCore_AnswerTitle(core);
 }
@@ -99,6 +101,7 @@ GameCore_StepTitle(struct GameCore* core)
 
     if( core->starting || !core->cs2 )
         return;
+    GameCore_StepTitleFire(core);
     if( Title_IsOpen(&core->title) )
         Title_SetMusic(&core->title, is_music_heard(core->cs2));
     if( Title_Song(&core->title) >= 0 )

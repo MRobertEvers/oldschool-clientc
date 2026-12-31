@@ -9,14 +9,17 @@
 #include "game/core.h"
 #include "game/interface_changes.h"
 #include "game/recipes.h"
+#include "interface/frame.h"
 #include "interface/interface.h"
 #include "interface/values.h"
 #include "mem/torirs_mem.h"
+#include "net/net_out.h"
 #include "net/rev/packets/pkt_player_appearance.h"
 #include "net/rev/revpacket.h"
 #include "revconfig/revconfig_refs.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
+#include "session/session.h"
 #include "ui/uitree_if_models.h"
 #include "world/game_world.h"
 
@@ -101,6 +104,23 @@ somebody(struct GameCore* core)
     return dressed(core, UITREE_SCENE_PLAYER_MODEL_ID, slots, look.colors, look.gender);
 }
 
+/* The one that he designs. */
+static int
+designed(struct GameCore* core)
+{
+    struct RS_IdkDesign* const design = &core->design;
+    int slots[12] = { 0 };
+
+    for( int id = 0; id < PLAYER_IDK_SCAN_MAX; id++ )
+        (void)Configs_Idk(core->configs, id);
+    if( !RS_IdkDesign_EnsureResolved(design, Configs_Provider(core->configs)) )
+        return -1;
+    for( int part = 0; part < RS_IDK_DESIGN_PARTS; part++ )
+        if( design->parts[part] >= 0 )
+            slots[PlayerModel_DesignPartWearpos(part)] = Appearance_PackKit(design->parts[part]);
+    return dressed(core, UITREE_SCENE_PLAYER_MODEL_ID, slots, design->colours, design->gender);
+}
+
 static void
 stand(
     struct GameCore* core,
@@ -128,7 +148,10 @@ GameCore_InitPlayerFigures(
     {
         if( figure.group != group || figure.model >= 0 )
             continue;
-        Interface_SetModel(core->interface, figure.node, somebody(core));
+        Interface_SetModel(
+            core->interface,
+            figure.node,
+            Interface_HasFrame(core->interface) ? designed(core) : somebody(core));
         stand(core, figure.node, figure.animation < 0 ? standing(core) : figure.animation);
     }
 }
@@ -143,8 +166,54 @@ GameCore_ResetFigureAnimations(struct GameCore* core)
             stand(core, figure.node, standing(core));
 }
 
-/* It wears what he wears, and moves as he does. Seen from a little above, and it swings to and
- * fro. */
+/* ---- the screen on which a player of 2004 is designed ---- */
+
+void
+GameCore_ChangeDesign(
+    struct GameCore* core,
+    int button)
+{
+    struct InterfaceFigure figure;
+
+    (void)RS_IdkDesign_Button(&core->design, Configs_Provider(core->configs), button);
+    for( int at = 0; Interface_NextFigure(core->interface, &at, &figure); )
+        if( figure.model == UITREE_SCENE_PLAYER_MODEL_ID )
+            Interface_SetModel(core->interface, figure.node, designed(core));
+    core->client_rows_told = true;
+}
+
+void
+GameCore_SendDesign(struct GameCore* core)
+{
+    struct RS_IdkDesign const* const design = &core->design;
+
+    SESSION_SEND(
+        core->session,
+        net_out_idk_savedesign(
+            net->rev,
+            net->random_out,
+            buf,
+            sizeof(buf),
+            design->gender,
+            design->parts,
+            design->colours));
+}
+
+/* Seen from a little above, it swings to and fro. */
+static void
+swing(
+    struct GameCore* core,
+    int32_t node)
+{
+    int const yaw =
+        (int)(sin((double)(core->steps + 1) / 40.0) * 256.0) & 0x7ff; /* v3's clock is one ahead */
+
+    Interface_FaceModel(core->interface, node, 150, yaw);
+}
+
+/* ---- */
+
+/* It wears what he wears, and moves as he does. */
 static void
 show_player(
     struct GameCore* core,
@@ -154,8 +223,6 @@ show_player(
     struct WorldEntityFacet_AnimationStep const* const moves = &player->animation.secondary;
     bool const plays = moves->anim_id > 0;
     int const sequence = plays ? moves->anim_id : player->idle_animations.readyanim;
-    int const yaw =
-        (int)(sin((double)(core->steps + 1) / 40.0) * 256.0) & 0x7ff; /* v3's clock is one ahead */
 
     GameCore_LockComponentAnimation(core, sequence);
     Interface_SetModel(
@@ -167,7 +234,7 @@ show_player(
             player->appearance.slots,
             player->appearance.colors,
             player->gender));
-    Interface_FaceModel(core->interface, node, 150, yaw);
+    swing(core, node);
     Interface_HoldAnimation(core->interface, node, sequence, plays ? moves->frame : 0);
 }
 
@@ -183,6 +250,9 @@ GameCore_StepInterface(struct GameCore* core)
     for( int at = 0; player && Interface_NextFigure(core->interface, &at, &figure); )
         if( figure.is_dressed_anew )
             show_player(core, figure.node, player);
+        else if(
+            Interface_HasFrame(core->interface) && figure.model == UITREE_SCENE_PLAYER_MODEL_ID )
+            swing(core, figure.node);
     /* v3's animation takes the tree and Scene's models together. */
     (void)UITreeAnim_Advance(Interface_Tree(core->interface), Scene_ToriDraw(core->scene), 1);
 }

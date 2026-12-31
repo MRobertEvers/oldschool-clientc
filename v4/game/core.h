@@ -5,10 +5,14 @@
  * platform's side is game_core.h. */
 
 #include "canvas/canvas.h"
+#include "chat/chat_box.h"
+#include "chat/report.h"
+#include "conditions/conditions.h"
 #include "device/device.h"
 #include "features/features.h"
 #include "game/boats_part.h"
 #include "game/camera_part.h"
+#include "game/chat_changes.h"
 #include "game/client_sprites.h"
 #include "game/entity_info_scratch.h"
 #include "game/frame_changes.h"
@@ -24,6 +28,7 @@
 #include "game/platform_features.h"
 #include "game/plugin_part.h"
 #include "game/rs_chat.h"
+#include "game/rs_idk_design.h"
 #include "game/rs_interaction_mode.h"
 #include "game/rs_loot_store.h"
 #include "game/rs_npc_update_origin.h"
@@ -54,6 +59,7 @@
 #include "ui/torirs_chrome_skin.h"
 #include "ui/uitree_cross.h"
 #include "ui/uitree_host.h"
+#include "ui/uitree_hovertext.h"
 #include "ui/uitree_interact.h"
 #include "ui/uitree_minimenu.h"
 #include "varc/varc_manager.h"
@@ -134,10 +140,26 @@ struct GameCore
     struct RS_Chat chat;
     int chat_filters[RS_UI_CHAT_FILTER_COUNT];
     struct RS_Social friends;
+    /* A client of 2004 writes these itself (chat_changes.h, old_buttons.h). */
+    struct TitleFlames* title_fire; /* title_fire.h. NULL: the title is closed, or has none */
+    struct ChatBox chat_box;
+    struct Report report;
+    int report_group; /* the interface of a report. 0: none was ever opened */
+    struct RS_IdkDesign design;
+    struct /* what the server's varps say to the client itself */
+    {
+        int music; /* 0, the loudest, to 4 */
+        int sounds;
+        bool bank_inserts;
+        bool plain_speech; /* no colours and no effects */
+    } client_varps;
+    struct UIHoverText hover_text;
+    bool client_rows_told; /* a name, or what else is in its rows, is another */
     struct LootStore loot;
     /* scripts_part.h */
     struct RS_CS2Host* cs2; /* v3's: what scripts read and write. NULL until Configs has started */
     struct Scripts scripts; /* the machine */
+    struct Conditions conditions; /* what an interface of 2004 has instead */
     struct Listeners* listeners;
     struct VarCManager varcs; /* the variables that only scripts have */
     int scripts_nested;       /* one presses the operation of another */
@@ -331,6 +353,12 @@ GameCore_SetVarp(
     struct GameCore* core,
     int id,
     int value);
+/* By a click, before the server says it. */
+void
+GameCore_SetVarpAtOnce(
+    struct GameCore* core,
+    int id,
+    int value);
 void
 GameCore_SetVarpLong(
     struct GameCore* core,
@@ -371,6 +399,11 @@ GameCore_SetInventorySlots(
     int count);
 void
 GameCore_EmptyInventory(
+    struct GameCore* core,
+    int inv);
+/* One is another: by who has changed it himself. */
+void
+GameCore_TellInventory(
     struct GameCore* core,
     int inv);
 /* These have rules of their own for each packet, and v3 has them (rs_server_state.c). */

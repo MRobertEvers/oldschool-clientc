@@ -699,14 +699,14 @@ test_click_by_number(
     row.pick.id = UITree_CompComponentId(tree, node);
     row.pick.node_index = node;
     row.pick.node_incarnation = Interface_NodeRef(core->interface, node).incarnation;
-    CHECK(Interface_IsMenuRowValid(core->interface, &row.pick));
+    CHECK(Interface_IsMenuRowValid(core->interface, &core->tree_asks, &row.pick));
     frame(core, server);
     sent = server->sent_in_game;
     GameCore_RunMenuRow(core, &row, 0, 0);
     frame(core, server);
     CHECK(server->sent_in_game - sent >= 9); /* IF_BUTTONX */
     row.pick.has_native_events = 1;          /* a menu that was opened when he might do nothing */
-    CHECK(!Interface_IsMenuRowValid(core->interface, &row.pick));
+    CHECK(!Interface_IsMenuRowValid(core->interface, &core->tree_asks, &row.pick));
     OK("a component that is clicked by its number");
 }
 

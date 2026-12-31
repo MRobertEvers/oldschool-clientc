@@ -13,6 +13,7 @@
 #include "engine/uitree_builder/uitree_builder_manifest.h"
 #include "game/account_part.h"
 #include "game/core.h"
+#include "game/title_fire.h"
 #include "mem/torirs_mem.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
@@ -125,6 +126,10 @@ is_own(struct UIBuilderSpriteReq const* wanted)
     return strcmp(wanted->group, APP_TITLE_LAYOUT_GROUP) == 0;
 }
 
+/* The names of the pictures that the fires need (title_fire.h). */
+static char const k_behind[] = "title_background";
+static char const k_runes[] = "runes";
+
 /* v3's loaders, each by the way in which the revision names a picture. NULL: it is here. */
 static struct ToriRS_Task*
 load_picture(
@@ -133,7 +138,7 @@ load_picture(
 {
     struct CacheProvider* const provider = Configs_Provider(core->configs);
 
-    if( !is_own(wanted) )
+    if( !is_own(wanted) && strcmp(wanted->name, k_runes) != 0 )
         return NULL;
     if( wanted->data_filename[0] )
         return CreateTask_NamedSprite(core, wanted);
@@ -224,11 +229,29 @@ find_nodes(struct TitleBuild* b)
     }
 }
 
+/* Before the pictures are Scene's. */
+static void
+light_fire(struct GameCore* core)
+{
+    struct CacheProvider* const provider = Configs_Provider(core->configs);
+    int const behind = CacheProvider_SpriteIdByName(provider, k_behind);
+    int const runes = CacheProvider_SpriteIdByName(provider, k_runes);
+    struct ToriRS_Sprite* const picture =
+        behind >= 0 ? CacheProvider_SpriteGet(provider, behind) : NULL;
+
+    if( picture && picture->frame_count > 0 )
+        GameCore_LightTitleFire(
+            core,
+            &picture->frames[0],
+            runes >= 0 ? CacheProvider_SpriteGet(provider, runes) : NULL);
+}
+
 static void
 finish_build(
     struct GameCore* core,
     struct TitleBuild* b)
 {
+    light_fire(core);
     for( int i = 0; i < b->wanted->sprite_count; i++ )
         take_picture(core, b, &b->wanted->sprites[i]);
     for( int i = 0; i < b->wanted->font_count; i++ )

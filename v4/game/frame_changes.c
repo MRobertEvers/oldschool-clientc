@@ -8,6 +8,7 @@
 #include "frame/frame_build.h"
 #include "game/core.h"
 #include "game/interface_changes.h"
+#include "game/old_buttons.h"
 #include "interface/frame.h"
 #include "interface/interface.h"
 #include "mem/torirs_mem.h"
@@ -61,15 +62,46 @@ GameCore_OpenFrame(struct GameCore* core)
                                   .names = &core->revision->roles,
                                   .pictures = pictures });
     ToriMem_Free(ToriMem_Ui(), pictures);
+    GameCore_BeginClientVarps(core);
     Interface_OpenFrame(core->interface);
     Interface_Layout(core->interface);
+}
+
+/* He is where he wanted to go. The server says nothing of it, for the client found the way. */
+static void
+take_flag_down(
+    struct GameCore* core,
+    struct WorldEntity_Player const* me)
+{
+    struct MinimapView const* const map = &core->minimap.view;
+
+    if( MinimapView_HasFlag(map) && map->flag_tile_x == (int)me->draw_position.x >> 7 &&
+        map->flag_tile_z == (int)me->draw_position.z >> 7 )
+        GameCore_SetMapFlag(core, WORLDVIEW_ROOT, -1, -1);
 }
 
 void
 GameCore_StepFrame(struct GameCore* core)
 {
-    if( core->interface && Interface_HasFrame(core->interface) )
-        core->seen_changed |= Interface_StepFrame(core->interface, core->steps);
+    struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(core->world);
+
+    if( !core->interface || !Interface_HasFrame(core->interface) )
+        return;
+    if( me )
+        take_flag_down(core, me);
+    if( me && Conditions_Read(&core->conditions, CONDITION_PLACE) )
+    {
+        int const x = ((int)me->draw_position.x >> 7) + core->world->root->_base_tile_x;
+        int const z = ((int)me->draw_position.z >> 7) + core->world->root->_base_tile_z;
+
+        if( x != core->stats.coord_x || z != core->stats.coord_z )
+            Conditions_Tell(&core->conditions, CONDITION_PLACE);
+        core->stats.coord_x = x;
+        core->stats.coord_z = z;
+    }
+    GameCore_StepClientRows(core);
+    core->seen_changed |= Conditions_Update(&core->conditions);
+    core->seen_changed |= Interface_StepFrame(core->interface, core->steps);
 }
 
 /* ---- packets ---- */
@@ -141,6 +173,14 @@ fill(
         GameCore_OpenInterface(core, Interface_FrameSlot(slot), interface, 0);
     else
         GameCore_CloseInterface(core, Interface_FrameSlot(slot));
+    GameCore_TellChatBox(core); /* it may be in its place */
+}
+
+/* What was asked for in the chat box is not wanted any more. */
+static void
+close_input(struct GameCore* core)
+{
+    ChatBox_StopAsking(&core->chat_box, &core->chat);
 }
 
 /* The server's 16 bits, of which 65535 is none. */
@@ -166,6 +206,7 @@ open_welcome(
         .unread_messages = p->unread_messages,
         .member_warning = p->member_warning,
     };
+    core->client_rows_told = true;
     if( p->last_ip == 0 || GameCore_IsWorldCovered(core) )
         return;
     GameCore_CloseFrameModals(core);
@@ -188,16 +229,19 @@ GameCore_HandleFramePacket(
     case PKT_NAME_IF_OPENMAIN:
         fill(core, FRAME_SLOT_SIDE, -1);
         fill(core, FRAME_SLOT_CHAT, -1);
+        close_input(core);
         fill(core, FRAME_SLOT_MAIN, packet->_if_openmain.component_id);
         return true;
     case PKT_NAME_IF_OPENMAIN_SIDE:
         fill(core, FRAME_SLOT_CHAT, -1);
+        close_input(core);
         fill(core, FRAME_SLOT_MAIN, packet->_if_openmain_side.main_component_id);
         fill(core, FRAME_SLOT_SIDE, packet->_if_openmain_side.side_component_id);
         return true;
     case PKT_NAME_IF_OPENSIDE:
         fill(core, FRAME_SLOT_CHAT, -1);
         fill(core, FRAME_SLOT_MAIN, -1);
+        close_input(core);
         fill(core, FRAME_SLOT_SIDE, packet->_if_openside.component_id);
         return true;
     case PKT_NAME_IF_OPENCHAT:
@@ -212,6 +256,7 @@ GameCore_HandleFramePacket(
         fill(core, FRAME_SLOT_SIDE, -1);
         fill(core, FRAME_SLOT_CHAT, -1);
         fill(core, FRAME_SLOT_MAIN, -1);
+        close_input(core);
         return true;
     case PKT_NAME_IF_SETTAB:
         tab = packet->_if_settab.tab_id;
@@ -228,6 +273,9 @@ GameCore_HandleFramePacket(
         return true;
     case PKT_NAME_TUT_OPEN:
         fill(core, FRAME_SLOT_TUTORIAL, signed_number(packet->_tut_open.component_id));
+        return true;
+    case PKT_NAME_P_COUNTDIALOG:
+        GameCore_AskAmount(core);
         return true;
     case PKT_NAME_LAST_LOGIN_INFO:
         open_welcome(core, &packet->_last_login_info);

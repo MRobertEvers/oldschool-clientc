@@ -5,6 +5,7 @@
 #include "mem/torimem_rscache.h"
 #include "mem/torirs_mem.h"
 #include "platform/http_get.h"
+#include "platform/kept_dat1.h"
 #include "platform/platform_window.h"
 #include "platform/platform_x_io_jag.h"
 #include "platform/sockstream.h"
@@ -12,6 +13,7 @@
 #include <rscache_alloc.h>
 
 #include <assert.h>
+#include <checksum.h>
 #include <filelist.h>
 #include <rscache.h>
 #include <stdio.h>
@@ -23,6 +25,7 @@ enum
     USUAL_WEB_PORT = 80,
     ARCHIVES = 9, /* from 1 on */
     SUMS = 9,
+    TABLES = RSCACHE_DAT1_DISK_TABLE_MAPS + 1,
     AGAIN_MS = 1000,
     CONNECT_MS = 5000,
     SILENT_MS = 15000,
@@ -30,6 +33,7 @@ enum
      * behind them. */
     FILES_AT_ONCE = 32,
     PIECE = 500,
+    PIECES_MOST = 0xffff / PIECE + 1,
     HELLO_FILES = 15, /* the first byte: this connection is for files */
     HELLO_REPLY = 8,
     URGENT = 2,
@@ -42,6 +46,7 @@ struct Archive
     struct HttpGet* get; /* NULL: it is not on its way */
     uint64_t again_ms;   /* not before then */
     bool wanted;
+    bool looked_up; /* among what is kept, under its sum as it is now */
     bool here;
     bool missing; /* the server has it not */
     char* bytes;
@@ -49,6 +54,13 @@ struct Archive
 };
 
 /* ---- a file of the other tables ---- */
+
+/* In place of a file's number: whose bytes come now. */
+enum
+{
+    NO_PIECE = -1, /* nobody's: a head is read */
+    UNWANTED = -2
+};
 
 enum FileState
 {
@@ -64,8 +76,9 @@ struct File
     int file;
     enum FileState state;
     char* bytes;
-    int size; /* 0: not said yet */
-    int got;
+    int size;                 /* 0: not said yet */
+    bool pieces[PIECES_MOST]; /* that are here: one may come twice */
+    int missing;
 };
 
 struct FetchDat1
@@ -81,7 +94,10 @@ struct FetchDat1
     bool sums_asked; /* and not answered yet */
     struct Archive archives[ARCHIVES];
     struct RSCache_MapSquares* maps; /* which file is which map: in the version list */
-    struct PlatformXIOJag* models;   /* 225's archive, unpacked */
+    int32_t* file_sum[TABLES];       /* of each file: there too. NULL: it says none */
+    int file_sum_count[TABLES];
+    struct KeptDat1* kept;         /* NULL: nothing is */
+    struct PlatformXIOJag* models; /* 225's archive, unpacked */
 
     /* ---- the connection for files ---- */
     struct SockStream* stream; /* NULL: there is none */
@@ -101,7 +117,7 @@ struct FetchDat1
     int out_count;
     uint8_t head[6]; /* of a piece */
     int head_count;
-    int piece_file; /* -1: a head is read */
+    int piece_file; /* in `files`; or one of these */
     int piece_at;
     int piece_left;
 };
@@ -114,11 +130,13 @@ FetchDat1_New(struct FetchDat1From const* from)
     assert(f);
     assert(from);
     assert(from->host);
+    assert(from->keep_in);
     snprintf(f->host, sizeof(f->host), "%s", from->host);
     f->game_port = from->game_port > 0 ? from->game_port : USUAL_GAME_PORT;
     f->web_port = from->web_port > 0 ? from->web_port : USUAL_WEB_PORT;
     f->models_in_archive = from->models_in_archive;
-    f->piece_file = -1;
+    f->piece_file = NO_PIECE;
+    f->kept = from->keep_in[0] ? KeptDat1_New(from->keep_in) : NULL;
     (void)sockstream_init();
     return f;
 }
@@ -155,7 +173,67 @@ FetchDat1_Free(struct FetchDat1* f)
     ToriMem_Free(ToriMem_Net(), f->files);
     RSCache_MapSquaresFree(f->maps);
     PlatformXIOJag_Free(f->models);
+    for( int i = 0; i < TABLES; i++ )
+        ToriMem_Free(ToriMem_Net(), f->file_sum[i]);
+    KeptDat1_Free(f->kept);
     ToriMem_Free(ToriMem_Net(), f);
+}
+
+/* ---- what is kept ---- */
+
+static int32_t
+sum_of_bytes(
+    char const* bytes,
+    int size)
+{
+    return (int32_t)RSCache_Crc32Buffer((uint8_t const*)bytes, (size_t)size);
+}
+
+/* In `group`. NULL: it is not here, or the server has another one by now. */
+static char*
+read_kept(
+    struct FetchDat1* f,
+    int table,
+    int file,
+    int32_t sum,
+    struct ToriMem_Group* group,
+    int* size)
+{
+    char* const bytes = f->kept ? KeptDat1_Read(f->kept, table, file, group, size) : NULL;
+
+    if( !bytes || sum_of_bytes(bytes, *size) == sum )
+        return bytes;
+    ToriMem_Free(group, bytes);
+    return NULL;
+}
+
+/* What does not have the sum that was named is used and not kept: the server has packed its content
+ * anew in the meantime. */
+static void
+keep(
+    struct FetchDat1* f,
+    int table,
+    int file,
+    int32_t sum,
+    char const* bytes,
+    int size)
+{
+    if( f->kept && size > 0 && sum_of_bytes(bytes, size) == sum )
+        KeptDat1_Write(f->kept, table, file, bytes, size);
+}
+
+/* False: the version list does not say. */
+static bool
+find_file_sum(
+    struct FetchDat1 const* f,
+    int table,
+    int file,
+    int32_t* sum)
+{
+    if( file >= f->file_sum_count[table] )
+        return false;
+    *sum = f->file_sum[table][file];
+    return true;
 }
 
 /* ---- by HTTP ---- */
@@ -183,6 +261,12 @@ step_get(
     return true;
 }
 
+static int32_t
+read_number(uint8_t const* at)
+{
+    return (int32_t)((uint32_t)at[0] << 24 | (uint32_t)at[1] << 16 | (uint32_t)at[2] << 8 | at[3]);
+}
+
 static void
 step_sums(struct FetchDat1* f)
 {
@@ -194,16 +278,44 @@ step_sums(struct FetchDat1* f)
     at = (uint8_t const*)f->sums.bytes;
     for( int i = 0; i < SUMS; i++, at += 4 )
     {
-        int32_t const sum =
-            (int32_t)((uint32_t)at[0] << 24 | (uint32_t)at[1] << 16 | (uint32_t)at[2] << 8 | at[3]);
+        int32_t const sum = read_number(at);
 
         /* It has another one by now: that is asked for by its new name. */
         if( sum != f->sum[i] )
-            f->archives[i].missing = false;
+            f->archives[i].missing = f->archives[i].looked_up = false;
         f->sum[i] = sum;
     }
     f->sums_known = true;
     f->sums.wanted = false;
+    if( f->kept )
+        KeptDat1_SetSums(f->kept, f->sum);
+}
+
+static void
+read_file_sums(
+    struct FetchDat1* f,
+    struct RSCache_FileListDat* files)
+{
+    static char const* const k_names[TABLES] = {
+        NULL, "model_crc", "anim_crc", "midi_crc", "map_crc"
+    };
+
+    for( int table = 1; table < TABLES; table++ )
+    {
+        int const at = RSCache_FileListDatFindFileByName(files, k_names[table]);
+        int const count = at >= 0 ? files->file_sizes[at] / 4 : 0;
+        uint8_t const* bytes = at >= 0 ? (uint8_t const*)files->files[at] : NULL;
+
+        if( count == 0 )
+            continue;
+        ToriMem_Free(ToriMem_Net(), f->file_sum[table]);
+        f->file_sum[table] =
+            ToriMem_Alloc(ToriMem_Net(), (size_t)count * sizeof(*f->file_sum[table]));
+        assert(f->file_sum[table]);
+        f->file_sum_count[table] = count;
+        for( int i = 0; i < count; i++, bytes += 4 )
+            f->file_sum[table][i] = read_number(bytes);
+    }
 }
 
 /* What has to be read in one before anything else is asked for: which file is which map, and 225's
@@ -232,6 +344,8 @@ open_archive(
         f->maps = RSCache_MapSquaresNewDecode(files->files[at], files->file_sizes[at]);
     else
         TORIRS_ERR("torirs4: the server's version list has no maps\n");
+    if( files )
+        read_file_sums(f, files);
     RSCache_FileListDatFree(files);
 }
 
@@ -249,13 +363,31 @@ step_archive(
 
     if( !a->wanted || a->here || a->missing )
         return;
+    if( !a->looked_up )
+    {
+        a->looked_up = true;
+        a->bytes = read_kept(
+            f,
+            RSCACHE_DAT1_DISK_TABLE_CONFIGS,
+            number,
+            f->sum[number],
+            ToriMem_Process(),
+            &a->size);
+        a->here = a->bytes != NULL;
+        if( a->here )
+            open_archive(f, number);
+        return;
+    }
     snprintf(
         path, sizeof(path), "/%s%d", is_models ? "models" : k_names[number], (int)f->sum[number]);
     if( !step_get(f, a, path) )
         return;
     a->here = a->bytes != NULL;
     if( a->here )
+    {
+        keep(f, RSCACHE_DAT1_DISK_TABLE_CONFIGS, number, f->sum[number], a->bytes, a->size);
         open_archive(f, number);
+    }
     else
     {
         /* Packed anew since the sums were read; or it is really not there. */
@@ -278,7 +410,7 @@ find_file(
     return NULL;
 }
 
-static void
+static struct File*
 want_file(
     struct FetchDat1* f,
     int table,
@@ -291,7 +423,8 @@ want_file(
             ToriMem_Realloc(ToriMem_Net(), f->files, (size_t)f->file_cap * sizeof(*f->files));
         assert(f->files);
     }
-    f->files[f->file_count++] = (struct File){ .table = table, .file = file };
+    f->files[f->file_count] = (struct File){ .table = table, .file = file };
+    return &f->files[f->file_count++];
 }
 
 /* The order stays. */
@@ -316,13 +449,13 @@ lose_link(struct FetchDat1* f)
     close_stream(f);
     f->again_ms = PlatformWindow_Ticks64() + AGAIN_MS;
     f->out_count = f->head_count = 0;
-    f->piece_file = -1;
+    f->piece_file = NO_PIECE;
     for( int i = 0; i < f->file_count; i++ )
         if( f->files[i].state == FILE_ASKED )
         {
             ToriMem_Free(ToriMem_Net(), f->files[i].bytes);
             f->files[i].bytes = NULL;
-            f->files[i].size = f->files[i].got = 0;
+            f->files[i].size = 0;
             f->files[i].state = FILE_WANTED;
         }
 }
@@ -370,8 +503,17 @@ begin_piece(struct FetchDat1* f)
     int const at = h[5] * PIECE;
 
     f->head_count = 0;
-    if( !file || file->state != FILE_ASKED || (file->size > 0 && file->size != size) ||
-        (size > 0 && at >= size) )
+    if( size > 0 && at >= size )
+        return false;
+    f->piece_at = at;
+    f->piece_left = size - at < PIECE ? size - at : PIECE;
+    /* A piece that comes again when its file is whole, or has been read already. */
+    if( !file || file->state != FILE_ASKED )
+    {
+        f->piece_file = f->piece_left > 0 ? UNWANTED : NO_PIECE;
+        return true;
+    }
+    if( file->size > 0 && file->size != size )
         return false;
     if( size == 0 )
     {
@@ -383,11 +525,38 @@ begin_piece(struct FetchDat1* f)
         file->size = size;
         file->bytes = ToriMem_Alloc(ToriMem_Net(), (size_t)size);
         assert(file->bytes);
+        memset(file->pieces, 0, sizeof(file->pieces));
+        file->missing = (size + PIECE - 1) / PIECE;
     }
     f->piece_file = (int)(file - f->files);
-    f->piece_at = at;
-    f->piece_left = size - at < PIECE ? size - at : PIECE;
     return true;
+}
+
+/* Behind it are two bytes that say its version. */
+static void
+take_file(
+    struct FetchDat1* f,
+    struct File* file)
+{
+    int32_t sum;
+
+    file->size = file->size > 2 ? file->size - 2 : 0;
+    file->state = FILE_HERE;
+    if( find_file_sum(f, file->table, file->file, &sum) )
+        keep(f, file->table, file->file, sum, file->bytes, file->size);
+}
+
+static void
+end_piece(
+    struct FetchDat1* f,
+    struct File* file,
+    int piece)
+{
+    if( file->pieces[piece] )
+        return;
+    file->pieces[piece] = true;
+    if( --file->missing == 0 )
+        take_file(f, file);
 }
 
 static bool
@@ -399,16 +568,17 @@ read_pieces(
     while( count > 0 )
     {
         struct File* const file = f->piece_file >= 0 ? &f->files[f->piece_file] : NULL;
-        int const left = file ? f->piece_left : (int)sizeof(f->head) - f->head_count;
+        bool const is_head = f->piece_file == NO_PIECE;
+        int const left = is_head ? (int)sizeof(f->head) - f->head_count : f->piece_left;
         int const taken = count < left ? count : left;
 
-        memcpy(
-            file ? (uint8_t*)file->bytes + f->piece_at : f->head + f->head_count,
-            bytes,
-            (size_t)taken);
+        if( is_head )
+            memcpy(f->head + f->head_count, bytes, (size_t)taken);
+        else if( file )
+            memcpy(file->bytes + f->piece_at, bytes, (size_t)taken);
         bytes += taken;
         count -= taken;
-        if( !file )
+        if( is_head )
         {
             f->head_count += taken;
             if( f->head_count == (int)sizeof(f->head) && !begin_piece(f) )
@@ -417,12 +587,11 @@ read_pieces(
         }
         f->piece_at += taken;
         f->piece_left -= taken;
-        file->got += taken;
         if( f->piece_left > 0 )
             continue;
-        f->piece_file = -1;
-        if( file->got >= file->size )
-            file->state = FILE_HERE;
+        f->piece_file = NO_PIECE;
+        if( file )
+            end_piece(f, file, (f->piece_at - 1) / PIECE);
     }
     return true;
 }
@@ -451,7 +620,7 @@ receive(
             f->link = LINK_OPEN;
         if( !read_pieces(f, bytes + greeting, count - greeting) )
         {
-            TORIRS_ERR("torirs4: the server sent a file that nobody asked for\n");
+            TORIRS_ERR("torirs4: the server's files make no sense\n");
             return false;
         }
     }
@@ -579,11 +748,11 @@ make_archive(
     return archive;
 }
 
-/* It is packed, and behind it are two bytes that say its version. NULL: it does not unpack. */
+/* It is packed. NULL: it does not unpack. */
 static struct RSCache_Dat1DiskArchive*
 unpack_file(struct File const* file)
 {
-    struct RSCache_Dat2DiskArchive packed = { .data_size = file->size - 2 };
+    struct RSCache_Dat2DiskArchive packed = { .data_size = file->size };
 
     if( packed.data_size <= 0 )
         return NULL;
@@ -673,11 +842,26 @@ answer_file(
     int table,
     int number)
 {
-    struct File* const file = find_file(f, table, number);
+    struct File* file = find_file(f, table, number);
+    int32_t sum;
 
+    if( !file && f->kept )
+    {
+        /* Whether what is kept is right, the version list says. */
+        struct Archive const* const list = want_archive(f, RSCACHE_DAT1_CONFIG_VERSION_LIST);
+
+        if( !list->here && !list->missing )
+            return false;
+    }
     if( !file )
-        want_file(f, table, number);
-    if( !file || file->state == FILE_WANTED || file->state == FILE_ASKED )
+    {
+        file = want_file(f, table, number);
+        if( find_file_sum(f, table, number, &sum) )
+            file->bytes = read_kept(f, table, number, sum, ToriMem_Net(), &file->size);
+        if( file->bytes )
+            file->state = FILE_HERE;
+    }
+    if( file->state == FILE_WANTED || file->state == FILE_ASKED )
         return false;
     set_answer(item, file->state == FILE_HERE ? unpack_file(file) : NULL);
     drop_file(f, file);

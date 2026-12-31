@@ -27,6 +27,7 @@ struct RS_MinimenuBuildCtx;
 struct UIMinimenu;
 struct UIMinimenuOption;
 struct UITreeHostRequest;
+struct WorldEntity_Player;
 struct WorldEntity_Scenery;
 
 struct Picked
@@ -167,6 +168,17 @@ GameCore_RunWorldMenuRow(
     struct UIMinimenuOption const* row,
     int x,
     int y);
+/* On the line that a look at something gives: `words` "": the cache has none for it. */
+void
+GameCore_SayExamined(
+    struct GameCore* core,
+    char const* words,
+    char const* name);
+/* Where the client finds the way. */
+void
+GameCore_WalkToPlayer(
+    struct GameCore* core,
+    struct WorldEntity_Player const* player);
 void
 GameCore_ClickMiniMap(
     struct GameCore* core,

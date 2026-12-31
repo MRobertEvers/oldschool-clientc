@@ -7,6 +7,7 @@
 #include "engine/store_read.h"
 #include "engine/uitree_builder/uitree_builder_manifest.h"
 #include "game/core.h"
+#include "game/rs_social.h"
 #include "game/startup_cache.h"
 #include "mem/torirs_mem.h"
 #include "revision/revision.h"
@@ -18,7 +19,8 @@
 
 enum
 {
-    SUMS = 9 /* the first is of the list itself */
+    FIRST_WORLD = 10, /* what the servers call it */
+    SUMS = 9          /* the first is of the list itself */
 };
 
 struct Task_ReadDat1
@@ -49,6 +51,16 @@ take_sums(struct Task_ReadDat1* self)
     Session_SetChecksums(self->core->session, sums);
 }
 
+/* Who is on this world comes first, then who is on another; else as they came. */
+static void
+order_friends(struct RS_Social* friends)
+{
+    friends->node_id = FIRST_WORLD;
+    RS_Social_SortReset(&friends->friend_sort);
+    RS_Social_SortAppend(&friends->friend_sort, RS_SOCIAL_SORT_ONLINE_WORLD, true);
+    RS_Social_SortAppend(&friends->friend_sort, RS_SOCIAL_SORT_ONLINE_STATUS, true);
+}
+
 static enum ToriRS_TaskStep
 read_step(
     struct ToriRS_Task* task,
@@ -64,6 +76,7 @@ read_step(
         &self->sums,
         TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_CONFIGS, 0));
     take_sums(self);
+    order_friends(&core->friends);
     /* Varps first: their types make the values anew. */
     TASK_AWAIT_TASK(self, CreateTask_Dat1VarpLoad(Configs_Provider(core->configs), &core->varps));
     TASK_AWAIT_TASK(self, CreateTask_Dat1VarbitLoad(Configs_Provider(core->configs), &core->varps));

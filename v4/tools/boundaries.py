@@ -15,11 +15,15 @@ engine/torirs_types\.h engine/cache_provider\.h ui/uitree_emit\.h"""
 OWN = {
     # v3's rules, which are functions in a header and know no window.
     "canvas": r"platform/client_scale\.h",
+    # v3's host of them writes the results into the nodes.
+    "conditions": r"cs1vm/ game/rs_cs1_host ui/uitree\.h",
     "configs": r"engine/ cfgstore/ cs1vm/cs1_opcode\.h ui/ifstore\.h datatypes/ world/wev\.h world/world_seq_table game/rs_healthbar game/rs_hitsplat game/rs_soundscape task/workers/",
+    # What is said, and v3's view of it, which v3's walk over the tree draws.
+    "chat": r"game/rs_chat\.h input/torirs_input\.h input/torirs_keymap\.h",
     "device": r"input/ cmd/ perf/frame_clock",
     # v3's builder, which makes nodes of what RevConfig says.
     "frame": r"engine/uitree_builder/ engine/uitree_from_component inv/inv_manager\.h ui/",
-    "interface": r"ui/ engine/uitree_from_component engine/torirs_component",
+    "interface": r"ui/ engine/uitree_from_component engine/torirs_component cs1vm/cs1_opcode\.h game/rs_clientcode\.h game/rs_session_info\.h game/rs_social\.h",
     # Zones, ids and numbers.
     "maploading": r"",
     "minimap": r"ui/minimap_view render/minimap_bake game/rs_minimap_state world/map/minimap",
@@ -37,7 +41,7 @@ OWN = {
     # v3's network, which takes its bytes as records of the bus (ToriRS_Network_HandleCmd), and the login's messages. Of
     # the revisions only what a table is: the tables are Revision's, and one of them is handed over.
     "session": r"net/net\.h net/net_out\.h net/net_link_watch\.h net/session_end\.h net/isaac\.h net/login/login_osrs_messages\.h net/login/login_os1_messages\.h net/login/login_lc_messages\.h net/login/login_vtable\.h net/rev/gameproto_revisions\.h net/rev/revpacket\.h cmd/cmdbus\.h game/rs_session_info\.h game/rs_server_tick\.h",
-    "sound": r"audio/ game/rs_soundscape",
+    "sound": r"audio/ game/rs_soundscape game/rs_old_music",
     "timing": r"perf/frame_clock",
     # Its form, and a tree of components of its own, which it is handed built.
     "title": r"game/rs_title\.h ui/uitree\.h ui/uitree_host ui/uitree_interact ui/uitree_layout",

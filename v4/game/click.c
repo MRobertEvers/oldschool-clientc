@@ -9,10 +9,12 @@
  */
 #include "game/core.h"
 #include "game/interface_changes.h"
+#include "game/old_buttons.h"
 #include "game/plugin_part.h"
 #include "game/rs_cs2_dispatch.h"
 #include "game/rs_cs2_host.h"
 #include "interface/cells.h"
+#include "interface/frame.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
 #include "net/net_out.h"
@@ -201,6 +203,11 @@ drop(
         core->interface, Interface_DescribeNode(core->interface, node).component);
     event.drop_component = target.component;
     event.drop_child = target.sub;
+    if( held.source_id >= 0 )
+    {
+        GameCore_MoveOldItem(core, &from, &to);
+        return;
+    }
     if( !run_hook(core, held.node_index, UITREE_HOOK_ON_DRAG_COMPLETE, &event) )
         (void)run_hook(core, place, UITREE_HOOK_ON_DRAG_COMPLETE, &event); /* some have it there */
     send_drag(core, &from, &to);
@@ -321,6 +328,8 @@ route_clicks(
 
         if( GameCore_IsPointerOverWorld(core, x, y) )
             (void)GameCore_RunDefaultRow(core, x, y, true);
+        else if( Interface_HasFrame(core->interface) )
+            (void)GameCore_RunDefaultRow(core, x, y, false); /* a line of its chat box */
         else
             GameCore_ClearTarget(core);
     }
@@ -574,9 +583,12 @@ play(struct GameCore* core)
             &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
     points = Device_HasPointer(&core->device) && !core->pointer.minimenu.visible;
     GameCore_BuildHoverText(core, x, y, points);
+    if( out.chat_button_filter >= 0 )
+        GameCore_PressChatButton(core, out.chat_button_filter);
     route_clicks(core, &out);
     run_intents(core, &out);
-    route_keys(core, &out);
+    if( !GameCore_HandleChatBoxInput(core, &out) )
+        route_keys(core, &out);
     settle(core, runs);
     turn_camera(
         core,

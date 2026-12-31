@@ -19,7 +19,7 @@ GameCore_HasOldInterfaces(struct GameCore const* core);
  * has none. */
 void
 GameCore_OpenFrame(struct GameCore* core);
-/* A step of 20 ms: what blinks. */
+/* A step of 20 ms: the conditions, and what blinks. */
 void
 GameCore_StepFrame(struct GameCore* core);
 

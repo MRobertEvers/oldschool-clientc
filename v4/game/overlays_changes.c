@@ -5,15 +5,18 @@
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/paint_part.h"
+#include "game/revision_rules.h"
 #include "game/rs_chat.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_friends_chat.h"
 #include "game/rs_healthbar.h"
 #include "game/rs_hitsplat.h"
 #include "game/world_part.h"
+#include "interface/frame.h"
 #include "interface/interface.h"
 #include "interface/layers.h"
 #include "render/torirs_world_projection.h"
+#include "revconfig/revconfig_refs.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "toridraw_model.h"
@@ -33,7 +36,11 @@ enum
     PRAYERS = 24,             /* frames of "headicons_prayer" */
     PRAYER_ICONS_GROUP = 440, /* what an npc's type calls that sprite */
     ARROW_LIFT = 28,
-    BLINK = 10
+    BLINK = 10,
+    OLD_BAR_REST = 100, /* of the 400 cycles that a blow counts, the bar is not shown in these */
+    OLD_ICONS = 8,
+    OLD_ARROW = 2, /* a frame of "headicons" */
+    OLD_ARROW_PLAYER = 7
 };
 
 /* ---- where ---- */
@@ -185,7 +192,7 @@ font_of(
 static bool
 shows_anything(struct OverlayActor const* a)
 {
-    bool any = a->bar.type || a->said || a->name || a->icon_count > 0;
+    bool any = a->bar.type || a->health_most > 0 || a->said || a->name || a->icon_count > 0;
 
     for( int i = 0; i < OVERLAY_HITS; i++ )
         any |= a->hits[i].is;
@@ -240,16 +247,81 @@ look_at_combat(
     }
 }
 
+/* All the art of 2004 is in one sprite for each sort, and what the server names is a frame of it.
+ * A cache of today has types, that name sprites. */
+static bool
+is_of_2004(struct GameCore* core)
+{
+    return GameCore_ClientSprite(core, STATIC_SPRITE_HITMARKS) != 0;
+}
+
+static void
+look_at_old_combat(
+    struct GameCore* core,
+    struct WorldEntityFacet_Combat const* combat,
+    struct OverlayActor* a)
+{
+    int const cycle = core->world->root->cycle;
+    SceneId const marks = GameCore_ClientSprite(core, STATIC_SPRITE_HITMARKS);
+
+    if( combat->combat_cycle > cycle + OLD_BAR_REST )
+    {
+        a->health = combat->health;
+        a->health_most = combat->total_health;
+    }
+    for( int i = 0; i < WORLD_ENTITY_DAMAGE_SLOTS; i++ )
+    {
+        if( combat->damage_cycles[i] <= cycle )
+            continue;
+        a->hits[i].is = true;
+        a->hits[i].sprite = sprite_of(core, marks, combat->damage_types[i]);
+        a->hits[i].damage = combat->damage_values[i];
+    }
+}
+
+/* A bit for each. */
+static void
+look_at_old_icons(
+    struct GameCore* core,
+    struct WorldEntity_Player const* player,
+    struct OverlayActor* a)
+{
+    SceneId const icons = GameCore_ClientSprite(core, STATIC_SPRITE_HEADICONS);
+
+    for( int i = 0; i < OLD_ICONS; i++ )
+        if( player->headicon >> i & 1 )
+            a->icons[a->icon_count++] = sprite_of(core, icons, i);
+}
+
+/* He has turned off what others say, or has it of his friends alone. */
+static bool
+hears(
+    struct GameCore const* core,
+    char const* name)
+{
+    int const mode = core->chat_filters[RS_UI_CHAT_FILTER_PUBLIC];
+
+    return mode == 0 || mode == 3 || (mode == 1 && RS_Social_IsFriend(&core->friends, name));
+}
+
 static void
 look_at_speech(
     struct GameCore* core,
     struct WorldEntityFacet_Chat const* chat,
     struct OverlayActor* a)
 {
+    struct OldChatEffects const* effects;
+
     if( chat->timer <= 0 || chat->text == MOVER_TEXT_NONE )
         return;
     a->said = World_ChatText(core->world->root, chat);
     a->said_colour = RS_Chat_EffectColourArgb(chat->colour, chat->timer, core->world->root->cycle);
+    if( !Interface_HasFrame(core->interface) )
+        return;
+    effects = RevisionRules_OldChatEffects(core->revision->protocol->number);
+    a->said_left = chat->timer;
+    if( chat->effect > 0 && chat->effect <= effects->count )
+        a->said_effect = effects->shown[chat->effect - 1];
 }
 
 /* `level`: his own, of a deck. */
@@ -391,6 +463,7 @@ put_npcs(
     struct WorldPictureCamera const* eye)
 {
     struct World_EntityPool const* const pool = &core->world->root->entities.npc;
+    bool const old = is_of_2004(core);
 
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
          i = World_EntityPoolNext(pool, i) )
@@ -401,13 +474,18 @@ put_npcs(
 
         if( npc->multinpc_hidden || !is_seen(core, &npc->view_placement) )
             continue;
-        look_at_combat(core, &npc->combat, &a);
         look_at_speech(core, &npc->chat, &a);
-        look_at_npc_icons(core, npc, type, &a);
+        if( old )
+            look_at_old_combat(core, &npc->combat, &a);
+        else
+        {
+            look_at_combat(core, &npc->combat, &a);
+            look_at_npc_icons(core, npc, type, &a);
+        }
         if( !shows_anything(&a) )
             continue;
         place_npc(core, eye, &a, i, type);
-        (void)Overlays_AddActor(&core->overlays, &a);
+        (void)(old ? Overlays_AddOldActor : Overlays_AddActor)(&core->overlays, &a);
     }
 }
 
@@ -467,6 +545,7 @@ put_players(
     struct World* const world = core->world->root;
     struct World_EntityPool const* const pool = &world->entities.player;
     struct RS_HintArrow const* const hint = &core->overlays.hint;
+    bool const old = is_of_2004(core);
     int lift = 0;
 
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
@@ -481,15 +560,16 @@ put_players(
 
         if( !is_seen(core, &player->view_placement) )
             continue;
-        look_at_combat(core, &player->combat, &a);
-        look_at_speech(core, &player->chat, &a);
-        look_at_player_icons(core, player, &a);
+        if( !old || hears(core, name) )
+            look_at_speech(core, &player->chat, &a);
+        (old ? look_at_old_combat : look_at_combat)(core, &player->combat, &a);
+        (old ? look_at_old_icons : look_at_player_icons)(core, player, &a);
         if( name_is_shown(core, player, name) )
             a.name = name;
         if( !shows_anything(&a) && !hinted )
             continue;
         place_player(core, eye, &a, i);
-        over = Overlays_AddActor(&core->overlays, &a);
+        over = (old ? Overlays_AddOldActor : Overlays_AddActor)(&core->overlays, &a);
         lift = hinted ? over : lift;
     }
     return lift;
@@ -505,9 +585,14 @@ put_arrow(
 {
     struct World* const world = core->world->root;
     struct RS_HintArrow const* const hint = &core->overlays.hint;
+    bool const old = is_of_2004(core);
+    bool const at_player = hint->type == RS_HINT_ARROW_PLAYER;
     SceneId const arrows =
-        hint->type ? GameCore_ClientSprite(core, STATIC_SPRITE_HEADICONS_HINT) : 0;
-    struct OverlaySprite const arrow = sprite_of(core, arrows, hint->type == RS_HINT_ARROW_PLAYER);
+        !hint->type ? 0
+                    : GameCore_ClientSprite(
+                          core, old ? STATIC_SPRITE_HEADICONS : STATIC_SPRITE_HEADICONS_HINT);
+    int const frame = !old ? at_player : at_player ? OLD_ARROW_PLAYER : OLD_ARROW;
+    struct OverlaySprite const arrow = sprite_of(core, arrows, frame);
     struct WorldEntity_NPC const* npc;
     struct WorldEntity_Player const* player;
     struct RS_EntitySync* const who = &core->world->sync;
@@ -524,7 +609,8 @@ put_arrow(
         if( player->hidden || !is_seen(core, &player->view_placement) )
             return;
         place_player(core, eye, &a, at);
-        Overlays_AddArrow(&core->overlays, &a.over, &arrow, arrow.art->trim_height + player_lift);
+        Overlays_AddArrow(
+            &core->overlays, &a.over, &arrow, (old ? 0 : arrow.art->trim_height) + player_lift);
         return;
     }
     if( core->steps % (2 * BLINK) >= BLINK )
@@ -601,7 +687,12 @@ GameCore_PaintOverlays(struct GameCore* core)
     if( view->kind != UITREE_EMIT_WORLD || !core->picture.world )
         return;
     eye = GameCore_PictureCamera(core);
-    look = (struct OverlaysLook){ .view_y = view->y,
+    look = (struct OverlaysLook){ .view_x = view->x,
+                                  .view_y = view->y,
+                                  .view_width = view->w,
+                                  .view_height = view->h,
+                                  .cycle = core->world->root->cycle,
+                                  .plain_speech = core->client_varps.plain_speech,
                                   .small = font_of(core, "p11"),
                                   .bold = font_of(core, "b12") };
     if( core->cs2->client.draw_player_names )

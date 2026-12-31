@@ -55,6 +55,8 @@ seed_volumes(struct GameCore* core)
     };
     struct RS_CS2Host const* const host = core->cs2;
 
+    if( GameCore_HasOldInterfaces(core) )
+        return; /* the server has them, and these numbers are other things there */
     for( size_t i = 0; i < sizeof(volumes) / sizeof(volumes[0]); i++ )
         if( VarPManager_Slot(&core->varps, volumes[i].varp) >= 0 )
             VarPManager_SetVarpOptimistic(

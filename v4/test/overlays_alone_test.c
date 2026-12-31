@@ -1,0 +1,212 @@
+/*
+ * What is said over the heads in 2004 (overlays/old_speech.c): `make -C v4 test-overlays_alone`.
+ * The module by itself, with a font whose every letter is 8 pixels wide. What is expected was
+ * worked out by hand from Client.java, entityOverlays, and PixFont.java.
+ */
+#include "mem/torirs_mem.h"
+#include "mem/torirs_mem_libs.h"
+#include "overlays/overlays.h"
+#include "toridraw_font.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CHECK(is)                                                                                  \
+    do                                                                                             \
+    {                                                                                              \
+        if( !(is) )                                                                                \
+        {                                                                                          \
+            printf("FAIL line %d: %s\n", __LINE__, #is);                                           \
+            exit(1);                                                                               \
+        }                                                                                          \
+    } while( 0 )
+
+enum
+{
+    LETTER = 8,
+    HEIGHT = 12,
+    RED = 0xffff0000
+};
+
+static struct Overlays g_o;
+static struct ToriDraw_Font g_font = { .line_height = HEIGHT };
+static struct OverlaysLook g_look = {
+    .view_x = 4, .view_y = 4, .view_width = 512, .view_height = 334, .bold = { 9, &g_font }
+};
+
+static void
+begin(void)
+{
+    g_o.count = g_o.said_count = 0;
+    Overlays_Begin(&g_o, &g_look);
+}
+
+static void
+speak(
+    int x,
+    int y,
+    char const* text,
+    enum OverlayEffect effect,
+    int left)
+{
+    struct OverlayActor const a = {
+        .head = { true, x, y },
+        .said = text,
+        .said_colour = RED,
+        .said_effect = effect,
+        .said_left = left,
+    };
+
+    (void)Overlays_AddOldActor(&g_o, &a);
+}
+
+/* Each text is there twice, black and one lower first. */
+static struct UITreeEntityOverlay const*
+text_at(int number)
+{
+    struct UITreeEntityOverlay const* const under = &g_o.items[2 * number];
+    struct UITreeEntityOverlay const* const is = under + 1;
+
+    CHECK(2 * number + 1 < g_o.count);
+    CHECK(is->kind == UITREE_ENTITY_OVERLAY_TEXT);
+    CHECK(strcmp(under->text, is->text) == 0);
+    CHECK(under->x == is->x);
+    CHECK(under->y == is->y + 1);
+    CHECK(under->color == 0xff000000);
+    return is;
+}
+
+static void
+test_room(void)
+{
+    begin();
+    speak(100, 100, "first", OVERLAY_STILL, 150);
+    speak(110, 104, "second", OVERLAY_STILL, 150); /* over it */
+    speak(105, 95, "third", OVERLAY_STILL, 150);   /* over both, one after the other */
+    speak(300, 100, "far", OVERLAY_STILL, 150);
+    Overlays_End(&g_o);
+    CHECK(g_o.count == 8);
+    CHECK(text_at(0)->y == 100);
+    CHECK(text_at(1)->y == 100 - HEIGHT);
+    CHECK(text_at(2)->y == 100 - 2 * HEIGHT);
+    CHECK(text_at(3)->y == 100);
+    CHECK(text_at(3)->color == RED);
+    /* The last one goes up from the second, and there it meets the first. */
+    begin();
+    speak(100, 85, "upper", OVERLAY_STILL, 150);
+    speak(100, 100, "lower", OVERLAY_STILL, 150);
+    speak(100, 104, "last", OVERLAY_STILL, 150);
+    Overlays_End(&g_o);
+    CHECK(text_at(1)->y == 100);
+    CHECK(text_at(2)->y == 85 - HEIGHT);
+    printf("ok   words that would lie over others stand above them\n");
+}
+
+static void
+test_letters(void)
+{
+    static enum OverlayEffect const k_moves[] = { OVERLAY_WAVES,
+                                                  OVERLAY_WAVES_BOTH_WAYS,
+                                                  OVERLAY_SHAKES };
+    bool moved[3] = { false };
+
+    for( int i = 0; i < 3; i++ )
+        for( g_look.cycle = 0; g_look.cycle < 60; g_look.cycle++ )
+        {
+            begin();
+            speak(200, 100, "ab cd", k_moves[i], 150);
+            Overlays_End(&g_o);
+            CHECK(g_o.count == 2 * 4); /* no blank */
+            for( int k = 0; k < 4; k++ )
+            {
+                struct UITreeEntityOverlay const* const is = text_at(k);
+                int const place = 200 - 5 * LETTER / 2 + (k < 2 ? k : k + 1) * LETTER + LETTER / 2;
+                int const swing = k_moves[i] == OVERLAY_SHAKES ? 7 : 5;
+
+                CHECK(strlen(is->text) == 1);
+                CHECK(abs(is->y - 105) <= swing);
+                CHECK(abs(is->x - place) <= (k_moves[i] == OVERLAY_WAVES_BOTH_WAYS ? 5 : 0));
+                moved[i] |= is->y != 105;
+            }
+        }
+    CHECK(moved[0] && moved[1] && moved[2]);
+    /* It calms down. */
+    begin();
+    speak(200, 100, "abcd", OVERLAY_SHAKES, 150 - 56);
+    Overlays_End(&g_o);
+    for( int k = 0; k < 4; k++ )
+        CHECK(text_at(k)->y == 105);
+    g_look.cycle = 0;
+    printf("ok   a wave, one both ways, and a shake that calms down: letter by letter\n");
+}
+
+static void
+test_windows(void)
+{
+    struct UITreeEntityOverlay const* is;
+    int const width = 5 * LETTER;
+
+    begin();
+    speak(200, 100, "scrol", OVERLAY_SCROLLS, 150);
+    Overlays_End(&g_o);
+    is = text_at(0);
+    CHECK(is->x - width / 2 == 250); /* it is about to come in from the right */
+    CHECK(is->clip_x == 150);
+    CHECK(is->clip_w == 100);
+    begin();
+    speak(200, 100, "scrol", OVERLAY_SCROLLS, 0);
+    Overlays_End(&g_o);
+    CHECK(text_at(0)->x + width / 2 == 150); /* and has gone out on the left */
+    for( int gone = 0; gone <= 150; gone++ )
+    {
+        begin();
+        speak(200, 100, "slide", OVERLAY_SLIDES, 150 - gone);
+        Overlays_End(&g_o);
+        is = text_at(0);
+        CHECK(is->y == 100 + (gone < 25 ? gone - 25 : gone > 125 ? gone - 125 : 0));
+        CHECK(is->clip_y == 100 - HEIGHT - 1);
+        CHECK(is->clip_y + is->clip_h == 105);
+        CHECK(is->clip_w == 512);
+    }
+    printf("ok   one that scrolls through a window, one that slides in and out\n");
+}
+
+static void
+test_plain(void)
+{
+    g_look.plain_speech = true;
+    begin();
+    speak(200, 100, "plain", OVERLAY_WAVES, 150);
+    Overlays_End(&g_o);
+    CHECK(g_o.count == 2);
+    CHECK(text_at(0)->y == 100);
+    CHECK(text_at(0)->color == 0xffffff00);
+    g_look.plain_speech = false;
+    begin();
+    for( int i = 0; i < OLD_SPEECHES + 5; i++ )
+        speak(200, 3000, "many", OVERLAY_STILL, 150);
+    Overlays_End(&g_o);
+    CHECK(g_o.count == 2 * OLD_SPEECHES);
+    printf("ok   the player's setting: yellow and still; and no more than %d\n", OLD_SPEECHES);
+}
+
+int
+main(void)
+{
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    ToriMem_Init();
+    ToriMem_InstallAll();
+    for( int i = 0; i < 256; i++ )
+        g_font.draw_width[i] = LETTER;
+    for( int i = 0; i <= TORIDRAW_FONT_GLYPH_COUNT; i++ )
+        g_font.advance[i] = LETTER;
+    Overlays_Init(&g_o);
+    test_room();
+    test_letters();
+    test_windows();
+    test_plain();
+    Overlays_Free(&g_o);
+    printf("overlays_alone: PASS\n");
+    return 0;
+}

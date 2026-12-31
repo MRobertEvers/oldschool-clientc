@@ -1,0 +1,121 @@
+#include "conditions/conditions.h"
+
+#include "cs1vm/cs1_opcode.h"
+#include "ui/uitree.h"
+
+#include <assert.h>
+#include <string.h>
+
+struct Opcode
+{
+    uint8_t operands;
+    uint8_t reads; /* of enum ConditionInput */
+};
+
+/* All that there are. */
+static struct Opcode const k_opcodes[] = {
+    [CS1_OP_RETURN] = { 0, 0                     },
+    [CS1_OP_STAT_LEVEL] = { 1, CONDITION_STATS       },
+    [CS1_OP_STAT_BASE_LEVEL] = { 1, CONDITION_STATS       },
+    [CS1_OP_STAT_XP] = { 1, CONDITION_STATS       },
+    [CS1_OP_INV_COUNT] = { 2, CONDITION_INVENTORIES },
+    [CS1_OP_PUSH_VARP] = { 1, CONDITION_VARPS       },
+    [CS1_OP_STAT_XP_REMAINING] = { 1, CONDITION_STATS       },
+    [CS1_OP_PUSH_VARP_SCALED] = { 1, CONDITION_VARPS       },
+    [CS1_OP_COMBAT_LEVEL] = { 0, CONDITION_STATS       },
+    [CS1_OP_TOTAL_LEVEL] = { 0, CONDITION_STATS       },
+    [CS1_OP_INV_CONTAINS] = { 2, CONDITION_INVENTORIES },
+    [CS1_OP_RUNENERGY] = { 0, CONDITION_ENERGY      },
+    [CS1_OP_RUNWEIGHT] = { 0, CONDITION_WEIGHT      },
+    [CS1_OP_VARP_TESTBIT] = { 2, CONDITION_VARPS       },
+    [CS1_OP_PUSH_VARBIT] = { 1, CONDITION_VARPS       },
+    [CS1_OP_ARITH_SUB] = { 0, 0                     },
+    [CS1_OP_ARITH_DIV] = { 0, 0                     },
+    [CS1_OP_ARITH_MUL] = { 0, 0                     },
+    [CS1_OP_COORD_X] = { 0, CONDITION_PLACE       },
+    [CS1_OP_COORD_Z] = { 0, CONDITION_PLACE       },
+    [CS1_OP_PUSH_CONSTANT] = { 1, 0                     },
+};
+#define OPCODES ((int)(sizeof(k_opcodes) / sizeof(k_opcodes[0])))
+
+void
+Conditions_Init(
+    struct Conditions* c,
+    struct UITree* tree,
+    struct CacheProvider* provider,
+    struct InvManager* invs,
+    struct VarPManager* varps,
+    struct RS_PlayerStats* stats)
+{
+    assert(c);
+    memset(c, 0, sizeof(*c));
+    RS_CS1Host_Init(&c->host, tree, provider, invs, varps, stats);
+}
+
+void
+Conditions_Tell(
+    struct Conditions* c,
+    enum ConditionInput what)
+{
+    assert(c);
+    c->told |= what;
+}
+
+static unsigned
+read_by_script(
+    int const* script,
+    int length)
+{
+    unsigned reads = 0;
+
+    for( int at = 0; at < length && script[at] > CS1_OP_RETURN && script[at] < OPCODES;
+         at += 1 + k_opcodes[script[at]].operands )
+        reads |= k_opcodes[script[at]].reads;
+    return reads;
+}
+
+/* Of those that are there, when they are others: a component that comes is worked out at once. */
+static void
+look_up(struct Conditions* c)
+{
+    struct UITree const* const tree = c->host.tree;
+    struct UITreeNodeSet const* const all = &tree->cs1_scripts;
+
+    if( c->count == all->count && c->tree_changes == tree->generation )
+        return;
+    c->count = all->count;
+    c->tree_changes = tree->generation;
+    c->told |= CONDITION_COMPONENTS;
+    c->reads = 0;
+    for( int i = 0; i < all->count; i++ )
+    {
+        int32_t const node = all->slots[i];
+        int* const* const scripts = UITree_CompScripts(tree, node);
+
+        for( int k = 0; k < UITree_CompScriptsCount(tree, node); k++ )
+            if( scripts[k] )
+                c->reads |= read_by_script(scripts[k], UITree_CompScriptsLengths(tree, node)[k]);
+    }
+}
+
+bool
+Conditions_Read(
+    struct Conditions* c,
+    enum ConditionInput what)
+{
+    assert(c);
+    look_up(c);
+    return (c->reads & what) != 0;
+}
+
+bool
+Conditions_Update(struct Conditions* c)
+{
+    unsigned told;
+
+    assert(c);
+    look_up(c);
+    told = c->told & (c->reads | CONDITION_COMPONENTS);
+    c->told = 0;
+    return told && RS_CS1Host_EvalTree(&c->host);
+}

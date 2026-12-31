@@ -22,6 +22,7 @@ RevisionRules_World(struct ToriRS_FeatureTable const* features)
 {
     return (struct GameWorldRules){
         .still_decor_blocks = features->ground_decor_blocks_inactive != 0,
+        .near_ground = features->ground_click_nearest_model,
         .route_window = features->route_window_tiles,
     };
 }
@@ -39,4 +40,24 @@ RevisionRules_Server(struct Revision const* r)
         .key_exponent = said->rsa_exp,
         .key_modulus = said->rsa_mod,
     };
+}
+
+/* 225 to 254 have two; 289 and 377 have five. Of those between them nothing is known here. */
+struct OldChatEffects const*
+RevisionRules_OldChatEffects(int revision)
+{
+    static struct OldChatEffects const k_two = {
+        .words = { "wave:",       "scroll:"       },
+        .shown = { OVERLAY_WAVES, OVERLAY_SCROLLS },
+        .count = 2,
+    };
+    static struct OldChatEffects const k_five = {
+        .words = { "wave:",       "wave2:", "shake:",       "scroll:", "slide:"       },
+        .shown = { OVERLAY_WAVES,
+                  OVERLAY_WAVES_BOTH_WAYS,  OVERLAY_SHAKES,
+                  OVERLAY_SCROLLS,                                     OVERLAY_SLIDES },
+        .count = 5,
+    };
+
+    return revision <= 254 ? &k_two : &k_five;
 }

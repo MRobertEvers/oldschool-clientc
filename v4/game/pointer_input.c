@@ -143,7 +143,7 @@ GameCore_PickUpItem(
         .node_incarnation = Interface_NodeRef(core->interface, cell.node_index).incarnation,
         .can_drag = cell.can_drag != 0,
         .slot = cell.slot,
-        .inv_source_id = -1,
+        .inv_source_id = cell.inv_source_id,
         .obj_id = cell.obj_id,
         .dead_zone = (uint8_t)UITree_CompDragDeadZone(tree, cell.node_index),
         .dead_time = (uint8_t)UITree_CompDragDeadTime(tree, cell.node_index),
@@ -156,13 +156,12 @@ bool
 GameCore_StillHoldsItem(struct GameCore* core)
 {
     struct UIInvDrag const* const held = &core->held;
-    struct UITree* const tree = Interface_Tree(core->interface);
-    int32_t node = -1;
-    int obj = -1;
+    int32_t node;
+    bool grid;
+    int const obj = Interface_FindItemIn(
+        core->interface, &core->tree_asks, held->component_id, held->from_slot, &node, &grid);
 
-    return UITree_ObjCellDynamicAtSlot(
-               tree, held->component_id, held->from_slot, &node, &obj, NULL) &&
-           node == held->node_index &&
+    return node >= 0 && node == held->node_index &&
            Interface_IsSameNode(core->interface, node, held->node_incarnation) &&
            obj == held->obj_id && Interface_IsNodeShown(core->interface, node);
 }

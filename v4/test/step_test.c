@@ -4,6 +4,7 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
+#include "game/title_fire.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
@@ -344,11 +345,16 @@ test_picture(void)
         frames,
         values);
     CHECK(!core->starting && core->steps > 0, "and the game goes on");
+    CHECK(has_rules_of_revision(core), "by the rules of its revision, the camera's too");
     /* The title screen is there after some more. */
     for( int i = 0; i < 100 && (!Title_IsShown(&core->title) || GameCore_Picture(core));
          i++, at += 20000 )
         frame(core, at);
     CHECK(Title_IsShown(&core->title), "the title is there");
+    CHECK(core->title_fire, "its fires burn: a picture every 35 ms");
+    GameCore_PutOutTitleFire(core);
+    frame(core, at += 20000);
+    frame(core, at += 20000);
     CHECK(!GameCore_Picture(core), "with nothing new to draw");
     at += 20000;
     CmdBus_Push(GameCore_CommandBus(core), TORIRS_CMD_WINDOW_RESIZE, &size, sizeof(size));

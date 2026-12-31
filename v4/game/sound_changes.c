@@ -6,9 +6,11 @@
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/game_host.h"
+#include "game/old_music.h"
 #include "game/rs_cs2_host.h"
 #include "game/sound_part.h"
 #include "game/world_part.h"
+#include "revision/revision.h"
 #include "scene/scene.h"
 #include "sound/sound.h"
 #include "world/game_world.h"
@@ -26,6 +28,8 @@ GameCore_OpenSound(struct GameCore* core)
     if( !core->host->mixer_commands )
         return;
     core->sound = Sound_New(Configs_Soundscapes(core->configs));
+    Sound_SetOneEffect(core->sound, core->rules.features.effects_monophonic != 0);
+    GameCore_OpenOldMusic(core);
 }
 
 /* ---- the changes ---- */
@@ -150,7 +154,8 @@ GameCore_ApplyVolumeSettings(struct GameCore* core)
 {
     struct RS_CS2AudioSettings now;
 
-    if( RS_CS2Host_TakeAudioSettings(core->cs2, &now) )
+    /* In 2004 the volumes are varps of the server's (old_buttons.c). */
+    if( RS_CS2Host_TakeAudioSettings(core->cs2, &now) && !GameCore_HasOldInterfaces(core) )
         GameCore_SetVolumes(
             core,
             &(struct SoundVolumes){ .master = now.master,
@@ -436,6 +441,7 @@ cycles_of_song(struct ToriRS_MusicPlayer const* song)
 
 static void
 clip_is_here(
+    struct GameCore const* core,
     struct SoundClip* clip,
     union SceneData const* data)
 {
@@ -447,7 +453,7 @@ clip_is_here(
             (int)((int64_t)data->sound->sample_count * CYCLES_A_SECOND / data->sound->sample_rate) +
             1;
     }
-    else if( clip->kind == SOUND_JINGLE )
+    else if( clip->kind == SOUND_JINGLE || Sound_HasOldSongs(core->sound) )
         clip->length = cycles_of_song(data->song);
 }
 
@@ -475,7 +481,7 @@ settle_clips(struct GameCore* core)
         if( !clip->asset )
             clip->asset = Scene_Lock(core->scene, kinds[clip->kind], clip->id);
         if( !clip->here && (data = Scene_Get(core->scene, clip->asset)) )
-            clip_is_here(clip, data);
+            clip_is_here(core, clip, data);
     }
 }
 

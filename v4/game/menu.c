@@ -5,11 +5,14 @@
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
+#include "game/frame_changes.h"
 #include "game/interface_changes.h"
+#include "game/old_buttons.h"
 #include "game/rs_chat.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_minimenu_build.h"
 #include "interface/cells.h"
+#include "interface/frame.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
 #include "interface/values.h"
@@ -24,6 +27,14 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
+
+enum
+{
+    INVENTORY_TAB = 3, /* of 2004 */
+    MANY = 100000,     /* of an item: it says how many there are */
+    NAME_AND_COUNT = 160
+};
 
 static void
 menu_changed(struct GameCore* core)
@@ -89,8 +100,13 @@ arm_spell(
         return;
     UITargetSelect_ArmTarget(armed, component);
     UITargetSelect_SetTargetMask(armed, spell.kinds);
-    UITargetSelect_SetTargetOpIf3(armed, spell.verb, spell.name);
+    if( spell.is_old )
+        UITargetSelect_SetTargetOpClassic(armed, spell.verb, spell.name);
+    else
+        UITargetSelect_SetTargetOpIf3(armed, spell.verb, spell.name);
     menu_changed(core);
+    if( spell.is_old && spell.kinds == TORIRS_TARGET_MASK_HELD_CLASSIC )
+        GameCore_SelectTab(core, INVENTORY_TAB); /* what it can be cast on is there */
     run_target_hook(core, UITREE_HOOK_ON_TARGET_ENTER);
 }
 
@@ -213,6 +229,7 @@ build(
                 out->options[i].pick.id = core->picked.locs[j];
                 break;
             }
+    GameCore_AddChatRows(core, x, y, out);
     GameCore_FilterMenu(core, out, opening);
     Interface_StampMenuRows(core->interface, out);
 }
@@ -249,7 +266,7 @@ GameCore_IsPointerOverWorld(
 
     if( map && x >= map->x && y >= map->y && x < map->x + map->w && y < map->y + map->h )
         return false;
-    return core->picture.world &&
+    return core->picture.world && !GameCore_IsWorldCovered(core) &&
            Interface_IsWorldUncovered(core->interface, &core->tree_asks, &core->picture.view, x, y);
 }
 
@@ -269,6 +286,33 @@ point_arrow(
     core->seen_changed = true;
 }
 
+/* v3 writes it in the corner of the world. */
+static void
+write_hover_text(
+    struct GameCore* core,
+    struct UIMinimenu const* menu)
+{
+    enum
+    {
+        INSET_X = 4,
+        INSET_Y = 2
+    };
+    struct UIHoverText* const hover = &core->hover_text;
+    struct UITreeEmitClip const* const world = &core->picture.view.clip;
+    struct UIHoverText const was = *hover;
+
+    hover->visible = false;
+    hover->text[0] = '\0';
+    if( menu )
+        UIHoverText_Compose(menu, hover);
+    hover->x = world->x + INSET_X;
+    hover->y = world->y + INSET_Y;
+    hover->w = world->w - INSET_X;
+    if( was.visible != hover->visible || strcmp(was.text, hover->text) != 0 )
+        UITree_HostInputsChanged(
+            &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
+}
+
 void
 GameCore_BuildHoverText(
     struct GameCore* core,
@@ -285,6 +329,8 @@ GameCore_BuildHoverText(
         build(core, x, y, over_world, false, menu);
         GameCore_PluginsBuildMenu(core, menu, true);
     }
+    if( Interface_HasFrame(core->interface) )
+        write_hover_text(core, points ? menu : NULL);
     point_arrow(core, points ? menu : NULL);
     GameCore_TellScriptsHoveredTile(core, over_world);
     GameCore_TellScriptsMenuEntry(core, points ? menu : NULL);
@@ -387,7 +433,8 @@ run_item_row(
         send_use(core, &cell); /* no hook: the cell's first operation is another one */
         return;
     }
-    if( row->action != REVCONFIG_MINIMENU_IF_BUTTON || op < 1 || op > 10 )
+    if( GameCore_RunOldItemRow(core, row) || row->action != REVCONFIG_MINIMENU_IF_BUTTON ||
+        op < 1 || op > 10 )
         return;
     events = (unsigned)Interface_FindEvents(core->interface, cell.component, cell.sub);
     if( !events )
@@ -427,7 +474,7 @@ run_component_row(
                                       (events & RS_MINIMENU_EVENT_CLICK) && cell.sub >= 0));
     if( sent )
         send_operation(core, op, &cell);
-    if( run_click_hook(core, node, &event) || sent ||
+    if( run_click_hook(core, node, &event) || sent || GameCore_PressOldButton(core, row, node) ||
         row->action != REVCONFIG_MINIMENU_RESUME_PAUSEBUTTON ||
         Interface_IsWaiting(core->interface) )
         return;
@@ -436,6 +483,23 @@ run_component_row(
         net_out_resume_pausebutton(
             net->rev, net->random_out, buf, sizeof(buf), cell.component, cell.sub));
     Interface_SetWaiting(core->interface, component);
+}
+
+void
+GameCore_SayExamined(
+    struct GameCore* core,
+    char const* words,
+    char const* name)
+{
+    char line[TORIRS_DESC_MAX + 32];
+
+    if( words[0] )
+        snprintf(line, sizeof(line), "%s", words);
+    else
+        snprintf(line, sizeof(line), "It's a %s.", name[0] ? name : "mystery");
+    RS_Chat_AddMessage(&core->chat, RS_CHAT_TYPE_GAME, NULL, NULL, line, core->cs2->client_clock);
+    core->cs2->chat_transmit_dirty = 1;
+    GameCore_TellChatBox(core);
 }
 
 /* An item says it itself; of a loc and an npc the server does. */
@@ -447,16 +511,10 @@ examine_item(
 {
     struct ToriRS_Objtype const* const type = Configs_Obj(core->configs, obj);
     char const* const name = type->name[0] ? type->name : "item";
-    char line[TORIRS_DESC_MAX + 32];
+    char line[NAME_AND_COUNT];
 
-    if( count >= 100000 )
-        snprintf(line, sizeof(line), "%d x %s", count, name);
-    else if( type->desc[0] )
-        snprintf(line, sizeof(line), "%s", type->desc);
-    else
-        snprintf(line, sizeof(line), "It's a %s.", name);
-    RS_Chat_AddMessage(&core->chat, RS_CHAT_TYPE_GAME, NULL, NULL, line, core->cs2->client_clock);
-    core->cs2->chat_transmit_dirty = 1;
+    snprintf(line, sizeof(line), "%d x %s", count, name);
+    GameCore_SayExamined(core, count >= MANY ? line : type->desc, name);
 }
 
 void
@@ -471,7 +529,7 @@ GameCore_RunMenuRow(
     /* The bias that sorts a row to the bottom is no part of what it does. */
     row.action = UIMinimenu_ActionNormalize(row.action);
     if( row.action == REVCONFIG_MINIMENU_CANCEL ||
-        !Interface_IsMenuRowValid(core->interface, &row.pick) )
+        !Interface_IsMenuRowValid(core->interface, &core->tree_asks, &row.pick) )
     {
         GameCore_ClearTarget(core);
         return;
@@ -488,7 +546,9 @@ GameCore_RunMenuRow(
         arm_item(core, &row.pick);
         return;
     }
-    if( row.action == RS_MINIMENU_ACTION_CLIENTOP )
+    if( GameCore_RunNameRow(core, &row) || GameCore_RunChatButtonRow(core, &row) )
+        ;
+    else if( row.action == RS_MINIMENU_ACTION_CLIENTOP )
         GameCore_RunScriptMenuRow(core, &row);
     else if( row.action == REVCONFIG_MINIMENU_OPHELD6 )
         examine_item(core, row.pick.tertiary_id, row.pick.quaternary_id);
@@ -581,7 +641,7 @@ GameCore_CloseStaleMenu(struct GameCore* core)
     struct UIMinimenu const* const menu = &core->pointer.minimenu;
 
     for( int i = 0; menu->visible && i < menu->option_count; i++ )
-        if( !Interface_IsMenuRowValid(core->interface, &menu->options[i].pick) )
+        if( !Interface_IsMenuRowValid(core->interface, &core->tree_asks, &menu->options[i].pick) )
             GameCore_CloseMenu(core);
 }
 

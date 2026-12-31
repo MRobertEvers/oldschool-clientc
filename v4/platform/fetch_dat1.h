@@ -2,8 +2,9 @@
 #define V4_PLATFORM_FETCH_DAT1_H
 
 /*
- * THE CACHE OF A SERVER OF 2004 (dat1), which has none on this machine: the server hands out every
- * file. Two ways lead to it, and each has a socket that never waits:
+ * THE CACHE OF A SERVER OF 2004 (dat1): the server hands out every file, and what it has handed out
+ * is kept on this machine (kept_dat1.h) for as long as its sum is the one that the server names.
+ * Two ways lead to it, and each has a socket that never waits:
  *
  *     the archives (the title, the types, the interfaces ...) by HTTP, from its web port. The path
  *     has the sum of what is wanted in it, so the list of sums is fetched first (/crc). The login
@@ -42,6 +43,7 @@ struct FetchDat1From
     int game_port;
     int web_port;
     bool models_in_archive; /* a build from before the files' own connection */
+    char const* keep_in;    /* a directory: what came is kept there. "": nowhere */
 };
 
 struct FetchDat1*

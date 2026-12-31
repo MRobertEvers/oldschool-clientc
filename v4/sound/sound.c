@@ -19,6 +19,7 @@ Sound_New(struct RS_Soundscapes const* soundscapes)
     assert(s);
     assert(soundscapes);
     s->soundscapes = soundscapes;
+    s->last_effect = -1;
     Sound_Clear(s);
     return s;
 }
@@ -64,8 +65,8 @@ stop(
 }
 
 /* It is locked until its last play is over: what Scene lets go of falls silent. */
-static void
-keep(
+void
+Sound_KeepClip(
     struct Sound const* s,
     struct SoundClip* clip,
     int cycles)
@@ -98,7 +99,7 @@ Sound_Start(
     };
     clip->voice = s->voices;
     if( loops >= 0 )
-        keep(s, clip, clip->length * (loops + 1));
+        Sound_KeepClip(s, clip, clip->length * (loops + 1));
     return s->voices;
 }
 
@@ -123,7 +124,7 @@ Sound_FadeOut(
                                                       .fade_ms = fade_ms };
     else
         stop(s, *voice);
-    keep(s, clip, (fade_ms + 19) / 20);
+    Sound_KeepClip(s, clip, (fade_ms + 19) / 20);
     *voice = 0;
 }
 
@@ -161,6 +162,7 @@ Sound_Clear(struct Sound* s)
     }
     s->effect_count = 0;
     s->ambience = (struct SoundAmbience){ .id = -1 };
+    Sound_ForgetOldSongs(s);
     s->music = (struct SoundMusic){ .now.id = -1, .next.id = -1, .resume = -1, .second = -1 };
 }
 
@@ -307,6 +309,15 @@ Sound_Play(
     };
 }
 
+void
+Sound_SetOneEffect(
+    struct Sound* s,
+    bool one)
+{
+    assert(s);
+    s->one_effect = one;
+}
+
 /* False: it waits. */
 static bool
 step_effect(
@@ -316,6 +327,8 @@ step_effect(
     struct SoundClip* clip;
     int volume = TORIRS_AUDIO_VOLUME_MAX;
     int pan = TORIRS_AUDIO_PAN_CENTRE;
+    int64_t until;
+    bool is_again;
 
     if( --e->delay < -LATE_MOST )
         return true;
@@ -327,8 +340,17 @@ step_effect(
     e->led = true;
     if( e->delay >= 0 )
         return false;
-    if( !e->placed || Sound_HeardAt(s, &e->at, 1, 1, &volume, &pan) )
-        (void)Sound_Start(s, clip, TORIRS_AUDIO_BUS_EFFECTS, volume, pan, e->loops, 0);
+    until = s->cycle + (int64_t)clip->length * (e->loops + 1);
+    is_again = e->id == s->last_effect && e->loops == s->last_loops;
+    if( s->one_effect && !is_again && until <= s->effect_until )
+        return true;
+    if( e->placed && !Sound_HeardAt(s, &e->at, 1, 1, &volume, &pan) )
+        return true;
+    (void)Sound_Start(s, clip, TORIRS_AUDIO_BUS_EFFECTS, volume, pan, e->loops, 0);
+    if( !is_again )
+        s->effect_until = until;
+    s->last_effect = e->id;
+    s->last_loops = e->loops;
     return true;
 }
 
@@ -379,7 +401,10 @@ Sound_Step(
     step_effects(s);
     Sound_StepAmbience(s);
     Sound_StepSites(s);
-    Sound_StepSong(s);
+    if( s->old.used )
+        Sound_StepOldSongs(s);
+    else
+        Sound_StepSong(s);
     s->orders_taken = true;
     *out_count = s->order_count;
     return s->orders;

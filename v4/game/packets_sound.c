@@ -1,5 +1,6 @@
 /* What is heard: each packet calls the one function for it (sound_part.h). */
 #include "game/core.h"
+#include "game/old_music.h"
 #include "game/sound_part.h"
 #include "net/rev/revpacket.h"
 
@@ -19,6 +20,8 @@ GameCore_HandleSoundPacket(
             core, packet->_synth_sound.id, packet->_synth_sound.loops, packet->_synth_sound.delay);
         return true;
     case PKT_NAME_MIDI_SONG:
+        if( GameCore_PlayOldSong(core, &packet->_midi_song) )
+            return true;
         GameCore_PlaySong(
             core,
             packet->_midi_song.id,
@@ -41,6 +44,8 @@ GameCore_HandleSoundPacket(
         GameCore_StopSong(core, packet->_midi_song_stop.fade_out_ms);
         return true;
     case PKT_NAME_MIDI_JINGLE:
+        if( GameCore_PlayOldJingle(core, &packet->_midi_jingle) )
+            return true;
         /* How long it lasts, the packet says too; its notes say it better. */
         GameCore_PlayJingle(core, packet->_midi_jingle.id);
         return true;

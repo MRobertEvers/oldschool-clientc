@@ -23,7 +23,7 @@ struct PlatformIo
     struct CacheMounts mounts;
     struct PageCache* page_cache; /* NULL: nobody can say */
     struct Fetch* fetch;          /* NULL: what the disk has not is nowhere */
-    struct FetchDat1* fetch_dat1; /* a server of 2004: nothing is on the disk. NULL: it is none */
+    struct FetchDat1* fetch_dat1; /* a server of 2004, and what is kept of it. NULL: it is none */
     bool waits;                   /* for it */
     bool tries_again;             /* what is IO_NOT_YET: something may have come since */
     struct AccountServer* accounts;
@@ -123,6 +123,9 @@ open_dat1(
     struct PlatformIo* io,
     struct BootManifest const* manifest)
 {
+    /* What it has besides its cache: the instruments of its songs, and in 225 the songs. */
+    if( manifest->host[0] && manifest->ws_port > 0 )
+        Platform_IO_InitWorldServer(io->px, manifest->host, manifest->ws_port);
     if( manifest->cache_on_demand )
     {
         io->fetch_dat1 = FetchDat1_New(&(struct FetchDat1From){
@@ -130,6 +133,7 @@ open_dat1(
             .game_port = manifest->port,
             .web_port = manifest->ws_port,
             .models_in_archive = manifest->cache_jag != 0,
+            .keep_in = manifest->cache_dir,
         });
         return true;
     }

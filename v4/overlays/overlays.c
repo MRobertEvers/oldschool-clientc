@@ -2,6 +2,7 @@
 
 #include "game/rs_healthbar.h"
 #include "mem/torirs_mem.h"
+#include "overlays/overlays_own.h"
 #include "toridraw_font.h"
 #include "toridraw_sprite.h"
 
@@ -11,8 +12,6 @@
 
 #define WHITE 0xffffffffu
 #define BLACK 0xff000000u
-#define GREEN 0xff00ff00u
-#define RED 0xffff0000u
 
 enum
 {
@@ -71,8 +70,8 @@ put(
     add(&o->items, &o->count, &o->cap, &item);
 }
 
-static void
-put_rect(
+void
+Overlays_PutRect(
     struct Overlays* o,
     int x,
     int y,
@@ -88,8 +87,8 @@ put_rect(
                                       .color = colour });
 }
 
-static void
-put_sprite(
+void
+Overlays_PutSprite(
     struct Overlays* o,
     int x,
     int y,
@@ -120,8 +119,8 @@ text_item(
     return item;
 }
 
-static void
-put_shadowed(
+void
+Overlays_PutShadowed(
     struct Overlays* o,
     int x,
     int y,
@@ -196,8 +195,8 @@ put_bar(
     {
         int const y = a->over.y - (lift + RS_HEALTHBAR_FALLBACK_HEIGHT);
 
-        put_rect(o, x, y, fill, GREEN);
-        put_rect(o, x + fill, y, span - fill, RED);
+        Overlays_PutRect(o, x, y, fill, OVERLAY_GREEN);
+        Overlays_PutRect(o, x + fill, y, span - fill, OVERLAY_RED);
         return RS_HEALTHBAR_FALLBACK_HEIGHT + 2;
     }
     x -= padding;
@@ -246,9 +245,10 @@ put_hits(
         width = art ? art->trim_width : text_width;
         left = a->middle.x + right[i] - ((2 + width) >> 1) + 2;
         if( art )
-            put_sprite(o, left - art->crop_x - art->trim_x, y - HALF_ICON, &a->hits[i].sprite);
+            Overlays_PutSprite(
+                o, left - art->crop_x - art->trim_x, y - HALF_ICON, &a->hits[i].sprite);
         if( font->font )
-            put_shadowed(
+            Overlays_PutShadowed(
                 o,
                 left + (width - text_width) / 2 + text_width / 2,
                 y + 3 + a->hits[i].text_down,
@@ -272,7 +272,7 @@ put_npc_icons(
         struct ToriDraw_Sprite const* const art = a->icons[i].art;
 
         if( art )
-            put_sprite(
+            Overlays_PutSprite(
                 o,
                 a->over.x - (art->trim_width >> 1),
                 a->over.y - top + (top - art->trim_height - 2) * (i + 1) - art->trim_height - 4,
@@ -282,8 +282,8 @@ put_npc_icons(
 
 /* ---- all of one ---- */
 
-static void
-speak(
+void
+Overlays_Speak(
     struct Overlays* o,
     struct OverlayActor const* a)
 {
@@ -316,7 +316,7 @@ Overlays_AddActor(
         lift = LIFT_WITHOUT_BAR;
     if( !a->hidden && a->middle.is )
         put_hits(o, a);
-    speak(o, a);
+    Overlays_Speak(o, a);
     if( !a->player && a->over.is )
         put_npc_icons(o, a);
     if( !a->player || a->hidden )
@@ -325,14 +325,14 @@ Overlays_AddActor(
     {
         lift += 4;
         if( o->look->names.font && a->name[0] && a->over.is )
-            put_shadowed(o, a->over.x, a->over.y - lift, &o->look->names, a->name);
+            Overlays_PutShadowed(o, a->over.x, a->over.y - lift, &o->look->names, a->name);
         lift += 18;
     }
     for( int i = 0; i < a->icon_count; i++ )
     {
         lift += ICON_STEP;
         if( a->icons[i].id && a->over.is )
-            put_sprite(o, a->over.x - HALF_ICON, a->over.y - lift, &a->icons[i]);
+            Overlays_PutSprite(o, a->over.x - HALF_ICON, a->over.y - lift, &a->icons[i]);
     }
     return lift;
 }
@@ -348,7 +348,7 @@ Overlays_AddArrow(
     assert(at);
     assert(arrow);
     if( at->is )
-        put_sprite(o, at->x - HALF_ICON, at->y - lift, arrow);
+        Overlays_PutSprite(o, at->x - HALF_ICON, at->y - lift, arrow);
 }
 
 void
@@ -368,6 +368,7 @@ void
 Overlays_End(struct Overlays* o)
 {
     assert(o);
+    Overlays_EndOldSpeech(o);
     for( int i = 0; i < o->said_count; i++ )
         add(&o->items, &o->count, &o->cap, &o->said[i]);
     o->look = NULL;

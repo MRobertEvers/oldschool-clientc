@@ -25,6 +25,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+struct OldMusicRules;
 struct RS_Soundscapes;
 struct Sound;
 
@@ -45,6 +46,13 @@ Sound_SetVolume(
     struct Sound* s,
     enum ToriRS_AudioBus bus,
     int volume);
+
+/* The client of 2004: an effect that would be over before the last one is not played at all; the
+ * last one again always is. */
+void
+Sound_SetOneEffect(
+    struct Sound* s,
+    bool one);
 
 struct SoundPlace
 {
@@ -84,6 +92,37 @@ void
 Sound_PlayJingle(
     struct Sound* s,
     int jingle);
+/* ---- THE SONGS OF 2004 (old_song.c): in place of the four above ---- */
+
+/* From now on. What the rules are v3 says (game/rs_old_music.h): the server names one song after
+ * another, and says of a jingle after how long its song begins again. */
+void
+Sound_UseOldSongs(
+    struct Sound* s,
+    struct OldMusicRules const* rules);
+void
+Sound_PlayTitleSong(
+    struct Sound* s,
+    int song);
+/* They end: so how long each lasts has to be said (struct SoundClip). */
+bool
+Sound_HasOldSongs(struct Sound const* s);
+/* -1: none is named any more. What plays goes on. */
+void
+Sound_PlayOldSong(
+    struct Sound* s,
+    int song);
+void
+Sound_PlayOldJingle(
+    struct Sound* s,
+    int jingle,
+    int length_ms);
+/* The player's: 0 the loudest, 3 the lowest, 4 none. Others are no level. */
+void
+Sound_SetMusicLevel(
+    struct Sound* s,
+    int level);
+
 /* A soundscape of the cache, or, if it has none of that name, one effect. -1: none. */
 void
 Sound_SetAmbience(
@@ -140,7 +179,7 @@ struct SoundClip
     int asset; /* locked. 0: not yet */
     bool here;
     int lead;   /* cycles of silence that were cut off its front */
-    int length; /* cycles, rounded up. A song's is not asked for */
+    int length; /* cycles, rounded up. A song's only if Sound_HasOldSongs */
 
     bool needed; /* else it is to be unlocked: GameCore does, and Sound forgets it in this step */
     int voice;   /* played last */

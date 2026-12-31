@@ -189,6 +189,15 @@ GameCore_HandleInterfacePacket(
     struct GameCore* core,
     struct RevPacket* packet);
 
+/* A button of the screen on which a player of 2004 is designed (enum RS_ClientCodeId); and the last
+ * one. */
+void
+GameCore_ChangeDesign(
+    struct GameCore* core,
+    int button);
+void
+GameCore_SendDesign(struct GameCore* core);
+
 /* 20 ms: its models play and turn, and the player's figure is as he is. */
 void
 GameCore_StepInterface(struct GameCore* core);

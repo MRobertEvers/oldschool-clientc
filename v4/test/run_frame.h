@@ -20,6 +20,7 @@
  * rounds later, and not in their order. What a test checks has to hold then too, but for what it
  * says of when something is there.
  */
+#include "game/core.h"
 #include "game/game_core.h"
 #include "revision/revision.h"
 #include "scene/commands.h"
@@ -29,6 +30,7 @@
 #include <assert.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* Does all that is in `door`, as v3's executors do. One that is left with IO_NOT_YET is offered
  * again in each frame; one with 1 is answered by the test itself, later. */
@@ -68,6 +70,19 @@ static inline struct Revision*
 load_revision(char const* manifest)
 {
     return Revision_Load((struct RevisionSource){ .manifest_path = manifest });
+}
+
+/* What a plugin may change of the revision's rules is a copy of the game's own: as the game starts
+ * they are the same, and there are some. */
+static inline bool
+has_rules_of_revision(struct GameCore const* core)
+{
+    struct Revision const* const r = core->revision;
+    struct RevConfigCameraItem const* const camera = &core->rules.camera;
+
+    return memcmp(&core->rules.features, &r->features, sizeof(r->features)) == 0 &&
+           memcmp(camera, &r->profile.camera, sizeof(*camera)) == 0 && camera->pitch_flattest > 0 &&
+           camera->pitch_steepest > camera->pitch_flattest;
 }
 
 /* ---- a platform that answers later ---- */

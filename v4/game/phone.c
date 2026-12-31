@@ -3,6 +3,7 @@
 #include "cmd/cmdbus.h"
 #include "cs2vm2/cs2vm2_runtime.h"
 #include "game/core.h"
+#include "game/frame_changes.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
 #include "game/interface_changes.h"
@@ -135,6 +136,9 @@ GameCore_TellScriptsClientType(struct GameCore* core)
         host->window_mode = host->default_window_mode = CS2VM_WINDOW_MODE_RESIZABLE;
     if( mode )
         host->window_mode = host->default_window_mode = mode;
+    /* Whatever was said: the frame of 2004 has the one size, and nothing lays it out anew. */
+    if( GameCore_HasOldInterfaces(core) )
+        host->window_mode = host->default_window_mode = CS2VM_WINDOW_MODE_FIXED;
     /* The battery's sake: the player may choose another in the settings. */
     if( mobile &&
         RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_FPS_CAP) <= 0 )

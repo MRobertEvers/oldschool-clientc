@@ -26,6 +26,7 @@
 #include <arpa/inet.h>
 #include <sys/socket.h>
 
+#include <checksum.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <rscache.h>
@@ -143,9 +144,12 @@ static struct
     } asked[WAITING]; /* and not said whole */
     int asked_count;
 
+    bool true_sums;  /* as a real one names them, so that what is kept can be told to be right */
+    int changed;     /* with those: this archive has another sum. 0: none */
     int sum_of_sums; /* another one each time that it has packed its content */
     int most;        /* bytes a turn */
     int cut_after;   /* bytes of the files' connection. 0: never */
+    bool twice;      /* a piece comes again now and then, the last of a file too */
     int away_turns;
     int missing_table; /* it says of this one that it has it not */
     int missing_file;
@@ -169,6 +173,14 @@ dice(uint32_t below)
 static int
 sum_of(int archive)
 {
+    if( g_s.true_sums )
+    {
+        struct Bytes const b = stored(0, archive);
+        int const sum = (int)RSCache_Crc32Buffer(b.data, (size_t)b.size);
+
+        free(b.data);
+        return archive == 0 ? 0 : sum + (archive == g_s.changed);
+    }
     return archive == 0 ? 0 : 1000 * archive + g_s.sum_of_sums;
 }
 
@@ -311,8 +323,11 @@ say_piece(struct Line* l)
     };
 
     CHECK(size < 65536);
-    say(l, head, sizeof(head));
-    say(l, g_s.asked[i].is.data + at, count);
+    for( int times = g_s.twice && dice(3) == 0 ? 2 : 1; times > 0; times-- )
+    {
+        say(l, head, sizeof(head));
+        say(l, g_s.asked[i].is.data + at, count);
+    }
     g_s.asked[i].at += count;
     if( g_s.asked[i].at < size )
         return;
@@ -472,11 +487,15 @@ check_answer(
     RSCache_Dat1DiskArchiveFree(should);
 }
 
+static char const* g_keep_in = ""; /* a directory of the test's own */
+
 static struct FetchDat1*
 new_client(void)
 {
-    return FetchDat1_New(&(struct FetchDat1From){
-        .host = "127.0.0.1", .game_port = g_s.port[1], .web_port = g_s.port[0] });
+    return FetchDat1_New(&(struct FetchDat1From){ .host = "127.0.0.1",
+                                                  .game_port = g_s.port[1],
+                                                  .web_port = g_s.port[0],
+                                                  .keep_in = g_keep_in });
 }
 
 static void
@@ -521,6 +540,7 @@ test_files(void)
     int count = 0;
     int left;
 
+    g_s.twice = true;
     g_s.cut_after = 200000;
     g_s.away_turns = 50;
     for( int table = 1; table < TABLES && count < SOME; table++ )
@@ -557,8 +577,13 @@ test_files(void)
     CHECK(g_s.cuts > 0);
     CHECK(g_s.most_asked == AT_ONCE);
     FetchDat1_Free(f);
-    printf("ok   %d files, %d cuts, never more than %d asked for\n", count, g_s.cuts, AT_ONCE);
+    printf(
+        "ok   %d files, some pieces twice, %d cuts, never more than %d asked for\n",
+        count,
+        g_s.cuts,
+        AT_ONCE);
     g_s.cut_after = 0;
+    g_s.twice = false;
 }
 
 static void
@@ -653,6 +678,137 @@ test_maps_and_missing(void)
     printf("ok   maps by their square, and what is not there\n");
 }
 
+/* ---- what is kept ---- */
+
+enum
+{
+    KEPT_FILES = 60
+};
+
+/* All archives and some files, by a client that has just been started. How many files it asked
+ * for; the archives are counted in g_s.got. */
+static int
+read_some(void)
+{
+    struct FetchDat1* const f = new_client();
+
+    memset(g_s.got, 0, sizeof(g_s.got));
+    g_s.files_asked = 0;
+    for( int i = 1; i < ARCHIVES; i++ )
+    {
+        struct ToriRS_IOItem item = read_of(0, i, 0);
+
+        wait_for(f, &item);
+        check_answer(&item, 0, i);
+    }
+    for( int i = 0; i < KEPT_FILES; i++ )
+    {
+        int const table = 1 + i % (TABLES - 1);
+        struct ToriRS_IOItem item = read_of(table, i, 0);
+
+        wait_for(f, &item);
+        check_answer(&item, table, i);
+    }
+    FetchDat1_Free(f);
+    return g_s.files_asked;
+}
+
+static int
+archives_got(void)
+{
+    int count = 0;
+
+    for( int i = 1; i < ARCHIVES; i++ )
+        count += g_s.got[i];
+    return count;
+}
+
+static void
+remove_kept(char const* dir)
+{
+    static char const* const k_ends[] = { "main_file_cache.dat",  "main_file_cache.idx0",
+                                          "main_file_cache.idx1", "main_file_cache.idx2",
+                                          "main_file_cache.idx3", "main_file_cache.idx4",
+                                          "ondemand.stamp" };
+    char path[1200];
+
+    for( size_t i = 0; i < sizeof(k_ends) / sizeof(k_ends[0]); i++ )
+    {
+        snprintf(path, sizeof(path), "%s/%s", dir, k_ends[i]);
+        (void)unlink(path);
+    }
+    CHECK(rmdir(dir) == 0);
+}
+
+static void
+test_kept(void)
+{
+    char root[] = "/tmp/v4_kept_dat1_XXXXXX";
+    char dir[64];
+    char path[128];
+    uint8_t other[36] = { 1 };
+    FILE* file;
+    int asked;
+
+    CHECK(mkdtemp(root));
+    snprintf(dir, sizeof(dir), "%s/rs2/world", root); /* neither is there yet */
+    g_keep_in = dir;
+    g_s.true_sums = true;
+    asked = read_some();
+    CHECK(asked > KEPT_FILES / 2);
+    CHECK(archives_got() == ARCHIVES - 1);
+    /* What no server has is asked for each time: that it is not there is not kept. */
+    asked = read_some();
+    CHECK(asked < KEPT_FILES / 4);
+    CHECK(archives_got() == 0);
+    CHECK(g_s.got[0] == 1);
+    printf("ok   a second start: the sums, %d of %d files, and no archive\n", asked, KEPT_FILES);
+
+    /* One archive is another one: it alone is fetched, each time, for this server's sum of it is
+     * wrong and so it is not kept. And v3 is told not to trust what lies here. */
+    snprintf(path, sizeof(path), "%s/ondemand.stamp", dir);
+    file = fopen(path, "wb");
+    CHECK(file && fwrite(other, sizeof(other), 1, file) == 1);
+    fclose(file);
+    g_s.changed = 2;
+    CHECK(read_some() == asked);
+    CHECK(archives_got() == 1 && g_s.got[2] == 1);
+    CHECK(access(path, F_OK) != 0);
+    g_s.changed = 0;
+    printf("ok   the server has packed one archive anew: that one is fetched\n");
+
+    /* The disk was full, or it is broken: each byte of the second half is another. */
+    snprintf(path, sizeof(path), "%s/main_file_cache.dat", dir);
+    file = fopen(path, "r+b");
+    CHECK(file && fseek(file, 0, SEEK_END) == 0);
+    for( long at = ftell(file) / 2, end = ftell(file); at < end; at++ )
+    {
+        int byte;
+
+        CHECK(fseek(file, at, SEEK_SET) == 0);
+        byte = fgetc(file);
+        CHECK(fseek(file, at, SEEK_SET) == 0);
+        CHECK(fputc(byte ^ 0x55, file) != EOF);
+    }
+    fclose(file);
+    CHECK(read_some() + archives_got() > asked);
+    CHECK(read_some() == asked);
+    CHECK(archives_got() == 0);
+    printf("ok   what is broken is fetched again, and kept again\n");
+    remove_kept(dir);
+    *strrchr(dir, '/') = '\0';
+    CHECK(rmdir(dir) == 0);
+    CHECK(rmdir(root) == 0);
+    g_keep_in = "";
+
+    g_keep_in = "/dev/null/nowhere";
+    CHECK(read_some() > KEPT_FILES / 2);
+    CHECK(archives_got() == ARCHIVES - 1);
+    g_keep_in = "";
+    g_s.true_sums = false;
+    printf("ok   where nothing can be written all is fetched\n");
+}
+
 /* ---- the game's startup ---- */
 
 static struct PlatformX* g_px;
@@ -727,30 +883,49 @@ static void
 test_startup(void)
 {
     char path[] = "/tmp/v4_fetch_dat1_XXXXXX";
+    char kept[] = "/tmp/v4_kept_dat1_XXXXXX";
+    char dir_line[128]; /* a manifest has the one line, or the other */
+    char source_line[128];
     char port[2][32];
-    char const* const lines[] = { "dir=.\nsource=ondemand", "host=127.0.0.1", port[0], port[1],
-                                  "ws_host=127.0.0.1",      "user=",          "pass=" };
+    char const* const lines[] = { dir_line, source_line,         "host=127.0.0.1", port[0],
+                                  port[1],  "ws_host=127.0.0.1", "user=",          "pass=" };
     struct Started at_once;
     struct Started late;
+    struct Started again;
     int const file = mkstemp(path);
 
     CHECK(file >= 0);
     close(file);
     snprintf(port[0], sizeof(port[0]), "port=%d", g_s.port[1]);
     snprintf(port[1], sizeof(port[1]), "ws_port=%d", g_s.port[0]);
-    CHECK(write_old_manifest(path, lines, 7));
+    snprintf(dir_line, sizeof(dir_line), "dir=\nsource=ondemand");
+    snprintf(source_line, sizeof(source_line), "source=ondemand\ndir=");
+    CHECK(write_old_manifest(path, lines, 8));
     at_once = start_game(path, false);
     late = start_game(path, true);
+    CHECK(mkdtemp(kept));
+    snprintf(dir_line, sizeof(dir_line), "dir=%s\nsource=ondemand", kept);
+    snprintf(source_line, sizeof(source_line), "source=ondemand\ndir=%s", kept);
+    CHECK(write_old_manifest(path, lines, 8));
+    g_s.true_sums = true;
+    CHECK(start_game(path, false).files_asked == at_once.files_asked);
+    again = start_game(path, false);
+    g_s.true_sums = false;
+    remove_kept(kept);
     unlink(path);
+    CHECK(again.files_asked == 0);
+    CHECK(again.components == at_once.components);
+    CHECK(again.sequences == at_once.sequences);
     CHECK(at_once.components > 0 && at_once.sequences > 0);
     CHECK(at_once.components == late.components);
     CHECK(at_once.sequences == late.sequences);
     CHECK(at_once.files_asked == late.files_asked);
     printf(
-        "ok   the startup: %d files, %d frames, %d with late answers\n",
+        "ok   the startup: %d files, %d frames, %d with late answers; with all of it kept %d\n",
         at_once.files_asked,
         at_once.frames,
-        late.frames);
+        late.frames,
+        again.frames);
 }
 
 int
@@ -768,6 +943,7 @@ main(void)
     test_new_sums();
     test_files();
     test_maps_and_missing();
+    test_kept();
     test_startup();
     printf("fetch_dat1: PASS\n");
     return 0;
