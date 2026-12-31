@@ -1,5 +1,6 @@
 /* What v3's op code wrote down for the server, the sounds and the platform (game/cs2_outbox.h). */
 #include "duelisteners/due_listeners.h"
+#include "game/control_frames.h"
 #include "game/core.h"
 #include "game/cs2_outbox.h"
 #include "game/interface_changes.h"
@@ -10,7 +11,6 @@
 #include "game/sound_changes.h"
 #include "interface/component_values.h"
 #include "interface/item_cells.h"
-#include "net/isaac.h"
 #include "net/jbase37.h"
 #include "net/net_out.h"
 #include "net/rev/pktnames.h"
@@ -212,34 +212,22 @@ GameCore_SendComponentOperation(
             core->session, net_out_if_button_op(OUT, picked->op, picked->target, picked->sub));
 }
 
-/* A change in the All Settings window: a server of ours keeps it, by a frame of its own that no
- * other server knows (net/torirs_control.h). A recording has no server. */
+/* A change in the All Settings window: a server of ours keeps it. */
 static void
 send_setting(
     struct GameCore* core,
     struct RS_CS2SettingsVar const* setting)
 {
-    struct SessionWriter const* const net = Session_Writer(core->session);
     uint8_t payload[TORIRS_CONTROL_SETTINGS_VAR_BYTES];
-    uint8_t frame[1 + TORIRS_CONTROL_HEADER_BYTES + TORIRS_CONTROL_CLIENT_PAYLOAD_MAX];
-    int length;
 
-    if( !Session_IsInGame(core->session) || !net->rev->opcode_smart2 ||
-        net->rev->opcode_plaintext || core->config.is_recording )
-        return;
     torirs_control_put_u32(
         payload,
         setting->kind == RS_CS2_SETTINGS_MIRROR_VARP ? TORIRS_CONTROL_SETTINGS_VARP
                                                      : TORIRS_CONTROL_SETTINGS_VARBIT);
     torirs_control_put_u32(payload + 4, (uint32_t)setting->id);
     torirs_control_put_u32(payload + 8, (uint32_t)setting->value);
-    length = torirs_control_client_frame(
-        (uint8_t)isaac_next(net->opcode_cipher),
-        TORIRS_CONTROL_SETTINGS_VAR,
-        payload,
-        (int)sizeof(payload),
-        frame);
-    Session_SendPacket(core->session, frame, length);
+    (void)GameCore_SendControlFrame(
+        core, TORIRS_CONTROL_SETTINGS_VAR, payload, (int)sizeof(payload));
 }
 
 void

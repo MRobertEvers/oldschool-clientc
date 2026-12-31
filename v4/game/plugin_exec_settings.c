@@ -9,8 +9,11 @@
  * THE DISPLAY's are the player's settings (settings/), which scripts read and set, too.
  */
 #include "game/core.h"
+#include "game/device_lock.h"
 #include "game/paint.h"
 #include "game/plugin_changes.h"
+#include "game/rs_cs2_host.h"
+#include "game/settings_changes.h"
 #include "mem/torirs_mem.h"
 #include "plugins/plugins.h"
 #include "revision/revision.h"
@@ -441,8 +444,44 @@ size_setting(
     }
 }
 
-/* That another thread helps is the platform's own affair here: a plugin is told that there is no
- * such setting, and leaves its row out. */
+/* What the settings show of the machine. False: not one of these, or a switch that would switch
+ * nothing. */
+static bool
+machine_setting(
+    struct GameCore const* core,
+    int setting,
+    int* value,
+    int* max)
+{
+    struct PlatformFeatures const* const has = &core->features;
+
+    switch( setting )
+    {
+    case TORIRS_DISPLAY_DENSITY:
+        *value = has->density_percent > 0 ? has->density_percent : 100;
+        return true;
+    case TORIRS_DISPLAY_HIGH_DPI_IN_FORCE:
+        *value = Settings_IsPercentOfPoints(core->settings, has->percent_of_points)
+                     ? RS_CS2_HIGH_DPI_WINDOW_POINTS
+                     : RS_CS2_HIGH_DPI_DEVICE_PIXELS;
+        *max = RS_CS2_HIGH_DPI_MAX;
+        return true;
+    case TORIRS_DISPLAY_WINDOW_FIXED:
+        *value = Settings_IsWindowFixed(core->settings);
+        *max = 1;
+        return true;
+    case TORIRS_DISPLAY_WORKER_THREAD:
+        *value = Settings_IsWorkerThreadAllowed(core->settings);
+        *max = 1;
+        return has->worker.runs_sealed_tasks || has->worker.helps_renderer ||
+               has->worker.is_switched_off;
+    default:
+        return false;
+    }
+}
+
+/* Of v3's settings one is not answered: "Dual core", a second renderer thread that v4 has not. The
+ * settings leave its row out, as they do in most of v3's clients. */
 static int
 display_setting(
     void* user,
@@ -462,15 +501,9 @@ display_setting(
         value = Settings_GetDisplayOption(core->settings, option);
         Settings_GetDisplayOptionRange(option, &min, &max);
     }
-    else if( setting == TORIRS_DISPLAY_DENSITY )
-        value = core->features.density_percent > 0 ? core->features.density_percent : 100;
-    else if( setting == TORIRS_DISPLAY_WINDOW_FIXED )
-    {
-        value = Settings_IsWindowFixed(core->settings);
-        max = 1;
-    }
     else if(
-        !size_setting(core, setting, &value) && !renderer_setting(core, setting, &value, &max) )
+        !machine_setting(core, setting, &value, &max) && !size_setting(core, setting, &value) &&
+        !renderer_setting(core, setting, &value, &max) )
         return 0;
     if( out_value )
         *out_value = value;
@@ -492,10 +525,20 @@ display_setting_set(
     unsigned const available = core->features.renderer.available;
 
     if( option < DISPLAY_OPTION_COUNT )
-        Settings_SetDisplayOption(core->settings, option, value);
+    {
+        if( Settings_SetDisplayOption(core->settings, option, value) )
+            return 1;
+        GameCore_RequestLockedOption(core, option, value);
+        return 0;
+    }
+    if( setting == TORIRS_DISPLAY_WORKER_THREAD )
+    {
+        Settings_SetWorkerThreadAllowed(core->settings, value != 0);
+        GameCore_HandleSettingsChanges(core);
+        return 1;
+    }
     /* Only one that this client has: another would be kept, and refused at every start. */
-    else if(
-        setting == TORIRS_DISPLAY_RENDERER && available && value >= 0 &&
+    if( setting == TORIRS_DISPLAY_RENDERER && available && value >= 0 &&
         value <= RENDERER_CHOICE_MAX && (value == 0 || (available & 1u << (value - 1))) )
         Settings_ChooseRenderer(core->settings, value);
     else

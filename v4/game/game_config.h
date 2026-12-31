@@ -43,6 +43,9 @@ struct GameConfig
      * renderer (Settings_GetRendererChoice). 0: nothing was chosen. */
     int chosen_max_fps;
     int chosen_renderer;
+    /* How fast this machine is (device_lock.h): 1000 is a quick desktop. 0: nobody has measured
+     * it. */
+    int device_score_tenths;
     int max_fps;         /* a second, whatever the settings say; 0: as they say */
     bool strict_lookups; /* TORIRS_SCAN_METER_STRICT=1 (scan_meter.c) */
     int camera_distance; /* and how far back it sits; 0: as the game has it */

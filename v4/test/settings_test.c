@@ -3,12 +3,14 @@
  * with a file of the test's own.
  */
 #include "game/core.h"
+#include "game/device_lock.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
 #include "game/rs_highlight.h"
 #include "game/rs_prefs.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
+#include "net/torirs_control.h"
 #include "platform/platform_x_io.h"
 #include "playerdata/variables.h"
 #include "revision/revision.h"
@@ -79,6 +81,10 @@ frames(int count)
 }
 
 static struct Revision* g_revision;
+/* What the page of a browser says before the start. 0: nothing. */
+static int g_device_score_tenths;
+static int g_chosen_max_fps;
+static int g_chosen_renderer;
 
 static struct Settings*
 start(char const* recorded)
@@ -89,6 +95,9 @@ start(char const* recorded)
         .frame_locked = true,
         .settings = g_file,
         .is_recording = recorded != NULL,
+        .device_score_tenths = g_device_score_tenths,
+        .chosen_max_fps = g_chosen_max_fps,
+        .chosen_renderer = g_chosen_renderer,
     };
 
     g_revision = Revision_Load(
@@ -303,6 +312,71 @@ test_clear_buttons(void)
     printf("ok   the settings' two buttons: the tiles' marks go, then the npcs'\n");
 }
 
+/* The frame of our own server says it, as it comes out of its packet. */
+static void
+apply_policy(bool locked)
+{
+    uint8_t payload[TORIRS_CONTROL_DEVICE_POLICY_BYTES];
+    struct TorirsControlFrame frame = { .type = TORIRS_CONTROL_DEVICE_POLICY, .payload = payload };
+
+    frame.length =
+        torirs_control_device_policy_encode(locked, locked ? 765 : 0, locked ? 503 : 0, payload);
+    CHECK(GameCore_HandleDeviceLockFrame(g_core, &frame));
+}
+
+static void
+test_device_check(void)
+{
+    static struct RS_Prefs is;
+    uint8_t payload[TORIRS_CONTROL_SETTING_VERDICT_BYTES];
+    struct TorirsControlFrame verdict = { .type = TORIRS_CONTROL_SETTING_VERDICT,
+                                          .payload = payload };
+    struct Settings* settings;
+
+    (void)unlink(g_file);
+    g_chosen_max_fps = 30;
+    g_chosen_renderer = 9;
+    settings = start(NULL);
+    CHECK(Settings_GetMaxFps(settings) == 30);
+    CHECK(Settings_GetRendererChoice(settings, true) == 9);
+    CHECK(!Settings_IsWindowFixed(settings));
+    frames(SETTLES + 2);
+    CHECK(g_writes == 1);
+    stop();
+    g_chosen_max_fps = g_chosen_renderer = 0;
+    settings = start(NULL);
+    CHECK(Settings_GetMaxFps(settings) == 30);
+    CHECK(Settings_GetRendererChoice(settings, false) == 9);
+    stop();
+    printf("ok   what was chosen before the start is kept\n");
+
+    g_device_score_tenths = 49;
+    settings = start(NULL);
+    CHECK(Settings_IsWindowFixed(settings)); /* before any server has said so */
+    CHECK(Settings_GetDisplayOption(settings, DISPLAY_MAX_WIDTH) == 765);
+    CHECK(!Settings_SetDisplayOption(settings, DISPLAY_MAX_WIDTH, 1920));
+    GameCore_RequestLockedOption(g_core, DISPLAY_MAX_WIDTH, 1920); /* nobody is there to ask */
+    g_core->cs2->window_mode_refused = true; /* a script wanted another window */
+    frames(1);
+    CHECK(!g_core->cs2->window_mode_refused); /* the chat has it */
+    apply_policy(false);
+    CHECK(Settings_SetDisplayOption(settings, DISPLAY_MAX_WIDTH, 1920));
+    apply_policy(true);
+    CHECK(Settings_GetDisplayOption(settings, DISPLAY_MAX_WIDTH) == 765);
+    verdict.length =
+        torirs_control_setting_verdict_encode(RS_CS2_DEVICEOPTION_MAX_PIXEL_WIDTH, 700, 0, payload);
+    CHECK(GameCore_HandleDeviceLockFrame(g_core, &verdict));
+    CHECK(Settings_GetDisplayOption(settings, DISPLAY_MAX_WIDTH) == 765);
+    verdict.length =
+        torirs_control_setting_verdict_encode(RS_CS2_DEVICEOPTION_MAX_PIXEL_WIDTH, 700, 1, payload);
+    CHECK(GameCore_HandleDeviceLockFrame(g_core, &verdict));
+    CHECK(Settings_GetDisplayOption(settings, DISPLAY_MAX_WIDTH) == 700);
+    stop();
+    CHECK(read_file(&is));
+    CHECK(is.options[RS_CS2_OPTION_DEVICE][RS_CS2_DEVICEOPTION_MAX_PIXEL_HEIGHT] == 503);
+    printf("ok   a machine that is too slow: the fixed window, until the server says otherwise\n");
+}
+
 int
 main(void)
 {
@@ -330,6 +404,7 @@ main(void)
     test_of_v3();
     test_recording();
     test_killed();
+    test_device_check();
 
     (void)unlink(temporary);
     CHECK(unlink(g_file) == 0);

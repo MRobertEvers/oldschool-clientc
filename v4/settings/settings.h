@@ -111,8 +111,9 @@ int
 Settings_GetDisplayOption(
     struct Settings const* settings,
     enum SettingsDisplayOption option);
-/* One that is out of its range becomes the nearest that is not. */
-void
+/* One that is out of its range becomes the nearest that is not. False: it is locked
+ * (Settings_LockPictureSize), and stays as it is. */
+bool
 Settings_SetDisplayOption(
     struct Settings* settings,
     enum SettingsDisplayOption option,
@@ -189,6 +190,31 @@ Settings_ChooseStartWindowMode(
     struct Settings* settings,
     struct WindowModeSources const* sources);
 
+/* ---- a machine that is too slow for the game (game/device_lock.h) ---- */
+
+/* From now on the window is fixed, and the picture has at most so many pixels: neither a script nor
+ * the player changes that. The settings show it, and it is saved with them. */
+void
+Settings_LockPictureSize(
+    struct Settings* settings,
+    int width,
+    int height);
+/* The player may choose again. Until then all stays as it is. */
+void
+Settings_UnlockPictureSize(struct Settings* settings);
+/* True, once: a script wanted a window that can be resized, and has not got it. */
+bool
+Settings_TakeRefusedWindowMode(struct Settings* settings);
+/* The number of this option in the scripts, in the file and for our own server. */
+int
+Settings_GetDisplayOptionNumber(enum SettingsDisplayOption option);
+/* By that number. The server has allowed it, so it is set though it is locked. */
+void
+Settings_SetLockedOption(
+    struct Settings* settings,
+    int number,
+    int value);
+
 /* The gameframe that the player has chosen: 0 fixed, 1 classic, 2 modern. The server has to be told
  * of each choice, also of the one that is there already. False: none was made. */
 bool
@@ -207,6 +233,10 @@ Settings_NoteLayoutScript(
 
 bool
 Settings_IsWorkerThreadAllowed(struct Settings const* settings);
+void
+Settings_SetWorkerThreadAllowed(
+    struct Settings* settings,
+    bool is_allowed);
 bool
 Settings_IsTelemetryOn(struct Settings const* settings);
 void

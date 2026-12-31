@@ -1,5 +1,6 @@
 /* One packet of the server: a Task on the main strand that is over in its first step. */
 #include "game/core.h"
+#include "game/device_lock.h"
 #include "game/game_core.h"
 #include "game/sound_changes.h"
 #include "game/world_changes.h"
@@ -65,9 +66,10 @@ handle_session_packet(
     case PKT_NAME_HISCORE_REPLY:
     case PKT_NAME_PACKET_GROUP_START:
         return true;
-    case PKT_NAME_NONE: /* a control frame. Without a server of ours it is a recording's
+    case PKT_NAME_NONE: /* a control frame: our own server's, or a recording's
                            (platform/net_replay.h) */
-        GameCore_ReplayPlayerAction(core, packet->_control);
+        if( !GameCore_HandleDeviceLockFrame(core, packet->_control) )
+            GameCore_ReplayPlayerAction(core, packet->_control);
         return true;
     default:
         return false;

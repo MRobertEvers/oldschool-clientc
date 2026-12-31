@@ -309,6 +309,52 @@ Settings_ChooseStartWindowMode(
         Settings_SetWindowMode(settings, CS2VM_WINDOW_MODE_FIXED);
 }
 
+/* v3's op code looks at the same mark, and refuses a script by it. */
+void
+Settings_LockPictureSize(
+    struct Settings* settings,
+    int width,
+    int height)
+{
+    struct RS_CS2Host* v3;
+
+    assert(settings);
+    assert(settings->v3);
+    assert(width > 0);
+    assert(height > 0);
+    v3 = settings->v3;
+    v3->window_mode_locked_fixed = true;
+    Settings_SetWindowMode(settings, CS2VM_WINDOW_MODE_FIXED);
+    if( v3->client_layout_mode != 0 )
+    {
+        v3->client_layout_mode = 0;
+        v3->client_layout_dirty = true;
+    }
+    Settings_SetOption(settings, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MAX_PIXEL_WIDTH, width);
+    Settings_SetOption(
+        settings, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MAX_PIXEL_HEIGHT, height);
+}
+
+void
+Settings_UnlockPictureSize(struct Settings* settings)
+{
+    assert(settings);
+    assert(settings->v3);
+    settings->v3->window_mode_locked_fixed = false;
+}
+
+bool
+Settings_TakeRefusedWindowMode(struct Settings* settings)
+{
+    bool refused;
+
+    assert(settings);
+    assert(settings->v3);
+    refused = settings->v3->window_mode_refused;
+    settings->v3->window_mode_refused = false;
+    return refused;
+}
+
 bool
 Settings_TakeLayoutChoice(
     struct Settings* settings,
@@ -336,7 +382,7 @@ Settings_NoteLayoutScript(
     assert(settings->v3);
     v3 = settings->v3;
     if( v3->script_settings_client_mode <= 0 || script != v3->script_settings_client_mode ||
-        layout < 0 || layout > 2 )
+        layout < 0 || layout > 2 || (layout > 0 && v3->window_mode_locked_fixed) )
         return;
     v3->client_layout_mode = layout;
     v3->client_layout_dirty = true;
@@ -350,6 +396,16 @@ Settings_IsWorkerThreadAllowed(struct Settings const* settings)
 {
     return !Settings_GetOption(
         settings, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF);
+}
+
+void
+Settings_SetWorkerThreadAllowed(
+    struct Settings* settings,
+    bool is_allowed)
+{
+    Settings_SetOption(
+        settings, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF, !is_allowed);
+    settings->has_changed[SETTINGS_WORKER_THREAD] = true;
 }
 
 bool

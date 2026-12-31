@@ -26,6 +26,7 @@
 #include "engine/torirs_types.h"
 #include "game/component_buttons_2004.h"
 #include "game/core.h"
+#include "game/device_lock.h"
 #include "game/interface_changes.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_server_state.h"
@@ -115,6 +116,7 @@ GameCore_InitScripts(struct GameCore* core)
     GameCore_ConnectScriptsToWorld(core);
     GameCore_StartSavingSettings(core);
     GameCore_ApplyDeviceCheck(core);
+    GameCore_StartDeviceLock(core);
 }
 
 void

@@ -42,7 +42,7 @@ init_memory_groups(void)
     (void)ToriMem_Audio();
 }
 
-/* NULL: it may have one. */
+/* NULL: it may have one, if the player has not switched it off. */
 static char const*
 find_reason_against_worker(struct PlatformConfig const* config)
 {
@@ -52,8 +52,6 @@ find_reason_against_worker(struct PlatformConfig const* config)
         return "--worker 0";
     if( ToriPlatform_Features_Here()->worker_abilities == 0 )
         return "this platform has none";
-    if( PlatformConfig_ReadSavedOption(RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF) != 0 )
-        return "the player has switched it off";
     return read_heap_limit(config->revision) == 0 ? "this revision gives it no memory" : NULL;
 }
 
@@ -71,6 +69,11 @@ Worker_Start(
     *out = (struct WorkerFeatures){ 0 };
     VertexMakers_InstallAll();
     why = find_reason_against_worker(config);
+    if( !why && PlatformConfig_ReadSavedOption(RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF) != 0 )
+    {
+        why = "the player has switched it off";
+        out->is_switched_off = true;
+    }
     if( why )
     {
         TORI_TELEM_LINE(PACER, "background thread: none, for %s\n", why);

@@ -135,7 +135,7 @@ Settings_GetDisplayOption(
     return Settings_GetOption(settings, RS_CS2_OPTION_DEVICE, k_display_options[option]);
 }
 
-void
+bool
 Settings_SetDisplayOption(
     struct Settings* settings,
     enum SettingsDisplayOption option,
@@ -143,7 +143,32 @@ Settings_SetDisplayOption(
 {
     assert(option >= 0);
     assert(option < DISPLAY_OPTION_COUNT);
+    assert(settings->v3);
+    if( settings->v3->window_mode_locked_fixed &&
+        (option == DISPLAY_MAX_WIDTH || option == DISPLAY_MAX_HEIGHT) )
+        return false;
     Settings_SetOption(settings, RS_CS2_OPTION_DEVICE, k_display_options[option], value);
+    return true;
+}
+
+int
+Settings_GetDisplayOptionNumber(enum SettingsDisplayOption option)
+{
+    assert(option >= 0);
+    assert(option < DISPLAY_OPTION_COUNT);
+    return k_display_options[option];
+}
+
+void
+Settings_SetLockedOption(
+    struct Settings* settings,
+    int number,
+    int value)
+{
+    /* It comes from a server: one that is no option of the picture is none of its answers. */
+    for( int i = 0; i < DISPLAY_OPTION_COUNT; i++ )
+        if( k_display_options[i] == number )
+            Settings_SetOption(settings, RS_CS2_OPTION_DEVICE, number, value);
 }
 
 void

@@ -77,7 +77,7 @@ CALL = re.compile(r"\(\s*\*\s*(?:const\s+)?(\w*)\s*\)\s*\(")
 VARP_WRITE = re.compile(r"\b(PlayerData_(?:Set|Sync|Reset)Varps?(?:Long|Optimistic)?|RS_CS2Host_ScriptWriteVar\w+|RS_CS2Host_Exec)\s*\([^;]*;")
 
 # What may change a setting that somebody has to be told of.
-SETTINGS_WRITE = re.compile(r"\b(Settings_(?:SetVolume|ToggleTitleMusic|ApplySavedRows|NoteScriptRequest))\s*\([^;]*;")
+SETTINGS_WRITE = re.compile(r"\b(Settings_(?:SetVolume|SetWorkerThreadAllowed|ToggleTitleMusic|ApplySavedRows|NoteScriptRequest))\s*\([^;]*;")
 
 # Words that leave the reader where they were.
 REFUSED_WORDS = {"thing", "things", "part", "parts", "stuff", "own", "about", "hands"}

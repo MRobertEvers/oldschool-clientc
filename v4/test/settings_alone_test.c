@@ -237,9 +237,32 @@ test_window(void)
     Settings_NoteLayoutScript(settings, LAYOUT_SCRIPT, 2);
     CHECK(Settings_TakeLayoutChoice(settings, &layout) && layout == 2);
     CHECK(!Settings_TakeLayoutChoice(settings, &layout));
+
+    /* A machine that is too slow. */
+    Settings_SetWindowMode(settings, CS2VM_WINDOW_MODE_RESIZABLE);
+    CHECK(Settings_SetDisplayOption(settings, DISPLAY_MAX_WIDTH, 1600));
+    Settings_LockPictureSize(settings, 765, 503);
+    CHECK(Settings_IsWindowFixed(settings));
+    CHECK(Settings_GetDisplayOption(settings, DISPLAY_MAX_WIDTH) == 765);
+    CHECK(Settings_GetDisplayOption(settings, DISPLAY_MAX_HEIGHT) == 503);
+    CHECK(Settings_TakeLayoutChoice(settings, &layout) && layout == 0);
+    CHECK(!Settings_SetDisplayOption(settings, DISPLAY_MAX_HEIGHT, 1000));
+    CHECK(Settings_GetDisplayOption(settings, DISPLAY_MAX_HEIGHT) == 503);
+    CHECK(Settings_SetDisplayOption(settings, DISPLAY_INTERFACE_PERCENT, 150)); /* it is free */
+    Settings_NoteLayoutScript(settings, LAYOUT_SCRIPT, 2);
+    CHECK(!Settings_TakeLayoutChoice(settings, &layout));
+    CHECK(!Settings_TakeRefusedWindowMode(settings));
+    host->window_mode_refused = true; /* v3's SETWINDOWMODE */
+    CHECK(Settings_TakeRefusedWindowMode(settings) && !Settings_TakeRefusedWindowMode(settings));
+    Settings_SetLockedOption(settings, Settings_GetDisplayOptionNumber(DISPLAY_MAX_HEIGHT), 700);
+    CHECK(Settings_GetDisplayOption(settings, DISPLAY_MAX_HEIGHT) == 700);
+    Settings_UnlockPictureSize(settings);
+    CHECK(Settings_SetDisplayOption(settings, DISPLAY_MAX_HEIGHT, 1000));
+    Settings_NoteLayoutScript(settings, LAYOUT_SCRIPT, 2);
+    CHECK(Settings_TakeLayoutChoice(settings, &layout));
     Settings_Free(settings);
     free(host);
-    OK("the window's mode at the start, and the choice of a gameframe");
+    OK("the window's mode at the start, the choice of a gameframe, and a slow machine's lock");
 }
 
 static void

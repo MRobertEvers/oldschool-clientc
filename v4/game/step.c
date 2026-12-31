@@ -3,6 +3,7 @@
 #include "cmd/cmdbus.h"
 #include "game/background_tasks.h"
 #include "game/core.h"
+#include "game/device_lock.h"
 #include "game/frame_log.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
@@ -153,6 +154,7 @@ continue_step(struct GameCore* core)
     GameCore_StepCamera(core);
     GameCore_StepInput(core);
     GameCore_StepSettings(core);
+    GameCore_StepDeviceLock(core);
     /* Whatever has let v3's code write one has told whom it concerns. */
     assert(!PlayerData_HasVarpChange(core->player_data));
     core->step_phase = STEP_ENDED;

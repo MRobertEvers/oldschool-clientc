@@ -147,6 +147,7 @@ Before the client starts the page measures the device and asks for the renderer,
 a tab (`platform/web/device_check.js`; `?devicecheck=0` does not ask, `=1` always does). What a player answered on v3's page
 holds here. A machine that is too slow for the game is offered flat colours: `TORIRS_COMPAT=1`, on a desktop too, draws every
 face in one colour by the software renderer, and has no plugins.
+Below a score of 5 our own server keeps the window fixed at 765 x 503 (`game/device_lock.h`).
 
 **For Windows**, made on a Mac or on Linux (needs MinGW: `brew install mingw-w64`):
 

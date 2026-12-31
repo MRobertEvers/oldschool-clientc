@@ -146,6 +146,7 @@ async function startClient() {
     ...(lowMemory.on ? [['TORIRS_LOW_MEMORY', '1']] : []),
     ...(chosen.flat ? [['TORIRS_COMPAT', '1']] : []),
     ...(lowMemory.on || chosen.flat ? [['SDL_RENDER_DRIVER', 'software']] : []),
+    ...(chosen.score !== null ? [['TORIRS_DEVICE_SCORE', Math.max(1, Math.round(chosen.score * 10))]] : []), /* game/device_lock.h */
     ...(chosen.fps ? [['TORIRS_DEVICE_CHECK_FPS', chosen.fps]] : []),
     ...(chosen.renderer !== null ? [['TORIRS_DEVICE_CHECK_RENDERER', chosen.renderer + 1]] : []),
     ['TORIRS_LOW_MEMORY_WHY', lowMemory.why.slice(0, 48)], /* for the page "Status"; v3's name, and its length */

@@ -17,6 +17,8 @@ struct WorkerFeatures
     bool runs_sealed_tasks; /* it takes sealed tasks: messages that change owner, nothing shared */
     bool helps_renderer; /* it comes at once and works in the game's own memory: for the renderer */
     int heap_mb;         /* the most it may hold */
+    /* There is none because the player has switched it off, and another start may have one. */
+    bool is_switched_off;
 };
 
 struct RendererFeatures

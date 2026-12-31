@@ -330,9 +330,11 @@ choose_plugin_settings(
 static void
 read_device_check(struct PlatformConfig* config)
 {
+    int const score = read_env_number("TORIRS_DEVICE_SCORE");
     int const fps = read_env_number("TORIRS_DEVICE_CHECK_FPS");
     int const renderer = read_env_number("TORIRS_DEVICE_CHECK_RENDERER");
 
+    config->game.device_score_tenths = score > 0 ? score : 0;
     config->has_flat_colours = read_env_number("TORIRS_COMPAT") == 1;
     if( config->has_flat_colours )
     {

@@ -1,5 +1,6 @@
 /* A session begins or ends: what goes with it. */
 #include "game/core.h"
+#include "game/device_lock.h"
 #include "game/paint.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_interaction_mode.h"
@@ -106,6 +107,7 @@ handle_session_event(
         if( core->connection_lost && Session_IsNewLogin(core->session) )
             reset_player_data(core); /* what was open is opened anew */
         core->connection_lost = false;
+        GameCore_ReportDeviceScore(core);
         /* The servers of 225 to 245.2 never say that the list of friends is there: it always is. */
         if( core->protocol->packetin_wire(PKT_NAME_FRIENDLIST_LOADED) < 0 )
             PlayerData_MarkFriendListLoaded(core->player_data);
