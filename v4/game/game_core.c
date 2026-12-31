@@ -1,0 +1,278 @@
+#include "game/game_core.h"
+
+#include "cmd/cmdbus.h"
+#include "configs/configs.h"
+#include "game/background_part.h"
+#include "game/core.h"
+#include "game/game_host.h"
+#include "game/revision_rules.h"
+#include "game/rs_cs2_host.h"
+#include "game/settings_part.h"
+#include "game/world_part.h"
+#include "mem/torirs_mem.h"
+#include "painter/world_painter.h"
+#include "painters/painters.h"
+#include "revision/revision.h"
+#include "scene/scene.h"
+#include "scheduler/game_core_scheduler.h"
+#include "session/session.h"
+#include "sound/sound.h"
+#include "telemetry/telemetry.h"
+#include "toridraw_model.h"
+
+#include <assert.h>
+#include <stdio.h>
+
+struct GameCore*
+GameCore_New(
+    struct GameConfig const* config,
+    struct GameHost const* host)
+{
+    struct GameCore* const core = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*core));
+    struct SessionServer server;
+
+    assert(core);
+    assert(config);
+    assert(host);
+    core->config = *config;
+    core->window_width = config->canvas_width;
+    core->window_height = config->canvas_height;
+    core->host = host;
+    core->features = host->features;
+    core->bus = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*core->bus));
+    assert(core->bus);
+    CmdBus_Init(core->bus);
+    core->tier_settings = FrameTier_Defaults();
+    FrameTier_Init(&core->tier, &core->tier_settings);
+    core->loading_percent = -1;
+    core->seen_changed = true;
+
+    core->scheduler = GameCoreScheduler_New(host, config->frame_locked);
+    core->main = Strand_New(core->scheduler, "main", STRAND_BEFORE_FRAME);
+    core->startup = Strand_New(core->scheduler, "startup", STRAND_NO_GUARANTEE);
+
+    core->revision = Revision_New(config);
+    core->configs = Configs_New(
+        GameCoreScheduler_Queue(core->scheduler), GameCoreScheduler_Workers(core->scheduler));
+    server = RevisionRules_Server(core->revision);
+    core->session = Session_New(&server);
+    VarPManager_Init(&core->varps);
+    VarCManager_Init(&core->varcs);
+    RS_PlayerStats_Init(&core->stats);
+    InvManager_Init(&core->invs);
+    RS_Chat_Init(&core->chat, config->user);
+    RS_Social_Init(&core->friends);
+    LootStore_Init(&core->loot);
+    RS_InteractionMode_Reset(&core->interaction_modes);
+    MiniMap_Clear(&core->minimap);
+    Overlays_Init(&core->overlays);
+    Device_Init(&core->device);
+    core->world = GameWorld_New();
+    RS_RebuildRegion_ForgetCentre(&core->rebuild);
+    RS_NpcUpdateOrigin_Forget(&core->npc_origin);
+    World_SetFeatures(core->world->root, &core->revision->features); /* read later */
+
+    core->sound_dice = 0x9e3779b9u;
+    core->starting = true;
+    Strand_Post(core->startup, CreateTask_Startup(core));
+    return core;
+}
+
+static void
+print_run_summary(struct GameCore const* core)
+{
+    struct RunTally const* const t = &core->tally;
+
+    if( core->config.frame_locked )
+        TORI_TELEM_LINE(
+            PACER, "run: %u frames without a clock, %u turns of Tasks\n", t->frames, t->turns);
+    else
+        TORI_TELEM_LINE(
+            PACER,
+            "run: %u frames, the longest %.1f ms, %u later than their length, %u turns of Tasks, "
+            "%u tier changes, steps during long frames %u times, %d fps at the end\n",
+            t->frames,
+            (double)t->longest_us / 1000.0,
+            t->late,
+            t->turns,
+            t->tier_changes,
+            t->long_frame_steps,
+            core->tier_settings.fps[core->tier.tier]);
+    if( ToriTelemetry_Level(TORI_TELEM_SRC_PACER) > 0 )
+        GameCoreScheduler_PrintPieces(core->scheduler);
+    if( ToriTelemetry_Level(TORI_TELEM_SRC_SCAN_METER) > 0 )
+        TORI_TELEM_LINE(
+            SCAN_METER,
+            "scan_meter: %u frames in the world in which nothing of the interface changed\n",
+            t->steady);
+}
+
+void
+GameCore_Free(struct GameCore* core)
+{
+    if( !core )
+        return;
+    print_run_summary(core);
+    GameCore_PrintPacketNames(core);
+    TORI_TELEM_LINE(
+        MEM, "run: %.1f MB held at its end\n", (double)ToriMem_LiveTotal() / (1024.0 * 1024.0));
+    GameCore_CloseSettings(core);
+    GameCore_ClosePlugins(core); /* they let go of what they hold, everywhere */
+    GameCore_CloseLibrary(core);
+    GameCoreScheduler_Clear(core->scheduler); /* the Tasks first: they point into all the rest */
+    Strand_Free(core->startup);
+    Strand_Free(core->main);
+    GameCore_FreeLibrary(core);
+
+    GameCore_CloseScripts(core);
+    GameCore_CloseTitle(core);
+    GameCore_FreeInterface(core);
+    GameCore_FreeLoadingBox(core);
+    Sound_Free(core->sound);
+    GameCore_FreeMap(core);
+    GameCore_FreeWorldMap(core);
+    Overlays_Free(&core->overlays);
+    GameCore_FreeDrawnMaps(core);
+    GameWorld_Free(core->world);
+    Scene_Free(core->scene);     /* the renderer lets go of all it was told */
+    ToriDraw_NormalsPoolDrain(); /* that lighting left for the next model */
+    painter_buffer_free(core->listed);
+    WorldPainter_FreeLists();
+    EntityInfoScratch_Free(&core->info_lists);
+    RS_Chat_Free(&core->chat);
+    LootStore_Free(&core->loot);
+    InvManager_Free(&core->invs);
+    VarPManager_Free(&core->varps);
+    VarCManager_Free(&core->varcs);
+    Session_Free(core->session);
+    Device_Free(&core->device);
+    Configs_Free(core->configs);
+    Revision_Free(core->revision);
+
+    GameCoreScheduler_Free(core->scheduler);
+    ToriMem_Free(ToriMem_Session(), core->hands);
+    ToriMem_Free(ToriMem_Process(), core->bus);
+    ToriMem_Free(ToriMem_Process(), core);
+}
+
+void
+GameCore_WriteStatus(
+    struct GameCore const* core,
+    char* to,
+    size_t size)
+{
+    struct World const* const map =
+        GameWorld_HasMap(core->world, WORLDVIEW_ROOT) ? core->world->root : NULL;
+
+    assert(to);
+    snprintf(
+        to,
+        size,
+        "%s, step %llu, server tick %d, map at zone %d,%d%s, %d Tasks, %d fps, %.0f MB",
+        core->starting      ? "startup"
+        : core->title.title ? "title"
+        : core->link_lost   ? "the link is lost"
+                            : "in the game",
+        (unsigned long long)core->steps,
+        core->server_ticks,
+        map ? map->_base_tile_x >> 3 : -1,
+        map ? map->_base_tile_z >> 3 : -1,
+        core->world_windows[WORLDVIEW_ROOT] ? " and another on its way" : "",
+        GameCoreScheduler_Count(core->scheduler),
+        core->tier_settings.fps[core->tier.tier],
+        (double)ToriMem_LiveTotal() / (1024.0 * 1024.0));
+}
+
+struct ToriRS_CmdBus*
+GameCore_CommandBus(struct GameCore* core)
+{
+    assert(core);
+    return core->bus;
+}
+
+struct ToriRS_Network*
+GameCore_Network(struct GameCore* core)
+{
+    assert(core);
+    return Session_Network(core->session);
+}
+
+uint64_t
+GameCore_Cycle(struct GameCore const* core)
+{
+    assert(core);
+    return core->steps;
+}
+
+struct Picture const*
+GameCore_Picture(struct GameCore const* core)
+{
+    assert(core);
+    return core->painted ? &core->picture : NULL;
+}
+
+uint32_t
+GameCore_FrameDurationUs(struct GameCore const* core)
+{
+    uint32_t by_tier;
+    int most;
+
+    assert(core);
+    by_tier = FrameTier_FrameDurationUs(&core->tier, &core->tier_settings);
+    most = GameCore_MaxFps(core);
+    return most > 0 && 1000000u / (uint32_t)most > by_tier ? 1000000u / (uint32_t)most : by_tier;
+}
+
+void
+GameCore_HandleSleep(
+    struct GameCore* core,
+    uint64_t ms)
+{
+    assert(core);
+    Session_CheckAfterSleep(core->session, ms);
+}
+
+void
+GameCore_ResendToRenderer(struct GameCore* core)
+{
+    assert(core);
+    if( !core->scene )
+        return; /* GameCore_OpenScene reads the same table */
+    Scene_SetRenderer(core->scene, core->host->renderer);
+    core->host->use_scene(core->host->renderer->user, Scene_ToriDraw(core->scene));
+    GameCoreScheduler_Start(core->scheduler, CreateTask_SceneResend(core->scene));
+    core->seen_changed = true;
+}
+
+int
+GameCore_ChosenRenderer(struct GameCore const* core)
+{
+    assert(core);
+    return core->cs2 && core->features.renderer.available ? RS_CS2Host_RendererRequest(core->cs2)
+                                                          : -1;
+}
+
+void
+GameCore_SetLoading(
+    struct GameCore* core,
+    int percent)
+{
+    assert(core);
+    assert(percent >= -1);
+    assert(percent <= 100);
+    core->loading_percent = percent;
+    if( percent < 0 )
+        core->loading_words[0] = '\0';
+    core->seen_changed = true;
+}
+
+void
+GameCore_ShowTextScreen(
+    struct GameCore* core,
+    char const* words)
+{
+    assert(core);
+    assert(words);
+    snprintf(core->loading_words, sizeof(core->loading_words), "%s", words);
+    core->seen_changed = true;
+}

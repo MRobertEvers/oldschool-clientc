@@ -2,12 +2,13 @@
 # macOS). GCC-only options (-ftree-vectorizer-*, -fopt-info-*) break every TU and
 # can crash or restart clangd.
 #
-# Per-OS compile DB dirs are set in .vscode/settings.json ([darwin]/[win32]) via
-# clangd --compile-commands-dir. The default is src/, i.e. src/compile_flags.txt:
-# the whole client is built by src/makefile, and the CMake build that used to
-# populate build/compile_commands.json is deprecated.
+# v4/, src/ and 3rd/ share one database: v4/compile_commands.json, every .c that v4 is
+# made of, its files of v3 too (make -C v4 commands writes it; not in git). "Go to
+# definition" reaches only the .c files of that list, and only while all of them have
+# the SAME CompilationDatabase here: clangd loads no other until a file of it is open.
+# Without the list v4/compile_flags.txt has the flags.
 CompileFlags:
-  CompilationDatabase: src/
+  CompilationDatabase: v4/
   Add:
     # Fallback include roots when a TU has no compile_commands entry
     - -I.
@@ -66,7 +67,7 @@ Completion:
 If:
   PathMatch: 3rd/rscache/.*\.(c|h)$
 CompileFlags:
-  CompilationDatabase: 3rd/rscache/
+  CompilationDatabase: v4/
   Add:
     - -I3rd/rscache/include
     - -I3rd/rscache/src
@@ -74,12 +75,6 @@ CompileFlags:
     - -I3rd/bzip
     - -I3rd/miniz
     - -std=c11
----
-# src/ is built via Makefile, not CMake — use src/compile_flags.txt.
-If:
-  PathMatch: src/.*\.(c|h)$
-CompileFlags:
-  CompilationDatabase: src/
 ---
 # test/gamecache/ is built via Makefile — do not infer flags from build/compile_commands.json.
 If:
@@ -98,3 +93,12 @@ If:
   PathMatch: test/(revconfig_load|ui_tree|ui_input|trspk_leak|model_render|datserver|trspk_batch16)/.*\.(c|h)$
 CompileFlags:
   CompilationDatabase: test/
+---
+# v4's Android files are built by v4/platform/android/Makefile, with these on top.
+If:
+  PathMatch: v4/platform/android/.*\.(c|h)$
+CompileFlags:
+  Add:
+    - -DTORIRS_PLATFORM_ANDROID=1
+    - -D_GNU_SOURCE
+    - -DTORIRS_HAVE_GLES3=1

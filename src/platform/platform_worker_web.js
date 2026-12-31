@@ -85,7 +85,7 @@ mergeInto(LibraryManager.library, {
   },
 
   /* platform_worker_share.h: this worker has a memory of its own, so it cannot
-   * help draw the page's picture, and the chart says so (platform_features.c). */
+   * take a signal, and the chart says so (platform_features.c). */
   Platform_WorkerShare_Open: function () { abort('a browser worker shares no memory'); },
   Platform_WorkerShare_Close: function () { abort('a browser worker shares no memory'); },
   Platform_WorkerShare_Yield: function () { },

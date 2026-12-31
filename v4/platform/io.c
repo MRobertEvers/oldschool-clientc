@@ -1,0 +1,250 @@
+#include "platform/io.h"
+
+#include "bootmanifest/bootmanifest.h"
+#include "engine/cache_mounts.h"
+#include "game/game_host.h"
+#include "log/torirs_log.h"
+#include "mem/torirs_mem.h"
+#include "platform/fetch.h"
+#include "platform/page_cache.h"
+#include "platform/platform_io.h"
+#include "platform/platform_window.h"
+#include <sys/stat.h>
+
+#include <assert.h>
+#include <errno.h>
+#include <rscache.h>
+
+struct PlatformIo
+{
+    Platform_IO* px;
+    struct CacheMounts mounts;
+    struct PageCache* page_cache; /* NULL: nobody can say */
+    struct Fetch* fetch;          /* NULL: what the disk has not is nowhere */
+    bool waits;                   /* for it */
+};
+
+/* An empty one, if there is none: all of it is to come. */
+static bool
+make_cache(char const* dir)
+{
+    struct RSCache_Dat2Disk* disk;
+
+    if( mkdir(dir, 0755) != 0 && errno != EEXIST )
+        return false;
+    disk = RSCache_Dat2DiskNewSparseFromDirectory(dir);
+    RSCache_Dat2DiskFree(disk);
+    return disk != NULL;
+}
+
+/* As v3 has it (executor_config.c): what [js5:boot] does not say is the game server's. */
+static struct Fetch*
+open_fetch(
+    struct RSCache_Dat2Disk* disk,
+    struct BootManifest const* manifest)
+{
+    enum
+    {
+        USUAL_PORT = 43594,
+        USUAL_FALLBACK = 443
+    };
+    struct FetchFrom from = {
+        .host = manifest->js5_host[0] ? manifest->js5_host : manifest->host,
+        .port = manifest->js5_port > 0 ? manifest->js5_port
+                : manifest->port > 0   ? manifest->port
+                                       : USUAL_PORT,
+        .revision = manifest->js5_revision_set ? manifest->js5_revision : manifest->cache_revision,
+    };
+
+    from.fallback_port = manifest->js5_fallback_port_set ? manifest->js5_fallback_port
+                         : from.port == USUAL_PORT       ? USUAL_FALLBACK
+                                                         : 0;
+    if( !from.host[0] )
+    {
+        TORIRS_ERR("torirs4: [js5:boot] is enabled, and neither it nor [net:boot] names a host\n");
+        return NULL;
+    }
+    return Fetch_New(disk, &from);
+}
+
+/* Waiting for the network, in a run that does. */
+static void
+sleep_briefly(struct PlatformIo* io)
+{
+    enum
+    {
+        ALL_US = 8000
+    };
+
+    Fetch_PumpDownload(io->fetch, ALL_US);
+    PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
+}
+
+struct PlatformIo*
+PlatformIo_New(
+    struct BootManifest const* manifest,
+    bool waits)
+{
+    struct PlatformIo* const io = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*io));
+    bool const fetches = manifest->js5_enabled > 0;
+    struct RSCache profile;
+
+    assert(io);
+    assert(manifest);
+    if( (fetches && !make_cache(manifest->cache_dir)) ||
+        !CacheMounts_OpenDat2Disk(&io->mounts, manifest->cache_dir) )
+    {
+        TORIRS_ERR("torirs4: no dat2 cache at %s\n", manifest->cache_dir);
+        ToriMem_Free(ToriMem_Process(), io);
+        return NULL;
+    }
+    /* Which table is which, and whether maps are encrypted, is the revision's to say. */
+    profile = RSCache_ProfileForIdentity(
+        manifest->cache_game,
+        manifest->cache_epoch,
+        manifest->cache_revision,
+        manifest->cache_quirks);
+    RSCache_Dat2DiskSetProfile(CacheMounts_Dat2Disk(&io->mounts), &profile);
+    io->px = Platform_IO_New();
+    Platform_IO_InitDat2Disk(io->px, CacheMounts_Dat2Disk(&io->mounts));
+    Platform_IO_InitCacheId(
+        io->px,
+        manifest->cache_epoch,
+        manifest->cache_game,
+        manifest->cache_revision,
+        manifest->cache_quirks,
+        manifest->cache_dir);
+    Platform_IO_InitConfigPath(io->px, "config");
+    Platform_IO_InitScriptPath(io->px, "script");
+    io->page_cache = PageCache_New(manifest->cache_dir);
+    if( fetches && !(io->fetch = open_fetch(CacheMounts_Dat2Disk(&io->mounts), manifest)) )
+    {
+        PlatformIo_Free(io);
+        return NULL;
+    }
+    io->waits = waits && io->fetch;
+    while( io->waits && Fetch_CheckedPercent(io->fetch) < 100 )
+        sleep_briefly(io);
+    return io;
+}
+
+void
+PlatformIo_Free(struct PlatformIo* io)
+{
+    if( !io )
+        return;
+    Fetch_Free(io->fetch);
+    PageCache_Free(io->page_cache);
+    Platform_IO_Free(io->px);
+    CacheMounts_CloseDisks(&io->mounts);
+    ToriMem_Free(ToriMem_Process(), io);
+}
+
+static void
+serve_ready_reads(
+    struct PlatformIo* io,
+    struct ToriRS_IODoor* requests)
+{
+    for( int i = 0; i < requests->active_count; i++ )
+    {
+        struct ToriRS_IOItem* const item = requests->active[i];
+
+        item->pending = Fetch_Has(io->fetch, item) ? 0 : IO_NOT_YET;
+    }
+    for( int i = 0; i < requests->active_count; i++ )
+    {
+        struct ToriRS_IOItem* const item = requests->active[i];
+
+        while( io->waits && item->pending == IO_NOT_YET )
+        {
+            sleep_briefly(io);
+            item->pending = Fetch_Has(io->fetch, item) ? 0 : IO_NOT_YET;
+        }
+        if( item->pending == 0 )
+            Platform_IO_Process(
+                io->px,
+                &(struct ToriRS_IODoor){ .active = &requests->active[i], .active_count = 1 });
+    }
+}
+
+void
+PlatformIo_ServeRequests(
+    void* user,
+    struct ToriRS_IODoor* requests)
+{
+    struct PlatformIo* const io = user;
+
+    assert(io);
+    assert(requests);
+    if( io->fetch )
+        serve_ready_reads(io, requests);
+    else if( requests->active_count > 0 )
+        Platform_IO_Process(io->px, requests);
+}
+
+bool
+PlatformIo_WouldBlock(
+    struct PlatformIo const* io,
+    struct ToriRS_IOItem const* item)
+{
+    bool const range = item->kind == TORIRS_IOK_CACHE_GATHER;
+    int table;
+
+    assert(io);
+    /* What is not on the disk comes over the network, and is in memory then. */
+    if( !io->page_cache || PlatformIo_CheckedPercent(io) < 100 ||
+        (item->kind != TORIRS_IOK_CACHE && !range) || item->u.cache.table_id < 0 ||
+        item->u.cache.table_id >= RSCACHE_DAT2_TABLE_COUNT )
+        return false;
+    table = RSCache_Dat2DiskTableId(
+        CacheMounts_Dat2Disk(&io->mounts), (enum RSCache_Dat2Table)item->u.cache.table_id);
+    return table != RSCACHE_DAT2_DISK_TABLE_ABSENT &&
+           !PageCache_Contains(
+               io->page_cache, table, item->u.cache.archive_id, range ? item->u.cache.count : 1);
+}
+
+void
+PlatformIo_PumpCacheDownload(
+    struct PlatformIo* io,
+    uint32_t us)
+{
+    assert(io);
+    if( io->fetch )
+        Fetch_PumpDownload(io->fetch, us);
+    Platform_IO_Pump(io->px);
+}
+
+int
+PlatformIo_CheckedPercent(struct PlatformIo const* io)
+{
+    assert(io);
+    return io->fetch ? Fetch_CheckedPercent(io->fetch) : 100;
+}
+
+void
+PlatformIo_InvalidateCache(
+    struct PlatformIo* io,
+    int table)
+{
+    assert(io);
+    if( io->fetch )
+        Fetch_TableChanged(io->fetch, table);
+}
+
+Platform_IO*
+PlatformIo_Store(struct PlatformIo* io)
+{
+    assert(io);
+    return io->px;
+}
+
+int
+PlatformIo_ArchiveSums(
+    struct PlatformIo* io,
+    uint32_t* out,
+    int capacity)
+{
+    assert(io);
+    assert(out);
+    return PlatformX_IO_ArchiveCrcs(io->px, out, capacity);
+}

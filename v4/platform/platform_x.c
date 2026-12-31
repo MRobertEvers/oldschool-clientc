@@ -1,0 +1,627 @@
+#include "platform/platform_x.h"
+
+#include "bmp.h"
+#include "bootmanifest/bootmanifest.h"
+#include "game/game_host.h"
+#include "game/picture.h"
+#include "log/torirs_log.h"
+#include "mem/torirs_mem.h"
+#include "net/net.h"
+#include "platform/config.h"
+#include "platform/crash_report.h"
+#include "platform/features.h"
+#include "platform/frame_report.h"
+#include "platform/input_replay.h"
+#include "platform/io.h"
+#include "platform/net_replay.h"
+#include "platform/platform_memory.h"
+#include "platform/platform_window.h"
+#include "platform/plugin_window.h"
+#include "platform/renderer_run.h"
+#include "platform/screenshot.h"
+#include "platform/sound.h"
+#include "platform/touch.h"
+#include "platform/wire.h"
+#include "platform/worker.h"
+#include "telemetry/telemetry.h"
+#include "ui/canvas_scale.h"
+
+#include <assert.h>
+#include <stdio.h>
+
+/* Woken up to so late, a frame counts from when it was to begin: else each would push all later
+ * ones back, and 50 a second would be 48. */
+#define LATE_WAKE_US 5000u
+/* A step that is due so shortly before the next picture is done with it. */
+#define STEP_BEFORE_PICTURE_US 3000u
+/* While it hurries, of so many pictures one is drawn. */
+#define HURRY_DRAWS_ONE_OF 50
+
+struct PlatformX
+{
+    struct PlatformConfig const* config;
+    struct GameHost host;
+    struct PluginWindow* plugin_window; /* NULL: none is wanted */
+    struct PlatformFeatures features;   /* as they are now */
+    struct PlatformIo* io;
+    struct PlatformWindow* window;
+    struct NetTransport* wire; /* or */
+    struct InputReplay* played;
+    bool loading;                             /* the last picture was the loading bar */
+    struct ToriPlatform_WorkerThread* worker; /* NULL: it has none */
+    struct PlatformSound* sound;              /* NULL: it is silent */
+    struct ToriRS_CmdBus* bus;
+    int fixed_width; /* the window is held to the picture's size; 0: it is the user's */
+    int fixed_height;
+    bool followed;   /* the canvas is as large as the window from here on */
+    bool introduced; /* the network was told of this machine */
+    struct Touch* touch;
+    bool keyboard; /* of --mobile: it covers a part of the window */
+    int told_covered;
+    uint64_t slept_ms; /* all in all */
+    bool away;         /* a phone's glass is another app's */
+    bool came_back;    /* and the renderer missed something */
+
+    struct RendererRun drawer; /* the renderer that runs now */
+    bool new_features;         /* that the game has not been told yet */
+
+    uint64_t frame;    /* over so far */
+    uint64_t began_us; /* this frame */
+    uint64_t next_us;  /* when the next one is to begin. 0: at once */
+    bool hurries;
+    uint64_t since_us;   /* by the clock */
+    uint64_t hurried_us; /* waits that were left out: the clock went on without them */
+    bool drew;
+    int shown_width; /* of the last picture; 0: none yet */
+    int shown_height;
+};
+
+static uint64_t
+now_us(struct PlatformX const* px)
+{
+    return PlatformWindow_TicksUs() * (uint64_t)px->config->slower + px->hurried_us;
+}
+
+static bool
+host_memory_bytes(
+    void* user,
+    uint64_t* out)
+{
+    (void)user;
+    return PlatformMemory_FootprintBytes(out);
+}
+
+static uint64_t
+host_now_us(void* user)
+{
+    return now_us(user);
+}
+
+static void
+host_service_io(
+    void* user,
+    struct ToriRS_IODoor* requests)
+{
+    PlatformIo_ServeRequests(((struct PlatformX*)user)->io, requests);
+}
+
+static int
+host_cache_percent(void* user)
+{
+    return PlatformIo_CheckedPercent(((struct PlatformX*)user)->io);
+}
+
+static void
+host_cache_changed(
+    void* user,
+    int table)
+{
+    PlatformIo_InvalidateCache(((struct PlatformX*)user)->io, table);
+}
+
+static bool
+host_read_waits(
+    void* user,
+    struct ToriRS_IOItem const* item)
+{
+    return PlatformIo_WouldBlock(((struct PlatformX*)user)->io, item);
+}
+
+/* A run that nobody watches opens nothing on somebody's screen. */
+static void
+host_open_page(
+    void* user,
+    char const* url)
+{
+    struct PlatformX* const px = user;
+
+    TORIRS_LOG("page: %s\n", url);
+    if( !px->config->hidden && !px->config->game.frame_locked )
+        PlatformWindow_OpenUrl(px->window, url);
+}
+
+static bool
+open_window(struct PlatformX* px)
+{
+    PlatformWindow_SetWantHighDPI(px->config->manifest->hidpi > 0);
+    px->window = PlatformWindow_New();
+    assert(px->window);
+    return RendererRun_Open(&px->drawer, px->window, px->config);
+}
+
+/* What goes with the renderer that runs now. */
+static void
+use_renderer(struct PlatformX* px)
+{
+    struct RendererRun const* const drawer = &px->drawer;
+
+    RendererRun_FillFeatures(drawer, &px->features.renderer);
+    px->host.use_scene = drawer->renderer->use;
+    if( px->features.worker.signal )
+        Worker_AttachRenderer(px->worker, drawer->renderer, drawer->self);
+}
+
+static void
+write_bmp(struct PlatformX* px);
+
+struct PlatformX*
+PlatformX_Open(struct PlatformConfig const* config)
+{
+    struct PlatformX* const px = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*px));
+
+    assert(px);
+    assert(config);
+    px->config = config;
+    px->loading = true;
+    px->io = PlatformIo_New(config->manifest, config->game.frame_locked);
+    if( config->play_path )
+        px->played = InputReplay_Open(config->play_path, config->sent_path, config->play_phase);
+    if( !config->play_path || config->play_live )
+        px->wire = Wire_New(config);
+    if( !px->io || !open_window(px) || (!px->wire && !px->played) )
+    {
+        PlatformX_Close(px);
+        return NULL;
+    }
+    px->touch = Touch_New(
+        px->window,
+        config->mobile.density_percent > 0 && !config->play_path, /* what is played was fingers */
+        config->fingers_path);
+    if( !px->touch )
+    {
+        PlatformX_Close(px);
+        return NULL;
+    }
+    px->slept_ms = PlatformWindow_AsleepMs();
+    px->features = Features_OfThisBuild();
+    px->worker = Worker_Start(config, &px->features.worker);
+    px->sound = !config->silent ? PlatformSound_Open() : NULL;
+    px->features.sound = px->sound != NULL;
+    px->features.fetches = config->manifest->js5_enabled > 0;
+    px->features.density_percent = PlatformWindow_DisplayDensityPercent(px->window);
+    if( config->mobile.density_percent > 0 )
+    {
+        px->features.is_phone = px->features.fingers = px->features.screen_keyboard = true;
+        px->features.density_percent = config->mobile.density_percent;
+        px->features.safe_area = config->mobile.safe_area;
+    }
+    px->plugin_window = config->plugin_window ? PluginWindow_OpenSurfaces(px->window) : NULL;
+    px->host = (struct GameHost){
+        .user = px,
+        .service_io = host_service_io,
+        .open_page = host_open_page,
+        .read_waits = host_read_waits,
+        .cache_percent = host_cache_percent,
+        .cache_changed = host_cache_changed,
+        .now_us = host_now_us,
+        .plugin_window = px->plugin_window ? PluginWindow_Callbacks(px->plugin_window) : NULL,
+        .memory_bytes = host_memory_bytes,
+        .worker = px->worker,
+        .cache_dir = config->manifest->cache_dir,
+        .store = PlatformIo_Store(px->io),
+        .renderer = &px->drawer.told,
+        .mixer = px->sound ? PlatformSound_Table(px->sound) : NULL,
+    };
+    use_renderer(px);
+    px->host.features = px->features;
+    TORI_TELEM_LINE(
+        PACER,
+        "pacer: %s, renderer %s\n",
+        config->game.frame_locked ? "none (one step of the game a frame)" : "50 fps",
+        px->drawer.renderer->name);
+    return px;
+}
+
+void
+PlatformX_Close(struct PlatformX* px)
+{
+    if( !px )
+        return;
+    if( px->drawer.renderer && px->config->bmp_path[0] && !px->config->bmp_frame )
+        write_bmp(px);
+    RendererRun_Close(&px->drawer);
+    PluginWindow_Free(px->plugin_window);
+    PlatformSound_Close(px->sound);
+    NetTransport_Free(px->wire);
+    InputReplay_Close(px->played);
+    Touch_Free(px->touch);
+    PlatformWindow_Free(px->window);
+    PlatformIo_Free(px->io);
+    Worker_Stop(px->worker);
+    ToriMem_Free(ToriMem_Process(), px);
+}
+
+struct PlatformFeatures const*
+PlatformX_TakeChangedFeatures(struct PlatformX* px)
+{
+    assert(px);
+    if( px->worker && Worker_TakeDied(px->worker, &px->features.worker) )
+        px->new_features = true;
+    if( !px->new_features )
+        return NULL;
+    px->new_features = false;
+    return &px->features;
+}
+
+bool
+PlatformX_SwitchRenderer(
+    struct PlatformX* px,
+    int choice)
+{
+    struct RendererRun* const drawer = &px->drawer;
+    int const refused = drawer->refused;
+    bool another;
+
+    assert(px);
+    /* Without a glass none can start; the first picture is what has a size. */
+    if( px->away || px->shown_width == 0 )
+        return false;
+    another = RendererRun_Switch(drawer, choice, px->shown_width, px->shown_height);
+    if( another )
+        use_renderer(px);
+    else if( drawer->refused != refused )
+        RendererRun_FillFeatures(drawer, &px->features.renderer);
+    px->new_features |= another || drawer->refused != refused;
+    return another;
+}
+
+struct GameHost const*
+PlatformX_GetHost(struct PlatformX const* px)
+{
+    assert(px);
+    return &px->host;
+}
+
+bool
+PlatformX_IsRunning(struct PlatformX const* px)
+{
+    assert(px);
+    if( px->config->frames && px->frame >= px->config->frames )
+        return false;
+    if( px->config->seconds && px->since_us &&
+        now_us(px) - px->since_us > (uint64_t)px->config->seconds * 1000000u )
+        return false;
+    /* A recording that is over: the game has had its last packet in the last GameCore_Step. */
+    if( px->played && InputReplay_IsOver(px->played) )
+        return false;
+    if( px->wire && NetReplay_IsReplay(px->wire) && NetReplay_Ended(px->wire) )
+        return false;
+    return !PlatformWindow_QuitRequested(px->window);
+}
+
+/* What the login block says of this machine, when it is known: before startup ends. */
+static void
+attach_network(
+    struct PlatformX* px,
+    struct ToriRS_Network* network)
+{
+    uint32_t sums[TORIRS_NET_ARCHIVE_CRC_MAX];
+
+    if( px->introduced || PlatformIo_CheckedPercent(px->io) < 100 )
+        return;
+    network->peer_remote = px->wire ? NetTransport_PeerRemote(px->wire) : 0;
+    ToriRS_Network_SetArchiveCrcs(
+        network, sums, PlatformIo_ArchiveSums(px->io, sums, TORIRS_NET_ARCHIVE_CRC_MAX));
+    px->introduced = true;
+}
+
+/* What a phone's window tells by itself. */
+static void
+tell_of_mobile(
+    struct PlatformX* px,
+    struct ToriRS_CmdBus* bus)
+{
+    /* As much of it as Android's covers of a phone on its side. */
+    int const covered = px->keyboard ? px->shown_height * 45 / 100 : 0;
+
+    if( px->config->mobile.density_percent == 0 )
+        return;
+    if( covered != px->told_covered )
+        (void)CmdBus_PushKeyboardInset(bus, covered);
+    px->told_covered = covered;
+}
+
+/* A frame has other things to do than the network, but for those of the loading bar. */
+static void
+pump_cache_download(struct PlatformX* px)
+{
+    PlatformIo_PumpCacheDownload(px->io, px->loading ? 8000 : 1000);
+}
+
+uint64_t
+PlatformX_CollectInput(
+    struct PlatformX* px,
+    struct ToriRS_CmdBus* bus,
+    struct ToriRS_Network* network,
+    uint64_t cycle)
+{
+    uint64_t began_us;
+
+    assert(px);
+    assert(bus);
+    px->bus = bus;
+    px->began_us = now_us(px);
+    ToriTelemetry_FrameBegin(px->began_us);
+    if( px->played && !px->wire )
+    {
+        attach_network(px, network);
+        pump_cache_download(px);
+        began_us =
+            InputReplay_NextFrame(px->played, Touch_InputBus(px->touch, bus), network, px->loading);
+        Touch_PushInput(px->touch, bus, began_us / 1000u, px->loading);
+        return began_us;
+    }
+    if( !px->followed )
+        PlatformWindow_SetCanvasFollowsWindow(
+            px->window, bus, true, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H);
+    px->followed = true;
+    tell_of_mobile(px, bus);
+    PlatformWindow_PollCommands(px->window, Touch_InputBus(px->touch, bus));
+    if( px->played && !px->loading )
+        InputReplay_PushInput(px->played, bus, px->began_us);
+    Touch_PushInput(px->touch, bus, PlatformWindow_Ticks64(), px->loading);
+    if( network )
+    {
+        attach_network(px, network);
+        Wire_Poll(px->wire, network, bus, cycle);
+    }
+    pump_cache_download(px);
+    return px->next_us > 0 && px->began_us < px->next_us + LATE_WAKE_US ? px->next_us
+                                                                        : px->began_us;
+}
+
+static void
+write_bmp(struct PlatformX* px)
+{
+    int const width = px->shown_width;
+    int const height = px->shown_height;
+    size_t const count = (size_t)width * (size_t)height;
+    int* pixels;
+
+    if( count == 0 )
+    {
+        TORIRS_ERR(
+            "torirs4: --present-bmp: nothing was drawn by frame %llu\n",
+            (unsigned long long)px->frame);
+        return;
+    }
+    pixels = ToriMem_Calloc(ToriMem_Process(), count, sizeof(*pixels));
+    assert(pixels);
+    if( px->drawer.renderer->read(px->drawer.self, pixels, width, height) )
+        bmp_write_file(px->config->bmp_path, pixels, width, height);
+    else
+        TORIRS_ERR(
+            "torirs4: --present-bmp: the %s renderer has nothing to read\n",
+            px->drawer.renderer->name);
+    ToriMem_Free(ToriMem_Process(), pixels);
+}
+
+/* Screenshots that plugins asked for. */
+static void
+keep_shots(
+    struct PlatformX* px,
+    struct Picture const* picture)
+{
+    size_t const count = (size_t)picture->width * (size_t)picture->height;
+    int* pixels;
+
+    if( picture->shot_count == 0 )
+        return;
+    pixels = ToriMem_Calloc(ToriMem_Process(), count, sizeof(*pixels));
+    assert(pixels);
+    if( px->drawer.renderer->read(px->drawer.self, pixels, picture->width, picture->height) )
+        for( int i = 0; i < picture->shot_count; i++ )
+            (void)Screenshot_Write(picture->shots[i].path, pixels, picture->width, picture->height);
+    ToriMem_Free(ToriMem_Process(), pixels);
+}
+
+static void
+size_window(
+    struct PlatformX* px,
+    struct Picture const* picture)
+{
+    int const width = picture->fixed ? picture->width : 0;
+    int const height = picture->fixed ? picture->height : 0;
+
+    if( width == px->fixed_width && height == px->fixed_height )
+        return;
+    PlatformWindow_SetCanvasFollowsWindow(
+        px->window,
+        px->bus,
+        !picture->fixed,
+        picture->fixed ? width : APP_CANVAS_MIN_W,
+        picture->fixed ? height : APP_CANVAS_MIN_H);
+    px->fixed_width = width;
+    px->fixed_height = height;
+}
+
+/* Android takes the window of an app that is left, and gives another one later. */
+static bool
+has_window(struct PlatformX* px)
+{
+    bool const away = !PlatformWindow_CanPresent(px->window);
+
+    if( away != px->away && px->drawer.renderer->show &&
+        !px->drawer.renderer->show(px->drawer.self, !away) )
+        px->came_back = true;
+    px->away = away;
+    return !away;
+}
+
+void
+PlatformX_Present(
+    struct PlatformX* px,
+    struct Picture const* picture)
+{
+    assert(px);
+    px->drew =
+        has_window(px) && picture != NULL && (!px->hurries || px->frame % HURRY_DRAWS_ONE_OF == 0);
+    if( px->drew )
+    {
+        size_window(px, picture);
+        /* A click is of the picture's own places, whatever the window's size. */
+        PlatformWindow_SetLayoutSize(px->window, picture->width, picture->height);
+        px->drawer.renderer->draw(px->drawer.self, picture);
+        px->shown_width = picture->width;
+        px->shown_height = picture->height;
+        keep_shots(px, picture);
+        Touch_SetWorld(
+            px->touch,
+            picture->view.x,
+            picture->view.y,
+            picture->view.kind == UITREE_EMIT_WORLD ? picture->view.w : 0,
+            picture->view.h);
+    }
+    if( picture )
+        px->loading = picture->loading_percent >= 0;
+    /* To a person's browser, never from a recording. */
+    if( picture && picture->open_url && !px->config->recording && !px->config->play_path )
+        (void)PlatformWindow_OpenUrl(px->window, picture->open_url);
+    px->frame++;
+    if( px->config->bmp_path[0] && px->frame == px->config->bmp_frame )
+        write_bmp(px);
+}
+
+void
+PlatformX_SetTouchHitTest(
+    struct PlatformX* px,
+    int (*is_on_interface)(
+        void* user,
+        int x,
+        int y),
+    void* user)
+{
+    assert(px);
+    Touch_SetHitTest(px->touch, is_on_interface, user);
+}
+
+void
+PlatformX_ShowKeyboard(
+    struct PlatformX* px,
+    bool shown)
+{
+    assert(px);
+    px->keyboard = shown;
+    PlatformWindow_SetTextInput(px->window, shown || px->config->mobile.density_percent > 0);
+}
+
+uint64_t
+PlatformX_TakeSleptMs(struct PlatformX* px)
+{
+    uint64_t const all_ms = PlatformWindow_AsleepMs();
+    uint64_t const ms = all_ms > px->slept_ms ? all_ms - px->slept_ms : 0;
+
+    px->slept_ms = all_ms;
+    return ms;
+}
+
+bool
+PlatformX_TakeResumed(struct PlatformX* px)
+{
+    bool const is = px->came_back;
+
+    px->came_back = false;
+    return is;
+}
+
+/* macOS lets a program in the background sleep a quarter longer than it asked: 20 ms were 24. So
+ * never all of what is left, but for the last millisecond. */
+static void
+sleep_until(
+    struct PlatformX const* px,
+    uint64_t when_us)
+{
+    for( uint64_t now = now_us(px); now < when_us; now = now_us(px) )
+    {
+        uint64_t const part_ms = (when_us - now) / (uint64_t)px->config->slower * 3 / 4000;
+
+        /* The sleep's clock is another than the frame's: only a length passes between them. */
+        PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + (part_ms > 0 ? part_ms : 1));
+    }
+}
+
+void
+PlatformX_SetFastForward(
+    struct PlatformX* px,
+    bool hurries)
+{
+    assert(px);
+    if( !hurries && (px->hurries || px->since_us == 0) )
+    {
+        px->since_us = now_us(px);
+        TORI_TELEM_LINE(PACER, "pacer: by the clock from here\n");
+    }
+    px->hurries = hurries;
+}
+
+bool
+PlatformX_SleepBriefly(
+    struct PlatformX* px,
+    uint64_t when_us)
+{
+    assert(px);
+    if( now_us(px) + 2000u * (uint64_t)px->config->slower >= when_us )
+        return false;
+    PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
+    pump_cache_download(px);
+    return true;
+}
+
+bool
+PlatformX_WaitForStep(
+    struct PlatformX* px,
+    struct ToriRS_CmdBus* bus,
+    struct ToriRS_Network* network,
+    uint64_t cycle,
+    uint64_t when_us,
+    uint64_t next_us)
+{
+    assert(px);
+    if( px->hurries || !network || when_us >= next_us ||
+        next_us - when_us < STEP_BEFORE_PICTURE_US )
+        return false;
+    sleep_until(px, when_us);
+    Wire_Poll(px->wire, network, bus, cycle);
+    return true;
+}
+
+void
+PlatformX_WaitUntil(
+    struct PlatformX* px,
+    uint64_t when_us)
+{
+    uint64_t const end_us = now_us(px);
+
+    assert(px);
+    ToriTelemetry_FrameWorkEnd(end_us);
+    FrameReport_Add(px->began_us, end_us, px->drew);
+    /* What the frame said, in one write, out of the wait's time. */
+    CrashReport_FlushStderr();
+    PlatformSound_Frame(px->sound);
+    if( px->config->game.frame_locked )
+        return;
+    px->next_us = when_us;
+    if( px->hurries && end_us < when_us )
+        px->hurried_us += when_us - end_us;
+    sleep_until(px, when_us);
+}

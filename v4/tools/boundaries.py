@@ -1,0 +1,43 @@
+"""Which parts of v3 each module may name. check_v4.py reads it.
+
+v4 is built from v3's parts, so a module has some of them inside: Camera has v3's CamScript. Those are its OWN. Whatever
+else it names, by an #include or by a `struct X;`, belongs to another module or to nobody here, and is a fault:
+what it needs of that is handed to it by GameCore, in a struct of the module's own or as plain values.
+
+GameCore (game/) knows every module and may name all of v3 but what is the platform's. platform/, compare/ and
+revision/ (RevConfig is its own) are not listed either.
+"""
+
+# For all: memory, printing, and the plain data that everything here is made of.
+SHARED = r"""mem/ telemetry/ log/ toridraw rscache task/asyncio\.h torirs_viewport_letterbox\.h
+engine/torirs_types\.h engine/cache_provider\.h ui/uitree_emit\.h"""
+
+OWN = {
+    "configs": r"engine/ cfgstore/ datatypes/ world/wev\.h world/world_seq_table game/rs_healthbar game/rs_hitsplat game/rs_soundscape task/workers/",
+    "device": r"input/ cmd/ perf/frame_clock",
+    "interface": r"ui/ engine/uitree_from_component engine/torirs_component",
+    "minimap": r"ui/minimap_view render/minimap_bake game/rs_minimap_state world/map/minimap",
+    "overlays": r"ui/uitree_entity_overlay game/rs_hint_arrow game/rs_healthbar",
+    # It reads the World while it paints: the one exception of rule 1.
+    "painter": r"painters/ render/world_picture_camera game/sailing_paint_order world/world\.h world/map/heightmap engine/world_builder/world_paint",
+    "plugins": r"plugin/ game/rs_save_debounce ui/uitree_entity_overlay ui/uitree_role render/panel_overlay_stage render/torirs_polygon",
+    # contour_ground bends a model over heights that it is told, and knows no World.
+    "scene": r"audio/ engine/asset_ engine/dat2/ engine/entity_model_build engine/world_builder/contour_ground engine/store_read engine/toridraw_",
+    "scheduler": r"task/ platform/platform_worker_thread",
+    "scripts": r"cs2vm2/ game/cs2_call",
+    # The bus: v3's network takes its bytes as the records of it (ToriRS_Network_HandleCmd), and sends into one.
+    "session": r"net/ cmd/cmdbus game/rs_session_info game/rs_server_tick",
+    "sound": r"audio/ game/rs_soundscape",
+    # v3's builder insists on inventories, for a title that shows items. Ours has none: it is given an empty one of its own.
+    "title": r"inv/inv_manager game/rs_title engine/title_panel engine/uitree_builder/ engine/dat2/dat2_tasks ui/",
+    "worker": r"task/ io/ library/ engine/world_builder/ game/rs_loc_tasks platform/platform_worker_io",
+    "world": r"world/ engine/world_builder/world_ask game/rs_entity_sync game/rs_loc_tasks game/rs_scene_frame",
+    # What it builds is a World.
+    "worldbuilder": r"engine/world_builder/ task/task_parcel world/ game/rs_loc_tasks",
+    "worldmap": r"game/rs_worldmap engine/asset_ engine/torirs_worldmap engine/world_builder/world_decode_tile graphics/ osrs/ ui/uitree_worldmap_tile",
+}
+
+# FAULTS THAT ARE THERE, found on 2026-12-30: (module, header). Each is to go. Nothing is ever added: who needs a new one has
+# the boundary in the wrong place.
+OWED = {(module, header) for module, headers in {
+}.items() for header in headers.split()}

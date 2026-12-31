@@ -11,15 +11,15 @@ enum
     PLATFORM_COUNT
 };
 
-#define ENGINE TORIPLATFORM_WORKER_USE_ENGINE
-#define RENDERER TORIPLATFORM_WORKER_USE_RENDERER
+#define MAILBOX TORIPLATFORM_WORKER_MAILBOX
+#define SIGNAL TORIPLATFORM_WORKER_SIGNAL
 
 static struct ToriPlatform_Features const chart[PLATFORM_COUNT] = {
-    [PLATFORM_POSIX] = { "macOS and Linux", ENGINE | RENDERER },
-    [PLATFORM_ANDROID] = { "Android", ENGINE | RENDERER },
-    [PLATFORM_WINDOWS] = { "Windows", ENGINE | RENDERER },
-    /* A Web Worker has a memory of its own: it cannot see the page's scene or picture. */
-    [PLATFORM_WEB] = { "web", ENGINE },
+    [PLATFORM_POSIX] = { "macOS and Linux", MAILBOX | SIGNAL },
+    [PLATFORM_ANDROID] = { "Android", MAILBOX | SIGNAL },
+    [PLATFORM_WINDOWS] = { "Windows", MAILBOX | SIGNAL },
+    /* A Web Worker has a memory of its own: it cannot see the page's. */
+    [PLATFORM_WEB] = { "web", MAILBOX },
 };
 
 struct ToriPlatform_Features const*

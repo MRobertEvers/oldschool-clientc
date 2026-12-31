@@ -1,0 +1,60 @@
+/* The surfaces of the plugins' window: beside the game, in the client's own (v3's native chrome).
+ */
+#include "platform/platform_window.h"
+#include "platform/plugin_window.h"
+#include "ui/torirs_chrome_exec_native.h"
+#include "ui/torirs_chrome_scale_q.h"
+
+#include <stddef.h>
+
+#if defined(TORIRS_CHROME_NATIVE_AVAILABLE)
+/* The surfaces have the display's pixels, also where the game's canvas has fewer. */
+static int
+in_its_pixels(
+    struct PlatformWindow const* window,
+    int width)
+{
+    /* It is read anew there, and so is not const. */
+    struct PlatformWindow* const w = (struct PlatformWindow*)window;
+
+    return width * ToriRSChromeExec_NativeScaleQ() / TORIRS_CHROME_SCALEQ_ONE /
+           PlatformWindow_PixelDensity(w);
+}
+
+static int
+rail_width(struct PlatformWindow const* window)
+{
+    return in_its_pixels(window, PlatformWindow_ChromeRailWidth(window));
+}
+
+static int
+page_width(struct PlatformWindow const* window)
+{
+    return in_its_pixels(window, PlatformWindow_ChromePageWidth(window));
+}
+
+struct PluginWindow*
+PluginWindow_OpenSurfaces(struct PlatformWindow* window)
+{
+    struct ToriRSChromeNativeWindow const of = {
+        .window = window,
+        .executor = PlatformWindow_ChromeExecutor,
+        .rail_open = PlatformWindow_ChromeRailOpen,
+        .page_open = PlatformWindow_ChromeOpen,
+        .page_close = PlatformWindow_ChromeClose,
+        .rail_width = rail_width,
+        .page_width = page_width,
+    };
+    struct ToriRSChromeExec const surfaces = ToriRSChromeExec_Native(&of);
+
+    ToriRSChromeExec_NativeShow();
+    return PluginWindow_New(&surfaces);
+}
+#else
+struct PluginWindow*
+PluginWindow_OpenSurfaces(struct PlatformWindow* window)
+{
+    (void)window;
+    return NULL;
+}
+#endif

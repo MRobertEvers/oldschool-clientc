@@ -1,0 +1,510 @@
+#include "platform/crash_report.h"
+
+#include "log/torirs_log.h"
+#include "mem/torirs_mem.h"
+#include "platform/http_post.h"
+#include "telemetry/telemetry.h"
+#include <sys/file.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <sys/ucontext.h>
+
+#include <assert.h>
+#include <dirent.h>
+#include <dlfcn.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+#include <unwind.h>
+
+enum
+{
+    SAID_BYTES = 1 << 16,
+    WORDS_MOST = 1500,
+    FRAMES_MOST = 40,
+    STACK_BYTES = 1 << 16
+};
+
+/* The file. Each is text, and ends with a zero. */
+struct Record
+{
+    char who[512];
+    char state[512];
+    char end[8192]; /* "": it had not come to one */
+};
+
+struct CrashReport
+{
+    char const* directory;
+    char path[512];
+    int file;
+    struct Record* record;
+    void* stack; /* the signals', for one that ran out of its own */
+    struct HttpPost* post;
+};
+
+/* For the signals. */
+static struct Record* g_record;
+static char* g_said; /* stderr's buffer: what was said in this frame */
+
+static int const k_signals[] = { SIGABRT, SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP };
+#define SIGNALS (sizeof(k_signals) / sizeof(k_signals[0]))
+static struct sigaction g_before[SIGNALS];
+
+/* ---- stderr ---- */
+
+void
+CrashReport_CaptureStderr(void)
+{
+    void* const said =
+        mmap(NULL, SAID_BYTES, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+
+    if( said == MAP_FAILED )
+        return;
+    g_said = said;
+    setvbuf(stderr, g_said, _IOFBF, SAID_BYTES);
+}
+
+void
+CrashReport_FlushStderr(void)
+{
+    fflush(stderr);
+    /* So that what is in it at the end is of the last frame. */
+    if( g_said && g_said[0] )
+        memset(g_said, 0, SAID_BYTES);
+}
+
+/* ---- the end: nothing here may allocate or print ---- */
+
+struct Writer
+{
+    char* to;
+    size_t at;
+    size_t size;
+};
+
+static void
+put(
+    struct Writer* w,
+    char const* text,
+    size_t length)
+{
+    for( size_t i = 0; i < length && text[i] && w->at + 1 < w->size; i++ )
+        w->to[w->at++] = text[i];
+}
+
+static void
+put_text(
+    struct Writer* w,
+    char const* text)
+{
+    put(w, text, strlen(text));
+}
+
+static void
+put_hex(
+    struct Writer* w,
+    uintptr_t value)
+{
+    char digits[2 * sizeof(value)];
+    size_t count = 0;
+
+    do
+        digits[count++] = "0123456789abcdef"[value & 15];
+    while( value >>= 4 );
+    put_text(w, "0x");
+    while( count > 0 )
+        put(w, &digits[--count], 1);
+}
+
+static void
+put_place(
+    struct Writer* w,
+    uintptr_t at)
+{
+    Dl_info info = { 0 };
+
+    put_text(w, "  ");
+    if( dladdr((void*)at, &info) && info.dli_fname )
+    {
+        char const* const slash = strrchr(info.dli_fname, '/');
+
+        put_text(w, slash ? slash + 1 : info.dli_fname);
+        put_text(w, "+");
+        at -= (uintptr_t)info.dli_fbase;
+    }
+    put_hex(w, at);
+    if( info.dli_sname )
+    {
+        put_text(w, " ");
+        put_text(w, info.dli_sname);
+    }
+    put_text(w, "\n");
+}
+
+/* The instruction that failed: the walk may leave out a function that calls none. */
+static uintptr_t
+failed_at(void const* context)
+{
+    ucontext_t const* const c = context;
+
+#if defined(__APPLE__) && defined(__aarch64__)
+    return (uintptr_t)__darwin_arm_thread_state64_get_pc(c->uc_mcontext->__ss);
+#elif defined(__APPLE__)
+    return (uintptr_t)c->uc_mcontext->__ss.__rip;
+#elif defined(__aarch64__)
+    return (uintptr_t)c->uc_mcontext.pc;
+#elif defined(__arm__)
+    return (uintptr_t)c->uc_mcontext.arm_pc;
+#else
+    (void)c;
+    return 0;
+#endif
+}
+
+struct Walk
+{
+    struct Writer* w;
+    int count;
+};
+
+static _Unwind_Reason_Code
+put_frame(
+    struct _Unwind_Context* context,
+    void* user)
+{
+    struct Walk* const walk = user;
+    uintptr_t const at = _Unwind_GetIP(context);
+
+    if( at == 0 || walk->count++ == FRAMES_MOST )
+        return _URC_END_OF_STACK;
+    /* Where it comes back to: behind an abort() that is the next function already. */
+    put_place(walk->w, at - 1);
+    return _URC_NO_REASON;
+}
+
+static void
+die(
+    int signal_number,
+    siginfo_t* info,
+    void* context)
+{
+    struct Writer w = { g_record->end, 0, sizeof(g_record->end) };
+    struct Walk walk = { &w, 0 };
+    size_t which = 0;
+
+    while( which < SIGNALS && k_signals[which] != signal_number )
+        which++;
+    /* A second one, of what follows, does not come here. */
+    for( size_t i = 0; i < SIGNALS; i++ )
+        sigaction(k_signals[i], &g_before[i], NULL);
+    put_text(&w, signal_number == SIGABRT ? "abort" : "signal ");
+    if( signal_number != SIGABRT )
+    {
+        put_hex(&w, (uintptr_t)signal_number);
+        put_text(&w, " at ");
+        put_hex(&w, (uintptr_t)info->si_addr);
+        put_text(&w, ", by");
+        put_place(&w, failed_at(context));
+    }
+    put_text(&w, "\n");
+    if( g_said )
+    {
+        size_t const length = strnlen(g_said, SAID_BYTES);
+
+        put(&w, g_said + (length > WORDS_MOST ? length - WORDS_MOST : 0), WORDS_MOST);
+    }
+    put_text(&w, "\nwhere:\n");
+    (void)_Unwind_Backtrace(put_frame, &walk);
+    /* The end, when this returns; and the system's own report. */
+    raise(signal_number);
+}
+
+static void
+listen(struct CrashReport* run)
+{
+    struct sigaction action = { .sa_sigaction = die, .sa_flags = SA_SIGINFO | SA_ONSTACK };
+    stack_t stack = { .ss_size = STACK_BYTES };
+
+    run->stack = ToriMem_Alloc(ToriMem_Process(), STACK_BYTES);
+    assert(run->stack);
+    stack.ss_sp = run->stack;
+    (void)sigaltstack(&stack, NULL);
+    sigemptyset(&action.sa_mask);
+    g_record = run->record;
+    for( size_t i = 0; i < SIGNALS; i++ )
+        sigaction(k_signals[i], &action, &g_before[i]);
+}
+
+/* ---- the one before ---- */
+
+/* Without what was said in the chat. */
+static void
+leave_out_chat(char* text)
+{
+    char* to = text;
+
+    for( char* line = text; *line; )
+    {
+        size_t const length = strcspn(line, "\n") + (strchr(line, '\n') != NULL);
+
+        if( strncmp(line, "message_game:", 13) != 0 )
+        {
+            memmove(to, line, length);
+            to += length;
+        }
+        line += length;
+    }
+    *to = '\0';
+}
+
+/* What stands between quotes. */
+static void
+put_quoted(
+    struct Writer* w,
+    char const* text)
+{
+    for( ; *text; text++ )
+        if( *text == '\n' )
+            put_text(w, "\\n");
+        else if( *text == '"' || *text == '\\' )
+        {
+            put_text(w, "\\");
+            put(w, text, 1);
+        }
+        else if( (unsigned char)*text >= ' ' )
+            put(w, text, 1);
+}
+
+static void
+send(
+    struct CrashReport* run,
+    char const* report_to,
+    char const* name,
+    struct Record const* dead,
+    long long died)
+{
+    size_t const size = sizeof(*dead) * 2 + 1024;
+    char* const body = ToriMem_Calloc(ToriMem_Process(), 1, size);
+    struct Writer w = { body, 0, size };
+    char numbers[256];
+
+    assert(body);
+    snprintf(
+        numbers,
+        sizeof(numbers),
+        "{\"v\":1,\"sid\":\"v4-%d-%lld\",\"reason\":\"previous_unclean\",\"wall\":%lld,",
+        (int)getpid(),
+        (long long)time(NULL),
+        (long long)time(NULL) * 1000);
+    put_text(&w, numbers);
+    put_text(&w, "\"device\":{\"ua\":\"ToriRS v4\"},\"previous\":{\"sid\":\"v4-");
+    put_quoted(&w, name);
+    snprintf(
+        numbers,
+        sizeof(numbers),
+        "\",\"visible\":true,\"clean\":false,\"last_wall\":%lld,\"events\":[{\"n\":1,\"t\":0,"
+        "\"k\":\"%s\",\"d\":{\"who\":\"",
+        died * 1000,
+        dead->end[0] ? "native_death" : "native_killed");
+    put_text(&w, numbers);
+    put_quoted(&w, dead->who);
+    put_text(&w, "\",\"state\":\"");
+    put_quoted(&w, dead->state);
+    put_text(&w, "\",\"end\":\"");
+    put_quoted(&w, dead->end);
+    put_text(&w, "\"}}]}}");
+    run->post = HttpPost_New(report_to, body);
+    ToriMem_Free(ToriMem_Process(), body);
+}
+
+/* `path` is of a run that is over, and its file is still there. */
+static void
+take_dead(
+    struct CrashReport* run,
+    char const* report_to,
+    char const* path,
+    char const* name,
+    int file)
+{
+    struct Record* const dead = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*dead));
+    struct stat about = { 0 };
+    char kept[768];
+    FILE* to;
+
+    assert(dead);
+    (void)fstat(file, &about);
+    if( read(file, dead, sizeof(*dead)) == (ssize_t)sizeof(*dead) )
+    {
+        dead->who[sizeof(dead->who) - 1] = '\0';
+        dead->state[sizeof(dead->state) - 1] = '\0';
+        dead->end[sizeof(dead->end) - 1] = '\0';
+        leave_out_chat(dead->end);
+        snprintf(kept, sizeof(kept), "%s/died-%s", run->directory, name + strlen("run-"));
+        TORIRS_ERR(
+            "torirs4: an earlier run did not end well: %.*s (%s); see %s\n",
+            (int)strcspn(dead->end, "\n"),
+            dead->end[0] ? dead->end : "it was killed",
+            dead->state,
+            kept);
+        to = fopen(kept, "w");
+        if( to )
+        {
+            fprintf(
+                to, "%s\n%s\n%s", dead->who, dead->state, dead->end[0] ? dead->end : "killed\n");
+            fclose(to);
+        }
+        /* One a start: the others keep their file here. */
+        if( report_to && ToriTelemetry_Master() && !run->post )
+            send(run, report_to, name, dead, (long long)about.st_mtime);
+    }
+    unlink(path);
+    ToriMem_Free(ToriMem_Process(), dead);
+}
+
+/* The system lets go of a lock with the process that had it. */
+static void
+look_for_dead(
+    struct CrashReport* run,
+    char const* report_to)
+{
+    DIR* const directory = opendir(run->directory);
+    struct dirent const* entry;
+
+    while( directory && (entry = readdir(directory)) )
+    {
+        char path[768];
+        int file;
+
+        if( strncmp(entry->d_name, "run-", 4) != 0 )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", run->directory, entry->d_name);
+        file = open(path, O_RDWR);
+        if( file < 0 )
+            continue;
+        if( flock(file, LOCK_EX | LOCK_NB) == 0 )
+            take_dead(run, report_to, path, entry->d_name, file);
+        close(file);
+    }
+    if( directory )
+        closedir(directory);
+}
+
+/* ---- this one ---- */
+
+/* Every directory of it. */
+static bool
+make_directory(char const* directory)
+{
+    char path[512];
+
+    snprintf(path, sizeof(path), "%s", directory);
+    for( char* at = path + 1; *at; at++ )
+        if( *at == '/' )
+        {
+            *at = '\0';
+            (void)mkdir(path, 0755);
+            *at = '/';
+        }
+    return mkdir(path, 0755) == 0 || errno == EEXIST;
+}
+
+static bool
+open_file(struct CrashReport* run)
+{
+    snprintf(
+        run->path,
+        sizeof(run->path),
+        "%s/run-%lld-%d.txt",
+        run->directory,
+        (long long)time(NULL),
+        (int)getpid());
+    run->file = open(run->path, O_RDWR | O_CREAT | O_EXCL, 0644);
+    if( run->file < 0 || flock(run->file, LOCK_EX | LOCK_NB) != 0 ||
+        ftruncate(run->file, sizeof(*run->record)) != 0 )
+        return false;
+    run->record =
+        mmap(NULL, sizeof(*run->record), PROT_READ | PROT_WRITE, MAP_SHARED, run->file, 0);
+    return run->record != MAP_FAILED;
+}
+
+struct CrashReport*
+CrashReport_Begin(
+    char const* directory,
+    char const* report_to)
+{
+    struct CrashReport* run;
+
+    if( !directory )
+        return NULL;
+    run = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*run));
+    assert(run);
+    run->directory = directory;
+    run->file = -1;
+    if( make_directory(directory) )
+        look_for_dead(run, report_to);
+    if( !open_file(run) )
+    {
+        TORIRS_ERR("torirs4: %s: nothing can be written: a crash leaves no report\n", directory);
+        if( run->file >= 0 )
+            close(run->file);
+        HttpPost_Free(run->post);
+        ToriMem_Free(ToriMem_Process(), run);
+        return NULL;
+    }
+    snprintf(
+        run->record->who,
+        sizeof(run->record->who),
+        "torirs4, pid %d, built %s %s, begun %lld",
+        (int)getpid(),
+        __DATE__,
+        __TIME__,
+        (long long)time(NULL));
+    CrashReport_SetStatus(run, "at its start");
+    listen(run);
+    return run;
+}
+
+void
+CrashReport_SetStatus(
+    struct CrashReport* run,
+    char const* state)
+{
+    assert(state);
+    if( run )
+        snprintf(run->record->state, sizeof(run->record->state), "%s", state);
+}
+
+void
+CrashReport_SendPending(struct CrashReport* run)
+{
+    if( !run || !run->post || !HttpPost_Step(run->post) )
+        return;
+    HttpPost_Free(run->post);
+    run->post = NULL;
+}
+
+void
+CrashReport_End(struct CrashReport* run)
+{
+    stack_t const none = { .ss_flags = SS_DISABLE, .ss_size = STACK_BYTES };
+
+    if( !run )
+        return;
+    for( size_t i = 0; i < SIGNALS; i++ )
+        sigaction(k_signals[i], &g_before[i], NULL);
+    (void)sigaltstack(&none, NULL);
+    munmap(run->record, sizeof(*run->record));
+    unlink(run->path);
+    close(run->file);
+    HttpPost_Free(run->post);
+    ToriMem_Free(ToriMem_Process(), run->stack);
+    ToriMem_Free(ToriMem_Process(), run);
+}

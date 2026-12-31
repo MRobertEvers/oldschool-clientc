@@ -1,0 +1,111 @@
+#include "game/core.h"
+#include "game/rs_cs2_host.h"
+#include "game/rs_prefs.h"
+#include "game/settings_part.h"
+#include "mem/torirs_mem.h"
+#include "scheduler/game_core_scheduler.h"
+#include "telemetry/telemetry.h"
+
+#include <assert.h>
+
+struct ToriRS_Task*
+GameCore_ReadSettings(struct GameCore* core)
+{
+    char const* const file = core->config.settings;
+
+    assert(!core->settings);
+    if( !file )
+        return NULL;
+    core->settings = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*core->settings));
+    assert(core->settings);
+    RS_Prefs_SetFile(core->settings, file);
+    return CreateTask_PrefsLoad(core->settings, file);
+}
+
+void
+GameCore_ApplySettings(struct GameCore* core)
+{
+    struct RS_CS2Host* const host = core->cs2;
+
+    if( !core->settings )
+        return;
+    RS_Prefs_ApplyToHost(core->settings, host);
+    host->window_mode = host->default_window_mode;
+    if( !ToriTelemetry_MasterFromEnvironment() )
+        ToriTelemetry_SetMaster(
+            !RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_TELEMETRY_OFF));
+}
+
+/* The sliders read varps, and a 0 there is "muted" (v3: app_boot_seed_volume_varp). */
+static void
+seed_volumes(struct GameCore* core)
+{
+    static struct
+    {
+        int varp;
+        int kind;
+        int option;
+    } const volumes[] = {
+        { RS_CS2_VARP_MASTER_VOLUME, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME },
+        { RS_CS2_VARP_MUSIC_VOLUME,  RS_CS2_OPTION_GAME,   RS_CS2_GAMEOPTION_MUSIC_VOLUME    },
+        { RS_CS2_VARP_SOUND_VOLUME,  RS_CS2_OPTION_GAME,   RS_CS2_GAMEOPTION_SOUND_VOLUME    },
+        { RS_CS2_VARP_AREA_VOLUME,   RS_CS2_OPTION_GAME,   RS_CS2_GAMEOPTION_AREA_VOLUME     },
+    };
+    struct RS_CS2Host const* const host = core->cs2;
+
+    for( size_t i = 0; i < sizeof(volumes) / sizeof(volumes[0]); i++ )
+        if( VarPManager_Slot(&core->varps, volumes[i].varp) >= 0 )
+            VarPManager_SetVarpOptimistic(
+                &core->varps,
+                volumes[i].varp,
+                RS_CS2Host_GetOption(host, volumes[i].kind, volumes[i].option));
+}
+
+void
+GameCore_BeginSettings(struct GameCore* core)
+{
+    if( !core->settings )
+        return;
+    seed_volumes(core);
+    (void)RS_Prefs_CaptureFromHost(core->settings, core->cs2);
+    RS_SaveDebounce_Clear(&core->settings->save);
+}
+
+static void
+save(struct GameCore* core)
+{
+    GameCoreScheduler_Start(
+        core->scheduler, CreateTask_PrefsSave(core->settings, RS_Prefs_File(core->settings)));
+}
+
+void
+GameCore_StepSettings(struct GameCore* core)
+{
+    struct RS_Prefs* const settings = core->settings;
+
+    if( !settings || !core->cs2 || core->config.recorded_protocol )
+        return;
+    if( RS_Prefs_CaptureFromHost(settings, core->cs2) )
+        RS_SaveDebounce_Mark(&settings->save, core->steps);
+    else if( RS_SaveDebounce_Due(&settings->save, core->steps, APP_PREFS_SAVE_SETTLE_TICKS) )
+    {
+        save(core);
+        RS_SaveDebounce_Clear(&settings->save);
+    }
+}
+
+void
+GameCore_CloseSettings(struct GameCore* core)
+{
+    if( !core->settings )
+        return;
+    if( core->cs2 && !core->config.recorded_protocol &&
+        RS_SaveDebounce_Take(
+            &core->settings->save, RS_Prefs_CaptureFromHost(core->settings, core->cs2)) )
+    {
+        save(core);
+        (void)GameCoreScheduler_RunSlice(core->scheduler, 0, true);
+    }
+    ToriMem_Free(ToriMem_Process(), core->settings);
+    core->settings = NULL;
+}

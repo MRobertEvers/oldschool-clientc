@@ -1,0 +1,40 @@
+/* The state of what exists so far, in compare/digest.h's words. */
+#include "compare/digest.h"
+#include "game/core.h"
+#include "game/game_core.h"
+#include "game/rs_cs2_host.h"
+#include "game/world_part.h"
+#include "interface/interface.h"
+
+#include <assert.h>
+
+int
+GameCore_ServerTickCount(struct GameCore const* core)
+{
+    assert(core);
+    return core->server_ticks;
+}
+
+void
+GameCore_PrintDigest(
+    struct GameCore const* core,
+    FILE* dump)
+{
+    struct Digest digest = { .logic_cycle = core->steps };
+    uint64_t places = 0;
+
+    assert(core);
+    Digest_Set(&digest, DIGEST_VARPS, Digest_Varps(&core->varps, dump));
+    Digest_Set(&digest, DIGEST_VARPS_SERVER, Digest_VarpsServer(&core->varps, dump));
+    Digest_Set(&digest, DIGEST_INVS, Digest_Invs(&core->invs, dump));
+    Digest_Set(&digest, DIGEST_STATS, Digest_Stats(&core->stats, dump));
+    GameCore_DigestWorld(core, &digest, dump);
+    Digest_Set(&digest, DIGEST_CS2, Digest_Cs2(&core->varcs, dump));
+    digest.client_clock = core->cs2->client_clock;
+    if( core->interface )
+    {
+        Digest_Set(&digest, DIGEST_UI, Digest_Ui(Interface_Tree(core->interface), &places, dump));
+        Digest_Set(&digest, DIGEST_UI_PLACE, places);
+    }
+    Digest_Print(&digest, core->server_ticks);
+}

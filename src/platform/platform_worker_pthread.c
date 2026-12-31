@@ -85,10 +85,11 @@ struct Platform_Worker
     int killed;
     int state;
     /* platform_worker_share.h: what is offered (NULL: nothing), whether the worker is
-     * doing it, and the game thread's wait for that. */
+     * doing it, whether it took it, and the game thread's wait for that. */
     void (*share_work)(void* argument);
     void* share_argument;
     int share_inside;
+    int share_came;
     pthread_cond_t share_done;
 };
 
@@ -211,6 +212,7 @@ worker_main(void* arg)
             /* Taken: once, however long the share stays open. */
             worker->share_work = NULL;
             worker->share_inside = 1;
+            worker->share_came = 1;
             pthread_mutex_unlock(&worker->lock);
             work(argument);
             pthread_mutex_lock(&worker->lock);
@@ -383,19 +385,24 @@ Platform_WorkerShare_Open(
     assert(!worker->share_inside);
     worker->share_work = work;
     worker->share_argument = argument;
+    worker->share_came = 0;
     pthread_cond_signal(&worker->wake);
     pthread_mutex_unlock(&worker->lock);
 }
 
-void
+int
 Platform_WorkerShare_Close(struct Platform_Worker* worker)
 {
+    int came;
+
     assert(worker);
     pthread_mutex_lock(&worker->lock);
     worker->share_work = NULL;
     while( worker->share_inside )
         pthread_cond_wait(&worker->share_done, &worker->lock);
+    came = worker->share_came;
     pthread_mutex_unlock(&worker->lock);
+    return came;
 }
 
 void

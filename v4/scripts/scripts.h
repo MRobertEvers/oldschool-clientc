@@ -1,0 +1,73 @@
+#ifndef V4_SCRIPTS_H
+#define V4_SCRIPTS_H
+
+/*
+ * The machine that runs a client script (CS2): its arguments, its run, and what it says when it
+ * fails. Who is to run, and when, is GameCore's (game/listeners.c).
+ *
+ * A SCRIPT IS A PLAIN CALL that runs to its end. It never waits: what it computes with is in
+ * memory, and what it shows is an id that is filled later. All that a script asks of the world
+ * outside the VM goes to one function, HostExec, and that is GameCore (game/host_exec.c).
+ *
+ * The older machine, CS1 (dat1 caches), comes later.
+ */
+#include "cs2vm2/cs2vm2_host.h"
+#include "game/cs2_call.h"
+
+#include <stdint.h>
+
+struct CS2VM2_Runtime;
+struct CS2VM2_Script;
+
+struct Scripts
+{
+    struct CS2VM2_Runtime* vms; /* its random numbers are theirs who carry the ops out, too */
+    CS2VM2_HostExec_Fn exec;
+    void* user;    /* exec's CS2VM_USER(thread) */
+    uint64_t runs; /* so far */
+};
+
+/* What ran it: what event_op, event_mousex ... are in its arguments. */
+struct ScriptsEvent
+{
+    int op; /* 1..10 */
+    int sub_op;
+    int mouse_x;
+    int mouse_y;
+    int key_code; /* -1: a letter was typed */
+    int key_char;
+    int drop_component; /* where a thing is dropped */
+    int drop_child;
+    /* GameCore's to fill in. The component as scripts name it: one that a script made by its layer
+     * and its place there. */
+    int component;
+    int child;
+    char const* option; /* event_opbase: the component's; NULL: it is gone */
+};
+
+/* The window, as it can ask for it. */
+struct ScriptsWindow
+{
+    int width;
+    int height;
+    int mode; /* 1 fixed, 2 resizable */
+    int default_mode;
+};
+
+/* `call`, which is one of `script`, now and to its end. Never from inside a script. */
+void
+Scripts_Run(
+    struct Scripts* s,
+    struct CS2VM2_Script* script,
+    struct RS_CS2Call const* call,
+    struct ScriptsEvent const* event,
+    struct ScriptsWindow const* window);
+/* One that only computes: `value` in, a number out. It asks nothing but for scripts that it
+ * calls. */
+int
+Scripts_Compute(
+    struct Scripts const* s,
+    struct CS2VM2_Script* script,
+    int value);
+
+#endif

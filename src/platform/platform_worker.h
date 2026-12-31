@@ -40,10 +40,10 @@
  *
  * platform_worker_thread.c is the only caller of the mailbox.
  *
- * THE ONE EXCEPTION to "nothing is shared" is the renderer (the owner, 2026-12-28):
- * where the platform's chart says the thread takes renderer work
- * (platform_features.h), it helps draw a frame in the game thread's own memory
- * (platform_worker_share.h). Engine work never shares.
+ * THE ONE EXCEPTION to "nothing is shared" is the signal (platform_worker_share.h):
+ * where the platform's chart says the thread takes one (platform_features.h), it does
+ * a piece of work at once, in the game thread's own memory. The renderer uses it (the
+ * owner, 2026-12-28). Engine work never shares.
  */
 
 #include <stddef.h>

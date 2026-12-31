@@ -28,6 +28,8 @@ symbols.txt
 /build*/
 public/cache/
 .cache/
+# clangd's list of files, with the paths of this machine (make -C v4 commands)
+v4/compile_commands.json
 emsdk/
 android/.idea/
 

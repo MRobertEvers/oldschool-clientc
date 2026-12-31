@@ -1,0 +1,512 @@
+#include "platform/config.h"
+
+#include "bootmanifest/bootmanifest.h"
+#include "game/rs_cs2_host.h"
+#include "game/rs_prefs.h"
+#include "mem/torirs_mem.h"
+#include "net/rev/gameproto_revisions.h"
+#include "net/rsprox_recording.h"
+#include "platform/renderer_run.h"
+#include "plugin/plugin_boot_config.h"
+#include "plugin/task_plugin_io.h"
+#include "plugins/plugins.h"
+#include "ui/canvas_scale.h"
+
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+static char const k_usage[] =
+    "torirs4 --manifest <boot.ini> [--replay <recording.bin>] [--window WxH] [--renderer "
+    "gl3|gles3|soft|null]\n"
+    "        [--user NAME] [--password TEXT] [--unlocked] [--frames N] [--present-bmp "
+    "PATH[@FRAME]]\n"
+    "        [--digest] [--replay-from TICK] [--turn-camera]\n"
+    "        [--worker 0|1] [--slower N] [--seconds N] [--zoom N] [--play INPUT [--sent FILE]]\n"
+    "        [--mobile WxH@D[,L,T,R,B]] [--fingers FILE] [--show]\n"
+    "  --show           a recording, or a run that ends by itself, is neither seen nor heard "
+    "without this\n"
+    "  --unlocked       one step of the game a frame, as fast as the machine goes\n"
+    "  --frames N       stop after N\n"
+    "  --present-bmp    what is on the screen after that frame (at the end, if none is named)\n"
+    "  --replay-from    of a replay: quickly up to that server tick, and by the clock from there\n"
+    "  --seconds        stop after N seconds by the clock\n"
+    "  --zoom           how far back the camera sits (600; far out: 2160)\n"
+    "  --worker         0: all is done on the game's own thread\n"
+    "  --fps            at most so many pictures a second, whatever the settings say (50: no cap)\n"
+    "  --slower         as on a machine that is N times slower: the client's clock runs N times "
+    "faster\n"
+    "  --play           what a player did and his server sent, as v3 recorded it "
+    "(TORIRS_CMD_RECORD);\n"
+    "                   --sent gets what this client sends; --play-phase: 0..19 ms that v3's clock "
+    "was "
+    "into a step;\n"
+    "                   --live: only what the player did, with a real server\n"
+    "  --mobile         as on a phone with a glass of WxH pixels, D of them a point; L,T,R,B at "
+    "its\n"
+    "                   edges are not to be used. The mouse is a finger\n"
+    "  --fingers        made-up ones (platform/touch.h)\n"
+    "  --turn-camera    all the time, as if its key were held\n"
+    "  --digest         of a replay: the state after every server tick, for v4/tools/compare.py; "
+    "--unlocked\n"
+    "  --digest-by-clock  the same without --unlocked: with the background thread "
+    "(v4/tools/by_clock.py)\n";
+
+int
+PlatformConfig_SavedOption(int option)
+{
+    enum
+    {
+        MOST = 64 * 1024
+    };
+    char const* const path = RS_Prefs_Path();
+    FILE* const file = path ? fopen(path, "rb") : NULL;
+    struct RS_Prefs* const saved = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*saved));
+    char* const text = ToriMem_Alloc(ToriMem_Process(), MOST);
+    size_t const size = file ? fread(text, 1, MOST, file) : 0;
+    int value;
+
+    assert(saved);
+    assert(text);
+    if( file )
+        fclose(file);
+    (void)RS_Prefs_Decode(saved, text, (int)size); /* of nothing: the defaults */
+    value = saved->options[RS_CS2_OPTION_DEVICE][option];
+    ToriMem_Free(ToriMem_Process(), saved);
+    ToriMem_Free(ToriMem_Process(), text);
+    return value;
+}
+
+static bool
+read_window(
+    char const* text,
+    struct GameConfig* game)
+{
+    return sscanf(text, "%dx%d", &game->canvas_width, &game->canvas_height) == 2 &&
+           game->canvas_width >= APP_CANVAS_MIN_W && game->canvas_height >= APP_CANVAS_MIN_H;
+}
+
+static bool
+read_mobile(
+    char const* text,
+    struct PlatformConfig* config)
+{
+    struct GameConfig* const game = &config->game;
+    struct ToriRS_CmdSafeArea* const safe = &config->mobile.safe_area;
+    int density = 0;
+    int const read = sscanf(
+        text,
+        "%dx%d@%d,%d,%d,%d,%d",
+        &game->canvas_width,
+        &game->canvas_height,
+        &density,
+        &safe->left,
+        &safe->top,
+        &safe->right,
+        &safe->bottom);
+
+    safe->width = game->canvas_width;
+    safe->height = game->canvas_height;
+    config->mobile.density_percent = density * 100;
+    /* v3's RevConfig reads a phone's [..@mobile] sections by the machine that it was built for. */
+    setenv("TORIRS_REVCONFIG_PLATFORM", "mobile", 1);
+    return (read == 3 || read == 7) && game->canvas_width > 0 && game->canvas_height > 0 &&
+           density >= 1 && density <= 4;
+}
+
+static bool
+read_count(
+    char const* text,
+    uint64_t* out)
+{
+    char* end = NULL;
+
+    *out = strtoull(text, &end, 10);
+    return end != text && *end == '\0' && *out > 0;
+}
+
+static bool
+read_bmp(
+    char const* text,
+    struct PlatformConfig* config)
+{
+    char const* const at = strrchr(text, '@');
+    size_t const length = at ? (size_t)(at - text) : strlen(text);
+
+    if( length == 0 || length >= sizeof(config->bmp_path) )
+        return false;
+    memcpy(config->bmp_path, text, length);
+    config->bmp_path[length] = '\0';
+    return !at || read_count(at + 1, &config->bmp_frame);
+}
+
+/* Its packets name the types of its own revision's cache, which the manifest says where to find. */
+static bool
+use_recorded_revision(
+    struct PlatformConfig* config,
+    char const* path)
+{
+    struct BootManifest* const manifest = config->manifest;
+    int const revision = config->recording->revision;
+    char const* const hole = strstr(manifest->cache_dir_for_revision, "{revision}");
+
+    if( revision == manifest->cache_revision )
+        return true;
+    if( !hole )
+    {
+        fprintf(
+            stderr,
+            "torirs4: %s is of revision %d; the manifest's cache is of %d, and it has no "
+            "dir_for_revision\n",
+            path,
+            revision,
+            manifest->cache_revision);
+        return false;
+    }
+    snprintf(
+        manifest->cache_dir,
+        sizeof(manifest->cache_dir),
+        "%.*s%d%s",
+        (int)(hole - manifest->cache_dir_for_revision),
+        manifest->cache_dir_for_revision,
+        revision,
+        hole + strlen("{revision}"));
+    manifest->cache_revision = revision;
+    config->game.recorded_revision = revision;
+    return true;
+}
+
+/* The recording speaks its own protocol: a phone's is another than the desktop's. */
+static bool
+open_recording(
+    struct PlatformConfig* config,
+    char const* path)
+{
+    struct RsproxRecording* const recording =
+        ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*recording));
+    char why[256] = "";
+    char const* name;
+
+    assert(recording);
+    config->recording = recording;
+    if( RsproxRecording_OpenFile(recording, path, why, sizeof(why)) != 0 )
+    {
+        fprintf(stderr, "torirs4: %s: %s\n", path, why);
+        return false;
+    }
+    name = RsproxRecording_RevName(recording);
+    if( !name )
+    {
+        fprintf(
+            stderr,
+            "torirs4: %s is of revision %d, which nothing here reads\n",
+            path,
+            recording->revision);
+        return false;
+    }
+    if( !use_recorded_revision(config, path) )
+        return false;
+    config->game.recorded_protocol = name;
+    config->rev = RsproxRecording_Rev(recording);
+    if( RsproxRecording_Index(recording, config->rev, why, sizeof(why)) != 0 )
+    {
+        fprintf(stderr, "torirs4: %s: %s\n", path, why);
+        return false;
+    }
+    config->game.recorded_client_type = recording->client_type;
+    config->game.recorded_on_mobile = RsproxRecording_Mobile(recording) ? 1 : -1;
+    if( !RsproxRecording_Mobile(recording) ) /* a phone's is always resizable */
+        config->game.recorded_window_mode =
+            RsproxRecording_WindowModeBefore(recording, config->rev, 0);
+    config->game.user = "replay";
+    config->game.password = "replay";
+    return true;
+}
+
+/* A run that nobody is to see or hear. `is_check`: it plays a recording or ends by itself, so it is
+ * a program's and not a player's, and stays out of the way of whoever sits at this machine without
+ * being told. The variables, for SDL and v3's window read them. On a phone the app is the
+ * screen. */
+static void
+read_presence(
+    struct PlatformConfig* config,
+    bool is_check)
+{
+#ifndef __ANDROID__
+    if( is_check )
+    {
+        setenv("TORIRS_WINDOW_HIDDEN", "1", 0);
+        setenv("SDL_AUDIODRIVER", "dummy", 0);
+    }
+#endif
+    char const* const driver = getenv("SDL_VIDEODRIVER");
+    char const* const hidden = getenv("TORIRS_WINDOW_HIDDEN");
+    char const* const heard = getenv("TORIRS_HEADLESS_AUDIO");
+
+    config->no_screen =
+        driver && (strcmp(driver, "dummy") == 0 || strcmp(driver, "offscreen") == 0);
+    config->hidden = config->no_screen || (hidden && hidden[0] == '1');
+    config->silent = heard ? heard[0] != '1' : config->hidden || config->game.frame_locked;
+}
+
+/* Of [client:args], which is v3's command line, the one argument that is v4's. */
+static char const*
+report_to(struct BootManifest const* manifest)
+{
+    for( int i = 0; i + 1 < manifest->client_arg_count; i++ )
+        if( strcmp(manifest->client_args[i], "--report-to") == 0 )
+            return manifest->client_args[i + 1];
+    return NULL;
+}
+
+static int
+number_from(char const* variable)
+{
+    char const* const text = getenv(variable);
+
+    return text ? atoi(text) : 0;
+}
+
+/* What v3 reads `plugins=none` as (APP_PLUGINS_NONE, app.h). */
+#define MANIFEST_NO_PLUGINS (-2)
+
+/* `recorded`: what was played once is watched again. The person at this machine has settings of his
+ * own in the working folder, with plugins on that take pictures: a run that only looks takes
+ * neither them nor his folder, unless it is told to.
+ *
+ * As v3: TORIRS_PLUGINS, else the manifest's plugins=. That none is switched on by itself is the
+ * settings' affair. */
+static void
+decide_plugins(
+    struct PlatformConfig* config,
+    bool recorded)
+{
+    struct PluginBootConfig decided = { 0 };
+    char const* path = PluginPrefs_Path();
+    char const* const asked = getenv("TORIRS_PLUGINS");
+    char const* const window = getenv("TORIRS_CHROME_EXECUTOR");
+    size_t length;
+
+    PluginBootConfig_Decide(
+        &decided,
+        config->manifest->plugins == MANIFEST_NO_PLUGINS,
+        config->manifest->plugins >= 0,
+        recorded && !asked ? "0" : asked,
+        0);
+    if( recorded && !getenv("TORIRS_PLUGIN_PREFS") )
+        path = NULL;
+    config->game.plugins = decided.none           ? GAME_PLUGINS_NONE
+                           : decided.user_plugins ? GAME_PLUGINS_ALL
+                                                  : GAME_PLUGINS_OWN;
+    config->game.plugins_are_on = getenv("TORIRS_PLUGIN_MANIFEST") != NULL;
+    /* As in v3: another than "native" is none. What is played again keeps the canvas that it had.
+     */
+    config->plugin_window = config->game.plugins == GAME_PLUGINS_ALL &&
+                            (window && window[0] ? strcmp(window, "native") == 0 : !recorded);
+    if( !path )
+        return;
+    if( path[0] != '/' && !getcwd(config->plugin_settings, sizeof(config->plugin_settings) / 2) )
+        config->plugin_settings[0] = '\0';
+    length = strlen(config->plugin_settings);
+    snprintf(
+        config->plugin_settings + length,
+        sizeof(config->plugin_settings) - length,
+        "%s%s",
+        length ? "/" : "",
+        path);
+    config->game.plugin_settings = config->plugin_settings;
+    config->game.plugins_are_on |= Plugins_HasSavedSettings(config->plugin_settings);
+}
+
+static bool
+read_manifest(
+    struct PlatformConfig* config,
+    char const* path)
+{
+    struct BootManifest* const manifest = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*manifest));
+
+    assert(manifest);
+    config->manifest = manifest;
+    if( BootManifest_LoadFile(manifest, path) != 0 )
+        return false;
+    config->rev = GameProtoRev_ByName(manifest->rev_name);
+    if( !config->rev )
+    {
+        fprintf(stderr, "torirs4: %s: no revision is called \"%s\"\n", path, manifest->rev_name);
+        return false;
+    }
+    config->game.manifest_path = path;
+    config->game.user = manifest->user;
+    config->game.password = manifest->pass;
+    if( manifest->window_w > 0 && manifest->window_h > 0 )
+    {
+        config->game.canvas_width = manifest->window_w;
+        config->game.canvas_height = manifest->window_h;
+    }
+    return true;
+}
+
+bool
+PlatformConfig_Read(
+    struct PlatformConfig* config,
+    int argc,
+    char** argv)
+{
+    char const* manifest = NULL;
+    char const* replay = NULL;
+    char const* window = NULL;
+    char const* mobile = NULL;
+    char const* user = NULL;
+    char const* password = NULL;
+    bool show = false;
+
+    assert(config);
+    memset(config, 0, sizeof(*config));
+    config->game.canvas_width = APP_CANVAS_MIN_W;
+    config->game.canvas_height = APP_CANVAS_MIN_H;
+    config->slower = 1;
+    config->worker = true;
+    for( int i = 1; i < argc; i++ )
+    {
+        char const* const name = argv[i];
+        char const* value;
+        bool good = true;
+
+        if( strcmp(name, "--unlocked") == 0 || strcmp(name, "--digest") == 0 )
+        {
+            config->game.frame_locked = true;
+            config->digest |= strcmp(name, "--digest") == 0;
+            continue;
+        }
+        if( strcmp(name, "--digest-by-clock") == 0 )
+        {
+            config->digest = true;
+            continue;
+        }
+        if( strcmp(name, "--live") == 0 )
+        {
+            config->play_live = true;
+            continue;
+        }
+        if( strcmp(name, "--show") == 0 )
+        {
+            show = true;
+            continue;
+        }
+        if( strcmp(name, "--turn-camera") == 0 )
+        {
+            config->game.turns_camera = true;
+            continue;
+        }
+        value = i + 1 < argc ? argv[++i] : NULL;
+        if( !value )
+            good = false;
+        else if( strcmp(name, "--manifest") == 0 )
+            manifest = value;
+        else if( strcmp(name, "--replay") == 0 )
+            replay = value;
+        else if( strcmp(name, "--window") == 0 )
+            window = value;
+        else if( strcmp(name, "--user") == 0 )
+            user = value;
+        else if( strcmp(name, "--password") == 0 )
+            password = value;
+        else if( strcmp(name, "--frames") == 0 )
+            good = read_count(value, &config->frames);
+        else if( strcmp(name, "--seconds") == 0 )
+            good = (config->seconds = atoi(value)) > 0;
+        else if( strcmp(name, "--zoom") == 0 )
+            good = (config->game.zoom = atoi(value)) > 0;
+        else if( strcmp(name, "--worker") == 0 )
+        {
+            good = strcmp(value, "0") == 0 || strcmp(value, "1") == 0;
+            config->worker = value[0] == '1';
+        }
+        else if( strcmp(name, "--fps") == 0 )
+            good = (config->game.most_fps = atoi(value)) > 0;
+        else if( strcmp(name, "--slower") == 0 )
+            good = (config->slower = atoi(value)) > 0;
+        else if( strcmp(name, "--replay-from") == 0 )
+            good = (config->replay_from = atoi(value)) > 0;
+        else if( strcmp(name, "--renderer") == 0 )
+            good = (config->renderer = Renderer_Find(value)) != NULL;
+        else if( strcmp(name, "--play") == 0 )
+            config->play_path = value;
+        else if( strcmp(name, "--play-phase") == 0 )
+            good = (config->play_phase = atoi(value)) >= 0 && config->play_phase < 20;
+        else if( strcmp(name, "--mobile") == 0 )
+            mobile = value;
+        else if( strcmp(name, "--fingers") == 0 )
+            config->fingers_path = value;
+        else if( strcmp(name, "--sent") == 0 )
+            config->sent_path = value;
+        else if( strcmp(name, "--present-bmp") == 0 )
+            good = read_bmp(value, config);
+        else
+            good = false;
+        if( !good )
+        {
+            fprintf(stderr, "torirs4: %s %s?\n%s", name, value ? value : "", k_usage);
+            return false;
+        }
+    }
+    if( config->bmp_path[0] && !config->bmp_frame )
+        config->bmp_frame = config->frames;
+    if( !manifest || (config->digest && !replay) )
+    {
+        fputs(k_usage, stderr);
+        return false;
+    }
+    config->game.steps_by_clock = config->play_path != NULL && !config->play_live;
+    config->game.frame_locked |= config->game.steps_by_clock;
+    config->game.settings = config->game.frame_locked ? NULL : RS_Prefs_Path();
+    if( !read_manifest(config, manifest) )
+        return false;
+    decide_plugins(config, replay != NULL || config->play_path != NULL);
+    if( user )
+        config->game.user = user;
+    if( password )
+        config->game.password = password;
+    if( window && !read_window(window, &config->game) )
+    {
+        fprintf(
+            stderr,
+            "torirs4: --window %s: at least %dx%d\n",
+            window,
+            APP_CANVAS_MIN_W,
+            APP_CANVAS_MIN_H);
+        return false;
+    }
+    if( mobile && !read_mobile(mobile, config) )
+    {
+        fprintf(stderr, "torirs4: --mobile %s: WxH@D or WxH@D,L,T,R,B; D is 1 to 4\n", mobile);
+        return false;
+    }
+    read_presence(
+        config,
+        !show && (replay || config->play_path || config->frames || config->seconds ||
+                  config->bmp_path[0]));
+    config->game.strict_lookups = number_from("TORIRS_SCAN_METER_STRICT") == 1;
+    config->report_to = report_to(config->manifest);
+    config->runs_dir = getenv("TORIRS_V4_RUNS");
+    if( !config->runs_dir && !config->hidden )
+        config->runs_dir = "logs/v4";
+    config->dump_path = getenv("TORIRS_DIGEST_DUMP");
+    config->dump_tick = number_from("TORIRS_DIGEST_DUMP_TICK");
+    config->last_tick = number_from("TORIRS_DIGEST_LAST_TICK");
+    return !replay || open_recording(config, replay);
+}
+
+void
+PlatformConfig_Free(struct PlatformConfig* config)
+{
+    assert(config);
+    if( config->recording )
+        RsproxRecording_Free(config->recording);
+    ToriMem_Free(ToriMem_Process(), config->recording);
+    ToriMem_Free(ToriMem_Process(), config->manifest);
+    config->recording = NULL;
+    config->manifest = NULL;
+}
