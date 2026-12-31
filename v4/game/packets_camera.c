@@ -8,6 +8,7 @@
 #include "log/torirs_log.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/revpacket.h"
+#include "playerdata/menu_options.h"
 #include "revision/revision.h"
 #include "ui/uitree_host.h"
 #include "world/boats.h"
@@ -292,42 +293,21 @@ handle_camera_packet(
 
 /* ---- the menu's rules: read when it opens ---- */
 
-/* Of a view of the world, or (-2) of all that have none of their own. A boat that is not here yet
- * takes them as it comes. */
 static void
 set_interaction_modes(
     struct GameCore* core,
     struct PktInteractionMode const* p,
     bool reset)
 {
-    struct RS_InteractionMode* const modes = &core->interaction_modes;
-    int const world = (int16_t)p->world_id;
-    int view;
+    struct InteractionModes const modes = { .tile = p->tile_mode, .entity = p->entity_mode };
+    int const boat = (int16_t)p->world_id;
+    /* From revision 237 on 0 is the big map; before, -1. */
+    int const view = GameWorld_FindViewOfBoat(
+        core->world, boat == 0 && core->protocol->number >= 237 ? WORLDVIEW_WIRE_ROOT : boat);
 
-    if( !reset &&
-        (p->tile_mode < 0 || p->tile_mode > 2 || p->entity_mode < 0 || p->entity_mode > 3) )
-    {
+    if( !PlayerData_SetInteractionModes(core->player_data, boat, view, reset ? NULL : &modes) )
         TORIRS_LOG(
             "packet: interaction modes %d/%d, which there are not\n", p->tile_mode, p->entity_mode);
-        return;
-    }
-    if( world == -2 )
-    {
-        if( !reset )
-            RS_InteractionMode_SetDefaults(modes, p->tile_mode, p->entity_mode);
-        return;
-    }
-    /* From revision 237 on 0 is the big map; before, -1. */
-    view = GameWorld_FindViewOfBoat(
-        core->world, world == 0 && core->protocol->number >= 237 ? WORLDVIEW_WIRE_ROOT : world);
-    if( view == WORLDVIEW_SLOT_NONE && reset )
-        RS_InteractionMode_ForgetHeld(modes, world);
-    else if( view == WORLDVIEW_SLOT_NONE )
-        (void)RS_InteractionMode_Hold(modes, world, p->tile_mode, p->entity_mode);
-    else if( reset )
-        RS_InteractionMode_ResetView(modes, view);
-    else
-        RS_InteractionMode_SetView(modes, view, p->tile_mode, p->entity_mode);
 }
 
 /* ---- all ---- */
@@ -383,13 +363,13 @@ GameCore_HandleCameraPacket(
             packet->packet_type == PKT_NAME_RESET_INTERACTION_MODE);
         return true;
     case PKT_NAME_HIDENPCOPS:
-        core->hidden_ops.npc = packet->_hide_ops.hidden != 0;
+        PlayerData_HideOptions(core->player_data, OPTIONS_OF_NPCS, packet->_hide_ops.hidden != 0);
         return true;
     case PKT_NAME_HIDELOCOPS:
-        core->hidden_ops.loc = packet->_hide_ops.hidden != 0;
+        PlayerData_HideOptions(core->player_data, OPTIONS_OF_LOCS, packet->_hide_ops.hidden != 0);
         return true;
     case PKT_NAME_HIDEOBJOPS:
-        core->hidden_ops.obj = packet->_hide_ops.hidden != 0;
+        PlayerData_HideOptions(core->player_data, OPTIONS_OF_ITEMS, packet->_hide_ops.hidden != 0);
         return true;
     default:
         return handle_camera_packet(core, packet);

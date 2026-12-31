@@ -30,12 +30,10 @@ reset_player_data(struct GameCore* core)
     core->appearance_cache = NULL;
     RS_Chat_Free(&core->chat);
     core->chat.message_count = 0;
-    GameCore_ResetPlayerOps(core);
+    GameCore_ResetMenuOptions(core);
     WorldMap_SetHeatmapOn(&core->world_map, false);
     if( core->scene )
         GameCore_SetSky(core, -1); /* nobody says that there is none */
-    RS_InteractionMode_Reset(&core->interaction_modes);
-    memset(&core->hidden_ops, 0, sizeof(core->hidden_ops));
     GameCore_ResetInterface(core);
     GameCore_ResetScripts(core); /* and clans, chats, the exchange */
     if( core->interface )

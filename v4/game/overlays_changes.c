@@ -20,6 +20,7 @@
 #include "interface/layers.h"
 #include "painter/world_painter.h"
 #include "playerdata/friends.h"
+#include "playerdata/settings_2004.h"
 #include "playerdata/variables.h"
 #include "render/torirs_world_projection.h"
 #include "revconfig/revconfig_refs.h"
@@ -653,14 +654,16 @@ GameCore_PaintOverlays(struct GameCore* core)
     if( view->kind != UITREE_EMIT_WORLD || !core->picture.world_order )
         return;
     eye = GameCore_GetPictureCamera(core);
-    look = (struct OverlaysSettings){ .view_x = view->x,
-                                      .view_y = view->y,
-                                      .view_width = view->w,
-                                      .view_height = view->h,
-                                      .cycle = GameWorld_GetRootMap(core->world)->cycle,
-                                      .plain_speech = core->client_varps.plain_speech,
-                                      .small = get_overlay_font(core, "p11"),
-                                      .bold = get_overlay_font(core, "b12") };
+    look =
+        (struct OverlaysSettings){ .view_x = view->x,
+                                   .view_y = view->y,
+                                   .view_width = view->w,
+                                   .view_height = view->h,
+                                   .cycle = GameWorld_GetRootMap(core->world)->cycle,
+                                   .plain_speech =
+                                       PlayerData_GetSettings2004(core->player_data)->plain_speech,
+                                   .small = get_overlay_font(core, "p11"),
+                                   .bold = get_overlay_font(core, "b12") };
     if( core->cs2->client.draw_player_names )
         look.names = get_overlay_font(core, "p12");
     Overlays_BeginFrame(&core->overlays, &look);

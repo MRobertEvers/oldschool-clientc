@@ -21,6 +21,7 @@
 #include "net/jbase37.h"
 #include "net/net.h"
 #include "net/rev/revpacket.h"
+#include "playerdata/variables.h"
 #include "ui/uitree.h"
 
 #include <stdint.h>
@@ -209,6 +210,19 @@ chat_box_shows(char const* text)
     return false;
 }
 
+/* The varp that the client reads as one of its settings. */
+static void
+set_varp_with_code(
+    int code,
+    int value)
+{
+    int varp = 0;
+
+    while( PlayerData_GetVarpClientCode(g_core->player_data, varp) != code )
+        CHECK(++varp < 10000);
+    GameCore_SetVarp(g_core, varp, value);
+}
+
 static void
 test_letter(void)
 {
@@ -228,14 +242,12 @@ test_letter(void)
     CHECK(
         last_line_is(RS_CHAT_TYPE_PRIVATE_FROM_MOD, "<img=1>Bob Smith", "Hello there. Is it you"));
     /* Split: they stand over the world, and not in the chat box. */
-    g_core->client_varps.split_letters = true;
-    GameCore_InvalidateChatBox(g_core);
+    set_varp_with_code(8, 1);
     GameCore_UpdateChatBox(g_core);
     CHECK(!chat_box_shows("Hello there. Is it you"));
     CHECK(
         last_line_is(RS_CHAT_TYPE_PRIVATE_FROM_MOD, "<img=1>Bob Smith", "Hello there. Is it you"));
-    g_core->client_varps.split_letters = false;
-    GameCore_InvalidateChatBox(g_core);
+    set_varp_with_code(8, 0);
     GameCore_UpdateChatBox(g_core);
     CHECK(chat_box_shows("Hello there. Is it you"));
     printf("ok   a private message has the name and the sentences as they were shown\n");

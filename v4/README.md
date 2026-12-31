@@ -87,7 +87,7 @@ picture, the kinds of background work. They are listed there too. What a module 
 | Folder | What it does | What it does not |
 |---|---|---|
 | `world/` | Owns the map and every player, npc, loc, item, projectile, graphic and boat, and says which model each shows | Has ids of models and no models; knows no types of the cache |
-| `playerdata/` | Owns what the server and the scripts have said of the player: varps, varbits and varcs, skills, inventories, friends and ignored, the chat's filters. Notes each varp that is written, also by a script | Informs nobody: GameCore takes the notes |
+| `playerdata/` | Owns what the server and the scripts have said of the player: varps, varbits and varcs, skills, inventories, friends and ignored, the chat's filters, what a menu may offer, 2004's settings, loot. Notes each varp that is written, also by a script | Informs nobody: GameCore takes the notes |
 | `scene/` | Owns every asset, under an id that is there before the asset is; writes commands for the renderer and the mixer | Loads nothing, and does not know who draws |
 | `scripts/` | Runs one client script (CS2), from its start to its end | Does not choose which one, or when |
 | `conditions/` | Works out the conditions of 2004's interfaces (CS1) | Does not look for changes: it is told of them |
@@ -208,8 +208,10 @@ with a key where v3 does something else, or less:
    than a request. What has state of its own is a module; a calculation without state may be called by anyone.
 
    What a module has inside is its own. GameCore asks and changes the components through `interface/*.h`, not by a
-   `UITree_` function of v3's, and the world through `world/*.h`; what those find is handed out as `const`. v3's own code that
-   wants the whole tree or the whole world is handed it (`Interface_GetTree`, `GameWorld_GetV3World`). `make check` refuses both kinds of calls elsewhere; the
+   `UITree_` function of v3's, the world through `world/*.h`, and what the player has
+   through `playerdata/*.h`; what those find is handed out as `const`. v3's own code that
+   wants the whole tree or the whole world is handed it (`Interface_GetTree`, `GameWorld_GetV3World`,
+   `PlayerData_GetV3Data`). `make check` refuses these calls elsewhere; the
    few exceptions are in `tools/boundaries.py`, each with its reason.
 2. **Who changes something calls one GameCore function, and that function tells whom it concerns, there and then.**
    Nothing finds a change by comparing with what was.

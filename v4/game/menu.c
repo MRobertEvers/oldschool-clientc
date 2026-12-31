@@ -26,7 +26,9 @@
 #include "interface/item_cells.h"
 #include "interface/nodes.h"
 #include "net/net_out.h"
+#include "playerdata/menu_options.h"
 #include "playerdata/player_data.h"
+#include "playerdata/settings_2004.h"
 #include "playerdata/variables.h"
 #include "revision/revision.h"
 #include "revision/text_markup.h"
@@ -175,10 +177,14 @@ static struct RS_MinimenuSelection
 make_menu_selection(struct GameCore* core)
 {
     struct UITargetSelect const* const armed = &core->pointer.armed;
-    struct RS_MinimenuSelection s = { .mode = RS_MINIMENU_SELECT_NONE,
-                                      .hide_npc_ops = core->hidden_ops.npc,
-                                      .hide_loc_ops = core->hidden_ops.loc,
-                                      .hide_obj_ops = core->hidden_ops.obj };
+    struct PlayerData const* const player = core->player_data;
+    struct InteractionModes const modes = PlayerData_GetInteractionModes(player, WORLDVIEW_ROOT);
+    struct RS_MinimenuSelection s = {
+        .mode = RS_MINIMENU_SELECT_NONE,
+        .hide_npc_ops = PlayerData_AreOptionsHidden(player, OPTIONS_OF_NPCS),
+        .hide_loc_ops = PlayerData_AreOptionsHidden(player, OPTIONS_OF_LOCS),
+        .hide_obj_ops = PlayerData_AreOptionsHidden(player, OPTIONS_OF_ITEMS)
+    };
 
     if( armed->obj.active )
     {
@@ -195,10 +201,7 @@ make_menu_selection(struct GameCore* core)
         s.target_mask_held_bit = core->rules.features.target_mask_held;
     }
     RS_Minimenu_SetInteractionModes(
-        &s,
-        RS_InteractionMode_Tile(&core->interaction_modes, WORLDVIEW_ROOT),
-        RS_InteractionMode_Entity(&core->interaction_modes, WORLDVIEW_ROOT),
-        GameWorld_GetPlayerBoat(core->world) == WORLDVIEW_ROOT);
+        &s, modes.tile, modes.entity, GameWorld_GetPlayerBoat(core->world) == WORLDVIEW_ROOT);
     return s;
 }
 
@@ -211,7 +214,7 @@ build_menu(
     bool opening,
     struct UIMinimenu* out)
 {
-    struct RS_PlayerOps const* const ops = &core->player_ops;
+    struct RS_PlayerOps const* const ops = PlayerData_GetPlayerOptions(core->player_data);
     struct V3World const world = GameWorld_GetV3World(core->world);
     struct RS_MinimenuBuildCtx ctx = {
         .tree = Interface_GetTree(core->interface),
@@ -561,7 +564,8 @@ GameCore_RunDefaultOption(
     build_menu(core, x, y, in_world, false, menu);
     GameCore_LetPluginsEditMenu(core, menu, false);
     if( Interface_HasGameframe(core->interface) &&
-        Menu_ShouldOpenOnLeftClick(menu, core->client_varps.one_mouse_button) )
+        Menu_ShouldOpenOnLeftClick(
+            menu, PlayerData_GetSettings2004(core->player_data)->one_mouse_button) )
     {
         GameCore_OpenMenu(core, x, y);
         return true;

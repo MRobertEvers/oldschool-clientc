@@ -14,6 +14,7 @@
 #include "mem/torirs_mem_libs.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/revpacket.h"
+#include "playerdata/menu_options.h"
 #include "world/game_world.h"
 
 #include <stdint.h>
@@ -105,7 +106,7 @@ test_areas(void)
 
     for( size_t i = 0; i < sizeof(k_places) / sizeof(k_places[0]); i++ )
     {
-        struct RS_PlayerOps const* const ops = &g_core->player_ops;
+        struct RS_PlayerOps const* const ops = PlayerData_GetPlayerOptions(g_core->player_data);
 
         stand_at(k_places[i].x, k_places[i].z);
         if( strcmp(ops->text[0], k_places[i].duel) != 0 ||
@@ -170,9 +171,9 @@ test_newer_server(void)
 {
     g_core->protocol = GameProtoRev_ByName("lc254");
     CHECK(g_core->protocol);
-    RS_PlayerOps_Set(&g_core->player_ops, 0, "Challenge", 0);
+    PlayerData_SetPlayerOption(g_core->player_data, 1, "Challenge", false);
     stand_at(3100, 3600);
-    CHECK(strcmp(g_core->player_ops.text[0], "Challenge") == 0);
+    CHECK(strcmp(PlayerData_GetPlayerOptions(g_core->player_data)->text[0], "Challenge") == 0);
     CHECK(!GameCore_HasCombatAreaSign(g_core));
     printf("ok   a server that says it itself is believed\n");
 }

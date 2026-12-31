@@ -10,6 +10,7 @@
 #include "game/paint.h"
 #include "game/rs_attack_option.h"
 #include "game/rs_cs2_host.h"
+#include "game/rs_player_ops.h"
 #include "game/world_changes.h"
 #include "interface/interface.h"
 #include "interface/item_cells.h"
@@ -17,6 +18,7 @@
 #include "mem/torirs_mem_libs.h"
 #include "painters/painters.h"
 #include "platform/platform_x_io.h"
+#include "playerdata/menu_options.h"
 #include "playerdata/variables.h"
 #include "recorded_server.h"
 #include "scene/scene.h"
@@ -656,7 +658,7 @@ test_attack_options(struct GameCore* core)
 
         GameCore_SetVarp(core, of_npcs, option);
         GameCore_SetVarp(core, of_players, option);
-        CHECK(core->player_ops.player_attack_option == option);
+        CHECK(PlayerData_GetPlayerOptions(core->player_data)->player_attack_option == option);
         point_at(core, x, y);
         GameCore_BuildHoverText(core, x, y, true);
         for( int i = 0; i < menu->option_count; i++ )
@@ -671,11 +673,15 @@ test_attack_options(struct GameCore* core)
             (attack_at > walk_at) ==
             (option == RS_ATTACK_OPTION_LEFTCLICK || option == RS_ATTACK_OPTION_DEPENDS));
     }
-    GameCore_ResetPlayerOps(core);
-    CHECK(core->player_ops.npc_attack_option == RS_ATTACK_OPTION_HIDDEN);
+    GameCore_ResetMenuOptions(core);
+    CHECK(
+        PlayerData_GetPlayerOptions(core->player_data)->npc_attack_option ==
+        RS_ATTACK_OPTION_HIDDEN);
     GameCore_SetVarp(core, of_npcs, 3);
     GameCore_SetVarp(core, of_npcs, 0);
-    CHECK(core->player_ops.npc_attack_option == RS_ATTACK_OPTION_DEPENDS);
+    CHECK(
+        PlayerData_GetPlayerOptions(core->player_data)->npc_attack_option ==
+        RS_ATTACK_OPTION_DEPENDS);
     OK("the attack options: a left click, a row of the menu, or no row");
 }
 

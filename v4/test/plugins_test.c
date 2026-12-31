@@ -779,6 +779,19 @@ put_things(void)
     g_api->scene.instance_active(g_api, g_thing, true);
 }
 
+/* The varp that the client reads as one of its settings. */
+static void
+set_varp_with_code(
+    int code,
+    int value)
+{
+    int varp = 0;
+
+    while( PlayerData_GetVarpClientCode(g_core->player_data, varp) != code )
+        CHECK(++varp < 10000);
+    GameCore_SetVarp(g_core, varp, value);
+}
+
 /* It has no component id, as nothing has that a plugin made. */
 static void
 test_word_pressed(void)
@@ -792,7 +805,7 @@ test_word_pressed(void)
     frames(2);
     x = g_word_at.x + g_word_at.width / 2;
     y = g_word_at.y + g_word_at.height / 2;
-    g_core->client_varps.one_mouse_button = 0; /* the test's server has set it */
+    set_varp_with_code(5, 0); /* the test's server has set it */
     press(TORIRSM_LEFT, x, y);
     CHECK(g_word_presses == before + 1);
     press(TORIRSM_RIGHT, x, y);

@@ -28,7 +28,7 @@ OWN = {
     "gameframe": r"engine/uitree_builder/uitree_builder_manifest\.h input/torirs_keymap\.h ui/",
     "interface": r"ui/ engine/uitree_from_component engine/torirs_component cs1vm/cs1_opcode\.h game/rs_clientcode\.h game/rs_session_info\.h game/rs_social\.h",
     # v3's structs for what the player has.
-    "playerdata": r"game/rs_player_stats\.h game/rs_social\.h game/rs_ui_slots\.h inv/ net/rev/revpacket\.h varc/ varp/",
+    "playerdata": r"game/rs_attack_option\.h game/rs_interaction_mode\.h game/rs_loot_store\.h game/rs_player_ops\.h game/rs_player_stats\.h game/rs_social\.h game/rs_ui_slots\.h inv/ net/rev/revpacket\.h varc/ varp/",
     # Zones, ids and numbers.
     "maploading": r"",
     # v3's builder of a world, which nobody else needs.
@@ -149,4 +149,22 @@ V3_TREE_USERS = {
 V3_IO_USERS = {
     "game/game_host.h": "GameHost has it",
     "game/background_tasks.c": "CacheLibrary_NewClient",
+}
+
+# WHAT THE PLAYER HAS is changed and asked by the functions of v4/playerdata/. GameCore calls none of v3's for it, but for
+# these: they have no state, or it is not the player's.
+PLAYER_DATA_CALL = r"\b((?:VarPManager_|VarCManager_|InvManager_|RS_PlayerStats_|RS_Social_|RS_PlayerOps_|RS_InteractionMode_|RS_AttackOption_|LootStore_)[A-Za-z]\w*)\s*\("
+PLAYER_DATA_CALCULATIONS = {
+    "RS_Social_DisplayName": "a name as the client of 2004 shows it",
+    "RS_Social_SameName": "whether two spellings are one name",
+    "InvManager_Init": "title_requests.c: v3's builder of the title insists on inventories, and is given none",
+    "InvManager_Free": "the same",
+}
+# Files that hand v3's structs of it to functions of v3 that write into them (PlayerData_GetV3Data), and to which.
+V3_PLAYER_DATA_USERS = {
+    "game/changes.c": "v3's rules of the server's packets (RS_ServerState_Apply)",
+    "game/scripts_changes.c": "v3's host of the scripts, and the conditions of 2004",
+    "game/startup_dat1.c": "v3's loader of what the varps are",
+    "game/startup_dat2.c": "the same",
+    "game/menu.c": "v3's menu (RS_Minimenu_Build)",
 }

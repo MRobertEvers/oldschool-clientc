@@ -13,6 +13,7 @@
 #include "net/rev/revpacket.h"
 #include "painter/painter_map.h"
 #include "painter/world_painter.h"
+#include "playerdata/menu_options.h"
 #include "playerdata/variables.h"
 #include "revision/revision.h"
 #include "sailing/boats.h"
@@ -98,7 +99,7 @@ GameCore_RemoveBoat(
     release_boat_assets(core, view);
     GameWorld_RemoveBoat(core->world, view);
     MapLoading_RemoveView(&core->map_loading, view);
-    RS_InteractionMode_ResetView(&core->interaction_modes, view);
+    PlayerData_ResetInteractionModesOfView(core->player_data, view);
 }
 
 /* The boats of the view, in the order in which they came; those past the count have gone. */
@@ -171,7 +172,7 @@ GameCore_ApplyBoatInfo(
                                .op_mask = spawn->op_mask });
         if( added < 0 )
             continue;
-        (void)RS_InteractionMode_TakeHeld(&core->interaction_modes, spawn->id, added);
+        PlayerData_ApplyKeptInteractionModes(core->player_data, spawn->id, added);
         core->boats.idle_animations[added] =
             lock_sequence(core, GameWorld_GetBoat(w, added)->config->anim_id);
         if( spawn->has_seq )

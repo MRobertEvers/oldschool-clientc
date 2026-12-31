@@ -6,6 +6,7 @@
 #include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "overlays/overlays.h"
+#include "playerdata/settings_2004.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "session/session.h"
@@ -41,7 +42,8 @@ bool
 GameCore_HasSplitPrivateChat(struct GameCore const* core)
 {
     assert(core);
-    return Interface_HasGameframe(core->interface) && core->client_varps.split_letters;
+    return Interface_HasGameframe(core->interface) &&
+           PlayerData_GetSettings2004(core->player_data)->split_private_chat;
 }
 
 static bool

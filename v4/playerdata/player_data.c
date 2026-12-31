@@ -15,6 +15,8 @@ PlayerData_New(void)
     RS_PlayerStats_Init(&data->stats);
     InvManager_Init(&data->inventories);
     RS_Social_Init(&data->friends);
+    LootStore_Init(&data->loot);
+    PlayerData_ResetMenuOptions(data, false);
     return data;
 }
 
@@ -25,6 +27,7 @@ PlayerData_Free(struct PlayerData* data)
         return;
     PlayerData_FreeVariables(data);
     InvManager_Free(&data->inventories);
+    LootStore_Free(&data->loot);
     ToriMem_Free(ToriMem_Session(), data);
 }
 
@@ -37,5 +40,7 @@ PlayerData_GetV3Data(struct PlayerData* data)
                                   .stats = &data->stats,
                                   .inventories = &data->inventories,
                                   .friends = &data->friends,
-                                  .chat_filters = data->chat_filters };
+                                  .chat_filters = data->chat_filters,
+                                  .player_options = &data->player_options,
+                                  .loot = &data->loot };
 }

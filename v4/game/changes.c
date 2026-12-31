@@ -2,13 +2,11 @@
 #include "game/chat_lines_2004.h"
 #include "game/component_buttons_2004.h"
 #include "game/core.h"
-#include "game/rs_attack_option.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_entity_sync.h"
 #include "game/rs_hint_arrow.h"
 #include "game/rs_interaction_mode.h"
 #include "game/rs_npc_update_origin.h"
-#include "game/rs_player_ops.h"
 #include "game/rs_server_state.h"
 #include "game/rs_server_tick.h"
 #include "game/scripts_changes.h"
@@ -18,6 +16,7 @@
 #include "net/rev/revpacket.h"
 #include "net/session_end.h"
 #include "playerdata/inventories.h"
+#include "playerdata/menu_options.h"
 #include "playerdata/player_data.h"
 #include "playerdata/stats.h"
 #include "playerdata/variables.h"
@@ -31,34 +30,16 @@
 
 /* ---- varps ---- */
 
-void
-GameCore_ResetPlayerOps(struct GameCore* core)
+static bool
+has_attack_settings(struct GameCore const* core)
 {
-    int const option =
-        core->rules.features.attack_option_model == TORIRS_ATTACK_OPTION_MODEL_SETTINGS
-            ? RS_ATTACK_OPTION_DEFAULT
-            : RS_ATTACK_OPTION_DEPENDS;
-
-    core->player_ops =
-        (struct RS_PlayerOps){ .player_attack_option = option, .npc_attack_option = option };
+    return core->rules.features.attack_option_model == TORIRS_ATTACK_OPTION_MODEL_SETTINGS;
 }
 
-/* Whether "Attack" is a left click, a row of the menu, or not there: two settings, which only the
- * server says. (A script that sets one tells the server, and that says it back.) */
-static void
-set_attack_option(
-    struct GameCore* core,
-    int varp)
+void
+GameCore_ResetMenuOptions(struct GameCore* core)
 {
-    int const code = PlayerData_GetVarpClientCode(core->player_data, varp);
-    int const option = RS_AttackOption_FromVarp(PlayerData_GetVarp(core->player_data, varp));
-
-    if( core->rules.features.attack_option_model != TORIRS_ATTACK_OPTION_MODEL_SETTINGS )
-        return;
-    if( code == RS_ATTACK_OPTION_CLIENTCODE_PLAYER )
-        RS_PlayerOps_SetPlayerAttackOption(&core->player_ops, option);
-    else if( code == RS_ATTACK_OPTION_CLIENTCODE_NPC )
-        RS_PlayerOps_SetNpcAttackOption(&core->player_ops, option);
+    PlayerData_ResetMenuOptions(core->player_data, has_attack_settings(core));
 }
 
 /* It has another value, whoever wrote it: a script, too. */
@@ -92,8 +73,9 @@ notify_varp_listeners(
     struct GameCore* core,
     int varp)
 {
-    if( varp >= 0 )
-        set_attack_option(core, varp);
+    /* Not for a script's: it tells the server, and that says it back. */
+    if( varp >= 0 && has_attack_settings(core) )
+        PlayerData_ApplyAttackVarp(core->player_data, varp);
     RS_CS2Host_NotifyVarChanged(core->cs2, varp);
     Conditions_MarkChanged(&core->conditions, CONDITION_VARPS);
 }
@@ -286,7 +268,7 @@ apply_with_v3(
         .social = player.friends,
         .chat_filter_mode = player.chat_filters,
         .session_info = &Session_GetServerInfo(core->session)->info,
-        .player_ops = &core->player_ops,
+        .player_ops = player.player_options,
         .rev_number = core->protocol->number,
         .staff_mod_level = Session_Player(core->session).staff_mod_level,
         .if_texts = &not_written.if_texts,

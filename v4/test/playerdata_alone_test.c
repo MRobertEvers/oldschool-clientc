@@ -2,6 +2,9 @@
  * The player's data without a game: `make -C v4 test-playerdata_alone`. What the server and a
  * script write, what is left of it, and what is told of it.
  */
+#include "game/rs_attack_option.h"
+#include "game/rs_loot_store.h"
+#include "game/rs_player_ops.h"
 #include "game/rs_player_stats.h"
 #include "game/rs_social.h"
 #include "game/rs_ui_slots.h"
@@ -9,7 +12,10 @@
 #include "net/rev/revpacket.h"
 #include "playerdata/friends.h"
 #include "playerdata/inventories.h"
+#include "playerdata/loot.h"
+#include "playerdata/menu_options.h"
 #include "playerdata/player_data.h"
+#include "playerdata/settings_2004.h"
 #include "playerdata/stats.h"
 #include "playerdata/variables.h"
 #include "varp/varp_manager.h"
@@ -35,14 +41,23 @@ enum
 {
     VARP_COUNT = 400,
     VARP_RUN = 173,
+    VARP_MUSIC = 168,
+    VARP_ONE_BUTTON = 170,
+    VARP_SPLIT_CHAT = 287,
+    VARP_PLAYER_ATTACK = 390,
+    VARP_NPC_ATTACK = 391,
     VARP_WITH_BITS = 318,
     VARBIT_COUNT = 5
 };
 
+/* What the cache says of a varp to the client: 18 and 22 are the two attack options. */
 static struct PlayerData*
 new_data(void)
 {
-    static struct VarPType const types[VARP_COUNT] = { 0 };
+    static struct VarPType const types[VARP_COUNT] = {
+        [VARP_MUSIC] = { 3 },          [VARP_ONE_BUTTON] = { 5 },  [VARP_SPLIT_CHAT] = { 8 },
+        [VARP_PLAYER_ATTACK] = { 18 }, [VARP_NPC_ATTACK] = { 22 },
+    };
     struct VarBitType varbits[VARBIT_COUNT];
     struct PlayerData* const data = PlayerData_New();
     struct VarPManager* const varps = PlayerData_GetV3Data(data).varps;
@@ -349,6 +364,116 @@ test_friends(void)
        "friends");
 }
 
+/* ---- the menu ---- */
+
+static bool
+has_modes(
+    struct PlayerData const* data,
+    int view,
+    int tile,
+    int entity)
+{
+    struct InteractionModes const modes = PlayerData_GetInteractionModes(data, view);
+
+    return modes.tile == tile && modes.entity == entity;
+}
+
+static void
+test_menu_options(void)
+{
+    struct PlayerData* const data = new_data();
+    struct RS_PlayerOps const* const options = PlayerData_GetPlayerOptions(data);
+
+    PlayerData_ResetMenuOptions(data, true);
+    CHECK(options->npc_attack_option == RS_ATTACK_OPTION_HIDDEN);
+    PlayerData_SetVarp(data, VARP_NPC_ATTACK, RS_ATTACK_OPTION_RIGHTCLICK);
+    PlayerData_ApplyAttackVarp(data, VARP_NPC_ATTACK);
+    PlayerData_ApplyAttackVarp(data, VARP_RUN);
+    CHECK(options->npc_attack_option == RS_ATTACK_OPTION_RIGHTCLICK);
+    CHECK(options->player_attack_option == RS_ATTACK_OPTION_HIDDEN);
+    PlayerData_SetPlayerOption(data, 4, "Trade with", true);
+    PlayerData_HideOptions(data, OPTIONS_OF_LOCS, true);
+    CHECK(strcmp(options->text[3], "Trade with") == 0);
+    CHECK(PlayerData_AreOptionsHidden(data, OPTIONS_OF_LOCS));
+    CHECK(!PlayerData_AreOptionsHidden(data, OPTIONS_OF_NPCS));
+    OK("the attack options by their varps, a player's options, and options that are hidden");
+
+    CHECK(has_modes(data, 0, 1, 1));
+    CHECK(PlayerData_SetInteractionModes(
+        data, INTERACTION_BOAT_ANY, INTERACTION_VIEW_NONE, &(struct InteractionModes){ 2, 0 }));
+    CHECK(has_modes(data, 0, 2, 0));
+    CHECK(PlayerData_SetInteractionModes(data, 0, 0, &(struct InteractionModes){ 0, 3 }));
+    CHECK(has_modes(data, 0, 0, 3));
+    CHECK(has_modes(data, 1, 2, 0));
+    CHECK(!PlayerData_SetInteractionModes(data, 0, 0, &(struct InteractionModes){ 3, 0 }));
+    CHECK(has_modes(data, 0, 0, 3));
+    CHECK(PlayerData_SetInteractionModes(data, 0, 0, NULL));
+    CHECK(has_modes(data, 0, 2, 0));
+    /* A boat that comes after its modes, as view 1; and one that does not have any. */
+    CHECK(PlayerData_SetInteractionModes(
+        data, 501, INTERACTION_VIEW_NONE, &(struct InteractionModes){ 1, 2 }));
+    PlayerData_ApplyKeptInteractionModes(data, 502, 2);
+    PlayerData_ApplyKeptInteractionModes(data, 501, 1);
+    CHECK(has_modes(data, 1, 1, 2));
+    CHECK(has_modes(data, 2, 2, 0));
+    PlayerData_ResetInteractionModesOfView(data, 1);
+    CHECK(has_modes(data, 1, 2, 0));
+    OK("what a click may do: in all views, in one, and on a boat that is not here yet");
+
+    PlayerData_ResetMenuOptions(data, false);
+    CHECK(options->npc_attack_option == RS_ATTACK_OPTION_DEPENDS);
+    CHECK(!options->text[3][0]);
+    CHECK(!PlayerData_AreOptionsHidden(data, OPTIONS_OF_LOCS));
+    CHECK(has_modes(data, 0, 1, 1));
+    PlayerData_Free(data);
+    OK("another player's menu has nothing of it");
+}
+
+/* ---- settings of 2004, loot ---- */
+
+static void
+test_settings_2004(void)
+{
+    struct PlayerData* const data = new_data();
+    struct ClientSettings2004 const* const settings = PlayerData_GetSettings2004(data);
+
+    PlayerData_SetVarp(data, VARP_MUSIC, 2);
+    PlayerData_SetVarp(data, VARP_ONE_BUTTON, 1);
+    PlayerData_SetVarp(data, VARP_SPLIT_CHAT, 1);
+    CHECK(PlayerData_ApplySettingVarp2004(data, VARP_MUSIC) == SETTING_2004_VOLUME);
+    CHECK(PlayerData_ApplySettingVarp2004(data, VARP_ONE_BUTTON) == SETTING_2004_OTHER);
+    CHECK(
+        PlayerData_ApplySettingVarp2004(data, VARP_SPLIT_CHAT) == SETTING_2004_SPLIT_PRIVATE_CHAT);
+    CHECK(PlayerData_ApplySettingVarp2004(data, VARP_RUN) == SETTING_2004_NONE);
+    CHECK(settings->music_level == 2);
+    CHECK(settings->one_mouse_button);
+    CHECK(settings->split_private_chat);
+    CHECK(!settings->plain_speech);
+    CHECK(PlayerData_GetVolumePercent2004(0) == 100);
+    CHECK(PlayerData_GetVolumePercent2004(settings->music_level) == 40);
+    CHECK(PlayerData_GetVolumePercent2004(4) == 0);
+    PlayerData_ResetSettings2004(data);
+    CHECK(settings->music_level == 0);
+    CHECK(!settings->one_mouse_button);
+    PlayerData_Free(data);
+    OK("the settings of 2004 by the cache's word for a varp");
+}
+
+static void
+test_loot(void)
+{
+    struct PlayerData* const data = PlayerData_New();
+    struct LootStore* const v3 = PlayerData_GetV3Data(data).loot;
+
+    LootStore_AddKillLoot(v3, "Goblin", 526, 1, 0, 1);
+    LootStore_AddKillLoot(v3, "Man", 995, 3, 3, 2);
+    CHECK(LootStore_SourceCount(PlayerData_GetLoot(data)) == 2);
+    PlayerData_RemoveLootSource(data, LootStore_SourceIdByName(v3, "Goblin"));
+    CHECK(LootStore_SourceCount(PlayerData_GetLoot(data)) == 1);
+    PlayerData_Free(data);
+    OK("what a kill has dropped is written down, and taken away again");
+}
+
 int
 main(void)
 {
@@ -359,5 +484,8 @@ main(void)
     test_stats();
     test_inventories();
     test_friends();
+    test_menu_options();
+    test_settings_2004();
+    test_loot();
     return 0;
 }

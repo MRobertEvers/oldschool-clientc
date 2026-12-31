@@ -20,7 +20,7 @@ GameCore_HasCombatAreaSign(struct GameCore* core);
 void
 GameCore_DrawCombatAreaSign(struct GameCore* core);
 
-/* Before a menu is built: writes the rows that another player has here into GameCore.player_ops. */
+/* Before a menu is built: writes the rows that another player has here into PlayerData. */
 void
 GameCore_SetFixedPlayerOps(struct GameCore* core);
 /* After it: "Trade with" stands over "Follow" here; v3's builder puts them the other way round. */

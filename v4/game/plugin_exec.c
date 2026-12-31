@@ -24,6 +24,7 @@
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
 #include "playerdata/inventories.h"
+#include "playerdata/loot.h"
 #include "playerdata/stats.h"
 #include "playerdata/variables.h"
 #include "plugins/plugins.h"
@@ -408,7 +409,10 @@ loot_source_next(
 {
     int const next = iterator < 0 ? 0 : iterator + 1;
 
-    return PluginSnapshots_ReadLootSource(&((struct GameCore*)user)->loot, next, out) ? next : -1;
+    return PluginSnapshots_ReadLootSource(
+               PlayerData_GetLoot(((struct GameCore*)user)->player_data), next, out)
+               ? next
+               : -1;
 }
 
 static int
@@ -420,14 +424,16 @@ loot_row_next(
 {
     int const next = iterator < 0 ? 0 : iterator + 1;
 
-    return PluginSnapshots_ReadLootRow(&((struct GameCore*)user)->loot, source_id, next, out) ? next
-                                                                                              : -1;
+    return PluginSnapshots_ReadLootRow(
+               PlayerData_GetLoot(((struct GameCore*)user)->player_data), source_id, next, out)
+               ? next
+               : -1;
 }
 
 static uint64_t
 loot_revision(void* user)
 {
-    return ((struct GameCore*)user)->loot.revision;
+    return PlayerData_GetLoot(((struct GameCore*)user)->player_data)->revision;
 }
 
 static int
@@ -435,11 +441,11 @@ loot_source_clear(
     void* user,
     int source_id)
 {
-    struct LootStore* const loot = &((struct GameCore*)user)->loot;
+    struct PlayerData* const player = ((struct GameCore*)user)->player_data;
 
-    if( !PluginSnapshots_HasLootSource(loot, source_id) )
+    if( !PluginSnapshots_HasLootSource(PlayerData_GetLoot(player), source_id) )
         return 0;
-    LootStore_RemoveById(loot, source_id);
+    PlayerData_RemoveLootSource(player, source_id);
     return 1;
 }
 

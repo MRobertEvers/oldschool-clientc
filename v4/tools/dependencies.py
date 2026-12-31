@@ -44,7 +44,7 @@ MOST = {
     "painter": 20,
     "phone": 3,
     "picture": 5,
-    "playerdata": 7,
+    "playerdata": 10,
     "plugindrawing": 8,
     "pluginobjects": 10,
     "plugins": 8,

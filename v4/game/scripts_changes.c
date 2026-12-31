@@ -78,7 +78,7 @@ GameCore_InitScripts(struct GameCore* core)
     RS_CS2Host_SetStats(host, player.stats);
     RS_CS2Host_SetChat(host, &core->chat);
     RS_CS2Host_SetSocial(host, player.friends, player.chat_filters, player.friends->node_id);
-    host->loot = &core->loot;
+    host->loot = player.loot;
     host->world_user = core;
     core->cs2 = host;
     Conditions_Init(
@@ -91,7 +91,7 @@ GameCore_InitScripts(struct GameCore* core)
     core->scripts =
         (struct Scripts){ .vms = host->vms, .exec = GameCore_HandleScriptRequest, .user = host };
     core->due_listeners = DueListeners_New(core->interface, core->cs2);
-    GameCore_ResetPlayerOps(core);
+    GameCore_ResetMenuOptions(core);
     host->client_clock++; /* v3's counts one step of its startup more: the recordings are compared
                              by it */
     GameCore_ApplySettings(core);

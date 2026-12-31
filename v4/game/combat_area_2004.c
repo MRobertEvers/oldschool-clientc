@@ -8,6 +8,7 @@
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/pktnames.h"
 #include "overlays/overlays.h"
+#include "playerdata/menu_options.h"
 #include "revision/revision.h"
 #include "session/session.h"
 #include "world/entities.h"
@@ -175,19 +176,10 @@ GameCore_DrawCombatAreaSign(struct GameCore* core)
 
 /* ---- the menu ---- */
 
-static void
-set_op(
-    struct GameCore* core,
-    int op,
-    char const* text,
-    bool is_default_click)
-{
-    RS_PlayerOps_Set(&core->player_ops, op - 1, text, is_default_click);
-}
-
 void
 GameCore_SetFixedPlayerOps(struct GameCore* core)
 {
+    struct PlayerData* const player = core->player_data;
     struct CombatArea area;
 
     assert(core);
@@ -195,17 +187,17 @@ GameCore_SetFixedPlayerOps(struct GameCore* core)
         return;
     area = find_combat_area(core);
     for( int op = 1; op <= OPS; op++ )
-        set_op(core, op, "", false);
-    set_op(core, OP_FOLLOW, "Follow", false);
+        PlayerData_SetPlayerOption(player, op, "", false);
+    PlayerData_SetPlayerOption(player, OP_FOLLOW, "Follow", false);
     if( !area.is_tutorial_island )
-        set_op(core, OP_TRADE, "Trade with", false);
+        PlayerData_SetPlayerOption(player, OP_TRADE, "Trade with", false);
     /* v3's builder makes "Attack" the default click by the two combat levels, as the original. */
     if( area.wilderness_level > 0 )
-        set_op(core, OP_ATTACK, "Attack", false);
+        PlayerData_SetPlayerOption(player, OP_ATTACK, "Attack", false);
     if( area.is_arena )
-        set_op(core, OP_ATTACK, "Fight", true);
+        PlayerData_SetPlayerOption(player, OP_ATTACK, "Fight", true);
     if( area.is_duel_lobby )
-        set_op(core, OP_DUEL, "Duel-with", false);
+        PlayerData_SetPlayerOption(player, OP_DUEL, "Duel-with", false);
 }
 
 void

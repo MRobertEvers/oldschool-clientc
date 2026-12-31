@@ -29,9 +29,6 @@
 #include "game/pointer_changes.h"
 #include "game/rs_chat.h"
 #include "game/rs_idk_design.h"
-#include "game/rs_interaction_mode.h"
-#include "game/rs_loot_store.h"
-#include "game/rs_player_ops.h"
 #include "game/rs_title_music.h"
 #include "game/rs_ui_slots.h"
 #include "game/sailing_changes.h"
@@ -137,7 +134,7 @@ struct GameCore
         uint64_t paused_until;             /* a step: then the Task dials again */
         int seconds_shown;                 /* by the title. -1: it does not count them */
     } login;
-    struct PlayerData* player_data; /* playerdata/: varps, stats, inventories, friends */
+    struct PlayerData* player_data; /* playerdata/: varps, stats, inventories, friends ... */
     struct RS_Chat chat;
     /* A client of 2004 writes these itself (chat_changes.h, component_buttons_2004.h). */
     struct TitleFlames* title_fire; /* title_fire.h. NULL: the title is closed, or has none */
@@ -150,17 +147,7 @@ struct GameCore
     struct Report report;
     int report_group; /* the interface of a report. 0: none was ever opened */
     struct RS_IdkDesign character_design;
-    struct /* what the server's varps say to the client itself */
-    {
-        int music; /* 0, the loudest, to 4 */
-        int sounds;
-        bool bank_inserts;
-        bool plain_speech;     /* no colours and no effects */
-        bool one_mouse_button; /* a click opens the menu, where there is a choice */
-        bool split_letters;    /* private messages stand over the world, not in the chat box */
-    } client_varps;
     bool client_components_dirty; /* a name, or what else is in its rows, is another */
-    struct LootStore loot;
     /* scripts_changes.h */
     struct RS_CS2Host* cs2; /* v3's: what scripts read and write. NULL until Configs has started */
     struct Scripts scripts; /* the machine */
@@ -168,16 +155,6 @@ struct GameCore
     struct DueListeners* due_listeners;
     int script_depth;         /* one presses the operation of another */
     bool ground_labels_dirty; /* every label of what lies on the ground is to be made anew */
-    /* What another player's menu offers: SET_PLAYER_OP. */
-    struct RS_PlayerOps player_ops;
-    /* What a click may do in each view, and whose options are not offered at all. */
-    struct RS_InteractionMode interaction_modes;
-    struct
-    {
-        bool npc;
-        bool loc;
-        bool obj;
-    } hidden_ops;
     /* world_changes.h */
     struct GameWorld* world;
     struct ToriRS_Task*
@@ -346,9 +323,9 @@ GameCore_ShowStartupProgress(struct GameCore* core);
 /* ---- what can change (changes.c) ----
  * One function for each kind. It writes the module and tells whom that concerns. */
 
-/* What the server has said of the options of other players' menus. */
+/* What the server has said of the menu is forgotten. */
 void
-GameCore_ResetPlayerOps(struct GameCore* core);
+GameCore_ResetMenuOptions(struct GameCore* core);
 /* Tells whom the varps concern that were written since the last call: directly behind whatever may
  * have written one by v3's code (a script's request). The functions below do it themselves. */
 void

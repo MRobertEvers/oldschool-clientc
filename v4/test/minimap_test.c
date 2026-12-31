@@ -15,6 +15,7 @@
 #include "mem/torirs_mem_libs.h"
 #include "net/rev/revpacket.h"
 #include "platform/platform_x_io.h"
+#include "playerdata/menu_options.h"
 #include "render/minimap_bake.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
@@ -458,15 +459,18 @@ test_packets(struct GameCore* core)
     take(core, (struct RevPacket){ .packet_type = PKT_NAME_HIDELOCOPS, ._hide_ops = { 1 } });
     take(core, (struct RevPacket){ .packet_type = PKT_NAME_HIDELOCOPS, ._hide_ops = { 0 } });
     take(core, (struct RevPacket){ .packet_type = PKT_NAME_HIDEOBJOPS, ._hide_ops = { 1 } });
-    CHECK(core->hidden_ops.npc && !core->hidden_ops.loc && core->hidden_ops.obj);
+    CHECK(
+        PlayerData_AreOptionsHidden(core->player_data, OPTIONS_OF_NPCS) &&
+        !PlayerData_AreOptionsHidden(core->player_data, OPTIONS_OF_LOCS) &&
+        PlayerData_AreOptionsHidden(core->player_data, OPTIONS_OF_ITEMS));
     take(
         core,
         (struct RevPacket){
             .packet_type = PKT_NAME_SET_INTERACTION_MODE, ._interaction_mode = { 0, 2, 0 }
     });
-    CHECK(RS_InteractionMode_Tile(&core->interaction_modes, WORLDVIEW_ROOT) == 2);
-    CHECK(RS_InteractionMode_Entity(&core->interaction_modes, WORLDVIEW_ROOT) == 0);
-    CHECK(RS_InteractionMode_Tile(&core->interaction_modes, 1) == 1);
+    CHECK(PlayerData_GetInteractionModes(core->player_data, WORLDVIEW_ROOT).tile == 2);
+    CHECK(PlayerData_GetInteractionModes(core->player_data, WORLDVIEW_ROOT).entity == 0);
+    CHECK(PlayerData_GetInteractionModes(core->player_data, 1).tile == 1);
     printf("ok   the camera's packets, the map's, the hint arrow's and the menu's are taken\n");
 }
 

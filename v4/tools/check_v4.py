@@ -14,6 +14,7 @@
   past game   the platform names no plugin host, no panel and no world of v3's: what it wants of them GameCore says
   read only   painter/ writes nothing of World (tools/boundaries.py, READ_ONLY)
   world       only World calls v3's functions of the world, and reads what it has inside (boundaries.py, WORLD_CALLERS)
+  player data GameCore calls none of v3's functions for what playerdata/ has (boundaries.py, PLAYER_DATA_CALL)
   varps       whoever lets a varp be written calls GameCore_HandleVarpChanges directly behind it, in the same function
   tree        only Interface calls v3's functions of the component tree, and those that boundaries.py lists
               with the reason (TREE_CALLERS); nobody reads what is in its tree past it (V3_TREE_USERS)
@@ -182,6 +183,11 @@ for d in sorted(os.listdir(V4)):
                 bad.append((path, i, "tree", "what is in the interface's tree is its own"))
             if d != "platform" and re.search(r"\bv3_io\b|\bPlatform\w*_IO\b", code) and path not in boundaries.V3_IO_USERS:
                 bad.append((path, i, "io", "v3's executor is for v3's library alone (V3_IO_USERS)"))
+            for m in re.finditer(boundaries.PLAYER_DATA_CALL, code) if d == "game" else ():
+                if m.group(1) not in boundaries.PLAYER_DATA_CALCULATIONS:
+                    bad.append((path, i, "player data", "%s: a function of v4/playerdata/ does this" % m.group(1)))
+            if "PlayerData_GetV3Data" in code and d != "playerdata" and path not in boundaries.V3_PLAYER_DATA_USERS:
+                bad.append((path, i, "player data", "PlayerData_GetV3Data is for v3's own functions (V3_PLAYER_DATA_USERS)"))
             if RAW_SAY.search(code) and path not in SAYS_AND_ASKS:
                 bad.append((path, i, "telemetry", line.strip()))
         if name.endswith(".h") and d != "platform":

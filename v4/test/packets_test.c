@@ -7,6 +7,7 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
+#include "game/rs_player_ops.h"
 #include "game/rs_player_stats.h"
 #include "game/rs_social.h"
 #include "game/world_changes.h"
@@ -16,6 +17,7 @@
 #include "platform/platform_x_io.h"
 #include "playerdata/friends.h"
 #include "playerdata/inventories.h"
+#include "playerdata/menu_options.h"
 #include "playerdata/player_data.h"
 #include "playerdata/stats.h"
 #include "playerdata/variables.h"
@@ -334,7 +336,7 @@ test_each_kind(void)
     CHECK(Session_GetServerInfo(core->session)->pid == 77);
     CHECK(Session_GetServerInfo(core->session)->info.reboot_timer == 300);
     CHECK(strcmp(Session_GetServerInfo(core->session)->info.site_settings, "abc") == 0);
-    CHECK(strcmp(core->player_ops.text[2], "Trade with") == 0);
+    CHECK(strcmp(PlayerData_GetPlayerOptions(core->player_data)->text[2], "Trade with") == 0);
     frame(r);
     CHECK(Session_GetServerInfo(core->session)->info.reboot_timer == 299);
     OK("the account: pid, 10 ticks to an update that count down, a string, an option of another "
@@ -468,7 +470,8 @@ nothing_left(struct GameCore* core)
             return false;
     return PlayerData_GetFriends(core->player_data)->friend_count == 0 &&
            PlayerData_GetFriends(core->player_data)->ignore_count == 0 &&
-           core->chat.message_count == 0 && !core->chat.newest && !core->player_ops.text[2][0] &&
+           core->chat.message_count == 0 && !core->chat.newest &&
+           !PlayerData_GetPlayerOptions(core->player_data)->text[2][0] &&
            Session_GetServerInfo(core->session)->pid == -1;
 }
 

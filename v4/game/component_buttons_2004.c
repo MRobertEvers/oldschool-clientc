@@ -19,6 +19,7 @@
 #include "net/net_out.h"
 #include "playerdata/friends.h"
 #include "playerdata/inventories.h"
+#include "playerdata/settings_2004.h"
 #include "playerdata/variables.h"
 #include "session/session.h"
 #include "ui/uitree_minimenu.h"
@@ -34,15 +35,7 @@ enum
     CARET_STEPS = 20, /* seen for half of it */
     CYCLES_A_SECOND = 50,
     CODE_BANK = RS_CC_BANKMODE, /* its items can also be moved between two others */
-    /* What a varp says to the client itself, by the cache's number for it. */
-    VARP_MUSIC_VOLUME = 3,
-    VARP_SOUND_VOLUME = 4,
-    VARP_ONE_BUTTON = 5,
-    VARP_PLAIN_SPEECH = 6,
-    VARP_SPLIT_LETTERS = 8,
-    VARP_BANK_INSERTS = 9,
-    VOLUME_OFF = 4,
-    VOLUME_FULL_PERCENT = 100 /* of a hundred */
+    VOLUME_FULL_PERCENT = 100   /* of a hundred */
 };
 
 /* ---- the buttons that the client knows ---- */
@@ -196,7 +189,8 @@ GameCore_MoveItem2004(
 {
     int const code = Interface_GetClientCode(
         core->interface, Interface_FindNode(core->interface, from->component));
-    bool const inserts = core->client_varps.bank_inserts && code == CODE_BANK && to->obj >= 0;
+    bool const inserts = PlayerData_GetSettings2004(core->player_data)->bank_inserts &&
+                         code == CODE_BANK && to->obj >= 0;
 
     if( to->component != from->component )
         return; /* the client of 2004 knows no such thing */
@@ -271,34 +265,27 @@ GameCore_AnswerTreeRequest2004(
     }
 }
 
-/* 0 is the loudest; each step takes 4 decibels away, and 4 is nothing. */
-static int
-volume_level_to_percent(int level)
-{
-    static int const k_percent[] = { 100, 63, 40, 25 };
-
-    return level >= 0 && level < VOLUME_OFF ? k_percent[level] : 0;
-}
-
 /* They are the server's to keep, so they are not written into the settings of this machine. */
 static void
 apply_volumes(struct GameCore* core)
 {
+    struct ClientSettings2004 const* const settings = PlayerData_GetSettings2004(core->player_data);
+
     GameCore_SetVolumes(
         core,
         &(struct SoundVolumes){
             .master = VOLUME_FULL_PERCENT, /* the client of 2004 knows no such thing */
-            .music = volume_level_to_percent(core->client_varps.music),
-            .effects = volume_level_to_percent(core->client_varps.sounds),
-            .area = volume_level_to_percent(core->client_varps.sounds),
+            .music = PlayerData_GetVolumePercent2004(settings->music_level),
+            .effects = PlayerData_GetVolumePercent2004(settings->sound_level),
+            .area = PlayerData_GetVolumePercent2004(settings->sound_level),
         });
-    GameCore_SetMusicLevel2004(core, core->client_varps.music); /* in its own steps */
+    GameCore_SetMusicLevel2004(core, settings->music_level); /* in its own steps */
 }
 
 void
 GameCore_ResetClientVarps(struct GameCore* core)
 {
-    memset(&core->client_varps, 0, sizeof(core->client_varps));
+    PlayerData_ResetSettings2004(core->player_data);
     apply_volumes(core);
 }
 
@@ -307,34 +294,12 @@ GameCore_ApplyClientVarp(
     struct GameCore* core,
     int varp)
 {
-    int const value = PlayerData_GetVarp(core->player_data, varp);
+    enum Setting2004 const set = PlayerData_ApplySettingVarp2004(core->player_data, varp);
 
-    switch( PlayerData_GetVarpClientCode(core->player_data, varp) )
-    {
-    case VARP_MUSIC_VOLUME:
-        core->client_varps.music = value;
+    if( set == SETTING_2004_VOLUME )
         apply_volumes(core);
-        break;
-    case VARP_SOUND_VOLUME:
-        core->client_varps.sounds = value;
-        apply_volumes(core);
-        break;
-    case VARP_ONE_BUTTON:
-        core->client_varps.one_mouse_button = value == 1;
-        break;
-    case VARP_SPLIT_LETTERS:
-        core->client_varps.split_letters = value != 0;
+    else if( set == SETTING_2004_SPLIT_PRIVATE_CHAT )
         GameCore_InvalidateChatBox(core);
-        break;
-    case VARP_PLAIN_SPEECH:
-        core->client_varps.plain_speech = value != 0;
-        break;
-    case VARP_BANK_INSERTS:
-        core->client_varps.bank_inserts = value == 1;
-        break;
-    default:
-        break;
-    }
 }
 
 /* ---- what the client writes ---- */
