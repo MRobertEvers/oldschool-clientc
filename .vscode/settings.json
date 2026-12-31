@@ -33,13 +33,14 @@
   ],
   // Formatting is the standalone clang-format extension (homebrew clang-format 20).
   // Apple's bundled clangd is 17 and cannot parse this repo's .clang-format, so it
-  // must not be the formatter for C/C++.
+  // must not be the formatter for C/C++. tools/clang_format.py runs it and then puts
+  // the parameters of a function with a short name (run, put) on their own lines too.
   "editor.formatOnSave": true,
   "editor.multiCursorModifier": "alt",
   "C_Cpp.formatting": "clangFormat",
   "C_Cpp.clang_format_path": "/opt/homebrew/bin/clang-format",
   "C_Cpp.clang_format_style": "file",
-  "clang-format.executable": "/opt/homebrew/bin/clang-format",
+  "clang-format.executable": "${workspaceRoot}/tools/clang_format.py",
   "clangd.enableCodeCompletion": true,
   "[c]": {
     "editor.defaultFormatter": "xaver.clang-format"

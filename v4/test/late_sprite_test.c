@@ -128,7 +128,8 @@ listed(int node)
 }
 
 static SceneId
-put(int node,
+put(
+    int node,
     int graphic)
 {
     int const id = GameCore_ComponentSprite(g_core, graphic);

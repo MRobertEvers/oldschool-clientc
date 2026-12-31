@@ -288,7 +288,8 @@ Title_Types(struct Title const* t)
 }
 
 static void
-act(struct Title* t,
+act(
+    struct Title* t,
     enum RS_TitleAction action)
 {
     t->changed = true;

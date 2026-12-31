@@ -190,7 +190,8 @@ struct Said
 };
 
 static void
-say(struct Said* said,
+say(
+    struct Said* said,
     uint32_t type,
     uint8_t const* payload)
 {

@@ -65,7 +65,8 @@ place_of(
 }
 
 static uint32_t
-mix(uint32_t name,
+mix(
+    uint32_t name,
     int value)
 {
     name = (name ^ (uint32_t)value) * 0x85ebca6bu;

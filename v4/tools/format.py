@@ -5,12 +5,14 @@
 A comment line over 100 columns is wrapped here first, with the indent that it has: clang-format would run
 the lines of a list together. The code itself must come out the same, token by token, or the file is left.
 """
-import os, re, subprocess, sys
+import os, re, sys
 from concurrent.futures import ThreadPoolExecutor
 
 V4 = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(V4, "..", "tools"))
+import clang_format
+
 WIDE = 100
-FORMAT = "/opt/homebrew/bin/clang-format" if os.path.exists("/opt/homebrew/bin/clang-format") else "clang-format"
 TOKEN = re.compile(r'/\*.*?\*/|//(?:\\\n|[^\n])*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|[A-Za-z_]\w*|\.?\d[\w.]*|\\\n|\S', re.S)
 
 
@@ -73,8 +75,7 @@ def formatted(path, text):
             out.append(wrap(text[start : m.end()]))
             at = m.end()
     wrapped = "".join(out) + text[at:]
-    return subprocess.run([FORMAT, "--style=file", "--assume-filename=" + path], input=wrapped, capture_output=True,
-                          text=True, check=True).stdout
+    return clang_format.formatted(path, wrapped)
 
 
 def one(path, check):

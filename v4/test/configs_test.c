@@ -424,7 +424,8 @@ static struct
 };
 
 static void const*
-ask(struct Configs* c,
+ask(
+    struct Configs* c,
     enum Kind kind,
     int id)
 {

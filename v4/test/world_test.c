@@ -137,7 +137,8 @@ struct Tick
 };
 
 static uint64_t
-mix(uint64_t hash,
+mix(
+    uint64_t hash,
     int64_t value)
 {
     for( int i = 0; i < 8; i++, value = (int64_t)((uint64_t)value >> 8) )

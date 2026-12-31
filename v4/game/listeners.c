@@ -113,7 +113,8 @@ struct Due
 };
 
 static struct Due*
-due(struct GameCore* core,
+due(
+    struct GameCore* core,
     enum DueKind kind,
     int what,
     size_t behind)

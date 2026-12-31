@@ -30,7 +30,8 @@ begin(void)
 
 /* `frames` of them; the first whose tier is another than before, from 1; 0: none. */
 static int
-run(int frames,
+run(
+    int frames,
     uint32_t own_us,
     bool wants)
 {

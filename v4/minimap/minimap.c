@@ -339,7 +339,8 @@ MiniMap_BeginMarks(
 
 /* Past v3's most, the rest is left out. */
 static void
-put(struct MiniMap* m,
+put(
+    struct MiniMap* m,
     struct MiniMapMark const* mark,
     int dx,
     int dy,

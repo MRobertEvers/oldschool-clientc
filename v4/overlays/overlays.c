@@ -48,7 +48,8 @@ Overlays_Free(struct Overlays* o)
 }
 
 static void
-add(struct UITreeEntityOverlay** items,
+add(
+    struct UITreeEntityOverlay** items,
     int* count,
     int* cap,
     struct UITreeEntityOverlay const* item)
@@ -63,7 +64,8 @@ add(struct UITreeEntityOverlay** items,
 }
 
 static void
-put(struct Overlays* o,
+put(
+    struct Overlays* o,
     struct UITreeEntityOverlay item)
 {
     add(&o->items, &o->count, &o->cap, &item);

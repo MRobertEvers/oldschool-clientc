@@ -6,6 +6,7 @@
 #   make -C v4 -j8 B=mine test-world  one (v4/test/world_test.c)
 #   make -C v4 -j8 B=mine MODS="scheduler" test-frame_tier    only those directories
 #   make -C v4 check                  memory, telemetry and layering rules
+#   make -C v4 commands               compile_commands.json, for the editor's "go to definition"
 #   make -C v4 B=mine clean
 #
 # Asserts are on. RELEASE=1 turns them off. TELEMETRY=0 compiles telemetry out, v3's and v4's, and with
@@ -44,7 +45,7 @@ LIBV3 := $(OBJ)/libv3.a
 LIBGAME := $(OBJ)/libgame4.a
 TESTS := $(patsubst $(ROOT)/v4/test/%_test.c,test-%,$(wildcard $(ROOT)/v4/test/*_test.c))
 
-.PHONY: FORCE all check test clean v3 $(TESTS)
+.PHONY: FORCE all check commands test clean v3 $(TESTS)
 all: $(OBJ)/torirs4
 v3: $(LIBV3)
 
@@ -73,6 +74,8 @@ $(TESTS): test-%: $(OBJ)/test/%
 test: check $(TESTS)
 check:
 	@python3 $(ROOT)/v4/tools/check_v4.py
+commands:
+	@python3 $(ROOT)/v4/tools/compile_commands.py
 clean:
 	rm -rf $(OBJ)
 

@@ -134,7 +134,8 @@ note(
 }
 
 static void
-run(struct PlatformConfig const* config,
+run(
+    struct PlatformConfig const* config,
     struct PlatformX* px,
     struct GameCore* core,
     struct LastRun* last)

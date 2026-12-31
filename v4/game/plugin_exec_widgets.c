@@ -106,7 +106,8 @@ listed(Request const* r)
 }
 
 static Result
-one(struct UITree const* tree,
+one(
+    struct UITree const* tree,
     Request* r,
     int32_t node)
 {

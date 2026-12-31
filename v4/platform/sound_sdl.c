@@ -26,7 +26,8 @@ struct SoundDevice
 
 /* The device's thread. */
 static void
-mix(void* user,
+mix(
+    void* user,
     Uint8* out,
     int bytes)
 {

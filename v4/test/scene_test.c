@@ -378,7 +378,8 @@ gpu_cleared(void* user)
 }
 
 static void
-cut(int id,
+cut(
+    int id,
     uint32_t bytes,
     uint32_t vertices)
 {

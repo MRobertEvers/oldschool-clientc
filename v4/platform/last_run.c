@@ -91,7 +91,8 @@ struct Writer
 };
 
 static void
-put(struct Writer* w,
+put(
+    struct Writer* w,
     char const* text,
     size_t length)
 {
@@ -190,7 +191,8 @@ put_frame(
 }
 
 static void
-die(int signal_number,
+die(
+    int signal_number,
     siginfo_t* info,
     void* context)
 {

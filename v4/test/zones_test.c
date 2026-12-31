@@ -759,7 +759,8 @@ ask_for(
 }
 
 static void
-say(char const* name,
+say(
+    char const* name,
     struct Tally const* t,
     uint64_t us,
     int made,

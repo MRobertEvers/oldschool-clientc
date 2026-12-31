@@ -542,7 +542,8 @@ is_seen(
 }
 
 static bool
-has(struct InterfaceClosed const* closed,
+has(
+    struct InterfaceClosed const* closed,
     int group)
 {
     for( int i = 0; i < closed->count; i++ )

@@ -219,7 +219,8 @@ run_machine(
 
 /* `event` NULL: nothing that a script could ask about. */
 static void
-run(struct GameCore* core,
+run(
+    struct GameCore* core,
     struct RS_CS2Call const* call,
     struct ScriptsEvent const* event)
 {

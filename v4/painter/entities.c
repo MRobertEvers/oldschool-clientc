@@ -55,7 +55,8 @@ is_on_map(
 }
 
 static void
-put(struct Put const* p,
+put(
+    struct Put const* p,
     struct WorldLook const* look,
     int x,
     int z,

@@ -26,7 +26,8 @@ marks_of(struct GameCore* core)
 
 /* As the group says that it is to look. */
 static void
-add(struct GameCore* core,
+add(
+    struct GameCore* core,
     struct PluginMarked* onto,
     struct ToriRS_HighlightItem const* what,
     enum RS_HighlightKind kind,
