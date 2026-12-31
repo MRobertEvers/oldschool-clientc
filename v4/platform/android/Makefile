@@ -27,7 +27,9 @@ OBJ := $(OUT)/$(ABI)
 NDK ?= $(HOME)/Library/Android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/darwin-x86_64/bin
 V3_CC := $(NDK)/$(if $(filter armeabi-v7a,$(ABI)),armv7a-linux-androideabi21,aarch64-linux-android21)-clang
 TELEMETRY ?= 1
-OPT := -O3 -g -DNDEBUG$(if $(filter 0,$(TELEMETRY)), -DTORIRS_TELEMETRY=0)
+# Hidden symbols: or each call of an exported function goes through the linker's table, and none is
+# built in where it is called.
+OPT := -O3 -g -DNDEBUG -flto=thin -fvisibility=hidden$(if $(filter 0,$(TELEMETRY)), -DTORIRS_TELEMETRY=0)
 V3_OPT := $(OPT) -MMD -MP -w
 V3_OBJS :=
 ifneq ($(MAKECMDGOALS),$(OBJ)/v3_lib.mk)

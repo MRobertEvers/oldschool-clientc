@@ -277,9 +277,12 @@ send_sprite(
                      .trans = 255 },
     };
 
+    /* Or each sprite cost a phone two passes over the whole picture, 30 ms. */
+    gpu->scale_interface(gpu->driver, false);
     gpu->execute(gpu->driver, &begin);
     gpu->execute(gpu->driver, &draw);
     gpu->execute(gpu->driver, &end);
+    gpu->scale_interface(gpu->driver, true);
 }
 
 static void

@@ -162,6 +162,14 @@ gles3_forget(
     es3_zbuffer_element_dropped(driver, thing);
 }
 
+static void
+gles3_scale_interface(
+    void* driver,
+    bool scale)
+{
+    TRSPK_Renderer_ES3_SetInterfaceScaleMode(driver, scale ? 2 : 0); /* 2: v3's default */
+}
+
 /* As v3's TRSPK_Renderer_ES3_ZBufferInit, but for the depth's bits: with v3's 16 the smallest step
  * at 2,000 units, a phone's usual distance, is 1.2 units, and a banner hangs 1 unit before its
  * wall. */
@@ -214,6 +222,7 @@ gles3_start(
     self->gpu.driver = self->es3;
     self->gpu.execute = gles3_execute;
     self->gpu.forget = gles3_forget;
+    self->gpu.scale_interface = gles3_scale_interface;
     if( !init(self, 24) && !init(self, 16) )
     {
         gles3_stop(self);

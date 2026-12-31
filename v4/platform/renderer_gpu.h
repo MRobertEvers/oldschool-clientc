@@ -26,6 +26,12 @@ struct RendererGpu
         void* driver,
         SceneId thing);
 
+    /* Whether what is drawn in 2D is scaled to the window's size, if that is another. v3 does it
+     * with a layer as large as the picture, once for each pass. */
+    void (*scale_interface)(
+        void* driver,
+        bool scale);
+
     /* v3's scene, and the one element in it that is v4's: draw_moving. */
     struct ToriDraw_Scene* scene;
     int element;

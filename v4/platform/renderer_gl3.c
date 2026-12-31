@@ -50,6 +50,15 @@ gl3_forget(
     GL3ZB_ForgetElement(driver, thing);
 }
 
+static void
+gl3_scale_interface(
+    void* driver,
+    bool scale)
+{
+    ToriPlatformSDL2_Renderer_GL3_SetInterfaceScaleMode(
+        driver, scale ? 2 : 0); /* 2: v3's default */
+}
+
 static void*
 gl3_start(
     struct PlatformWindow* window,
@@ -65,6 +74,7 @@ gl3_start(
     self->gpu.driver = self->gl3;
     self->gpu.execute = gl3_execute;
     self->gpu.forget = gl3_forget;
+    self->gpu.scale_interface = gl3_scale_interface;
     if( !ToriPlatformSDL2_Renderer_GL3_Init(
             self->gl3, PlatformWindow_GLWindow(window), self->empty, true) )
     {
